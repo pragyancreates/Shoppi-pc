@@ -52,13 +52,52 @@ impl Store {
     }
 
     pub fn open(&self, key: &Key) -> Result<Connection> {
+        self.open_with(key, || {})
+    }
+
+    fn open_with(&self, key: &Key, before_commit: impl FnOnce()) -> Result<Connection> {
         require_cipher()?;
-        let db = connect(&self.0, key, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
-        if version(&db)? != 2 {
-            return Err("unsupported company version".into());
+        let mut db = connect(&self.0, key, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        match version(&db)? {
+            2 => return Ok(db),
+            1 => (),
+            _ => return Err("unsupported company version".into()),
         }
+        // Closing another descriptor can release POSIX locks. Keep it through commit.
+        let mut source = fs::File::open(&self.0)?;
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Exclusive)?;
+        let mode: String = tx.query_row("PRAGMA journal_mode", [], |r| r.get(0))?;
+        if mode != "delete" || version(&tx)? != 1 {
+            return Err("expected stable rollback-journal store".into());
+        }
+        // No writes yet: the locked main file contains every committed page.
+        // A pre-existing copy signals an unfinished attempt. Never truncate it.
+        let path = self.0.with_extension("v1");
+        let mut output = fs::File::create_new(&path)?;
+        std::io::copy(&mut source, &mut output)?;
+        output.sync_all()?;
+        drop(output);
+        #[cfg(unix)]
+        fs::File::open(path.parent().ok_or("missing directory")?)?.sync_all()?;
+        let copy = connect(&path, key, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        if version(&copy)? != 1 {
+            return Err("invalid safety copy".into());
+        }
+        validate(&copy)?;
+        tx.execute_batch(UPGRADE)?;
+        validate(&tx)?;
+        before_commit();
+        tx.commit()?;
         Ok(db)
     }
+}
+
+fn validate(db: &Connection) -> Result<()> {
+    let integrity: String = db.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
+    if integrity != "ok" || db.prepare("PRAGMA foreign_key_check")?.exists([])? {
+        return Err("invalid company data".into());
+    }
+    Ok(())
 }
 
 fn require_cipher() -> Result<()> {
@@ -85,6 +124,50 @@ fn connect(path: &Path, key: &Key, flags: OpenFlags) -> Result<Connection> {
 
 fn version(db: &Connection) -> Result<i32> {
     Ok(db.query_row("PRAGMA user_version", [], |r| r.get(0))?)
+}
+
+pub fn probe(action: &str) -> Result<()> {
+    let store = Store::new(&std::env::current_dir()?, 10)?;
+    let key = &[10; 32];
+    match action {
+        "store-old" | "store-future" => {
+            let db = store.initialize(key, "PRAGMA user_version=1;")?;
+            db.execute_batch(
+                "INSERT INTO invoices VALUES ('shop','synthetic-invoice-10',999999999999999);
+                 INSERT INTO invoice_items VALUES ('shop','line','synthetic-invoice-10',
+                     '12345678901234567890.00100');",
+            )?;
+            if action == "store-future" {
+                db.execute_batch("PRAGMA user_version=3;")?;
+            }
+        }
+        "store-interrupt" => {
+            store.open_with(key, || std::process::exit(42))?;
+        }
+        "store-open" => {
+            reconcile(&store.open(key)?, 2)?;
+            let copy = connect(&store.0.with_extension("v1"), key, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            reconcile(&copy, 1)?;
+        }
+        "store-create" => drop(store.create(key)?),
+        _ => return Err("unknown store action".into()),
+    }
+    Ok(())
+}
+
+fn reconcile(db: &Connection, expected: i32) -> Result<()> {
+    let matches: bool = db.query_row(
+        "SELECT (SELECT count(*) FROM invoices)=1 AND (SELECT count(*) FROM invoice_items)=1
+         AND EXISTS(SELECT 1 FROM invoices i JOIN invoice_items l
+         ON i.company_id=l.company_id AND i.id=l.invoice_id
+         WHERE i.company_id='shop' AND i.id='synthetic-invoice-10' AND l.id='line'
+         AND i.grand_total=999999999999999 AND l.quantity='12345678901234567890.00100')",
+        [], |r| r.get(0),
+    )?;
+    if !matches || version(db)? != expected {
+        return Err("fixture mismatch".into());
+    }
+    Ok(())
 }
 
 #[cfg(all(test, feature = "encrypted"))]

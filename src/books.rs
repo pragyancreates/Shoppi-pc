@@ -29,6 +29,9 @@ fn exercise() -> Result<i32, Box<dyn Error>> {
         return Ok(20);
     }
     println!("SQLCipher {version}");
+    if action.starts_with("store-") {
+        return crate::store::probe(&action).map(|()| 0);
+    }
 
     let flags = match action.as_str() {
         "create" | "init" => {

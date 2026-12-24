@@ -30,7 +30,9 @@ fn staff_unlock_only_their_company() -> Result<()> {
     let removed = ("leaver", "synthetic departing password");
     a.enroll(admin, removed)?;
     let session = a.unlock(changed)?;
-    session.books().execute("INSERT INTO invoices VALUES ('12','sale',42)", [])?;
+    session.bill(12, "sale", 42)?;
+    assert!(session.bill(13, "sale", 99).is_err());
+    assert!(session.export(13).is_err());
     assert!(a.rotate(admin, &[changed], Some(removed.0)).is_err());
     drop(session);
     assert!(a.rotate(admin, &[], Some(removed.0)).is_err());
@@ -42,9 +44,7 @@ fn staff_unlock_only_their_company() -> Result<()> {
     assert!(old.unlock(admin).is_err());
     assert!(a.unlock(removed).is_err());
     a.unlock(admin)?;
-    assert_eq!(a.unlock(changed)?.books().query_row(
-        "SELECT grand_total FROM invoices WHERE id='sale'", [], |r| r.get::<_, i64>(0)
-    )?, 42);
+    assert_eq!(a.unlock(changed)?.export(12)?, [("sale".to_owned(), 42)]);
     fs::remove_dir_all(root)?;
     Ok(())
 }

@@ -1,0 +1,85 @@
+name: Desktop CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check Rust workspace
+        id: workspace
+        run: |
+          rustc --version
+          cargo --version
+          if [[ -f Cargo.toml ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          elif [[ -n "$(git ls-files '*/Cargo.toml')" ]]; then
+            echo '::error::Configure the desktop workspace location before running CI.'
+            exit 1
+          else
+            echo '::notice::No Rust project yet. Build and tests pending.'
+            echo 'No Rust project yet. Build and tests pending; no executable produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Test workspace
+        if: steps.workspace.outputs.ready == 'true'
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a cargo test --workspace
+          else
+            cargo test --workspace
+          fi
+
+      - name: Build and collect release binaries
+        if: steps.workspace.outputs.ready == 'true'
+        id: build
+        run: |
+          cargo build --workspace --release --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          python - <<'PY'
+          import json, os, pathlib, shutil
+          source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"
+          dest = pathlib.Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries"
+          dest.mkdir()
+          for line in source.read_text(encoding="utf-8").splitlines():
+              item = json.loads(line)
+              if item.get("executable") and "bin" in item["target"]["kind"]:
+                  shutil.copy2(item["executable"], dest)
+          if any(dest.iterdir()):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  print("binaries=true", file=output)
+          else:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  print("No binary target yet. Executable checks pending.", file=summary)
+          PY
+
+      - name: Upload executables for manual checks
+        if: steps.build.outputs.binaries == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoppi-pc-${{ runner.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/desktop-binaries/
+          if-no-files-found: error
+          retention-days: 7

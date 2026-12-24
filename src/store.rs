@@ -4,6 +4,8 @@ use std::{error::Error, fs, path::{Path, PathBuf}};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
+mod credentials;
+
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
 fn staff_unlock_only_their_company() -> Result<()> {
@@ -19,6 +21,30 @@ fn staff_unlock_only_their_company() -> Result<()> {
     assert!(a.unlock((staff.0, admin.1)).is_err());
     assert!(b.unlock(staff).is_err());
     assert!(a.enroll(staff, ("other", admin.1)).is_err());
+    let changed = ("staff", "replacement synthetic password");
+    assert!(a.change_password((staff.0, "incorrect"), changed.1).is_err());
+    a.change_password(staff, changed.1)?;
+    assert!(a.unlock(staff).is_err());
+    a.unlock(changed)?;
+    a.unlock(admin)?;
+    let removed = ("leaver", "synthetic departing password");
+    a.enroll(admin, removed)?;
+    let session = a.unlock(changed)?;
+    session.books().execute("INSERT INTO invoices VALUES ('12','sale',42)", [])?;
+    assert!(a.rotate(admin, &[changed], Some(removed.0)).is_err());
+    drop(session);
+    assert!(a.rotate(admin, &[], Some(removed.0)).is_err());
+    a.unlock(removed)?;
+    let old = Store::new(&root.join("copy"), 12)?;
+    fs::copy(a.0.with_extension("slots"), old.0.with_extension("slots"))?;
+    a.rotate(admin, &[changed], Some(removed.0))?;
+    fs::copy(&a.0, &old.0)?;
+    assert!(old.unlock(admin).is_err());
+    assert!(a.unlock(removed).is_err());
+    a.unlock(admin)?;
+    assert_eq!(a.unlock(changed)?.books().query_row(
+        "SELECT grand_total FROM invoices WHERE id='sale'", [], |r| r.get::<_, i64>(0)
+    )?, 42);
     fs::remove_dir_all(root)?;
     Ok(())
 }

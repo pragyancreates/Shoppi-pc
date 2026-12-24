@@ -5,9 +5,12 @@ edition = "2024"
 publish = false
 
 [dependencies]
+argon2 = { version = "0.5.3", features = ["zeroize"] }
+chacha20poly1305 = "0.10.1"
 getrandom = "0.2.16"
 rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
 rusqlite = { version = "0.37", features = ["bundled"] }
+zeroize = "1.9"
 
 [features]
 default = ["encrypted"]

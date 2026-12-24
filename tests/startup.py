@@ -1,8 +1,11 @@
 import ctypes
+import json
 import os
 from pathlib import Path
 import subprocess
 import time
+
+from PIL import Image
 
 windows = os.name == "nt"
 binary = Path("target/release") / ("shoppi.exe" if windows else "shoppi")
@@ -16,8 +19,9 @@ def visible(pid):
         owner = ctypes.c_ulong()
         ui.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
         return owner.value == pid and ui.IsWindowVisible(hwnd)
+    # CI starts a dedicated Xvfb display for this single process.
     return subprocess.run([
-        "xdotool", "search", "--onlyvisible", "--all", "--pid", str(pid),
+        "xdotool", "search", "--onlyvisible",
         "--name", "^Shoppi$",
     ]).returncode == 0
 
@@ -35,3 +39,26 @@ with subprocess.Popen([binary]) as app:
             raise TimeoutError("No visible Shoppi window")
     finally:
         app.kill()
+
+output = Path("startup")
+output.mkdir(exist_ok=True)
+png = output / "window.png"
+tree = output / "tree.json"
+for flag, path in [("--snap", png), ("--tree", tree)]:
+    subprocess.run([binary, flag, path, "--settle"], check=True, timeout=60)
+
+with Image.open(png) as image:
+    if image.format != "PNG" or image.convert("RGB").getcolors(1) is not None:
+        raise ValueError("Expected a non-blank PNG")
+
+
+def contains_title(node):
+    if isinstance(node, dict):
+        return any(map(contains_title, node.values()))
+    if isinstance(node, list):
+        return any(map(contains_title, node))
+    return node == "Shoppi"
+
+
+if not contains_title(json.loads(tree.read_text(encoding="utf-8"))):
+    raise ValueError("Missing Shoppi label in Rune tree")

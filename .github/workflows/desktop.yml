@@ -51,16 +51,16 @@ jobs:
         if: steps.workspace.outputs.ready == 'true'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
-            xvfb-run -a cargo test --workspace
+            xvfb-run -a cargo test --locked --workspace
           else
-            cargo test --workspace
+            cargo test --locked --workspace
           fi
 
       - name: Build and collect release binaries
         if: steps.workspace.outputs.ready == 'true'
         id: build
         run: |
-          cargo build --workspace --release --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          cargo build --locked --workspace --release --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
           python - <<'PY'
           import json, os, pathlib, shutil
           source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"
@@ -80,6 +80,9 @@ jobs:
 
       - name: Verify native startup
         run: |
+          python -m pip install Pillow
+          mkdir -p startup
+          (echo "$GITHUB_SHA $ImageOS $ImageVersion"; rustc -Vv; cargo -V; python -m pip show Pillow) > startup/environment.txt
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update
             sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers
@@ -87,6 +90,13 @@ jobs:
           else
             python tests/startup.py
           fi
+
+      - name: Save startup evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: startup-${{ runner.os }}-${{ github.sha }}
+          path: startup/
 
       - name: Upload executables for manual checks
         if: steps.build.outputs.binaries == 'true'

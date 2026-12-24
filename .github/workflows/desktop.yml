@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main, ticket-04, ticket-5-keyboard-billing]
+    branches: [main, ticket-04, ticket-5-keyboard-billing, ticket-6]
   pull_request:
   workflow_dispatch:
 
@@ -46,6 +46,14 @@ jobs:
             echo '::notice::No Rust project yet. Build and tests pending.'
             echo 'No Rust project yet. Build and tests pending; no executable produced.' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Use native Perl for vendored OpenSSL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $perl = 'C:\Strawberry\perl\bin\perl.exe'
+          & $perl -MIPC::Cmd -e 'exit 0'
+          "OPENSSL_SRC_PERL=$perl" >> $env:GITHUB_ENV
 
       - name: Test workspace
         if: steps.workspace.outputs.ready == 'true'
@@ -98,6 +106,11 @@ jobs:
           else
             python tests/billing.py
           fi
+
+      - name: Verify encrypted books against a plain SQLite control
+        run: |
+          cargo build --locked --release --no-default-features --features rune/tooling
+          python tests/books.py
 
       - name: Save startup evidence
         if: always()

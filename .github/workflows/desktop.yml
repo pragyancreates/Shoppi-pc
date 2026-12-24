@@ -29,6 +29,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify frozen website reference
+        run: python tests/website_reference.py
+
       - name: Check Rust workspace
         id: workspace
         run: |

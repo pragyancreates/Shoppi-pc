@@ -40,4 +40,6 @@ jobs:
           print(len(tables), "tables,", len(rows), "columns")
           digest = hashlib.md5(",".join(rows).encode(), usedforsecurity=False).hexdigest()
           if digest != "afb864e2de33559c4a1feb5408c9e6de":
+              for table, fields in sorted(tables.items()):
+                  print(table, hashlib.md5(",".join(fields).encode(), usedforsecurity=False).hexdigest()[:8])
               raise ValueError(f"Catalog mismatch: {digest}")

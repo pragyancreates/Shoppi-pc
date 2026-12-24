@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ticket-04]
   pull_request:
   workflow_dispatch:
 
@@ -77,6 +77,16 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
                   print("No binary target yet. Executable checks pending.", file=summary)
           PY
+
+      - name: Verify native startup
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers
+            xvfb-run -a python tests/startup.py
+          else
+            python tests/startup.py
+          fi
 
       - name: Upload executables for manual checks
         if: steps.build.outputs.binaries == 'true'

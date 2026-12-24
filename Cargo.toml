@@ -6,3 +6,8 @@ publish = false
 
 [dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[features]
+default = ["encrypted"]
+encrypted = ["rusqlite/bundled-sqlcipher-vendored-openssl"]

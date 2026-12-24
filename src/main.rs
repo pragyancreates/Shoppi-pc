@@ -152,7 +152,12 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
         }))
 }
 
+mod books;
+
 fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--synthetic-book")) {
+        std::process::exit(books::probe());
+    }
     rune::run(AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view));
 }
 

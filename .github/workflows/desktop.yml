@@ -78,9 +78,6 @@ jobs:
                   print("No binary target yet. Executable checks pending.", file=summary)
           PY
 
-      - name: Verify encrypted books
-        run: python tests/books.py
-
       - name: Verify native startup
         run: |
           python -m pip install Pillow
@@ -101,6 +98,11 @@ jobs:
           else
             python tests/billing.py
           fi
+
+      - name: Verify encrypted books against a plain SQLite control
+        run: |
+          cargo build --locked --release --no-default-features --features rune/tooling
+          python tests/books.py
 
       - name: Save startup evidence
         if: always()

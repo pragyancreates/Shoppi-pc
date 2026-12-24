@@ -21,5 +21,13 @@ def run(binary, root, action, expected):
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     run(package, root, "create", 0)
+    assert b"SHOPPI-06-SYNTHETIC-INVOICE-81492" not in (root / "synthetic.db").read_bytes()
+    assert [p.name for p in root.iterdir()] == ["synthetic.db"]
+    run(package, root, "wrong", 21)
     assert (root / "synthetic.db").stat().st_size > 0
     run(package, root, "read", 0)
+
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    run(Path.cwd() / "target" / "release" / exe, root, "create", 20)
+    assert not list(root.iterdir()), "plain SQLite touched storage"

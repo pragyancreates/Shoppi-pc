@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
   workflow_dispatch:
 
@@ -28,6 +28,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      - name: Verify frozen website reference
+        run: python tests/website_reference.py
 
       - name: Check Rust workspace
         id: workspace

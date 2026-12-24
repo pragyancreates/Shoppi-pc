@@ -47,6 +47,14 @@ jobs:
             echo 'No Rust project yet. Build and tests pending; no executable produced.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Use native Perl for vendored OpenSSL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $perl = 'C:\Strawberry\perl\bin\perl.exe'
+          & $perl -MIPC::Cmd -e 'exit 0'
+          "OPENSSL_SRC_PERL=$perl" >> $env:GITHUB_ENV
+
       - name: Test workspace
         if: steps.workspace.outputs.ready == 'true'
         run: |

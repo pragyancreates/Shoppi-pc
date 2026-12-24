@@ -46,9 +46,9 @@ fn exercise() -> Result<i32, Box<dyn Error>> {
         _ => return Err("unknown action".into()),
     };
     let mut db = Connection::open_with_flags(BOOK, flags)?;
-    db.execute_batch("PRAGMA cipher_log_level=NONE;")?;
     let key = if action == "wrong" { "invalid" } else { "fixture-06" };
     db.pragma_update(None, "key", key)?;
+    db.execute_batch("PRAGMA cipher_log_level=NONE;")?;
     let schema = db.query_row("SELECT count(*) FROM sqlite_schema", [], |r| r.get::<_, i64>(0));
     if action == "wrong" {
         return match schema {

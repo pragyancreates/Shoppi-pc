@@ -126,8 +126,9 @@ fn require_cipher() -> Result<()> {
 
 fn connect(path: &Path, key: &Key, flags: OpenFlags) -> Result<Connection> {
     let db = Connection::open_with_flags(path, flags)?;
-    db.execute_batch("PRAGMA cipher_log_level=NONE;")?;
     db.pragma_update(None, "key", format!("x'{}'", key_hex(key)))?;
+    // SQLCipher initializes its default warning level when the key is set.
+    db.execute_batch("PRAGMA cipher_log_level=NONE;")?;
     db.execute_batch("PRAGMA temp_store=MEMORY; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;")?;
     if db.query_row("PRAGMA temp_store", [], |r| r.get::<_, i32>(0))? != 2 {
         return Err("memory temporary storage required".into());

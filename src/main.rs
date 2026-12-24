@@ -153,6 +153,7 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
 }
 
 mod books;
+mod store;
 
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--synthetic-book")) {

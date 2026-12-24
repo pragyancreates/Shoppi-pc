@@ -60,7 +60,7 @@ jobs:
         if: steps.workspace.outputs.ready == 'true'
         id: build
         run: |
-          cargo build --locked --workspace --release --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          cargo build --locked --workspace --release --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
           python - <<'PY'
           import json, os, pathlib, shutil
           source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"

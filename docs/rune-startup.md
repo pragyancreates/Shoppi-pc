@@ -5,7 +5,9 @@ No company files or services are used. Website baseline:
 `2533a26c11167bf1182f448e7d65c46a3e982e55`. This phase has no corresponding
 website screen. Billing interaction, visual parity and framework adoption remain open.
 
-Desktop CI builds the locked Rust package against Rune `dev` commit
+Desktop CI enables `--features rune/tooling` for release-profile checks and
+manual test artifacts only. Ordinary release builds ignore inspection flags.
+The locked Rust package uses Rune `dev` commit
 `fe9b5cfd5409a32d66958d3ecad4645197ae2c75`. Dispatch Desktop CI on the
 revision being reviewed. For each x64 runner:
 

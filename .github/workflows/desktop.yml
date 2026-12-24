@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main, ticket-04, ticket-5-keyboard-billing]
+    branches: [main, ticket-04, ticket-5-keyboard-billing, ticket-6]
   pull_request:
   workflow_dispatch:
 
@@ -77,6 +77,9 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
                   print("No binary target yet. Executable checks pending.", file=summary)
           PY
+
+      - name: Verify encrypted books
+        run: python tests/books.py
 
       - name: Verify native startup
         run: |

@@ -21,6 +21,18 @@ const UPGRADE: &str = "
 pub struct Store(PathBuf);
 
 impl Store {
+    pub fn local(company: u64) -> Result<Self> {
+        #[cfg(windows)]
+        let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("missing LOCALAPPDATA")?);
+        #[cfg(not(windows))]
+        let root = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
+            .ok_or("missing local data directory")?;
+        Self::new(&root, company)
+    }
+
     /// The caller supplies the installation's per-user local data directory.
     pub fn new(root: &Path, company: u64) -> Result<Self> {
         if !root.is_absolute() {
@@ -127,7 +139,12 @@ fn version(db: &Connection) -> Result<i32> {
 }
 
 pub fn probe(action: &str) -> Result<()> {
-    let store = Store::new(&std::env::current_dir()?, 10)?;
+    let root = std::env::current_dir()?.canonicalize()?;
+    let local = if cfg!(windows) { "LOCALAPPDATA" } else { "XDG_DATA_HOME" };
+    if PathBuf::from(std::env::var_os(local).ok_or("missing fixture root")?).canonicalize()? != root {
+        return Err("isolated fixture directory required".into());
+    }
+    let store = Store::local(10)?;
     let key = &[10; 32];
     match action {
         "store-old" | "store-future" => {

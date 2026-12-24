@@ -10,7 +10,7 @@ package = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / exe
 
 def run(binary, root, action, expected):
     env = dict(os.environ, TMP=str(root), TEMP=str(root), TMPDIR=str(root),
-               SQLITE_TMPDIR=str(root))
+               SQLITE_TMPDIR=str(root), LOCALAPPDATA=str(root), XDG_DATA_HOME=str(root))
     result = subprocess.run([binary, "--synthetic-book", action], cwd=root,
                             env=env, capture_output=True, timeout=45)
     if result.returncode != expected:

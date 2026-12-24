@@ -132,6 +132,19 @@ impl Slots {
     }
 }
 
+#[derive(Clone, Copy)]
+pub enum Operation {
+    Billing,
+    Inventory,
+    Export,
+    Users,
+    Settings,
+    Tally,
+    EditOpeningDebt,
+    ReverseReceipt,
+    Platform,
+}
+
 pub struct Session(Option<Active>);
 
 struct Active {
@@ -142,18 +155,33 @@ struct Active {
 }
 
 impl Session {
-    fn active(&self, company: u64) -> Result<&Active> {
+    pub fn logout(&mut self) {
+        self.0 = None;
+    }
+
+    pub fn shortcut(&self, company: u64, operation: Operation) -> Result<()> {
+        self.authorize(company, operation).map(|_| ())
+    }
+
+    fn authorize(&self, company: u64, operation: Operation) -> Result<&Active> {
+        use Operation::*;
         let active = self.0.as_ref().ok_or(DENIED)?;
         if active.slots.company != company.to_string()
             || active.slots.generation()? != active.generation
         {
             return Err(DENIED.into());
         }
-        Ok(active)
+        match operation {
+            Billing | Inventory | Export => Ok(active),
+            Users | Settings | Tally | EditOpeningDebt | ReverseReceipt => {
+                active.admin.then_some(active).ok_or_else(|| DENIED.into())
+            }
+            Platform => Err(DENIED.into()),
+        }
     }
 
     pub fn bill(&self, company: u64, id: &str, total: i64) -> Result<()> {
-        let active = self.active(company)?;
+        let active = self.authorize(company, Operation::Billing)?;
         active.books.execute(
             "INSERT INTO invoices(company_id,id,grand_total) VALUES (?,?,?)",
             params![active.slots.company, id, total],
@@ -161,8 +189,17 @@ impl Session {
         Ok(())
     }
 
+    pub fn add_item(&self, company: u64, id: &str, invoice: &str, quantity: &str) -> Result<()> {
+        let active = self.authorize(company, Operation::Billing)?;
+        active.books.execute(
+            "INSERT INTO invoice_items(company_id,id,invoice_id,quantity) VALUES (?,?,?,?)",
+            params![active.slots.company, id, invoice, quantity],
+        )?;
+        Ok(())
+    }
+
     pub fn export(&self, company: u64) -> Result<Vec<(String, i64)>> {
-        let active = self.active(company)?;
+        let active = self.authorize(company, Operation::Export)?;
         let mut query = active.books.prepare(
             "SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY id",
         )?;

@@ -5,6 +5,53 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
 mod credentials;
+pub use credentials::Operation;
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
+    use Operation::*;
+    let root = std::env::temp_dir().join(format!("access-{}", std::process::id()));
+    let a = Store::new(&root, 1)?;
+    let b = Store::new(&root, 2)?;
+    let admin = ("owner", "synthetic owner password");
+    let staff = ("staff", "synthetic staff password");
+    for (store, company) in [(&a, 1), (&b, 2)] {
+        store.setup(admin)?;
+        store.enroll(admin, staff)?;
+        let owner = store.unlock(admin)?;
+        let mut inventor = store.unlock(staff)?;
+        for op in [Users, Settings, Tally, EditOpeningDebt, ReverseReceipt] {
+            owner.shortcut(company, op)?;
+            assert!(inventor.shortcut(company, op).is_err());
+            assert!(owner.shortcut(3 - company, op).is_err());
+        }
+        for session in [&owner, &inventor] {
+            session.shortcut(company, Billing)?;
+            session.shortcut(company, Inventory)?;
+            assert!(session.shortcut(company, Platform).is_err());
+            assert!(session.shortcut(3 - company, Export).is_err());
+        }
+        owner.bill(company, "shared", company as i64)?;
+        if company == 1 {
+            inventor.bill(company, "first-only", 10)?;
+        } else {
+            assert!(inventor.add_item(company, "line", "first-only", "1").is_err());
+            assert_eq!(inventor.export(company)?, [("shared".to_owned(), 2)]);
+        }
+        assert!(inventor.add_item(3 - company, "line", "shared", "1").is_err());
+        inventor.add_item(company, "line", "shared", "1")?;
+        inventor.logout();
+        assert!(inventor.export(company).is_err());
+        assert!(inventor.bill(company, "late", 1).is_err());
+        assert!(inventor.shortcut(company, Inventory).is_err());
+        drop(owner);
+        store.rotate(admin, &[], Some(staff.0))?;
+        assert!(store.unlock(staff).is_err());
+    }
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]

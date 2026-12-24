@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main, ticket-04, ticket-5-keyboard-billing, ticket-6, ticket-7, ticket-10, ticket-11]
+    branches: [main, ticket-04, ticket-5-keyboard-billing, ticket-6, ticket-7, ticket-10, ticket-11, ticket-12]
   pull_request:
   workflow_dispatch:
 

@@ -4,6 +4,25 @@ use std::{error::Error, fs, path::{Path, PathBuf}};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn staff_unlock_only_their_company() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("slots-{}", std::process::id()));
+    let a = Store::new(&root, 12)?;
+    let b = Store::new(&root, 13)?;
+    let admin = ("owner", "synthetic owner password");
+    let staff = ("staff", "synthetic staff password");
+    a.setup(admin)?;
+    b.setup(admin)?;
+    a.enroll(admin, staff)?;
+    a.unlock(staff)?;
+    assert!(a.unlock((staff.0, admin.1)).is_err());
+    assert!(b.unlock(staff).is_err());
+    assert!(a.enroll(staff, ("other", admin.1)).is_err());
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
 const BASE: &str = "
     CREATE TABLE invoices(
         company_id TEXT, id TEXT, grand_total INTEGER NOT NULL,

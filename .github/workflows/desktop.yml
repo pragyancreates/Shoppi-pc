@@ -2,7 +2,7 @@ name: Desktop CI
 
 on:
   push:
-    branches: [main, ticket-04]
+    branches: [main, ticket-04, ticket-5-keyboard-billing]
   pull_request:
   workflow_dispatch:
 
@@ -85,10 +85,18 @@ jobs:
           (echo "$GITHUB_SHA $ImageOS $ImageVersion"; rustc -Vv; cargo -V; python -m pip show Pillow) > startup/environment.txt
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update
-            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers
+            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core
             xvfb-run -a python tests/startup.py
           else
             python tests/startup.py
+          fi
+
+      - name: Exercise keyboard billing
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a python tests/billing.py
+          else
+            python tests/billing.py
           fi
 
       - name: Save startup evidence

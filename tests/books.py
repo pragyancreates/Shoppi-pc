@@ -1,5 +1,6 @@
 """Exercise only disposable synthetic books in the collected release binary."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,8 +15,14 @@ def run(binary, root, action, expected):
     result = subprocess.run([binary, "--synthetic-book", action], cwd=root,
                             env=env, capture_output=True, timeout=45)
     if result.returncode != expected:
-        raise RuntimeError((action, result.returncode, result.stderr))
-    print(action, result.stdout.decode().strip(), "exit", expected)
+        raise RuntimeError((action, result.returncode))
+    lines = result.stdout.splitlines()
+    if expected != 20:
+        assert lines and re.fullmatch(rb"SQLCipher [0-9.]+(?: community)?", lines.pop(0))
+    assert lines == ([b"Checked database, live rollback journal and memory temp table"]
+                     if action == "create" and expected == 0 else [])
+    assert result.stderr.splitlines() == ([b"Synthetic book check failed"] if expected == 1 else [])
+    print(action, "exit", expected)
 
 
 with tempfile.TemporaryDirectory() as directory:
@@ -30,7 +37,17 @@ with tempfile.TemporaryDirectory() as directory:
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     run(Path.cwd() / "target" / "release" / exe, root, "create", 20)
+    run(Path.cwd() / "target" / "release" / exe, root, "store-create", 20)
     assert not list(root.iterdir()), "plain SQLite touched storage"
+
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    run(package, root, "store-private", 0)
+    files = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    assert files.keys() == {root / "Shoppi" / "companies" / str(i) / "books.db"
+                            for i in (11, 12)}
+    run(Path.cwd() / "target" / "release" / exe, root, "store-private", 20)
+    assert files == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
 for scenario in ("upgrade", "interrupt", "future"):

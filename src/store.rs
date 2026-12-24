@@ -48,8 +48,11 @@ impl Store {
         Ok(Self(dir.join("books.db")))
     }
 
-    pub fn create(&self, key: &Key) -> Result<Connection> {
-        self.initialize(key, UPGRADE)
+    /// Return the new key to the caller for custody outside the database.
+    pub fn create(&self) -> Result<(Connection, Key)> {
+        let mut key = [0; 32];
+        getrandom::getrandom(&mut key).map_err(|_| "company key generation failed")?;
+        Ok((self.initialize(&key, UPGRADE)?, key))
     }
 
     fn initialize(&self, key: &Key, version_sql: &str) -> Result<Connection> {
@@ -122,16 +125,18 @@ fn require_cipher() -> Result<()> {
 }
 
 fn connect(path: &Path, key: &Key, flags: OpenFlags) -> Result<Connection> {
-    use std::fmt::Write;
-    let mut raw = String::from("x'");
-    for byte in key {
-        write!(raw, "{byte:02x}")?;
-    }
-    raw.push('\'');
     let db = Connection::open_with_flags(path, flags)?;
-    db.pragma_update(None, "key", raw)?;
+    db.execute_batch("PRAGMA cipher_log_level=NONE;")?;
+    db.pragma_update(None, "key", format!("x'{}'", key_hex(key)))?;
     db.execute_batch("PRAGMA temp_store=MEMORY; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;")?;
+    if db.query_row("PRAGMA temp_store", [], |r| r.get::<_, i32>(0))? != 2 {
+        return Err("memory temporary storage required".into());
+    }
     Ok(db)
+}
+
+fn key_hex(key: &Key) -> String {
+    key.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn version(db: &Connection) -> Result<i32> {
@@ -166,8 +171,65 @@ pub fn probe(action: &str) -> Result<()> {
             let copy = connect(&store.0.with_extension("v1"), key, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
             reconcile(&copy, 1)?;
         }
-        "store-create" => drop(store.create(key)?),
+        "store-create" => drop(store.create()?),
+        "store-private" => check_privacy(&root)?,
         _ => return Err("unknown store action".into()),
+    }
+    Ok(())
+}
+
+fn check_privacy(root: &Path) -> Result<()> {
+    let stores = [Store::local(11)?, Store::local(12)?];
+    let markers = ["private-invoice-11-58921", "private-invoice-12-13579"];
+    let mut keys = [[0; 32]; 2];
+    for (i, store) in stores.iter().enumerate() {
+        let (db, key) = store.create()?;
+        keys[i] = key;
+        db.execute("INSERT INTO invoices VALUES ('shop',?,100)", [markers[i]])?;
+    }
+    if keys[0] == keys[1] || stores[0].0 == stores[1].0 {
+        return Err("company isolation failed".into());
+    }
+    let hex = keys.each_ref().map(key_hex);
+    let forbidden = [
+        markers[0].as_bytes(), markers[1].as_bytes(), &keys[0], &keys[1],
+        hex[0].as_bytes(), hex[1].as_bytes(), b"SQLite format 3",
+    ];
+    for (i, store) in stores.iter().enumerate() {
+        let before = fs::read(&store.0)?;
+        if store.open(&keys[1 - i]).is_ok() || fs::read(&store.0)? != before {
+            return Err("cross-company access".into());
+        }
+        let mut db = store.open(&keys[i])?;
+        db.execute_batch("CREATE TEMP TABLE scratch AS SELECT id FROM invoices;")?;
+        let ids = db.prepare("SELECT id FROM scratch")?
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if ids != [markers[i]] {
+            return Err("unexpected private records".into());
+        }
+        let tx = db.transaction()?;
+        tx.execute("UPDATE invoices SET grand_total=200", [])?;
+        if store.0.with_extension("db-journal").metadata()?.len() <= 512 {
+            return Err("missing live journal".into());
+        }
+        scan_files(root, &forbidden)?;
+        tx.rollback()?;
+    }
+    scan_files(root, &forbidden)
+}
+
+fn scan_files(dir: &Path, forbidden: &[&[u8]]) -> Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        if entry.file_type()?.is_dir() {
+            scan_files(&entry.path(), forbidden)?;
+        } else {
+            let bytes = fs::read(entry.path())?;
+            if forbidden.iter().any(|s| bytes.windows(s.len()).any(|w| w == *s)) {
+                return Err("private content on disk".into());
+            }
+        }
     }
     Ok(())
 }
@@ -195,10 +257,11 @@ mod tests {
     fn reopen_requires_the_company_key() -> Result<()> {
         let root = std::env::temp_dir().join(format!("shoppi-{}", std::process::id()));
         let store = Store::new(&root, 1)?;
-        drop(store.create(&[1; 32])?);
-        assert!(store.create(&[2; 32]).is_err());
+        let (db, key) = store.create()?;
+        drop(db);
+        assert!(store.create().is_err());
         assert!(store.open(&[2; 32]).is_err());
-        let db = store.open(&[1; 32])?;
+        let db = store.open(&key)?;
         assert_eq!(db.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))?, 2);
         drop(db);
         std::fs::remove_dir_all(root)?;

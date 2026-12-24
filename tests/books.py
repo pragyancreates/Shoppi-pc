@@ -31,3 +31,27 @@ with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     run(Path.cwd() / "target" / "release" / exe, root, "create", 20)
     assert not list(root.iterdir()), "plain SQLite touched storage"
+
+
+for scenario in ("upgrade", "interrupt", "future"):
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        run(package, root, "store-future" if scenario == "future" else "store-old", 0)
+        live = root / "Shoppi" / "companies" / "10" / "books.db"
+        before = live.read_bytes()
+        assert before and not before.startswith(b"SQLite format")
+        safety = live.with_suffix(".v1")
+        if scenario == "future":
+            run(package, root, "store-open", 1)
+            assert not safety.exists() and live.read_bytes() == before
+            continue
+        if scenario == "interrupt":
+            run(package, root, "store-interrupt", 42)
+            run(package, root, "store-open", 1)
+            assert live.read_bytes() == before
+        else:
+            run(package, root, "store-open", 0)
+            run(package, root, "store-open", 0)
+        assert safety.read_bytes() == before
+        for file in live.parent.iterdir():
+            assert b"synthetic-invoice-10" not in file.read_bytes()

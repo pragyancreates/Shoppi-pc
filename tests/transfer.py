@@ -17,7 +17,7 @@ opening = shop["customers"][0]["opening_balance"]
 def postgres(sql):
     return subprocess.run(
         ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-d", "postgres"],
-        input=sql, text=True, capture_output=False, stdout=subprocess.PIPE,
+        input=sql, text=True, stdout=subprocess.PIPE,
         check=True, timeout=30).stdout.strip()
 
 
@@ -52,6 +52,10 @@ INSERT INTO allocation SELECT company,gen_random_uuid(),id,'{paid}.00' FROM sale
 
 with tempfile.TemporaryDirectory() as live, tempfile.TemporaryDirectory() as backup:
     book(live, "init")
+    mismatched = source.split("|")
+    mismatched[8] = mismatched[2]
+    book(live, "after-commit", "|".join(mismatched), 1)
+    assert book(live, "export") == []
     for stage in ("after-sale", "before-commit"):
         book(live, stage, source, 42)
         assert book(live, "export") == [], stage
@@ -75,3 +79,10 @@ COPY allocation FROM STDIN WITH (FORMAT csv, DELIMITER '|', QUOTE '~');
 """ + select + f"SELECT amount-paid,amount-paid+{opening} FROM sale,allocation;")
     assert result.splitlines() == [source, "200.00|300.00"], result
     print("Both directions and independent restore matched; invoice 200, buyer 300.")
+
+with tempfile.TemporaryDirectory() as precision:
+    book(precision, "init")
+    edge = source.split("|")
+    edge[3] = postgres("SELECT 9007199254740993.0123456789::numeric;")
+    book(precision, "after-commit", "|".join(edge), 42)
+    assert book(precision, "export") == ["|".join(edge)]

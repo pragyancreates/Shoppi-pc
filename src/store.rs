@@ -94,7 +94,7 @@ impl Store {
     }
 
     /// Return the new key to the caller for custody outside the database.
-    pub fn create(&self) -> Result<(Connection, Key)> {
+    fn create(&self) -> Result<(Connection, Key)> {
         let mut key = [0; 32];
         getrandom::getrandom(&mut key).map_err(|_| "company key generation failed")?;
         Ok((self.initialize(&key, UPGRADE)?, key))
@@ -111,7 +111,7 @@ impl Store {
         Ok(db)
     }
 
-    pub fn open(&self, key: &Key) -> Result<Connection> {
+    fn open(&self, key: &Key) -> Result<Connection> {
         self.open_with(key, || {})
     }
 

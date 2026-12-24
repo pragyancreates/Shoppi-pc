@@ -28,7 +28,7 @@ fn cipher(password: &str, salt: &[u8; 16]) -> Result<XChaCha20Poly1305> {
 struct Slots {
     db: Connection,
     company: String,
-    guard: fs::File,
+    _guard: fs::File,
 }
 
 impl Slots {
@@ -132,14 +132,50 @@ impl Slots {
     }
 }
 
-pub struct Session {
+pub struct Session(Option<Active>);
+
+struct Active {
     books: Connection,
-    _guard: fs::File,
+    slots: Slots,
+    generation: i64,
+    admin: bool,
 }
 
 impl Session {
-    pub fn books(&self) -> &Connection {
-        &self.books
+    fn active(&self, company: u64) -> Result<&Active> {
+        let active = self.0.as_ref().ok_or(DENIED)?;
+        if active.slots.company != company.to_string()
+            || active.slots.generation()? != active.generation
+        {
+            return Err(DENIED.into());
+        }
+        Ok(active)
+    }
+
+    pub fn bill(&self, company: u64, id: &str, total: i64) -> Result<()> {
+        let active = self.active(company)?;
+        active.books.execute(
+            "INSERT INTO invoices(company_id,id,grand_total) VALUES (?,?,?)",
+            params![active.slots.company, id, total],
+        )?;
+        Ok(())
+    }
+
+    pub fn export(&self, company: u64) -> Result<Vec<(String, i64)>> {
+        let active = self.active(company)?;
+        let mut query = active.books.prepare(
+            "SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY id",
+        )?;
+        let rows = query.query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+}
+
+impl Slots {
+    // The shared lock excludes credential mutations. Fail closed if another
+    // SQLite writer bypasses the lock during authentication or later.
+    fn generation(&self) -> Result<i64> {
+        Ok(self.db.query_row("PRAGMA data_version", [], |r| r.get(0))?)
     }
 }
 
@@ -171,7 +207,7 @@ impl Store {
             .and_then(|s| s.to_str())
             .ok_or(DENIED)?
             .to_owned();
-        Ok(Slots { db, company, guard })
+        Ok(Slots { db, company, _guard: guard })
     }
 
     pub fn setup(&self, owner: Login) -> Result<()> {
@@ -194,11 +230,14 @@ impl Store {
 
     pub fn unlock(&self, login: Login) -> Result<Session> {
         let slots = self.slots(false, false)?;
-        let (books, _, _) = slots.authenticate(self, login, false)?;
-        Ok(Session {
+        let generation = slots.generation()?;
+        let (books, _, admin) = slots.authenticate(self, login, false)?;
+        Ok(Session(Some(Active {
             books,
-            _guard: slots.guard,
-        })
+            slots,
+            generation,
+            admin,
+        })))
     }
 
     pub fn enroll(&self, owner: Login, staff: Login) -> Result<()> {

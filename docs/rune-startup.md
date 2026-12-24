@@ -3,7 +3,8 @@
 The input is a static “Shoppi” label in a 640 × 400 logical pixel window.
 No company files or services are used. Website baseline:
 `2533a26c11167bf1182f448e7d65c46a3e982e55`. This phase has no corresponding
-website screen. Billing interaction, visual parity and framework adoption remain open.
+website screen. See the later [billing trial](rune-billing.md) and
+[framework decision](adr/0001-desktop-baseline.md). Visual parity remains open.
 
 Desktop CI enables `--features rune/tooling` for release-profile checks and
 manual test artifacts only. Ordinary release builds ignore inspection flags.

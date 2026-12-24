@@ -34,5 +34,5 @@ Check font availability separately when packaging for Linux.
 
 Native IME candidate selection, OS clipboard integration, spoken output
 with NVDA/Orca and physical display scaling require separate confirmation.
-Use only a trusted matching artifact with synthetic inputs. Framework
-adoption remains open.
+Use only a trusted matching artifact with synthetic inputs. See the
+[framework decision](adr/0001-desktop-baseline.md) for the scope of approval.

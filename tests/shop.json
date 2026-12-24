@@ -1,0 +1,11 @@
+{
+  "state": "27",
+  "customers": [
+    {"id": "A", "name": "Test Buyer", "address": "Zone A", "opening_balance": 100},
+    {"id": "B", "name": "Test Buyer", "address": "Zone B", "opening_balance": 0}
+  ],
+  "stock": {"id": "P", "name": "Test Pack", "initial": 5, "price": 118, "inclusiveGST": 18},
+  "service": {"id": "S", "name": "Test Fitting", "tracked": false, "price": 50},
+  "sale": {"customer": "A", "item": "P", "quantity": 2, "received": 36, "supply": "27"},
+  "purchase": {"supplier": "Test Supply", "item": "P", "quantity": 5, "rate": 80, "deliveries": [2, 3]}
+}

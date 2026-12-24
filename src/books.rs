@@ -31,11 +31,15 @@ fn exercise() -> Result<i32, Box<dyn Error>> {
     println!("SQLCipher {version}");
 
     let flags = match action.as_str() {
-        "create" => {
+        "create" | "init" => {
             fs::File::create_new(BOOK)?;
             OpenFlags::SQLITE_OPEN_READ_WRITE
         }
         "read" | "wrong" => OpenFlags::SQLITE_OPEN_READ_ONLY,
+        "after-sale" | "before-commit" | "after-commit" | "export" => {
+            // Recovery of a hot journal requires write access even for export.
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+        }
         _ => return Err("unknown action".into()),
     };
     let mut db = Connection::open_with_flags(BOOK, flags)?;
@@ -49,6 +53,9 @@ fn exercise() -> Result<i32, Box<dyn Error>> {
         };
     }
     schema?;
+    if !matches!(action.as_str(), "create" | "read") {
+        return transfer(&mut db, &action);
+    }
     if action == "create" {
         db.execute_batch("PRAGMA journal_mode=DELETE; CREATE TABLE invoices(note TEXT);")?;
         db.execute("INSERT INTO invoices VALUES (?)", [MARKER])?;
@@ -79,4 +86,67 @@ fn exercise() -> Result<i32, Box<dyn Error>> {
         return Err("invoice mismatch".into());
     }
     Ok(0)
+}
+
+// Single synthetic pair only. PostgreSQL emits canonical text for each typed
+// column; TEXT affinity avoids SQLite silently converting decimals to REAL.
+fn transfer(db: &mut Connection, action: &str) -> Result<i32, Box<dyn Error>> {
+    db.execute_batch("PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;")?;
+    if action == "init" {
+        db.execute_batch(
+            "PRAGMA journal_mode=DELETE;
+             CREATE TABLE sale(
+                company TEXT, id TEXT, buyer TEXT NOT NULL, amount TEXT NOT NULL,
+                day TEXT NOT NULL, created TEXT NOT NULL, lines TEXT NOT NULL,
+                note TEXT, PRIMARY KEY(company,id)) STRICT;
+             CREATE TABLE allocation(
+                company TEXT, id TEXT, invoice TEXT NOT NULL, paid TEXT NOT NULL,
+                PRIMARY KEY(company,id), FOREIGN KEY(company,invoice) REFERENCES sale) STRICT;",
+        )?;
+        return Ok(0);
+    }
+    if action == "export" {
+        let counts: (i64, i64) = db.query_row(
+            "SELECT (SELECT count(*) FROM sale), (SELECT count(*) FROM allocation)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        match counts {
+            (0, 0) => return Ok(0),
+            (1, 1) => (),
+            _ => return Err("partial or duplicate effects".into()),
+        }
+        let values = db.query_row(
+            "SELECT s.company,s.id,s.buyer,s.amount,s.day,s.created,s.lines,s.note,
+                    a.company,a.id,a.invoice,a.paid
+             FROM sale s JOIN allocation a ON s.company=a.company AND s.id=a.invoice",
+            [],
+            |row| {
+                (0..12)
+                    .map(|i| row.get::<_, Option<String>>(i).map(|v| v.unwrap_or_else(|| r"\N".into())))
+                    .collect::<rusqlite::Result<Vec<_>>>()
+            },
+        )?;
+        println!("{}", values.join("|"));
+        return Ok(0);
+    }
+
+    let input = std::io::read_to_string(std::io::stdin())?;
+    let fields: Vec<_> = input.trim_end().split('|').collect();
+    if fields.len() != 12 || fields[7] != r"\N" {
+        return Err("expected synthetic pair with null note".into());
+    }
+    let tx = db.transaction()?;
+    tx.execute("INSERT INTO sale VALUES (?,?,?,?,?,?,?,NULL)", rusqlite::params_from_iter(&fields[..7]))?;
+    if action == "after-sale" {
+        std::process::exit(42);
+    }
+    tx.execute("INSERT INTO allocation VALUES (?,?,?,?)", rusqlite::params_from_iter(&fields[8..]))?;
+    if action == "before-commit" {
+        // Force dirty pages out before bypassing transaction destructors.
+        tx.cache_flush()?;
+        std::process::exit(42);
+    }
+    tx.commit()?;
+    std::process::exit(42);
 }

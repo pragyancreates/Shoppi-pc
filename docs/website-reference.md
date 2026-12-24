@@ -1,5 +1,7 @@
 # Shoppi website reference · phase 01
 
+At phase start and release, follow the [change review](website-changes.md).
+
 ## Source and scope
 
 - Audited commit: `2533a26c11167bf1182f448e7d65c46a3e982e55` (Cleaning Up).

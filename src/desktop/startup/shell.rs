@@ -326,7 +326,7 @@ fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
             .absolute(size * 0.275, size * 0.275))
 }
 
-pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32)) -> El {
+pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32), dark: bool) -> El {
     let Page::Open(session, i, user) = &s.page else { return body };
     let company = &s.companies[*i];
     let shell = &s.shell;
@@ -481,7 +481,7 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
             if shell.collapsed[group] && route.slug != shell.current.slug { continue; }
         }
         let active = route.slug == shell.current.slug;
-        let fg = if active { Color::WHITE } else { p.sidebar_foreground };
+        let fg = if active && dark { p.primary } else if active { Color::WHITE } else { p.sidebar_foreground };
         let mut item = row().center().gap(10.).child(icon(route.glyph(), 20.).color(fg));
         if expanded {
             item = item.child(caption(route.label).color(fg));
@@ -489,11 +489,19 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
         let mut link = control(p, &format!("nav-{}", route.slug), route.label, move |s, tx| {
             if compact { s.shell.expanded = false; }
             s.navigate(&format!("/app/{}", route.slug), tx);
-        }).help(route.label).size(if expanded { 232. } else { 44. }, 44.).center()
+        }).help(route.label).help_side(rune::Side::Right)
+            .size(if expanded { 232. } else { 44. }, 44.).center()
             .radius(22.).shadow(1., 3., Color::default().alpha(0.08)).child(item);
         link = if active {
-            link.label(format!("Current page: {}", route.label)).fill(green)
-                .hover(rune::oklch_mapped(0.44, 0.13, 162.)).press(rune::oklch_mapped(0.4, 0.12, 162.))
+            let selected = link.label(format!("Current page: {}", route.label));
+            if dark {
+                selected.fill(p.accent).border(1., p.border).hover(p.muted).press(p.sidebar_border)
+            } else {
+                selected.fill(green).linear_gradient(135_f32.to_radians(), [
+                    (0., rune::oklch_mapped(0.542, 0.123, 162.)),
+                    (1., rune::oklch_mapped(0.451, 0.132, 162.)),
+                ]).hover(rune::oklch_mapped(0.44, 0.13, 162.)).press(rune::oklch_mapped(0.4, 0.12, 162.))
+            }
         } else {
             link.fill(p.card).border(1., p.sidebar_border.alpha(0.7))
                 .hover(p.sidebar_accent).press(p.sidebar_border)

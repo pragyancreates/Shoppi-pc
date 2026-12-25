@@ -329,16 +329,16 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         .w_full()
         .h_full()
         .fill(p.background);
-    if matches!(s.page, Page::Open(..)) && !s.settings && !s.managing && s.setup.is_none()
-        && !matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) && s.shell.in_workspace()
-    {
-        return shell::view(body, s, p, cx.window_size());
-    }
-    let body = body
+    let standard = |body: El| body
         .padding(32.0)
         .gap(16.0)
         .scroll(ScrollSpec::default())
         .child(text("Shoppi").font(theme::TITLE).color(p.foreground));
+    let body = if matches!(s.page, Page::Open(..)) {
+        body
+    } else {
+        standard(body)
+    };
     let back = || {
         button(p, "back", "Back to storage choices", |s, tx| {
             s.go(Page::Create, tx)
@@ -422,9 +422,10 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             .child(back()),
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
-        Page::Open(..) if matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) => onboarding::done(body, p),
-        Page::Open(..) if s.setup.is_some() => onboarding::view(body, s, p),
+        Page::Open(..) if matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) => onboarding::done(standard(body), p),
+        Page::Open(..) if s.setup.is_some() => onboarding::view(standard(body), s, p),
         Page::Open(session, index, _) if s.settings => {
+            let body = standard(body);
             let company = s.companies[*index].id;
             let Ok(current) = session.timeout(company) else {
                 return body.child(caption("Access denied.")).child(picker());
@@ -453,6 +454,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             })).child(caption(s.notice))
         }
         Page::Open(session, index, _) if s.managing => {
+            let body = standard(body);
             let Ok(rows) = session.staff(s.companies[*index].id) else {
                 return body.child(caption("Access denied.")).child(picker());
             };
@@ -484,7 +486,11 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
         }
         Page::Open(..) => {
-            shell::view(body, s, p, cx.window_size())
+            cx.help_look(rune::HelpLook::system(dark).fill(p.card).ink(p.foreground)
+                .ring(1., p.sidebar_border).radius(16.).padding(12., 4.).gap(12.)
+                .font(rune::TextStyle::new(12., 500.).lh(16.)).on_focus(true).delay(0.));
+            let body = if s.shell.in_workspace() { body } else { standard(body) };
+            shell::view(body, s, p, cx.window_size(), dark)
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!("Change password for {}", s.companies[*i].label)))

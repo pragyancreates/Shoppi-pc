@@ -140,6 +140,25 @@ fn example() -> Sale {
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn restore_reopens_without_the_original_installation() -> Result<()> {
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let store = Store::new(&root, 10)?;
+    store.setup(OWNER)?;
+    let file = root.join("saved.shoppi");
+    let session = store.unlock(OWNER)?;
+    session.post(10, &example())?;
+    session.backup(10, OWNER, &file)?;
+    drop(session);
+    std::fs::remove_dir_all(root.join("Shoppi"))?;
+    Store::restore(&root, 10, OWNER, &file)?;
+    let restored = Store::new(&root, 10)?;
+    assert_eq!(restored.unlock(OWNER)?.export(10)?, [(text_id(example().submission), 23600)]);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn backup_excludes_a_sale_pending_commit() -> Result<()> {
     let root = std::env::temp_dir().join(text_id(uuid()?));
     let store = Store::new(&root, 10)?;

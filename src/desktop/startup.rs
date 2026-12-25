@@ -104,6 +104,9 @@ impl Startup {
     }
 
     fn go(&mut self, page: Page, tx: &mut Tx) {
+        if matches!(self.page, Page::Open(..)) {
+            tx.instant();
+        }
         let focus = match page {
             Page::Create if matches!(self.page, Page::Cloud) => "cloud",
             Page::Create => "offline",
@@ -419,8 +422,10 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             cx.help_look(rune::HelpLook::system(dark).fill(p.card).ink(p.foreground)
                 .ring(1., p.sidebar_border).radius(16.).padding(12., 4.).gap(12.)
                 .font(rune::TextStyle::new(12., 500.).lh(16.)).on_focus(true).delay(0.));
-            let body = if s.shell.in_workspace() { body } else { standard(body) };
-            shell::view(body, s, p, cx.window_size(), dark)
+            let reduced = cx.system_reduced_motion()
+                || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
+            cx.reduced_motion(reduced);
+            shell::view(body, s, p, cx.window_size(), dark, reduced)
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!("Change password for {}", s.companies[*i].label)))

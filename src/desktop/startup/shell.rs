@@ -155,9 +155,53 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
     rows
 }
 
+#[derive(Clone, Copy)]
 enum Panel { Search, Help }
 
+#[derive(Default)]
+struct Motion {
+    now: f64,
+    opened: Option<f64>,
+    closing: Option<(Panel, f64)>,
+    page: Option<f64>,
+}
+
+impl Motion {
+    fn tick(&mut self, tx: &mut Tx) -> bool {
+        if self.opened.is_none() && self.closing.is_none() && self.page.is_none() {
+            return false;
+        }
+        self.now = tx.clock();
+        self.opened = self.opened.filter(|start| self.now - start < 0.2);
+        self.page = self.page.filter(|start| self.now - start < 0.18);
+        self.closing = self.closing.filter(|(_, start)| self.now - start < 0.15);
+        tx.instant();
+        tx.wake_at(self.now + 1. / 60.);
+        true
+    }
+
+    // Shoppi Web styles.css: each segment has its own cubic easing.
+    fn dialog(&self) -> (f32, f32, f32, f32) {
+        if let Some((_, start)) = self.closing {
+            let t = (self.now - start) as f32;
+            return (1. - rune::Easing::EASE_OUT.eval((t / 0.12).min(1.)), 1., 0.,
+                1. - rune::Easing::EASE.eval(t / 0.15));
+        }
+        let Some(start) = self.opened else { return (1., 1., 0., 1.) };
+        let t = (self.now - start) as f32;
+        let pop = rune::CubicBezier::new(0.34, 1.3, 0.64, 1.);
+        let shade = rune::Easing::EASE.eval((t / 0.15).min(1.));
+        if t < 0.12 {
+            let k = pop.eval(t / 0.12);
+            (k.min(1.), 0.985 + 0.019 * k, 4. * (1. - k), shade)
+        } else {
+            (1., 1.004 - 0.004 * pop.eval((t - 0.12) / 0.08), 0., shade)
+        }
+    }
+}
+
 pub(super) struct Shell {
+    motion: Motion,
     panel: Option<(Panel, String)>,
     request: Option<Command>,
     prefix: Option<(char, f64)>,
@@ -178,6 +222,7 @@ fn timestamp() -> String {
 impl Default for Shell {
     fn default() -> Self {
         Self {
+            motion: Motion::default(),
             prefix: None,
             panel: None,
             request: None,
@@ -194,6 +239,11 @@ impl Default for Shell {
 
 impl Startup {
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
+        tx.instant();
+        let now = tx.clock();
+        self.shell.motion = Motion { now, opened: Some(now), ..Motion::default() };
+        tx.wake_at(now + 1. / 60.);
+        self.shell.search = TextEdit::new("");
         let key = match panel { Panel::Search => "page-search", Panel::Help => "close-panel" };
         self.shell.panel = Some((panel, tx.focused().unwrap_or("menu").to_owned()));
         self.shell.selection = 0;
@@ -202,8 +252,8 @@ impl Startup {
     }
 
     fn dismiss(&mut self, tx: &mut Tx) {
-        if let Some((_, previous)) = self.shell.panel.take() {
-            self.shell.search = TextEdit::new("");
+        if let Some((panel, previous)) = self.shell.panel.take() {
+            self.shell.close_panel(panel, tx);
             self.shell.feedback = None;
             tx.focus_when_shown(previous, true);
         }
@@ -302,6 +352,11 @@ impl Startup {
     }
 
     pub(super) fn expire_feedback(&mut self, tx: &mut Tx) -> bool {
+        let closing = self.shell.motion.closing.is_some();
+        let moving = self.shell.motion.tick(tx);
+        if closing && self.shell.motion.closing.is_none() {
+            self.shell.search = TextEdit::new("");
+        }
         if let Some((_, until)) = self.shell.feedback {
             if tx.clock() >= until {
                 self.shell.feedback = None;
@@ -309,7 +364,7 @@ impl Startup {
             }
             tx.wake_at(until);
         }
-        false
+        moving
     }
 
     fn navigate(&mut self, input: &str, tx: &mut Tx) -> bool {
@@ -319,8 +374,16 @@ impl Startup {
             tx.focus("page-search", true);
             return false;
         };
-        self.shell.search = TextEdit::new("");
-        self.shell.panel = None;
+        if let Some((panel, _)) = self.shell.panel.take() {
+            self.shell.close_panel(panel, tx);
+        }
+        if destination.slug != self.shell.current.slug {
+            tx.instant();
+            let now = tx.clock();
+            self.shell.motion.now = now;
+            self.shell.motion.page = Some(now);
+            tx.wake_at(now + 1. / 60.);
+        }
         self.shell.request = None;
         self.shell.feedback = None;
         self.after_setup = None;
@@ -351,9 +414,13 @@ impl Startup {
 }
 
 impl Shell {
-    pub(super) fn in_workspace(&self) -> bool {
-        self.panel.is_none()
+    fn close_panel(&mut self, panel: Panel, tx: &mut Tx) {
+        tx.instant();
+        let now = tx.clock();
+        self.motion = Motion { now, closing: Some((panel, now)), ..Motion::default() };
+        tx.wake_at(now + 1. / 60.);
     }
+
 }
 
 fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
@@ -365,7 +432,8 @@ fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
             .absolute(size * 0.275, size * 0.275))
 }
 
-pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32), dark: bool) -> El {
+pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32), dark: bool, reduced: bool) -> El {
+    let mut body = root;
     let Page::Open(session, i, user) = &s.page else { return body };
     let company = &s.companies[*i];
     let shell = &s.shell;
@@ -374,14 +442,22 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
         return body.child(caption("Access denied."));
     }
     let w = (width - 68.0).clamp(180.0, 240.0);
-    if let Some((panel, _)) = &shell.panel {
+    let mut overlay = None;
+    let mut modal_root = None;
+    let active = shell.panel.is_some();
+    let closing = shell.motion.closing.filter(|_| !reduced);
+    if let Some(panel) = shell.panel.as_ref().map(|(kind, _)| *kind).or(closing.map(|(kind, _)| kind)) {
+        if active {
+            modal_root = Some(body);
+            body = col().size(width, height).absolute(0., 0.).inert();
+        }
         let panel_width = (width - 16.).clamp(200., 512.);
         let inner = panel_width - 34.;
         let mut panel_body = col().key("command-dialog").role("dialog")
             .w(panel_width).padding(16.).gap(10.).fill(p.background)
             .border(1., p.border).radius(12.).shadow(6., 18., Color::default().alpha(0.15));
         match panel {
-            Panel::Help => panel_body = panel_body.child(shortcuts()),
+            Panel::Help => panel_body = panel_body.child(shortcuts(p, inner, height)),
             Panel::Search => {
                 let label = "Search items, pages, actions";
                 panel_body = panel_body.child(text("Search").font(theme::TITLE))
@@ -427,7 +503,13 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
                 panel_body = panel_body.child(list);
             }
         }
-        return body.center().child(panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(inner)));
+        let (opacity, scale, dy, shade) = if reduced { (1., 1., 0., 1.) } else { shell.motion.dialog() };
+        let dialog = panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(inner))
+            .scale(scale).opacity(opacity);
+        let layer = col().key("panel-layer").absolute(0., 0.).size(width, height)
+            .fill(Color::default().alpha(0.3 * shade))
+            .child(col().absolute(0., dy).size(width, height).center().child(dialog));
+        overlay = Some(if active { layer } else { layer.inert() });
     }
     let compact = width < 820.;
     let expanded = shell.expanded;
@@ -489,7 +571,9 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
     let max = if shell.current.slug == "tally-import" { 1024. } else { 1400. };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
-    let mut page = col().key("workspace").absolute(page_left, 72.)
+    let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
+        rune::Easing::EASE_OUT.eval(((shell.motion.now - start) / 0.18) as f32));
+    let mut page = col().key("workspace").absolute(page_left, 72. + 6. * (1. - progress)).opacity(progress)
         .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
         .py(12.).gap(16.).scroll(ScrollSpec::default())
         .child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width)
@@ -515,7 +599,7 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
-        "help" => content = content.child(shortcuts()),
+        "help" => content = content.child(shortcuts(p, page_width - 34., height)),
         "dashboard" => {
             for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {
                 content = content.child(button(p, &format!("card-{}", route.slug), route.label,
@@ -573,19 +657,35 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
         };
         nav = nav.child(link);
     }
-    body.child(page.child(content)).child(nav)
+    body = body.child(page.child(content)).child(nav);
+    if let Some(root) = modal_root { body = root.child(body); }
+    if let Some(layer) = overlay { body = body.child(layer); }
+    body
 }
 
-fn shortcuts() -> El {
-    col().gap(8.0)
-        .child(text("Keyboard shortcuts").font(theme::TITLE))
-        .child(caption("Ctrl+K: command palette · ?: shortcuts"))
-        .child(caption("Tab: move focus · Enter: open · Esc: close"))
-        .child(caption("G D  Dashboard · G C  Stock Catalog"))
-        .child(caption("G V  Invoices · G B  Daybook"))
-        .child(caption("G S  Suppliers · G P  Purchase Orders"))
-        .child(caption("N I  New Item · N V  New Tax Invoice"))
-        .child(caption("N P  New Purchase Order"))
+fn shortcuts(p: &theme::Palette, width: f32, height: f32) -> El {
+    let line = |label: &str, keys: &str| row().center_y()
+        .child(caption(label).w(width - 100.).wrap())
+        .child(caption(keys).label(keys.to_owned()).px(8.).py(2.).fill(p.muted).radius(5.).border(1., p.border));
+    let heading = |title: &str| caption(title).color(p.muted_foreground).py(4.);
+    let mut list = col().w(width).h((height - 160.).clamp(80., 470.)).scroll(ScrollSpec::default()).gap(5.)
+        .child(heading("General"))
+        .child(line("Command palette", "Ctrl+K"))
+        .child(line("Show this help", "?"))
+        .child(caption("Tab: move focus · Enter: open · Esc: close").w(width - 12.).wrap())
+        .child(heading("Navigation"));
+    for &(key, slug) in GO {
+        if let Some(route) = ROUTES.iter().find(|r| r.slug == slug) {
+            list = list.child(line(route.label, &format!("G {}", key.to_ascii_uppercase())));
+        }
+    }
+    list = list.child(heading("Create"));
+    for action in ACTIONS {
+        if let Some(key) = action.key {
+            list = list.child(line(action.label, &format!("N {}", key.to_ascii_uppercase())));
+        }
+    }
+    col().gap(8.).child(text("Keyboard shortcuts").font(theme::TITLE)).child(list)
 }
 
 #[test]

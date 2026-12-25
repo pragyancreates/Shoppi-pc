@@ -96,6 +96,19 @@ company = root / "Shoppi" / "companies" / "11"
 (company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")
 replay("picker", [], "Test Grocer")
 replay("login", ["Tab", "Enter"], "Sign in to Test Grocer")
+neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
+with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
+                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:
+    try:
+        assert holder.stdout.readline().startswith(b"SQLCipher ")
+        assert holder.stdout.readline().strip() == b"ready"
+        replay("busy", neighbor, "This company is already open")
+        busy = (output / "busy-tree.json").read_text(encoding="utf-8")
+        assert "Password" in busy and "Signed in" not in busy and "Unable to sign in" not in busy
+    finally:
+        holder.stdin.close()
+        holder.wait(timeout=15)
+replay("available", neighbor, "Signed in to local books: Test Grocer")
 replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
 
 

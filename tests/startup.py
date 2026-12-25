@@ -111,6 +111,16 @@ replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", 
 key = keyfile.read_text().splitlines()[1]
 assert len(bytes.fromhex(key)) == 32
 assert all(key.encode() not in p.read_bytes() for p in output.glob("*.json"))
-replay("reopened", ["Tab", "Enter", enter("owner"), "Tab", enter("synthetic-pass"), "Enter"],
-       "Signed in to local books")
+def login(password):
+    return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
+
+
+opened = login("synthetic-pass")
+replay("reopened", opened, "Signed in to local books")
+change = opened + ["Tab", "Enter"]
+replay("change", change, "Current password")
+replay("changed", change + [enter("synthetic-pass"), "Tab", enter("replacement-pass"), "Enter"],
+       "Password changed")
+replay("old-password", opened, "Unable to sign in")
+replay("new-password", login("replacement-pass"), "Signed in to local books")
 fixture.cleanup()

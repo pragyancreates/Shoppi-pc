@@ -289,11 +289,25 @@ fn racing_sales_share_only_identical_submissions() -> Result<()> {
 
 pub(in crate::store) fn sale_probe(store: &Store, action: &str) -> Result<()> {
     if action == "store-sale-setup" {
-        store.setup(OWNER)?;
+        let recovery = store.setup(OWNER)?;
+        // Disposable fixture only: emulate the owner keeping the seed separately.
+        use std::io::Write;
+        std::fs::File::create_new("fixture.seed")?.write_all(&*recovery)?;
         let session = store.unlock(OWNER)?;
         return Ok(session.authorize(10, Operation::Billing)?.books.execute_batch(SCHEMA)?);
     }
-    let session = store.unlock(OWNER)?;
+    let replacement = (OWNER.0, "synthetic replacement password");
+    if action == "store-sale-recover" {
+        use std::io::Read;
+        let mut seed = zeroize::Zeroizing::new([0; 32]);
+        std::io::stdin().read_exact(&mut *seed)?;
+        return store.recover(&seed, replacement);
+    }
+    let (action, login) = match action {
+        "store-sale-recovered" => ("store-sale-one", replacement),
+        _ => (action, OWNER),
+    };
+    let session = store.unlock(login)?;
     let db = &session.authorize(10, Operation::Billing)?.books;
     let sale = example();
     let saved = std::path::Path::new("saved.shoppi");

@@ -11,6 +11,9 @@ getrandom = "0.2.16"
 rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", optional = true }
 rusqlite = { version = "0.37", features = ["bundled"] }
 zeroize = "1.9"
+crypto_box = { version = "0.9", features = ["seal"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+sha2 = "0.10"
 
 [features]
 default = ["encrypted", "rune"]

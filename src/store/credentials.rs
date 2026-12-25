@@ -10,6 +10,7 @@ use zeroize::Zeroizing;
 type Login<'a> = (&'a str, &'a str);
 pub(super) mod sales;
 mod backup;
+mod recovery;
 pub use sales::{Line, Sale, uuid};
 pub(super) use sales::sale_probe;
 const DENIED: &str = "company access denied";
@@ -39,6 +40,10 @@ impl Slots {
     fn finish(&self, staged: bool) -> Result<()> {
         let tx = self.db.unchecked_transaction()?;
         tx.execute("DELETE FROM slots WHERE staged<>?", [staged])?;
+        if self.db.table_exists(None, "recovery")? {
+            tx.execute("DELETE FROM recovery WHERE staged<>?", [staged])?;
+            tx.execute("UPDATE recovery SET staged=0", [])?;
+        }
         if staged {
             tx.execute("UPDATE slots SET staged=0", [])?;
         }
@@ -254,7 +259,14 @@ impl Store {
         Ok(Slots { db, company, _guard: guard })
     }
 
-    pub fn setup(&self, owner: Login) -> Result<()> {
+    pub fn setup(&self, owner: Login) -> Result<Zeroizing<Key>> {
+        let secret = Zeroizing::new(random()?);
+        let public = recovery::identity(&secret).public_key();
+        self.initialize_owner(owner, Some(*public.as_bytes()))?;
+        Ok(secret)
+    }
+
+    fn initialize_owner(&self, owner: Login, public: Option<Key>) -> Result<()> {
         super::require_cipher()?;
         if self.0.try_exists()? || owner.0.trim().is_empty() || owner.1.trim().is_empty() {
             return Err(DENIED.into());
@@ -268,7 +280,10 @@ impl Store {
         )?;
         let key = Zeroizing::new(random()?);
         slots.insert(owner, true, &key, false)?;
-        self.initialize(&key, UPGRADE)?;
+        let books = self.initialize(&key, UPGRADE)?;
+        if let Some(public) = public {
+            slots.install_recovery(&books, owner.0, public, &key)?;
+        }
         Ok(())
     }
 
@@ -317,6 +332,9 @@ impl Store {
         let next = Zeroizing::new(random::<32>()?);
         let tx = slots.db.unchecked_transaction()?;
         slots.insert(owner, true, &next, true)?;
+        if let Some(public) = recovery::recipient(&books, &slots.company, owner.0)? {
+            slots.seal(public, &next, true)?;
+        }
         for &login in retained {
             let (key, is_owner) = slots.key(login, false)?;
             if is_owner || Some(login.0) == remove || *key != *old {

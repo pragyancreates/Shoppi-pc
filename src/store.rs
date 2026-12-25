@@ -94,7 +94,7 @@ fn staff_unlock_only_their_company() -> Result<()> {
     let b = Store::new(&root, 13)?;
     let admin = ("owner", "synthetic owner password");
     let staff = ("staff", "synthetic staff password");
-    a.setup(admin)?;
+    let seed = a.setup(admin)?;
     b.setup(admin)?;
     a.enroll(admin, staff)?;
     a.unlock(staff)?;
@@ -124,7 +124,13 @@ fn staff_unlock_only_their_company() -> Result<()> {
     assert!(old.unlock(admin).is_err());
     assert!(a.unlock(removed).is_err());
     a.unlock(admin)?;
+    assert!(a.recover(&seed, changed).is_err());
+    a.recover(&seed, (admin.0, "new admin password"))?;
+    a.unlock((admin.0, "new admin password"))?;
     assert_eq!(a.unlock(changed)?.export(12)?, [("sale".to_owned(), 42)]);
+    fs::remove_file(&a.0)?;
+    assert!(a.recover(&seed, admin).is_err());
+    assert!(!a.0.exists());
     fs::remove_dir_all(root)?;
     Ok(())
 }
@@ -277,7 +283,7 @@ pub fn probe(action: &str) -> Result<()> {
     }
     match action {
         "store-sale-restore" => return Store::restore(&root, 10, credentials::sales::OWNER, &root.join("saved.shoppi")),
-        "store-sale-neighbor" => return Store::local(11)?.setup(("neighbor", "synthetic neighbor")),
+        "store-sale-neighbor" => return Store::local(11)?.setup(("neighbor", "synthetic neighbor")).map(drop),
         _ => {}
     }
     let store = Store::local(10)?;

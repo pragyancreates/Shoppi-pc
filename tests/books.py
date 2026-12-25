@@ -11,11 +11,11 @@ package = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / exe
 control = Path.cwd() / "target" / os.environ.get("BOOKS_PROFILE", "release") / exe
 
 
-def run(binary, root, action, expected):
+def run(binary, root, action, expected, seed=None):
     env = dict(os.environ, TMP=str(root), TEMP=str(root), TMPDIR=str(root),
                SQLITE_TMPDIR=str(root), LOCALAPPDATA=str(root), XDG_DATA_HOME=str(root))
     result = subprocess.run([binary, "--synthetic-book", action], cwd=root,
-                            env=env, capture_output=True, timeout=45)
+                            env=env, input=seed, capture_output=True, timeout=45)
     if result.returncode != expected:
         raise RuntimeError((action, result.returncode))
     lines = result.stdout.splitlines()
@@ -78,6 +78,16 @@ with tempfile.TemporaryDirectory() as directory:
         run(package, target, "store-sale-one", 0)
         run(package, target, "store-sale-retry", 0)
         run(package, target, "store-sale-one", 0)
+        seed = (root / "fixture.seed").read_bytes()
+        assert len(seed) == 32 and seed not in before
+        unchanged = snapshot("10")
+        assert all(seed not in data for data in unchanged.values())
+        run(package, target, "store-sale-recover", 1, bytes(32))
+        assert snapshot("10") == unchanged
+        run(package, target, "store-sale-recover", 0, seed)
+        run(package, target, "store-sale-one", 1)
+        run(package, target, "store-sale-recovered", 0)
+        assert snapshot("11") == neighbor
 
 
 with ThreadPoolExecutor(max_workers=3) as workers:

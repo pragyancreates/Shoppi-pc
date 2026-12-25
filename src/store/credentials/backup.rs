@@ -121,8 +121,10 @@ impl Store {
             [], |r| r.get(0),
         )?;
         let has_sales = match tables.as_str() {
-            "backup_info,invoice_items,invoices" => false,
-            "backup_info,invoice_items,invoices,sales,stock_issues" => true,
+            "backup_info,invoice_items,invoices" |
+            "backup_info,invoice_items,invoices,recovery_recipient" => false,
+            "backup_info,invoice_items,invoices,sales,stock_issues" |
+            "backup_info,invoice_items,invoices,recovery_recipient,sales,stock_issues" => true,
             _ => return Err("unsupported backup tables".into()),
         };
         let parent = root.join("Shoppi/companies");
@@ -135,7 +137,8 @@ impl Store {
         fs::create_dir(&stage)?;
         let result = (|| {
             let store = Self::new(&stage, company)?;
-            store.setup(login)?;
+            let public = super::recovery::recipient(&source, &company.to_string(), login.0)?;
+            store.initialize_owner(login, public)?;
             let session = store.unlock(login)?;
             let books = &session.authorize(company, Operation::Settings)?.books;
             let tx = books.unchecked_transaction()?;

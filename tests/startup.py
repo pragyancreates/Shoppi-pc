@@ -151,7 +151,9 @@ os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(fresh)
 keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
-replay("recovery", setup + ["Tab"] * 3 + ["Enter"], "Save or print your key first")
+replay("recovery", setup, "Save or print your key first", size="420x680", scale=1.5)
+replay("cancel-recovery", setup + ["Tab"] * 3 + ["Enter"], "Company name")
+replay("save-error", setup + ["Tab", "Enter"], "Use a new, full file path")
 assert not list((fresh / "Shoppi/companies").glob("*/books.db"))
 replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", "Enter"],
        "Sign in to North")
@@ -166,7 +168,9 @@ opened = login("synthetic-pass")
 replay("welcome", opened, "Step 1 of 4: Welcome")
 replay("details", opened + ["Enter"], "Step 2 of 4: Store details")
 replay("resume-details", opened, "Store name")
-replay("missing-name", opened + ["Tab"] * 3 + ["Enter"], "Enter a store name")
+replay("pause-details", opened + ["Tab"] * 6 + ["Enter"], "Choose a company")
+replay("missing-name", opened + ["Tab"] * 3 + ["Enter"], "Enter a store name",
+       size="420x680", scale=1.25)
 replay("products", opened + [enter("North Market"), "Tab", "Tab", enter("7"), "Tab", "Enter"],
        "Step 3 of 4: Product types")
 replay("review", opened + ["Enter"], "Step 4 of 4: Review")

@@ -157,6 +157,16 @@ pub(super) fn run() {
 }
 
 #[test]
+fn clean_launch_names_both_storage_choices() {
+    let mut rt = rune::Runtime::new(Bill::new(), view, (900.0, 600.0), rune::Env::new(false, 1.0));
+    rt.frame(0.1);
+    let tree = rt.accessibility_tree();
+    for label in ["Create offline company", "Cloud requirements"] {
+        assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+    }
+}
+
+#[test]
 fn cashier_fields_have_accessible_names() {
     let mut rt = rune::Runtime::new(Bill::new(), view, (900.0, 600.0), rune::Env::new(false, 1.0));
     rt.frame(0.1);

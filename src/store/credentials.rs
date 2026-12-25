@@ -8,6 +8,9 @@ use rusqlite::{Connection, OpenFlags, params};
 use zeroize::Zeroizing;
 
 type Login<'a> = (&'a str, &'a str);
+mod sales;
+pub use sales::{Line, Sale, uuid};
+pub(super) use sales::sale_probe;
 const DENIED: &str = "company access denied";
 
 fn random<const N: usize>() -> Result<[u8; N]> {
@@ -180,6 +183,8 @@ impl Session {
         }
     }
 
+    // Legacy partial rows exist only in the authorization fixtures.
+    #[cfg(test)]
     pub fn bill(&self, company: u64, id: &str, total: i64) -> Result<()> {
         let active = self.authorize(company, Operation::Billing)?;
         active.books.execute(
@@ -189,6 +194,7 @@ impl Session {
         Ok(())
     }
 
+    #[cfg(test)]
     pub fn add_item(&self, company: u64, id: &str, invoice: &str, quantity: &str) -> Result<()> {
         let active = self.authorize(company, Operation::Billing)?;
         active.books.execute(

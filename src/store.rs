@@ -5,7 +5,7 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
 mod credentials;
-pub use credentials::Operation;
+pub use credentials::{Line, Operation, Sale, uuid};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
@@ -245,6 +245,7 @@ pub fn probe(action: &str) -> Result<()> {
     let store = Store::local(10)?;
     let key = &[10; 32];
     match action {
+        action if action.starts_with("store-sale-") => credentials::sale_probe(&store, action)?,
         "store-old" | "store-future" => {
             let db = store.initialize(key, "PRAGMA user_version=1;")?;
             db.execute_batch(

@@ -83,7 +83,7 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
 
 
-def replay(stage, keys, expected, idle=0):
+def replay(stage, keys, expected, idle=0, scale=1):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
@@ -95,7 +95,7 @@ def replay(stage, keys, expected, idle=0):
     prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
                                  "-o", trace]
     subprocess.run([*prefix, binary, "--script", script, "--settle", "--tree", target,
-                    "--snap", output / f"{stage}.png"], check=True, timeout=90)
+                    "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
         raise AssertionError(f"Network request during {stage}")
     data = target.read_text(encoding="utf-8")
@@ -109,7 +109,11 @@ subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, ch
 company = root / "Shoppi" / "companies" / "11"
 (company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")
 replay("picker", [], "Test Grocer")
-replay("login", ["Tab", "Enter"], "Sign in to Test Grocer")
+for scale in (1, 1.25, 1.5):
+    stage = "login" if scale == 1 else f"login-{scale}"
+    replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
+    with Image.open(output / f"{stage}.png") as image:
+        assert min(image.convert("RGB").getpixel((5, 5))) > 235, stage
 neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
 with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:

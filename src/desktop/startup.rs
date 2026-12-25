@@ -1,4 +1,4 @@
-use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, field, text, tok};
+use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, text, theme};
 use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store};
 mod output;
 use std::{fs, io, path::Path};
@@ -256,18 +256,19 @@ impl Startup {
     }
 }
 
-fn button(key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy + 'static) -> El {
-    let theme = tok::theme(false);
+fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy + 'static) -> El {
+    let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline");
     col()
         .key(key.to_owned())
         .role("button")
         .label(label.to_owned())
         .focusable(true)
-        .focus_ring(2.0, 2.0, theme.text)
-        .border(1.0, theme.text_secondary)
-        .padding(12.0)
+        .focus_ring(2.0, 2.0, p.ring)
+        .border(1.0, if primary { p.primary } else { p.border })
+        .fill(if primary { p.primary } else { p.card })
+        .radius(theme::RADIUS - 2.0).px(16.0).py(10.0)
         .w(340.0)
-        .child(caption(label.to_owned()))
+        .child(caption(label.to_owned()).color(if primary { p.primary_foreground } else { p.card_foreground }))
         .on_key(move |s: &mut Startup, event, tx| {
             if event.key == rune::Key::Enter {
                 action(s, tx);
@@ -286,26 +287,28 @@ enum StaffAction {
     Remove,
 }
 
-fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
-    let theme = tok::theme(false);
+fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
+    let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_));
+    let p = theme::apply(cx, dark);
+    let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()
         .on_any_press(|s: &mut Startup, _, _, tx| { s.check_idle(true, tx); })
         .on_pointer_move_local(|s: &mut Startup, _, tx| { s.check_idle(true, tx); })
         .on_wheel(|s: &mut Startup, _, tx| s.check_idle(true, tx))
         .w_full()
         .h_full()
-        .fill(theme.bg)
+        .fill(p.background)
         .padding(32.0)
         .gap(16.0)
         .scroll(ScrollSpec::default())
-        .child(text("Shoppi").font(tok::type_::TITLE).color(theme.text));
+        .child(text("Shoppi").font(theme::TITLE).color(p.foreground));
     let back = || {
-        button("back", "Back to storage choices", |s, tx| {
+        button(p, "back", "Back to storage choices", |s, tx| {
             s.go(Page::Create, tx)
         })
     };
     let picker = || {
-        button("picker", "Choose another company", |s, tx| {
+        button(p, "picker", "Choose another company", |s, tx| {
             s.go(Page::Picker, tx)
         })
     };
@@ -319,7 +322,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 .child(caption(
                     "No account, subscription or internet needed. Keep a separate backup.",
                 ))
-                .child(button("offline", "Create offline company", |s, tx| {
+                .child(button(p, "offline", "Create offline company", |s, tx| {
                     s.go(Page::Offline, tx)
                 }))
                 .child(caption(
@@ -328,7 +331,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 .child(caption(
                     "Requires an internet connection and a cloud account.",
                 ))
-                .child(button("cloud", "Cloud requirements", |s, tx| {
+                .child(button(p, "cloud", "Cloud requirements", |s, tx| {
                     s.go(Page::Cloud, tx)
                 }));
             if s.companies.is_empty() {
@@ -354,7 +357,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
             .child(caption("Admin password"))
             .child(field(&s.password, "Admin password".into()).secure().key("admin-password")
                 .w(340.0).on_edit(|s: &mut Startup| &mut s.password))
-            .child(button("prepare", "Continue to recovery", Startup::prepare))
+            .child(button(p, "prepare", "Continue to recovery", Startup::prepare))
             .child(caption(s.notice))
             .child(back()),
         Page::Recovery(_, label) => body
@@ -364,12 +367,12 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
             .child(caption("Full file path on removable storage, or use a trusted default printer:"))
             .child(field(&s.name, "Full recovery file path".into()).key("destination")
                 .w(520.0).on_edit(|s: &mut Startup| &mut s.name))
-            .child(button("save", "Save recovery key", |s, _| s.deliver(false)))
-            .child(button("print", "Print recovery key", |s, _| s.deliver(true)))
+            .child(button(p, "save", "Save recovery key", |s, _| s.deliver(false)))
+            .child(button(p, "print", "Print recovery key", |s, _| s.deliver(true)))
             .child(caption(s.notice))
             .child(caption("I have stored the key separately from this PC and backups."))
-            .child(button("confirm", "Confirm safekeeping and create", Startup::confirm))
-            .child(button("cancel", "Cancel setup", |s, tx| s.go(Page::Offline, tx))),
+            .child(button(p, "confirm", "Confirm safekeeping and create", Startup::confirm))
+            .child(button(p, "cancel", "Cancel setup", |s, tx| s.go(Page::Offline, tx))),
         Page::Cloud => body
             .child(caption("Cloud requirements"))
             .child(caption(
@@ -386,15 +389,18 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 "Local books · Encrypted on this PC. Sign in each time.",
             ))
             .children(s.companies.iter().enumerate().map(|(i, company)| {
-                button(&format!("company-{i}"), &company.label, move |s, tx| {
+                button(p, &format!("company-{i}"), &company.label, move |s, tx| {
                     s.go(Page::Login(i), tx)
                 })
             }))
-            .child(button("create", "Create offline company", |s, tx| {
+            .child(button(p, "create", "Create offline company", |s, tx| {
                 s.go(Page::Create, tx)
             })),
         Page::Login(i) => {
             body
+                .child(col().absolute(440.0, 100.0).w(400.0)
+                    .child(text("Organize your").font(theme::DISPLAY).color(p.foreground))
+                    .child(text("shop today.").font(theme::DISPLAY.italic()).color(p.primary)))
                 .child(caption(format!("Sign in to {}", s.companies[*i].label)))
                 .child(caption(s.notice))
                 .child(caption("Username"))
@@ -414,7 +420,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                         .on_edit(|s: &mut Startup| &mut s.password)
                         .on_submit(Startup::sign_in),
                 )
-                .child(button("login", "Sign in", Startup::sign_in))
+                .child(button(p, "login", "Sign in", Startup::sign_in))
                 .child(picker())
         }
         Page::Open(session, index, _) if s.settings => {
@@ -429,7 +435,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
             let mut body = body.child(caption("Settings · Lock after inactivity"))
                 .child(caption(format!("Current: {}", label(current))));
             for minutes in [5, 15, 30, 60, 0] {
-                body = body.child(button(&format!("idle-{minutes}"), &label(minutes), move |s, tx| {
+                body = body.child(button(p, &format!("idle-{minutes}"), &label(minutes), move |s, tx| {
                     let Page::Open(session, ..) = &mut s.page else { return };
                     s.notice = if session.set_timeout(company, minutes).is_ok() {
                         "Saved"
@@ -439,7 +445,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                     s.check_idle(true, tx);
                 }));
             }
-            body.child(button("settings-back", "Back to books", |s, tx| {
+            body.child(button(p, "settings-back", "Back to books", |s, tx| {
                 s.settings = false;
                 s.notice = "";
                 tx.focus_when_shown("settings", true);
@@ -455,7 +461,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 body = body.child(caption(format!("{name} · {role:?} · {state}")));
             }
             let action = |key: &str, label: &str, command: StaffAction| {
-                button(key, label, move |s, tx| s.save_staff(command, tx))
+                button(p, key, label, move |s, tx| s.save_staff(command, tx))
             };
             use StaffAction::*;
             body.child(caption("Staff username"))
@@ -467,7 +473,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 .child(caption(s.notice))
                 .child(action("add-inventor", "Create Inventor", Create(Role::Inventor)))
                 .child(action("add-admin", "Create Admin", Create(Role::Admin)))
-                .child(button("team-back", "Back to books", |s, tx| s.team(false, tx)))
+                .child(button(p, "team-back", "Back to books", |s, tx| s.team(false, tx)))
                 .child(action("disable", "Disable staff access", Disable))
                 .child(action("remove", "Remove staff permanently", Remove))
                 .child(caption("New username · Leave blank to keep the current name"))
@@ -479,13 +485,13 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
         Page::Open(session, index, _) => {
             let body = body
             .child(caption(format!("Signed in to local books: {}", s.companies[*index].label)))
-            .child(button("logout", "Sign out or switch company", |s, tx| {
+            .child(button(p, "logout", "Sign out or switch company", |s, tx| {
                 if let Page::Open(session, ..) = &mut s.page {
                     session.logout();
                 }
                 s.go(Page::Picker, tx);
             }))
-            .child(button("change-password", "Change password", |s, tx| {
+            .child(button(p, "change-password", "Change password", |s, tx| {
                 // Release the shared credential lock before requesting an exclusive update.
                 if let Page::Open(session, index, username) = &mut s.page {
                     session.logout();
@@ -494,8 +500,8 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 }
             }));
             if session.shortcut(s.companies[*index].id, Operation::Users).is_ok() {
-                body.child(button("staff", "Manage staff", |s, tx| s.team(true, tx)))
-                    .child(button("settings", "Settings", |s, tx| {
+                body.child(button(p, "staff", "Manage staff", |s, tx| s.team(true, tx)))
+                    .child(button(p, "settings", "Settings", |s, tx| {
                         s.settings = true;
                         tx.focus_when_shown("idle-5", true);
                     }))
@@ -523,7 +529,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                     .on_edit(|s: &mut Startup| &mut s.replacement)
                     .on_submit(Startup::change_password),
             )
-            .child(button("save-password", "Save password", Startup::change_password))
+            .child(button(p, "save-password", "Save password", Startup::change_password))
             .child(picker())
             .child(caption(s.notice)),
         Page::Unavailable => body.child(caption(
@@ -546,6 +552,7 @@ pub(super) fn run() {
         view,
     );
     spec.poll = Some(|s, _, tx| s.check_idle(false, tx));
+    theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, _, tx| s.check_idle(true, tx))
         .run();

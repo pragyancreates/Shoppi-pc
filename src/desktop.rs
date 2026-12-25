@@ -1,4 +1,5 @@
-use rune::{AppSpec, Cx, El, Key, ScrollSpec, TextEdit, Tx, col, row, text, text_input, tok};
+use rune::{AppSpec, Cx, El, Key, ScrollSpec, TextEdit, Tx, col, row, text, text_input};
+mod theme;
 
 const BUYERS: [&str; 2] = ["Test Buyer · Zone A", "Test Buyer · Zone B"];
 const LINES: usize = 200;
@@ -35,13 +36,14 @@ impl Bill {
 }
 
 fn caption(value: impl Into<String>) -> El {
-    text(value.into()).font(tok::type_::BODY).color(tok::theme(false).text)
+    text(value.into()).font(theme::BODY)
 }
 
-fn field(edit: &TextEdit, label: String) -> El {
-    let theme = tok::theme(false);
-    text_input(edit, tok::type_::BODY).single_line().label(label)
-        .h(32.0).px(8.0).color(theme.text).border(1.0, theme.text_secondary)
+fn field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
+    text_input(edit, theme::BODY).single_line().label(label)
+        .h(36.0).px(12.0).radius(theme::RADIUS - 2.0)
+        .fill(p.card).color(p.foreground).border(1.0, p.input)
+        .focus_ring(2.0, 2.0, p.ring)
 }
 
 fn amount(edit: &TextEdit) -> Option<u64> {
@@ -51,9 +53,9 @@ fn amount(edit: &TextEdit) -> Option<u64> {
     }
 }
 
-fn line(index: usize, edit: &TextEdit) -> El {
+fn line(p: &theme::Palette, index: usize, edit: &TextEdit) -> El {
     let number = index + 1;
-    let quantity = field(edit, format!("Quantity for line {number}"))
+    let quantity = field(p, edit, format!("Quantity for line {number}"))
         .key(format!("qty-{index}")).w(110.0)
         .on_edit(move |s: &mut Bill| &mut s.quantities[index])
         .on_input_change(|s: &mut Bill, _| s.complete = false)
@@ -77,18 +79,24 @@ fn line(index: usize, edit: &TextEdit) -> El {
             tx.focus_when_shown("item-name", true);
         });
     let subtotal = amount(edit).map_or("Invalid quantity".into(), |v| format!("₹{v}"));
-    row().h(40.0).w_full().gap(20.0).center_y()
-        .child(caption(format!("{number}")).w(48.0))
+    row().h(44.0).w_full().gap(16.0).px(8.0).center_y()
+        .fill(if index.is_multiple_of(2) { p.card } else { p.muted })
+        .child(text(format!("{number}")).font(theme::FIGURE).w(48.0))
         .child(caption("Test Pack").w(180.0))
-        .child(caption("₹118").w(100.0))
+        .child(text("₹118").font(theme::FIGURE).w(100.0))
         .child(quantity)
-        .child(caption(format!("Line {number} · {subtotal}")))
+        .child(text(format!("Line {number} · {subtotal}")).font(theme::FIGURE))
 }
 
-fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
-    let theme = tok::theme(false);
+fn view(s: &Bill, cx: &mut Cx<Bill>) -> El {
+    let dark = match std::env::var("SHOPPI_BILLING_THEME").as_deref() {
+        Ok("dark") => true,
+        Ok("light") => false,
+        _ => cx.env().system_dark,
+    };
+    let p = theme::apply(cx, dark);
     let matches = s.matches();
-    let search = field(&s.search, "Find buyer".into()).key("buyer").w(300.0)
+    let search = field(p, &s.search, "Find buyer".into()).key("buyer").w(300.0)
         .on_edit(|s: &mut Bill| &mut s.search)
         .on_input_change(|s: &mut Bill, _| {
             s.choice = 0;
@@ -123,8 +131,8 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
     };
     let grid = col().key("lines").w_full().grow(1.0).min_h(0.0)
         .scroll(ScrollSpec::default())
-        .children(s.quantities.iter().enumerate().map(|(i, edit)| line(i, edit)));
-    let note = field(&s.note, "Payment note".into()).key("note").w(270.0)
+        .children(s.quantities.iter().enumerate().map(|(i, edit)| line(p, i, edit)));
+    let note = field(p, &s.note, "Payment note".into()).key("note").w(270.0)
         .on_edit(|s: &mut Bill| &mut s.note)
         .on_input_change(|s: &mut Bill, _| s.complete = false)
         .on_submit(|s: &mut Bill, _| s.complete = true);
@@ -132,21 +140,25 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
         .w_full()
         .h_full()
         .padding(20.0).gap(10.0)
-        .fill(theme.bg)
-        .child(text("Shoppi").font(tok::type_::TITLE).color(theme.text))
-        .child(row().gap(16.0).center_y().child(caption("Buyer")).child(search).child(caption(buyer)))
+        .fill(p.background)
+        .child(text("Shoppi").font(theme::TITLE))
+        .child(row().gap(12.0).center_y().child(caption("Buyer"))
+            .child(rune::icon(&theme::SEARCH, 16.0).color(p.muted_foreground))
+            .child(search).child(caption(buyer)))
         .child(caption("Quantity · PgUp/PgDn moves 20 lines · Enter opens item · F8 goes to payment note"))
         .child(grid)
         .child(row().center_y().gap(16.0).child(caption("Payment note")).child(note)
-            .child(caption("Enter to finish draft")).child(caption(status)))
+            .child(caption("Enter to finish draft"))
+            .child(row().radius(theme::RADIUS).px(12.0).py(4.0).fill(p.primary)
+                .child(text(status).font(theme::FIGURE).color(p.primary_foreground))))
         .child(caption(format!("Note: {}", s.note.text)))
         .children(s.item.map(|index| {
             let title = format!("Item details · Line {}", index + 1);
             col().key("item").absolute(100.0, 100.0).size(420.0, 210.0)
-                .fill(theme.bg).border(1.0, theme.text_secondary).padding(20.0).gap(16.0)
+                .fill(p.popover).radius(theme::RADIUS).border(1.0, p.border).padding(24.0).gap(16.0)
                 .modal(true, |s: &mut Bill| s.item = None).label(title.clone())
                 .child(caption(title))
-                .child(field(&s.detail, "Item name".into()).key("item-name").w_full()
+                .child(field(p, &s.detail, "Item name".into()).key("item-name").w_full()
                     .on_edit(|s: &mut Bill| &mut s.detail))
                 .child(caption("Escape to discard item changes"))
         }))
@@ -155,7 +167,9 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
 pub(super) fn run() {
     workstation::arm();
     if std::env::var_os("SHOPPI_SYNTHETIC_BILLING").as_deref() == Some(std::ffi::OsStr::new("1")) {
-        rune::run(AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view));
+        let mut spec = AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view);
+        theme::fonts(&mut spec);
+        rune::run(spec);
     } else {
         startup::run();
     }
@@ -167,7 +181,7 @@ mod workstation;
 #[test]
 fn desktop_background_matches_the_web_reference() {
     for (dark, lightness, chroma) in [(false, 0.978, 0.004), (true, 0.145, 0.011)] {
-        let background = tok::theme(dark).bg;
+        let background = theme::palette(dark).background;
         assert_eq!(background, rune::oklch(lightness, chroma, 160.0));
     }
 }

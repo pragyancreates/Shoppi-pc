@@ -297,6 +297,11 @@ for chord, label in [("ni", "New Item"), ("nv", "New Tax Invoice"), ("np", "New 
 for action in ("New Supplier", "Export Items CSV"):
     replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
 replay("palette", clerk + [search], "Export Items CSV")
+palette = (output / "palette-tree.json").read_text(encoding="utf-8")
+for heading in ('"Pages"', '"Actions"', '"G D"'):
+    assert heading in palette, heading
+assert "Tally XML Import" not in palette
+replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")
 replay("typing", clerk + [search, "g", "c", "?"], "No matches")
 replay("shortcut-help", clerk + ["?"], "N V")
 replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")

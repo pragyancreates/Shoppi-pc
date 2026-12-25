@@ -1,4 +1,4 @@
-"""Replay cashier input against the release executable."""
+"""Replay cashier input against the collected desktop executable."""
 import json
 import os
 from pathlib import Path
@@ -6,7 +6,7 @@ import subprocess
 
 from PIL import Image
 
-binary = Path("target/release") / ("shoppi.exe" if os.name == "nt" else "shoppi")
+binary = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / ("shoppi.exe" if os.name == "nt" else "shoppi")
 output = Path("startup")
 shop = json.loads(Path("tests/shop.json").read_text())
 

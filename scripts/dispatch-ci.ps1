@@ -1,4 +1,4 @@
-param([ValidateSet('auto','quick','unit','books','full')][string]$Suite = 'auto')
+param([ValidateSet('auto','quick','unit','books','full','release')][string]$Suite = 'auto')
 $ErrorActionPreference = 'Stop'
 $branch = git branch --show-current
 if (!$branch) { throw 'Check out a pushed branch first.' }

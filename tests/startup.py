@@ -8,7 +8,7 @@ import time
 from PIL import Image
 
 windows = os.name == "nt"
-binary = Path("target/release") / ("shoppi.exe" if windows else "shoppi")
+binary = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / ("shoppi.exe" if windows else "shoppi")
 
 
 def visible(pid):

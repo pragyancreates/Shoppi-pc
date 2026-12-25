@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Development checks only; run full before merging
+        description: Full checks use development binaries; release also builds optimized artifacts
         type: choice
         default: full
-        options: [full, unit, books, quick]
+        options: [full, unit, books, quick, release]
 
 permissions:
   contents: read
@@ -25,8 +25,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["release"]' || '["test","release"]') }}
+        profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
     runs-on: ${{ matrix.os }}
+    env:
+      BOOKS_PROFILE: ${{ matrix.profile == 'release' && 'release' || 'quick' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -74,8 +76,6 @@ jobs:
 
       - name: Storage tests without desktop dependencies
         if: matrix.profile == 'quick'
-        env:
-          BOOKS_PROFILE: quick
         run: |
           cargo nextest run --locked --cargo-profile quick --no-default-features --features encrypted
           cargo build --locked --profile quick --no-default-features --features encrypted
@@ -94,11 +94,11 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then command=(xvfb-run -a "${command[@]}"); fi
           "${command[@]}" --locked --workspace
 
-      - name: Build and collect release binaries
-        if: matrix.profile == 'release' && steps.workspace.outputs.ready == 'true'
+      - name: Build and collect desktop binaries
+        if: matrix.profile == 'desktop' || matrix.profile == 'release'
         id: build
         run: |
-          cargo build --locked --workspace --release --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
           python - <<'PY'
           import json, os, pathlib, shutil
           source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"
@@ -112,12 +112,11 @@ jobs:
               with open(os.environ["GITHUB_OUTPUT"], "a") as output:
                   print("binaries=true", file=output)
           else:
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-                  print("No binary target yet. Executable checks pending.", file=summary)
+              raise SystemExit("No desktop executable collected")
           PY
 
       - name: Verify native startup
-        if: matrix.profile == 'release' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: |
           python -m pip install Pillow
           mkdir -p startup
@@ -131,7 +130,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
-        if: matrix.profile == 'release' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             xvfb-run -a python tests/billing.py
@@ -140,28 +139,28 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
-        if: matrix.profile == 'release' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
-        if: matrix.profile == 'release' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
-        if: matrix.profile == 'release'
+        if: steps.build.outputs.binaries == 'true'
         run: |
-          cargo build --locked --release --no-default-features --features rune/tooling
+          cargo build --locked --profile "$BOOKS_PROFILE" --no-default-features --features rune/tooling
           python tests/books.py
 
       - name: Save startup evidence
-        if: always() && matrix.profile == 'release' && inputs.suite != 'books'
+        if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: startup-${{ runner.os }}-${{ github.sha }}
           path: startup/
 
       - name: Upload executables for manual checks
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: matrix.profile == 'release' && steps.build.outputs.binaries == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: shoppi-pc-${{ runner.os }}-${{ github.sha }}

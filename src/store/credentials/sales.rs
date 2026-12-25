@@ -206,7 +206,7 @@ pub(super) fn example() -> Sale {
 fn restore_reopens_without_the_original_installation() -> Result<()> {
     let root = std::env::temp_dir().join(text_id(uuid()?));
     let store = Store::new(&root, 10)?;
-    store.setup(OWNER)?;
+    let recovery = store.setup(OWNER)?;
     let file = root.join("saved.shoppi");
     let session = store.unlock(OWNER)?;
     session.post(10, &example())?;
@@ -215,7 +215,12 @@ fn restore_reopens_without_the_original_installation() -> Result<()> {
     std::fs::remove_dir_all(root.join("Shoppi"))?;
     Store::restore(&root, 10, OWNER, &file)?;
     let restored = Store::new(&root, 10)?;
-    assert_eq!(restored.unlock(OWNER)?.export(10)?, [(text_id(example().submission), 23600)]);
+    let new = (OWNER.0, "replacement password");
+    let other = Store::new(&root, 11)?.setup(OWNER)?;
+    assert!(restored.recover(&other, new).is_err());
+    restored.recover(&recovery, new)?;
+    assert!(restored.unlock(OWNER).is_err());
+    assert_eq!(restored.unlock(new)?.export(10)?, [(text_id(example().submission), 23600)]);
     std::fs::remove_dir_all(root)?;
     Ok(())
 }

@@ -25,6 +25,16 @@ def run(binary, root, action, expected):
     print(action, "exit", expected)
 
 
+for fault, code in (("before", 42), ("after", 43), ("full", 0)):
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        run(package, root, "store-sale-setup", 0)
+        run(package, root, f"store-sale-{fault}", code)
+        run(package, root, "store-sale-one" if fault == "after" else "store-sale-empty", 0)
+        run(package, root, "store-sale-retry", 0)
+        run(package, root, "store-sale-one", 0)
+
+
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     run(package, root, "create", 0)

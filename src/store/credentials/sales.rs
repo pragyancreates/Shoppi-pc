@@ -124,7 +124,7 @@ impl Session {
 
 const OWNER: (&str, &str) = ("synthetic", "synthetic sale fixture");
 
-fn example() -> Sale {
+pub(super) fn example() -> Sale {
     Sale {
         submission: 0x12345678_0000_4000_8000_000000000001_u128.to_be_bytes(),
         buyer: 0x12345678_0000_4000_8000_000000000002_u128.to_be_bytes(),

@@ -9,6 +9,44 @@ fn passphrase(login: Login) -> Zeroizing<String> {
     Zeroizing::new(format!("shoppi-backup-v1:{}", login.1))
 }
 
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn inconsistent_authenticated_backups_leave_the_destination_available() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("restore-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic restore fixture");
+    let file = root.join("saved.shoppi");
+    let store = Store::new(&root, 10)?;
+    store.setup(owner)?;
+    let session = store.unlock(owner)?;
+    session.post(10, &super::sales::example())?;
+    session.backup(10, owner, &file)?;
+    drop(session);
+    let target = root.join("replacement");
+    for change in [
+        "UPDATE stock_issues SET units=3",
+        "UPDATE sales SET collected=3599",
+        "UPDATE invoices SET grand_total=23601",
+        "UPDATE invoice_items SET invoice_id='missing'",
+        "UPDATE backup_info SET format=2",
+        "PRAGMA user_version=3",
+        "UPDATE backup_info SET company='11'",
+    ] {
+        let bad = root.join("bad.shoppi");
+        fs::copy(&file, &bad)?;
+        let db = Connection::open(&bad)?;
+        db.pragma_update(None, "key", passphrase(owner).as_str())?;
+        db.execute_batch("PRAGMA foreign_keys=OFF")?;
+        db.execute_batch(change)?;
+        drop(db);
+        assert!(Store::restore(&target, 10, owner, &bad).is_err(), "{change}");
+        assert!(!target.join("Shoppi/companies/10").try_exists()?);
+    }
+    assert!(Store::restore(&target, 10, ("owner", "wrong"), &file).is_err());
+    Store::restore(&target, 10, owner, &file)?;
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
 impl Session {
     pub fn backup(&self, company: u64, login: Login, destination: &Path) -> Result<()> {
         self.backup_with(company, login, destination, false, || {})

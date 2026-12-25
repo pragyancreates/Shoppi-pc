@@ -55,6 +55,29 @@ with tempfile.TemporaryDirectory() as directory:
     damaged[len(damaged) // 2] ^= 1
     saved.write_bytes(damaged)
     run(package, root, "store-sale-backup-read", 1)
+    with tempfile.TemporaryDirectory() as replacement:
+        target = Path(replacement)
+        run(package, target, "store-sale-neighbor", 0)
+        companies = target / "Shoppi" / "companies"
+        def snapshot(company):
+            return {p.name: p.read_bytes() for p in (companies / company).iterdir()}
+
+        neighbor = snapshot("11")
+        copy = target / "saved.shoppi"
+        copy.write_bytes(damaged)
+        run(package, target, "store-sale-restore", 1)
+        assert not (companies / "10").exists()
+        copy.write_bytes(before)
+        run(package, target, "store-sale-restore", 0)
+        restored = snapshot("10")
+        run(package, target, "store-sale-restore", 1)
+        assert snapshot("10") == restored
+        assert snapshot("11") == neighbor
+        assert copy.read_bytes() == before
+        copy.unlink()
+        run(package, target, "store-sale-one", 0)
+        run(package, target, "store-sale-retry", 0)
+        run(package, target, "store-sale-one", 0)
 
 
 with ThreadPoolExecutor(max_workers=3) as workers:

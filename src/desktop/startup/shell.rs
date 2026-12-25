@@ -295,7 +295,13 @@ impl Startup {
         if !self.settings {
             self.shell.current = destination;
         }
-        tx.focus_when_shown(if self.settings { "idle-5" } else { "menu" }, true);
+        if self.settings {
+            tx.focus_when_shown("idle-5", true);
+        } else if destination.visible() {
+            tx.focus_when_shown(format!("nav-{}", destination.slug), true);
+        } else {
+            tx.focus_when_shown("menu", true);
+        }
         true
     }
 

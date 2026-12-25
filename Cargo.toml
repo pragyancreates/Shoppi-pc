@@ -8,10 +8,21 @@ publish = false
 argon2 = { version = "0.5.3", features = ["zeroize"] }
 chacha20poly1305 = "0.10.1"
 getrandom = "0.2.16"
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", optional = true }
 rusqlite = { version = "0.37", features = ["bundled"] }
 zeroize = "1.9"
 
 [features]
-default = ["encrypted"]
+default = ["encrypted", "rune"]
 encrypted = ["rusqlite/bundled-sqlcipher-vendored-openssl"]
+
+[profile.quick]
+inherits = "dev"
+debug = 0
+
+# Keep password hashing practical in synthetic storage tests.
+[profile.quick.package.argon2]
+opt-level = 3
+
+[profile.quick.package.blake2]
+opt-level = 3

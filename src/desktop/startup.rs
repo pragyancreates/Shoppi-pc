@@ -111,7 +111,7 @@ impl Startup {
     }
 }
 
-fn button(key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + 'static) -> El {
+fn button(key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy + 'static) -> El {
     let theme = tok::theme(false);
     col()
         .key(key.to_owned())
@@ -123,6 +123,13 @@ fn button(key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + 'stat
         .padding(12.0)
         .w(340.0)
         .child(caption(label.to_owned()))
+        .on_key(move |s: &mut Startup, event, tx| {
+            if event.key == rune::Key::Enter {
+                action(s, tx);
+                return true;
+            }
+            false
+        })
         .on_press(action)
 }
 

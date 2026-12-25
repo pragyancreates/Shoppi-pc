@@ -1,6 +1,7 @@
 use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, text, theme};
 use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store};
 mod output;
+mod onboarding;
 use std::{fs, io, path::Path};
 
 struct Company {
@@ -68,6 +69,8 @@ struct Startup {
     notice: &'static str,
     managing: bool,
     settings: bool,
+    setup: Option<crate::store::Setup>,
+    details: onboarding::Details,
 }
 
 impl Startup {
@@ -88,6 +91,8 @@ impl Startup {
             notice: "",
             managing: false,
             settings: false,
+            setup: None,
+            details: onboarding::Details::default(),
         }
     }
 
@@ -104,6 +109,8 @@ impl Startup {
             Page::Unavailable => "retry",
         };
         self.page = page;
+        self.setup = None;
+        self.details = onboarding::Details::default();
         self.managing = false;
         self.settings = false;
         self.name = TextEdit::new("");
@@ -181,7 +188,15 @@ impl Startup {
         let result = Store::local(self.companies[index].id)
             .and_then(|store| store.unlock((&self.name.text, &self.password.text)));
         match result {
-            Ok(session) => self.go(Page::Open(session, index, self.name.text.to_string()), tx),
+            Ok(session) => {
+                let Ok(setup) = session.setup_state(self.companies[index].id) else {
+                    self.password = TextEdit::new("");
+                    self.notice = "Cannot load company setup. Try signing in again.";
+                    return;
+                };
+                self.go(Page::Open(session, index, self.name.text.to_string()), tx);
+                self.show_setup(setup, tx);
+            }
             Err(error) => {
                 self.notice = match error.downcast_ref::<std::fs::TryLockError>() {
                     Some(std::fs::TryLockError::WouldBlock) =>
@@ -257,7 +272,7 @@ impl Startup {
 }
 
 fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy + 'static) -> El {
-    let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline");
+    let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline" | "start" | "save-details" | "finish");
     col()
         .key(key.to_owned())
         .role("button")
@@ -423,6 +438,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(button(p, "login", "Sign in", Startup::sign_in))
                 .child(picker())
         }
+        Page::Open(..) if s.setup.is_some() => onboarding::view(body, s, p),
         Page::Open(session, index, _) if s.settings => {
             let company = s.companies[*index].id;
             let Ok(current) = session.timeout(company) else {

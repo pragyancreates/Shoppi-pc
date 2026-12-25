@@ -82,6 +82,50 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
 
 mod credentials;
 #[cfg(any(feature = "rune", test))]
+pub use credentials::onboarding::{Action, Setup, Step};
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn onboarding_resumes_only_for_the_company_admin() -> Result<()> {
+    use credentials::{Role, StaffChange};
+    use Action::*;
+    let root = std::env::temp_dir().join(format!("welcome-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let clerk = ("clerk", "synthetic clerk");
+    let mut pending = Store::prepare(&root, "North", owner)?;
+    let id = pending.id();
+    pending.confirm()?;
+    let store = Store::new(&root, id)?;
+    let admin = store.unlock(owner)?;
+    assert!(admin.advance(id + 1, Skip).is_err());
+    assert!(admin.advance(id, Finish).is_err());
+    admin.advance(id, Start)?;
+    assert!(admin.advance(id, Details(" ", "", "Delhi")).is_err());
+    admin.advance(id, Details("Market", "", "Delhi"))?;
+    admin.advance(id, Pick("grocery"))?;
+    admin.advance(id, Back)?;
+    admin.manage(id, StaffChange::Create(clerk, Role::Inventor))?;
+    drop(admin);
+    let staff = store.unlock(clerk)?;
+    assert!(matches!(staff.setup_state(id)?, Some(Setup::Wait)));
+    assert!(staff.advance(id, Skip).is_err());
+    assert!(staff.advance(id, Finish).is_err());
+    drop(staff);
+    let admin = store.unlock(owner)?;
+    let Some(Setup::Admin(profile)) = admin.setup_state(id)? else { panic!() };
+    assert_eq!(profile.step, Step::Products);
+    assert_eq!(profile.gstin, None);
+    assert_eq!(profile.state, "07");
+    let Some(Setup::Admin(review)) = admin.advance(id, Skip)? else { panic!() };
+    assert_eq!(review.kind, "grocery");
+    assert!(admin.advance(id, Finish)?.is_none());
+    drop(admin);
+    assert!(store.unlock(clerk)?.setup_state(id)?.is_none());
+    drop(store);
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+#[cfg(any(feature = "rune", test))]
 mod creation;
 #[cfg(feature = "rune")]
 pub use creation::PendingCompany;

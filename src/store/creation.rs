@@ -26,6 +26,7 @@ impl Store {
         };
         let store = Store::new(&pending.staging, id)?;
         pending.seed = store.setup(owner)?;
+        store.unlock(owner)?.begin_setup(id)?;
         fs::write(store.0.with_file_name("display-name.txt"), label)?;
         Ok(pending)
     }

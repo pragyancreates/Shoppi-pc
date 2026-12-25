@@ -129,6 +129,47 @@ fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn admins_manage_only_local_staff_and_revoke_live_access() -> Result<()> {
+    use credentials::{Operation::*, Role::*, StaffChange::*};
+    let root = std::env::temp_dir().join(format!("team-{}", std::process::id()));
+    let store = Store::new(&root, 12)?;
+    let owner = ("owner", "synthetic owner");
+    let lead = ("lead", "synthetic lead");
+    let clerk = ("clerk", "synthetic clerk");
+    store.setup(owner)?;
+    let manager = store.unlock(owner)?;
+    assert!(manager.manage(13, Create(lead, Admin)).is_err());
+    manager.manage(12, Create(lead, Admin))?;
+    let admin = store.unlock(lead)?;
+    admin.shortcut(12, Users)?;
+    for change in [Disable(owner.0), Remove(owner.0), Edit(owner.0, clerk, Inventor)] {
+        assert!(admin.manage(12, change).is_err());
+    }
+    admin.manage(12, Create(clerk, Inventor))?;
+    let employee = store.unlock(clerk)?;
+    employee.shortcut(12, Inventory)?;
+    assert!(employee.shortcut(12, Users).is_err());
+    assert!(employee.manage(12, Remove(lead.0)).is_err());
+    assert!(employee.staff(12).is_err());
+    let renamed = ("counter", "changed synthetic");
+    admin.manage(12, Edit(clerk.0, renamed, Admin))?;
+    assert!(employee.export(12).is_err());
+    assert!(store.unlock(clerk).is_err());
+    let promoted = store.unlock(renamed)?;
+    promoted.shortcut(12, Users)?;
+    admin.manage(12, Disable(renamed.0))?;
+    assert!(promoted.manage(12, Remove(lead.0)).is_err());
+    assert!(store.unlock(renamed).is_err());
+    admin.manage(12, Remove(renamed.0))?;
+    assert_eq!(admin.staff(12)?.len(), 1);
+    drop((employee, promoted, manager, admin));
+    store.unlock(owner)?;
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn staff_unlock_only_their_company() -> Result<()> {
     let root = std::env::temp_dir().join(format!("slots-{}", std::process::id()));
     let a = Store::new(&root, 12)?;

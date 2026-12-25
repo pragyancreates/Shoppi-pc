@@ -9,6 +9,39 @@ pub use credentials::{Line, Operation, Sale, uuid};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn owner_can_read_one_company_after_losing_the_installation() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("backup-{:x?}", uuid()?));
+    let home = root.join("pc");
+    let owner = ("owner", "synthetic owner password");
+    let staff = ("staff", "synthetic staff password");
+    let a = Store::new(&home, 1)?;
+    let b = Store::new(&home, 2)?;
+    a.setup(owner)?;
+    b.setup(owner)?;
+    a.enroll(owner, staff)?;
+    b.unlock(owner)?.bill(2, "other", 99)?;
+    let file = root.join("saved.shoppi");
+    let session = a.unlock(owner)?;
+    session.bill(1, "private-invoice", 42)?;
+    assert!(a.unlock(staff)?.backup(1, owner, &file).is_err());
+    assert!(session.backup(2, owner, &file).is_err());
+    assert!(session.backup(1, staff, &file).is_err());
+    session.backup(1, owner, &file)?;
+    drop(session);
+    fs::remove_dir_all(home)?;
+    let bytes = fs::read(&file)?;
+    for secret in ["private-invoice", owner.1, staff.1, "SQLite format"] {
+        assert!(!bytes.windows(secret.len()).any(|w| w == secret.as_bytes()));
+    }
+    assert!(Store::read_backup(&file, 2, owner).is_err());
+    assert!(Store::read_backup(&file, 1, staff).is_err());
+    assert_eq!(Store::read_backup(&file, 1, owner)?, [("private-invoice".into(), 42)]);
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
     use Operation::*;
     let root = std::env::temp_dir().join(format!("access-{}", std::process::id()));

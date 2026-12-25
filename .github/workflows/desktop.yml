@@ -5,12 +5,18 @@ on:
     branches: [main, ticket-04, ticket-5-keyboard-billing, ticket-6, ticket-7, ticket-10, ticket-11, ticket-12]
   pull_request:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Development checks only; run full before merging
+        type: choice
+        default: full
+        options: [full, unit, books]
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-${{ github.event_name }}-${{ github.ref }}
+  group: desktop-${{ github.event_name }}-${{ github.ref }}-${{ inputs.suite || 'full' }}
   cancel-in-progress: true
 
 jobs:
@@ -19,6 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        profile: ${{ fromJSON(inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["release"]' || '["test","release"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -55,8 +62,13 @@ jobs:
           & $perl -MIPC::Cmd -e 'exit 0'
           "OPENSSL_SRC_PERL=$perl" >> $env:GITHUB_ENV
 
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: desktop-${{ runner.os }}-${{ matrix.profile }}
+          cache-on-failure: true
+
       - name: Test workspace
-        if: steps.workspace.outputs.ready == 'true'
+        if: matrix.profile == 'test' && steps.workspace.outputs.ready == 'true'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             xvfb-run -a cargo test --locked --workspace
@@ -65,7 +77,7 @@ jobs:
           fi
 
       - name: Build and collect release binaries
-        if: steps.workspace.outputs.ready == 'true'
+        if: matrix.profile == 'release' && steps.workspace.outputs.ready == 'true'
         id: build
         run: |
           cargo build --locked --workspace --release --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
@@ -87,6 +99,7 @@ jobs:
           PY
 
       - name: Verify native startup
+        if: matrix.profile == 'release' && inputs.suite != 'books'
         run: |
           python -m pip install Pillow
           mkdir -p startup
@@ -100,6 +113,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
+        if: matrix.profile == 'release' && inputs.suite != 'books'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             xvfb-run -a python tests/billing.py
@@ -108,25 +122,28 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
+        if: matrix.profile == 'release' && inputs.suite != 'books'
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
+        if: matrix.profile == 'release' && inputs.suite != 'books'
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
+        if: matrix.profile == 'release'
         run: |
           cargo build --locked --release --no-default-features --features rune/tooling
           python tests/books.py
 
       - name: Save startup evidence
-        if: always()
+        if: always() && matrix.profile == 'release' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: startup-${{ runner.os }}-${{ github.sha }}
           path: startup/
 
       - name: Upload executables for manual checks
-        if: steps.build.outputs.binaries == 'true'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: shoppi-pc-${{ runner.os }}-${{ github.sha }}

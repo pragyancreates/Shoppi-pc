@@ -217,6 +217,7 @@ for stage in ("active-company", "staff-login"):
     assert ("Tally XML Import" in workspace) == (stage == "active-company")
 
 search = {"type": "key", "name": "k", "cmd": True}
+replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
 for role, keys in (("admin", north), ("inventor", clerk)):
     replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
     replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],

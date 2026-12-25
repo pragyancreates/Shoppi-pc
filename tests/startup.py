@@ -218,15 +218,27 @@ for stage in ("active-company", "staff-login"):
 
 search = {"type": "key", "name": "k", "cmd": True}
 replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
+for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
+                     ("gs", "Suppliers"), ("gp", "Purchase Orders")]:
+    replay(f"go-{chord}", clerk + ["g", "c", *chord], f"Workspace: {label}")
+for chord, label in [("ni", "New Item"), ("nv", "New Tax Invoice"), ("np", "New Purchase Order")]:
+    replay(f"create-{chord}", clerk + list(chord), f"Requested: {label}")
+for action in ("New Supplier", "Export Items CSV"):
+    replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
+replay("palette", clerk + [search], "Export Items CSV")
+replay("typing", clerk + [search, "g", "c", "?"], "No matches")
+replay("shortcut-help", clerk + ["?"], "N V")
+replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
 for role, keys in (("admin", north), ("inventor", clerk)):
     replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
     replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
            "Analytics" if role == "admin" else "Page unavailable or access denied.")
 replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
-replay("refresh", clerk + [search, "Tab", "Tab", "Enter"], "Local books refreshed.")
-replay("notifications", clerk + [search, "Tab", "Enter"], "No local notifications.")
-replay("collapse", clerk + [search] + ["Tab"] * 4 + ["Enter"], "Expand Overview")
-replay("narrow-menu", clerk + [search] + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
+header = clerk + ["Tab", "Tab"]
+replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
+replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
+replay("collapse", header + ["Tab"] * 4 + ["Enter"], "Expand Overview")
+replay("narrow-menu", header + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
 replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
 handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
                   "Tab", "Tab", "Tab", "Enter", "Enter", "Enter"]

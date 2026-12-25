@@ -278,7 +278,8 @@ impl Startup {
     }
 }
 
-fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy + 'static) -> El {
+fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+    let press = action.clone();
     let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline" | "start" | "save-details" | "finish");
     col()
         .key(key.to_owned())
@@ -298,7 +299,7 @@ fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Start
             }
             false
         })
-        .on_press(action)
+        .on_press(press)
 }
 
 #[derive(Clone, Copy)]
@@ -561,7 +562,7 @@ pub(super) fn run() {
     theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, event, tx| {
-            s.check_idle(true, tx) || (event.is_command('k') && s.search_pages(tx))
+            s.check_idle(true, tx) || s.shell_key(event, tx)
         })
         .run();
 }

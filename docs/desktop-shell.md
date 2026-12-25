@@ -29,7 +29,35 @@ Use the `startup-<platform>-<SHA>` PNGs and corresponding trees:
 ## Differences
 
 The native header exposes account actions directly and stacks controls
-in narrow windows. Search covers pages; record search and notification
-delivery depend on later features. Destinations without a business
+in narrow windows. Notification delivery depends on later features.
+Destinations without a business
 screen show an explicit unavailable message. No physical device is
 required for these checks.
+
+## Command palette · Ticket 30
+
+Same web revision as above: `src/hooks/{useKeyboardShortcuts.ts,usePermissions.tsx}`
+and `src/components/command/{CommandPalette,palette-actions,palette-pages}.tsx`.
+The executable shortcut definition wins over the duplicate N I hint in the
+web palette: N V starts a tax invoice. Movements remains absent.
+
+Desktop CI replays North's owner and Inventor offline (Linux network
+namespace, Windows outbound firewall). Inspect `startup-<OS>-<SHA>`:
+
+- `palette`, `typing`, `shortcut-help`, `return-focus`: Ctrl+K opens a
+  dedicated search view. Enter chooses the first match, Tab reaches each
+  named result. Typing `gc?` stays in search. Escape from both views
+  returns to Change password when invoked there.
+- `go-*`: G followed within 500 ms by D/C/V/B/S/P opens Dashboard,
+  Stock Catalog, Create Invoice, Daybook, Suppliers or Purchase Orders.
+- `create-*`, `New-Supplier`, `Export-Items-CSV`: N I/V/P and the two
+  palette actions show the requested operation at its destination. Both
+  roles may launch all five. No transaction or CSV is produced until
+  the corresponding workspace exists.
+- `routes_follow_the_active_company_and_role` checks hidden routes, restricted
+  Settings, actions, wrong company and logout. `item_lookup_is_scoped_and_literal`
+  uses synthetic Tea rows in encrypted books to check name, SKU and barcode
+  lookup. The catalog screen and population of `stock_items` are pending;
+  current empty books have no item matches. Search supports literal substrings
+  (ASCII case folding), up to eight items, without web natural-language filters.
+  Selecting an item requests its ID at Stock Catalog.

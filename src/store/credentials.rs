@@ -195,7 +195,49 @@ fn read_timeout(db: &Connection) -> Result<u64> {
     }
 }
 
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn item_lookup_is_scoped_and_literal() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("lookup-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let store = Store::new(&root, id)?;
+    let mut session = store.unlock(owner)?;
+    assert!(session.search_items(id, "tea")?.is_empty());
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    db.execute_batch("CREATE TABLE stock_items(company_id TEXT,id TEXT,name TEXT,sku TEXT,barcode TEXT);
+        INSERT INTO stock_items VALUES ('other','2','Tea','T%1','788');")?;
+    db.execute("INSERT INTO stock_items VALUES (?,'1','Tea','T%1','788')", [id.to_string()])?;
+    for term in ["TEA", "t%", "788"] {
+        assert_eq!(session.search_items(id, term)?, [("1".to_string(), "Tea · T%1".to_string())]);
+    }
+    assert!(session.search_items(id.wrapping_add(1), "tea").is_err());
+    session.logout();
+    assert!(session.search_items(id, "tea").is_err());
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
 impl Session {
+    #[cfg(any(feature = "rune", test))]
+    pub fn search_items(&self, company: u64, term: &str) -> Result<Vec<(String, String)>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        // Pre-catalog books have no stock master. Never create one on a read.
+        if term.trim().is_empty() || !db.table_exists(None, "stock_items")? {
+            return Ok(Vec::new());
+        }
+        let mut query = db.prepare(
+            "SELECT id,name || ' · ' || sku FROM stock_items WHERE company_id=?1 AND
+             (instr(lower(name),lower(?2)) OR instr(lower(sku),lower(?2)) OR instr(barcode,?2))
+             ORDER BY name, id LIMIT 8",
+        )?;
+        let rows = query.query_map(params![active.slots.company, term.trim()], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn timeout(&self, company: u64) -> Result<u64> {
         Ok(self.authorize(company, Operation::Settings)?.timeout)
     }

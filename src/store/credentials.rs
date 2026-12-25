@@ -5,6 +5,7 @@ use chacha20poly1305::{
     aead::{Aead, Payload},
 };
 use rusqlite::{Connection, OpenFlags, params};
+use std::sync::Arc;
 use zeroize::Zeroizing;
 
 type Login<'a> = (&'a str, &'a str);
@@ -36,7 +37,7 @@ fn cipher(password: &str, salt: &[u8; 16]) -> Result<XChaCha20Poly1305> {
 struct Slots {
     db: Connection,
     company: String,
-    _guard: fs::File,
+    _guard: Arc<fs::File>,
 }
 
 impl Slots {
@@ -244,19 +245,30 @@ impl Slots {
 }
 
 impl Store {
-    fn slots(&self, create: bool, exclusive: bool) -> Result<Slots> {
-        let path = self.0.with_extension("slots");
+    fn company_lock(&self, exclusive: bool) -> Result<Arc<fs::File>> {
+        // Only sessions from this Store may share ownership. Key rotation and
+        // credential changes still need every session to have closed.
+        let mut sessions = self.1.lock().map_err(|_| DENIED)?;
+        if !exclusive && let Some(guard) = sessions.upgrade() {
+            return Ok(guard);
+        }
         let guard = fs::File::options()
             .read(true)
             .write(true)
             .create(true)
             .truncate(false)
             .open(self.0.with_extension("lock"))?;
-        if exclusive {
-            guard.try_lock()?;
-        } else {
-            guard.try_lock_shared()?;
+        guard.try_lock()?;
+        let guard = Arc::new(guard);
+        if !exclusive {
+            *sessions = Arc::downgrade(&guard);
         }
+        Ok(guard)
+    }
+
+    fn slots(&self, create: bool, exclusive: bool) -> Result<Slots> {
+        let guard = self.company_lock(exclusive)?;
+        let path = self.0.with_extension("slots");
         if create {
             fs::File::create_new(&path)?;
         }
@@ -304,8 +316,7 @@ impl Store {
 
     pub fn unlock(&self, login: Login) -> Result<Session> {
         let slots = self.slots(false, false)?;
-        // Rotation requires an exclusive file lock, so no new staged generation
-        // can appear while this shared handle is open.
+        // Rotation cannot stage a new generation while a session is open.
         if slots.db.prepare("SELECT 1 FROM slots WHERE staged=1")?.exists([])? {
             slots.authenticate(self, login, true)?;
         }

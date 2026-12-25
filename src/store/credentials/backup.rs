@@ -61,7 +61,7 @@ impl Session {
         before_publish: impl FnOnce(),
     ) -> Result<()> {
         let active = self.authorize(company, Operation::Settings)?;
-        let source = Store(active.books.path().ok_or(DENIED)?.into());
+        let source = Store(active.books.path().ok_or(DENIED)?.into(), Default::default());
         let (mut db, _key, owner) = active.slots.authenticate(&source, login, false)?;
         if owner != super::Access::Owner {
             return Err(DENIED.into());

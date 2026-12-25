@@ -244,7 +244,7 @@ const UPGRADE: &str = "
     CREATE INDEX items_by_invoice ON invoice_items(company_id,invoice_id);
     PRAGMA user_version=2;";
 
-pub struct Store(PathBuf);
+pub struct Store(PathBuf, std::sync::Mutex<std::sync::Weak<fs::File>>);
 
 impl Store {
     pub fn local(company: u64) -> Result<Self> {
@@ -278,7 +278,7 @@ impl Store {
         if dir.starts_with(exe.parent().ok_or("missing package directory")?) {
             return Err("company data inside package".into());
         }
-        Ok(Self(dir.join("books.db")))
+        Ok(Self(dir.join("books.db"), Default::default()))
     }
 
     /// Return the new key to the caller for custody outside the database.

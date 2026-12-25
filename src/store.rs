@@ -118,6 +118,10 @@ fn onboarding_resumes_only_for_the_company_admin() -> Result<()> {
     assert_eq!(profile.state, "07");
     let Some(Setup::Admin(review)) = admin.advance(id, Skip)? else { panic!() };
     assert_eq!(review.kind, "grocery");
+    assert!(admin.advance(id + 1, Finish).is_err());
+    assert!(admin.advance(id, Finish)?.is_none());
+    drop(admin);
+    let admin = store.unlock(owner)?;
     assert!(admin.advance(id, Finish)?.is_none());
     drop(admin);
     assert!(store.unlock(clerk)?.setup_state(id)?.is_none());

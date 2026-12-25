@@ -38,6 +38,25 @@ def sale_failure(case):
         run(package, root, "store-sale-one", 0)
 
 
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    run(package, root, "store-sale-setup", 0)
+    run(package, root, "store-sale-retry", 0)
+    run(package, root, "store-sale-backup", 0)
+    saved = root / "saved.shoppi"
+    before = saved.read_bytes()
+    for fault, code in [("full", 0), ("interrupt", 44), ("duplicate", 1)]:
+        run(package, root, f"store-sale-backup-{fault}", code)
+        assert saved.read_bytes() == before
+        assert not (root / "new.shoppi").exists()
+        run(package, root, "store-sale-one", 0)
+        run(package, root, "store-sale-backup-read", 0)
+    damaged = bytearray(before)
+    damaged[len(damaged) // 2] ^= 1
+    saved.write_bytes(damaged)
+    run(package, root, "store-sale-backup-read", 1)
+
+
 with ThreadPoolExecutor(max_workers=3) as workers:
     list(workers.map(sale_failure, (("before", 42), ("after", 43), ("full", 0))))
 

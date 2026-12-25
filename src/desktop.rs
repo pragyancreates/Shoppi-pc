@@ -41,7 +41,7 @@ fn caption(value: impl Into<String>) -> El {
 
 fn field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
     text_input(edit, theme::BODY).single_line().label(label)
-        .h(36.0).px(12.0).radius(theme::RADIUS - 2.0)
+        .h(36.0).px(12.0).py(8.0).radius(theme::RADIUS - 2.0)
         .fill(p.card).color(p.foreground).border(1.0, p.input)
         .focus_ring(2.0, 2.0, p.ring)
 }

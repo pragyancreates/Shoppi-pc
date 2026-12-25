@@ -398,9 +398,9 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             })),
         Page::Login(i) => {
             body
-                .child(col().absolute(440.0, 100.0).w(400.0)
+                .children((cx.window_size().0 >= 880.0).then(|| col().absolute(440.0, 100.0).w(400.0)
                     .child(text("Organize your").font(theme::DISPLAY).color(p.foreground))
-                    .child(text("shop today.").font(theme::DISPLAY.italic()).color(p.primary)))
+                    .child(text("shop today.").font(theme::DISPLAY.italic()).color(p.primary))))
                 .child(caption(format!("Sign in to {}", s.companies[*i].label)))
                 .child(caption(s.notice))
                 .child(caption("Username"))

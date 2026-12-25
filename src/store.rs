@@ -384,6 +384,15 @@ pub fn probe(action: &str) -> Result<()> {
         return Err("isolated fixture directory required".into());
     }
     match action {
+        "store-hold-neighbor" => {
+            use std::io::Write;
+            let _session = Store::local(11)?.unlock(("neighbor", "synthetic neighbor"))?;
+            println!("ready");
+            std::io::stdout().flush()?;
+            std::io::stdin().read_line(&mut String::new())?;
+            return Ok(());
+        }
+        "store-open-neighbor" => return Store::local(11)?.unlock(("neighbor", "synthetic neighbor")).map(drop),
         "store-sale-restore" => return Store::restore(&root, 10, credentials::sales::OWNER, &root.join("saved.shoppi")),
         "store-sale-neighbor" => return Store::local(11)?.setup(("neighbor", "synthetic neighbor")).map(drop),
         _ => {}

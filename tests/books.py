@@ -27,6 +27,30 @@ def run(binary, root, action, expected, seed=None):
     print(action, "exit", expected)
 
 
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    run(package, root, "store-sale-neighbor", 0)
+    run(package, root, "store-sale-setup", 0)
+    for crash in (False, True):
+        with subprocess.Popen([package, "--synthetic-book", "store-hold-neighbor"],
+                              cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              env=dict(os.environ, LOCALAPPDATA=directory, XDG_DATA_HOME=directory)) as holder:
+            try:
+                assert holder.stdout.readline().startswith(b"SQLCipher ")
+                assert holder.stdout.readline().strip() == b"ready"
+                run(package, root, "store-open-neighbor", 1)
+                run(package, root, "store-sale-empty", 0)
+                if crash:
+                    holder.kill()
+                else:
+                    holder.stdin.close()
+                assert (holder.wait(timeout=15) != 0) == crash
+            finally:
+                if holder.poll() is None:
+                    holder.kill()
+        run(package, root, "store-open-neighbor", 0)
+
+
 def sale_failure(case):
     fault, code = case
     with tempfile.TemporaryDirectory() as directory:

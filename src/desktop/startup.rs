@@ -64,7 +64,6 @@ struct Startup {
     admin: TextEdit,
     password: TextEdit,
     replacement: TextEdit,
-    denied: bool,
     delivered: bool,
     notice: &'static str,
     managing: bool,
@@ -84,7 +83,6 @@ impl Startup {
             admin: TextEdit::new(""),
             password: TextEdit::new(""),
             replacement: TextEdit::new(""),
-            denied: false,
             delivered: false,
             notice: "",
             managing: false,
@@ -109,7 +107,6 @@ impl Startup {
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
         self.replacement = TextEdit::new("");
-        self.denied = false;
         self.delivered = false;
         self.notice = "";
         tx.focus_when_shown(focus, true);
@@ -168,8 +165,12 @@ impl Startup {
             .and_then(|store| store.unlock((&self.name.text, &self.password.text)));
         match result {
             Ok(session) => self.go(Page::Open(session, index, self.name.text.to_string()), tx),
-            Err(_) => {
-                self.denied = true;
+            Err(error) => {
+                self.notice = match error.downcast_ref::<std::fs::TryLockError>() {
+                    Some(std::fs::TryLockError::WouldBlock) =>
+                        "This company is already open. Close it in the other window and try again.",
+                    _ => "Unable to sign in. Check your credentials and try again.",
+                };
                 self.password = TextEdit::new("");
                 tx.focus("password", true);
             }
@@ -373,7 +374,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 s.go(Page::Create, tx)
             })),
         Page::Login(i) => {
-            let body = body
+            body
                 .child(caption(format!("Sign in to {}", s.companies[*i].label)))
                 .child(caption(s.notice))
                 .child(caption("Username"))
@@ -394,14 +395,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                         .on_submit(Startup::sign_in),
                 )
                 .child(button("login", "Sign in", Startup::sign_in))
-                .child(picker());
-            if s.denied {
-                body.child(caption(
-                    "Unable to sign in. Check your credentials and try again.",
-                ))
-            } else {
-                body
-            }
+                .child(picker())
         }
         Page::Open(session, index, _) if s.managing => {
             let Ok(rows) = session.staff(s.companies[*index].id) else {

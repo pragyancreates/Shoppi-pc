@@ -147,5 +147,15 @@ for stage in ("switch", "fresh-login"):
     assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
 replay("wrong-company", other + north[2:], "Unable to sign in")
 replay("south", other + login("south-pass")[2:], "Signed in to local books: South")
+team = north + ["Tab", "Tab", "Enter"]
+replay("staff-menu", team, "Staff username")
+replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab", "Enter"],
+       "clerk · Inventor")
+clerk = ["Tab", "Enter", enter("clerk"), "Tab", enter("desk-pass"), "Enter"]
+replay("staff-login", clerk, "Signed in to local books: North")
+assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
+replay("staff-boundary", other + clerk[2:], "Unable to sign in")
+replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
+replay("staff-revoked", clerk, "Unable to sign in")
 assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))
 fixture.cleanup()

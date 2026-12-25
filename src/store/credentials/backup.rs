@@ -63,7 +63,7 @@ impl Session {
         let active = self.authorize(company, Operation::Settings)?;
         let source = Store(active.books.path().ok_or(DENIED)?.into());
         let (mut db, _key, owner) = active.slots.authenticate(&source, login, false)?;
-        if !owner {
+        if owner != super::Access::Owner {
             return Err(DENIED.into());
         }
         let destination = std::path::absolute(destination)?;

@@ -45,7 +45,7 @@ mod creation;
 #[cfg(feature = "rune")]
 pub use creation::PendingCompany;
 #[cfg(feature = "rune")]
-pub use credentials::Session;
+pub use credentials::{Role, Session, StaffChange};
 pub use credentials::{Line, Operation, Sale, uuid};
 
 #[cfg(all(test, feature = "encrypted"))]
@@ -141,17 +141,25 @@ fn admins_manage_only_local_staff_and_revoke_live_access() -> Result<()> {
     assert!(manager.manage(13, Create(lead, Admin)).is_err());
     manager.manage(12, Create(lead, Admin))?;
     let admin = store.unlock(lead)?;
-    admin.shortcut(12, Users)?;
+    for operation in [Billing, Inventory, Users, Settings, Tally] {
+        admin.shortcut(12, operation)?;
+    }
     for change in [Disable(owner.0), Remove(owner.0), Edit(owner.0, clerk, Inventor)] {
         assert!(admin.manage(12, change).is_err());
     }
     admin.manage(12, Create(clerk, Inventor))?;
     let employee = store.unlock(clerk)?;
-    employee.shortcut(12, Inventory)?;
-    assert!(employee.shortcut(12, Users).is_err());
+    for operation in [Billing, Inventory] {
+        employee.shortcut(12, operation)?;
+    }
+    for operation in [Users, Settings, Tally] {
+        assert!(employee.shortcut(12, operation).is_err());
+    }
     assert!(employee.manage(12, Remove(lead.0)).is_err());
     assert!(employee.staff(12).is_err());
     let renamed = ("counter", "changed synthetic");
+    assert!(admin.manage(12, Edit(clerk.0, owner, Admin)).is_err());
+    employee.shortcut(12, Billing)?;
     admin.manage(12, Edit(clerk.0, renamed, Admin))?;
     assert!(employee.export(12).is_err());
     assert!(store.unlock(clerk).is_err());
@@ -160,7 +168,12 @@ fn admins_manage_only_local_staff_and_revoke_live_access() -> Result<()> {
     admin.manage(12, Disable(renamed.0))?;
     assert!(promoted.manage(12, Remove(lead.0)).is_err());
     assert!(store.unlock(renamed).is_err());
-    admin.manage(12, Remove(renamed.0))?;
+    admin.manage(12, Edit(renamed.0, clerk, Inventor))?;
+    let restored = store.unlock(clerk)?;
+    assert!(restored.shortcut(12, Users).is_err());
+    admin.manage(12, Remove(clerk.0))?;
+    assert!(restored.export(12).is_err());
+    drop(restored);
     assert_eq!(admin.staff(12)?.len(), 1);
     drop((employee, promoted, manager, admin));
     store.unlock(owner)?;

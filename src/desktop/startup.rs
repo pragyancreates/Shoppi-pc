@@ -1,5 +1,5 @@
 use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, field, text, tok};
-use crate::store::{PendingCompany, Session, Store};
+use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store};
 mod output;
 use std::{fs, io, path::Path};
 
@@ -67,6 +67,7 @@ struct Startup {
     denied: bool,
     delivered: bool,
     notice: &'static str,
+    managing: bool,
 }
 
 impl Startup {
@@ -86,6 +87,7 @@ impl Startup {
             denied: false,
             delivered: false,
             notice: "",
+            managing: false,
         }
     }
 
@@ -102,6 +104,7 @@ impl Startup {
             Page::Unavailable => "retry",
         };
         self.page = page;
+        self.managing = false;
         self.name = TextEdit::new("");
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
@@ -173,6 +176,43 @@ impl Startup {
         }
     }
 
+    fn team(&mut self, open: bool, tx: &mut Tx) {
+        let Page::Open(session, i, _) = &self.page else { return };
+        if open && session.shortcut(self.companies[*i].id, Operation::Users).is_err() {
+            return;
+        }
+        self.managing = open;
+        self.name = TextEdit::new("");
+        self.admin = TextEdit::new("");
+        self.password = TextEdit::new("");
+        self.notice = "";
+        tx.focus_when_shown(if open { "staff-name" } else { "logout" }, true);
+    }
+
+    fn save_staff(&mut self, action: StaffAction, tx: &mut Tx) {
+        let Page::Open(session, i, username) = &self.page else { return };
+        let name = self.name.text.trim();
+        let password = self.password.text.as_str();
+        let new_name = self.admin.text.trim();
+        let change = match action {
+            StaffAction::Create(role) => StaffChange::Create((name, password), role),
+            StaffAction::Edit(role) => {
+                let target = if new_name.is_empty() { name } else { new_name };
+                StaffChange::Edit(name, (target, password), role)
+            }
+            StaffAction::Disable => StaffChange::Disable(name),
+            StaffAction::Remove => StaffChange::Remove(name),
+        };
+        if name == username.as_str() || session.manage(self.companies[*i].id, change).is_err() {
+            self.password = TextEdit::new("");
+            self.notice = "Check the username and password. Owner and current account are protected.";
+            tx.focus("staff-name", true);
+        } else {
+            self.team(true, tx);
+            self.notice = "Staff updated.";
+        }
+    }
+
     fn change_password(&mut self, tx: &mut Tx) {
         let Page::ChangePassword(index, username) = &self.page else {
             return;
@@ -218,6 +258,14 @@ fn button(key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Copy 
             false
         })
         .on_press(action)
+}
+
+#[derive(Clone, Copy)]
+enum StaffAction {
+    Create(Role),
+    Edit(Role),
+    Disable,
+    Remove,
 }
 
 fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
@@ -355,7 +403,39 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 body
             }
         }
-        Page::Open(_, index, _) => body
+        Page::Open(session, index, _) if s.managing => {
+            let Ok(rows) = session.staff(s.companies[*index].id) else {
+                return body.child(caption("Access denied.")).child(picker());
+            };
+            let mut body = body.child(caption(format!("Manage staff · {}", s.companies[*index].label)));
+            for (name, role, enabled) in rows {
+                let state = if enabled { "Active" } else { "Disabled" };
+                body = body.child(caption(format!("{name} · {role:?} · {state}")));
+            }
+            let action = |key: &str, label: &str, command: StaffAction| {
+                button(key, label, move |s, tx| s.save_staff(command, tx))
+            };
+            use StaffAction::*;
+            body.child(caption("Staff username"))
+                .child(field(&s.name, "Staff username".into()).key("staff-name").w(340.0)
+                    .on_edit(|s: &mut Startup| &mut s.name))
+                .child(caption("New staff password · Required to create, edit or re-enable"))
+                .child(field(&s.password, "New staff password".into()).secure()
+                    .key("staff-password").w(340.0).on_edit(|s: &mut Startup| &mut s.password))
+                .child(caption(s.notice))
+                .child(action("add-inventor", "Create Inventor", Create(Role::Inventor)))
+                .child(action("add-admin", "Create Admin", Create(Role::Admin)))
+                .child(button("team-back", "Back to books", |s, tx| s.team(false, tx)))
+                .child(action("disable", "Disable staff access", Disable))
+                .child(action("remove", "Remove staff permanently", Remove))
+                .child(caption("New username · Leave blank to keep the current name"))
+                .child(field(&s.admin, "New username".into()).key("rename").w(340.0)
+                    .on_edit(|s: &mut Startup| &mut s.admin))
+                .child(action("edit-inventor", "Save and enable as Inventor", Edit(Role::Inventor)))
+                .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
+        }
+        Page::Open(session, index, _) => {
+            let body = body
             .child(caption(format!("Signed in to local books: {}", s.companies[*index].label)))
             .child(button("logout", "Sign out or switch company", |s, tx| {
                 if let Page::Open(session, ..) = &mut s.page {
@@ -370,7 +450,13 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                     let page = Page::ChangePassword(*index, std::mem::take(username));
                     s.go(page, tx);
                 }
-            })),
+            }));
+            if session.shortcut(s.companies[*index].id, Operation::Users).is_ok() {
+                body.child(button("staff", "Manage staff", |s, tx| s.team(true, tx)))
+            } else {
+                body
+            }
+        }
         Page::ChangePassword(i, _) => body
             .child(caption(format!("Change password for {}", s.companies[*i].label)))
             .child(caption("Current password"))

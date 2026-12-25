@@ -11,6 +11,9 @@ type Login<'a> = (&'a str, &'a str);
 pub(super) mod sales;
 mod backup;
 mod recovery;
+mod staff;
+pub use staff::{Role, StaffChange};
+use staff::Access;
 pub use sales::{Line, Sale, uuid};
 pub(super) use sales::sale_probe;
 const DENIED: &str = "company access denied";
@@ -57,7 +60,7 @@ impl Slots {
         store: &Store,
         login: Login,
         writing: bool,
-    ) -> Result<(Connection, Zeroizing<Key>, bool)> {
+    ) -> Result<(Connection, Zeroizing<Key>, Access)> {
         let pending = self
             .db
             .prepare("SELECT 1 FROM slots WHERE staged=1")?
@@ -78,11 +81,16 @@ impl Slots {
         Err(DENIED.into())
     }
 
-    fn aad(&self, name: &str, owner: bool) -> String {
-        format!("shoppi:v1:{}:{owner}:{name}", self.company)
+    fn aad(&self, name: &str, access: Access) -> String {
+        let tag = match access {
+            Access::Owner => "true",
+            Access::Inventor => "false",
+            Access::Admin => "admin",
+        };
+        format!("shoppi:v1:{}:{tag}:{name}", self.company)
     }
 
-    fn insert(&self, (name, password): Login, owner: bool, key: &Key, staged: bool) -> Result<()> {
+    fn insert(&self, (name, password): Login, owner: Access, key: &Key, staged: bool) -> Result<()> {
         if name.trim().is_empty() || password.trim().is_empty() {
             return Err(DENIED.into());
         }
@@ -101,13 +109,13 @@ impl Slots {
         self.db
             .execute(
                 "INSERT INTO slots VALUES (?,?,?,?,?,?)",
-                params![name, staged, owner, salt, nonce, sealed],
+                params![name, staged, owner as i64, salt, nonce, sealed],
             )
             .map_err(|_| DENIED)?;
         Ok(())
     }
 
-    fn key(&self, (name, password): Login, staged: bool) -> Result<(Zeroizing<Key>, bool)> {
+    fn key(&self, (name, password): Login, staged: bool) -> Result<(Zeroizing<Key>, Access)> {
         let (owner, salt, nonce, sealed) = self
             .db
             .query_row(
@@ -115,7 +123,7 @@ impl Slots {
                 params![name, staged],
                 |r| {
                     Ok((
-                        r.get::<_, bool>(0)?,
+                        r.get::<_, i64>(0)?,
                         r.get::<_, [u8; 16]>(1)?,
                         r.get::<_, [u8; 24]>(2)?,
                         r.get::<_, [u8; 48]>(3)?,
@@ -123,6 +131,12 @@ impl Slots {
                 },
             )
             .map_err(|_| DENIED)?;
+        let owner = match owner {
+            0 => Access::Inventor,
+            1 => Access::Owner,
+            2 => Access::Admin,
+            _ => return Err(DENIED.into()),
+        };
         let aad = self.aad(name, owner);
         let plain = Zeroizing::new(
             cipher(password, &salt)?
@@ -159,7 +173,9 @@ pub struct Session(Option<Active>);
 struct Active {
     books: Connection,
     slots: Slots,
-    generation: i64,
+    name: String,
+    nonce: [u8; 24],
+    key: Option<Zeroizing<Key>>,
     admin: bool,
 }
 
@@ -176,7 +192,7 @@ impl Session {
         use Operation::*;
         let active = self.0.as_ref().ok_or(DENIED)?;
         if active.slots.company != company.to_string()
-            || active.slots.generation()? != active.generation
+            || active.slots.nonce(&active.name)? != active.nonce
         {
             return Err(DENIED.into());
         }
@@ -221,10 +237,9 @@ impl Session {
 }
 
 impl Slots {
-    // The shared lock excludes credential mutations. Fail closed if another
-    // SQLite writer bypasses the lock during authentication or later.
-    fn generation(&self) -> Result<i64> {
-        Ok(self.db.query_row("PRAGMA data_version", [], |r| r.get(0))?)
+    fn nonce(&self, name: &str) -> Result<[u8; 24]> {
+        Ok(self.db.query_row("SELECT nonce FROM slots WHERE name=? AND staged=0",
+            [name], |r| r.get(0))?)
     }
 }
 
@@ -279,7 +294,7 @@ impl Store {
         ) STRICT;",
         )?;
         let key = Zeroizing::new(random()?);
-        slots.insert(owner, true, &key, false)?;
+        slots.insert(owner, Access::Owner, &key, false)?;
         let books = self.initialize(&key, UPGRADE)?;
         if let Some(public) = public {
             slots.install_recovery(&books, owner.0, public, &key)?;
@@ -289,23 +304,32 @@ impl Store {
 
     pub fn unlock(&self, login: Login) -> Result<Session> {
         let slots = self.slots(false, false)?;
-        let generation = slots.generation()?;
-        let (books, _, admin) = slots.authenticate(self, login, false)?;
+        // Rotation requires an exclusive file lock, so no new staged generation
+        // can appear while this shared handle is open.
+        if slots.db.prepare("SELECT 1 FROM slots WHERE staged=1")?.exists([])? {
+            slots.authenticate(self, login, true)?;
+        }
+        let tx = slots.db.unchecked_transaction()?;
+        let (books, key, access) = slots.authenticate(self, login, false)?;
+        let nonce = slots.nonce(login.0)?;
+        tx.commit()?;
         Ok(Session(Some(Active {
             books,
             slots,
-            generation,
-            admin,
+            name: login.0.to_owned(),
+            nonce,
+            key: (access != Access::Inventor).then_some(key),
+            admin: access != Access::Inventor,
         })))
     }
 
     pub fn enroll(&self, owner: Login, staff: Login) -> Result<()> {
         let slots = self.slots(false, true)?;
         let (_, key, admin) = slots.authenticate(self, owner, true)?;
-        if !admin {
+        if admin != Access::Owner {
             return Err(DENIED.into());
         }
-        slots.insert(staff, false, &key, false)
+        slots.insert(staff, Access::Inventor, &key, false)
     }
 
     pub fn change_password(&self, login: Login, password: &str) -> Result<()> {
@@ -322,7 +346,7 @@ impl Store {
     pub fn rotate(&self, owner: Login, retained: &[Login], remove: Option<&str>) -> Result<()> {
         let slots = self.slots(false, true)?;
         let (books, old, admin) = slots.authenticate(self, owner, true)?;
-        if !admin || remove == Some(owner.0) {
+        if admin != Access::Owner || remove == Some(owner.0) {
             return Err(DENIED.into());
         }
         let mode: String = books.query_row("PRAGMA journal_mode", [], |r| r.get(0))?;
@@ -331,24 +355,26 @@ impl Store {
         }
         let next = Zeroizing::new(random::<32>()?);
         let tx = slots.db.unchecked_transaction()?;
-        slots.insert(owner, true, &next, true)?;
+        slots.insert(owner, Access::Owner, &next, true)?;
         if let Some(public) = recovery::recipient(&books, &slots.company, owner.0)? {
             slots.seal(public, &next, true)?;
         }
         for &login in retained {
-            let (key, is_owner) = slots.key(login, false)?;
-            if is_owner || Some(login.0) == remove || *key != *old {
+            let (key, access) = slots.key(login, false)?;
+            if access == Access::Owner || Some(login.0) == remove || *key != *old {
                 return Err(DENIED.into());
             }
-            slots.insert(login, false, &next, true)?;
+            slots.insert(login, access, &next, true)?;
         }
-        let count: usize = tx.query_row("SELECT count(*) FROM slots WHERE staged=0", [], |r| {
+        tx.execute("INSERT INTO slots SELECT name,1,owner,salt,nonce,sealed FROM slots
+                    WHERE staged=0 AND owner<0 AND name IS NOT ?", [remove])?;
+        let count: usize = tx.query_row("SELECT count(*) FROM slots WHERE staged=0 AND owner>=0", [], |r| {
             r.get(0)
         })?;
         if count != retained.len() + 1 + usize::from(remove.is_some())
             || (remove.is_some()
                 && !tx
-                    .prepare("SELECT 1 FROM slots WHERE name=? AND staged=0")?
+                    .prepare("SELECT 1 FROM slots WHERE name=? AND staged=0 AND owner>=0")?
                     .exists([remove])?)
         {
             return Err(DENIED.into());

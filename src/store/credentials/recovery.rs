@@ -76,7 +76,7 @@ impl Store {
                 params![owner, staged])? != 1 {
                 return Err(DENIED.into());
             }
-            slots.insert((owner, password), true, key, staged)?;
+            slots.insert((owner, password), super::Access::Owner, key, staged)?;
             tx.commit()?;
             return Ok(());
         }

@@ -137,7 +137,8 @@ south = ["Tab", "Tab", "Enter", "Enter", enter("South"), "Tab", enter("owner"),
 replay("second-company", south, "Sign in to South")
 north = login("replacement-pass")
 replay("active-company", north, "Signed in to local books: North")
-switch = north + ["Tab", "Tab", "Enter"]
+assert "Sign out or switch company" in (output / "active-company-tree.json").read_text(encoding="utf-8")
+switch = north + ["Enter"]
 replay("switch", switch, "Choose a company")
 other = switch + ["Tab", "Enter"]
 replay("fresh-login", other, "Sign in to South")

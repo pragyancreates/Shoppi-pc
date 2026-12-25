@@ -41,6 +41,7 @@ fn companies(root: &Path) -> io::Result<Vec<Company>> {
             company.label = format!("Local company {}", index + 1);
         }
     }
+    list.sort_by(|a, b| a.label.cmp(&b.label));
     Ok(list)
 }
 
@@ -151,8 +152,9 @@ impl Startup {
             self.notice = "Could not finish setup. Check storage and retry.";
             return;
         }
-        self.companies.push(Company { id: company.id(), label: label.clone() });
-        self.go(Page::Login(self.companies.len() - 1), tx);
+        let index = self.companies.partition_point(|c| c.label < *label);
+        self.companies.insert(index, Company { id: company.id(), label: label.clone() });
+        self.go(Page::Login(index), tx);
     }
 
     fn sign_in(&mut self, tx: &mut Tx) {
@@ -353,9 +355,9 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 body
             }
         }
-        Page::Open(..) => body
-            .child(caption("Signed in to local books"))
-            .child(button("logout", "Sign out", |s, tx| {
+        Page::Open(_, index, _) => body
+            .child(caption(format!("Signed in to local books: {}", s.companies[*index].label)))
+            .child(button("logout", "Sign out or switch company", |s, tx| {
                 if let Page::Open(session, ..) = &mut s.page {
                     session.logout();
                 }

@@ -1,6 +1,7 @@
 import ctypes
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -163,8 +164,18 @@ review = (output / "review-tree.json").read_text(encoding="utf-8")
 assert all(value in review for value in ("North Market", "07", "Electronics"))
 replay("back-products", opened + ["Tab", "Enter"], "Product types")
 replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
-replay("finish", opened + ["Enter"], "Signed in to local books")
+data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+for stage, tabs, destination in (("add-item", 0, "Add Item"), ("new-invoice", 1, "New Invoice")):
+    # Each run needs its own unfinished synthetic books: Done lasts one session.
+    os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
+    replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
+           f"{destination} is not yet available.")
+os.environ[data_home] = str(fresh)
+replay("finish", opened + ["Enter"], "Done")
+done = (output / "finish-tree.json").read_text(encoding="utf-8")
+assert all(label in done for label in ("Add Item", "New Invoice", "Go to books"))
 replay("reopened", opened, "Signed in to local books")
+assert "Add Item" not in (output / "reopened-tree.json").read_text(encoding="utf-8")
 replay("logout", opened + ["Enter", "Enter"], "Sign in to North")
 change = opened + ["Tab", "Enter"]
 replay("change", change, "Current password")

@@ -70,6 +70,7 @@ struct Startup {
     managing: bool,
     settings: bool,
     setup: Option<crate::store::Setup>,
+    after_setup: Option<onboarding::AfterSetup>,
     details: onboarding::Details,
 }
 
@@ -92,6 +93,7 @@ impl Startup {
             managing: false,
             settings: false,
             setup: None,
+            after_setup: None,
             details: onboarding::Details::default(),
         }
     }
@@ -110,6 +112,7 @@ impl Startup {
         };
         self.page = page;
         self.setup = None;
+        self.after_setup = None;
         self.details = onboarding::Details::default();
         self.managing = false;
         self.settings = false;
@@ -438,6 +441,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(button(p, "login", "Sign in", Startup::sign_in))
                 .child(picker())
         }
+        Page::Open(..) if matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) => onboarding::done(body, p),
         Page::Open(..) if s.setup.is_some() => onboarding::view(body, s, p),
         Page::Open(session, index, _) if s.settings => {
             let company = s.companies[*index].id;
@@ -499,6 +503,11 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
         }
         Page::Open(session, index, _) => {
+            let body = match s.after_setup {
+                Some(onboarding::AfterSetup::AddItem) => body.child(caption("Add Item is not yet available.").label("Add Item is not yet available.")),
+                Some(onboarding::AfterSetup::NewInvoice) => body.child(caption("New Invoice is not yet available.").label("New Invoice is not yet available.")),
+                _ => body,
+            };
             let body = body
             .child(caption(format!("Signed in to local books: {}", s.companies[*index].label)))
             .child(button(p, "logout", "Sign out or switch company", |s, tx| {

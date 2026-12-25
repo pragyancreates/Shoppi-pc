@@ -1,5 +1,23 @@
 use super::{El, Page, Startup, TextEdit, Tx, button, caption, theme};
-use crate::store::{Action, Setup, Step};
+use crate::store::{Action, Operation, Setup, Step};
+
+#[derive(Clone, Copy)]
+pub(super) enum AfterSetup {
+    Done,
+    AddItem,
+    NewInvoice,
+}
+
+pub(super) fn done(body: El, p: &theme::Palette) -> El {
+    body.child(caption("Done").label("Done"))
+        .child(caption("Your store is ready."))
+        .child(button(p, "add-item", "Add Item", |s, tx| s.request(AfterSetup::AddItem, tx)))
+        .child(button(p, "new-invoice", "New Invoice", |s, tx| s.request(AfterSetup::NewInvoice, tx)))
+        .child(button(p, "books", "Go to books", |s, tx| {
+            s.after_setup = None;
+            tx.focus_when_shown("logout", true);
+        }))
+}
 
 const TYPES: [(&str, &str); 5] = [
     ("electronics", "Electronics"),
@@ -22,6 +40,21 @@ impl Default for Details {
 }
 
 impl Startup {
+    fn request(&mut self, destination: AfterSetup, tx: &mut Tx) {
+        let Page::Open(session, index, _) = &self.page else { return };
+        let operation = match destination {
+            AfterSetup::AddItem => Operation::Inventory,
+            AfterSetup::NewInvoice => Operation::Billing,
+            AfterSetup::Done => return,
+        };
+        if session.shortcut(self.companies[*index].id, operation).is_err() {
+            self.go(Page::Picker, tx);
+            return;
+        }
+        self.after_setup = Some(destination);
+        tx.focus_when_shown("logout", true);
+    }
+
     pub(super) fn show_setup(&mut self, setup: Option<Setup>, tx: &mut Tx) {
         let mut focus = "logout";
         if let Some(Setup::Admin(profile)) = &setup {
@@ -47,7 +80,15 @@ impl Startup {
     fn advance(&mut self, action: Action<'_>, tx: &mut Tx) {
         let Page::Open(session, index, _) = &self.page else { return };
         match session.advance(self.companies[*index].id, action) {
+            Ok(None) if matches!(action, Action::Finish) => {
+                self.setup = None;
+                self.details = Details::default();
+                self.after_setup = Some(AfterSetup::Done);
+                self.notice = "";
+                tx.focus_when_shown("add-item", true);
+            }
             Ok(next) => self.show_setup(next, tx),
+            Err(_) if matches!(action, Action::Finish) => self.notice = "Could not finish setup. Check storage and retry.",
             Err(_) => self.notice = "Could not save setup. Check the state name or GST code and try again.",
         }
     }
@@ -148,12 +189,16 @@ fn setup_navigation_focus_and_inventor_guidance() -> Result<(), Box<dyn std::err
         }
         for (key, expected) in [
             ("start", "Store name"), ("back", "Continue"), ("start", "Store name"),
-            ("skip", "Electronics"), ("skip", "Finish setup"), ("finish", "Sign out or switch company"),
+            ("skip", "Electronics"), ("skip", "Finish setup"), ("finish", "Add Item"),
+            ("new-invoice", "Sign out or switch company"),
         ] {
             rt.click(key);
             rt.frame(0.1);
             let tree = rt.accessibility_tree();
             assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
+            if key == "new-invoice" {
+                assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("New Invoice is not yet available.")));
+            }
         }
     }
     std::fs::remove_dir_all(root)?;

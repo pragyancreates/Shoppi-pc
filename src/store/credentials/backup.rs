@@ -71,11 +71,72 @@ impl Session {
 }
 
 impl Store {
+    /// Publish a fresh company only after reopening the staged books as the owner.
+    pub fn restore(root: &Path, company: u64, login: Login, path: &Path) -> Result<()> {
+        if !root.is_absolute() {
+            return Err("absolute data directory required".into());
+        }
+        let source = Self::verify_backup(path, company, login)?;
+        let parent = root.join("Shoppi/companies");
+        let destination = parent.join(company.to_string());
+        if destination.try_exists()? {
+            return Err("company already exists".into());
+        }
+        fs::create_dir_all(&parent)?;
+        let stage = parent.join(format!(".restore-{:x?}", uuid()?));
+        fs::create_dir(&stage)?;
+        let result = (|| {
+            let store = Self::new(&stage, company)?;
+            store.setup(login)?;
+            let session = store.unlock(login)?;
+            let books = &session.authorize(company, Operation::Settings)?.books;
+            let tx = books.unchecked_transaction()?;
+            tx.execute_batch(super::sales::SCHEMA)?;
+            // Copy values only. Never install schema or triggers supplied by a backup.
+            for (table, fields) in [
+                ("invoices", "company_id,id,grand_total"),
+                ("invoice_items", "company_id,id,invoice_id,quantity"),
+                ("sales", "company_id,invoice_id,number,buyer,collected,request"),
+                ("stock_issues", "company_id,item_id,product,units"),
+            ] {
+                if matches!(table, "sales" | "stock_issues")
+                    && !source.prepare("SELECT 1 FROM sqlite_schema WHERE name=?")?.exists([table])?
+                {
+                    continue;
+                }
+                let mut query = source.prepare(&format!("SELECT {fields} FROM {table}"))?;
+                let count = query.column_count();
+                let placeholders = vec!["?"; count].join(",");
+                let mut insert = tx.prepare(&format!("INSERT INTO {table} VALUES ({placeholders})"))?;
+                let mut rows = query.query([])?;
+                while let Some(row) = rows.next()? {
+                    if row.get::<_, String>(0)? != company.to_string() {
+                        return Err(DENIED.into());
+                    }
+                    let values = (0..count).map(|i| row.get_ref(i)).collect::<rusqlite::Result<Vec<_>>>()?;
+                    insert.execute(rusqlite::params_from_iter(values))?;
+                }
+            }
+            tx.commit()?;
+            drop(session);
+            let reopened = store.unlock(login)?;
+            validate(&reopened.authorize(company, Operation::Settings)?.books)?;
+            drop(reopened);
+            fs::rename(store.0.parent().ok_or(DENIED)?, destination)?;
+            #[cfg(unix)]
+            fs::File::open(parent)?.sync_all()?;
+            Ok(())
+        })();
+        let _ = fs::remove_dir_all(stage);
+        result
+    }
+
     fn verify_backup(path: &Path, company: u64, login: Login) -> Result<Connection> {
         require_cipher()?;
         let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         db.pragma_update(None, "key", passphrase(login).as_str())?;
         db.execute_batch("PRAGMA cipher_log_level=NONE; PRAGMA temp_store=MEMORY; PRAGMA trusted_schema=OFF;")?;
+        db.execute_batch("BEGIN")?;
         if version(&db)? != 2 || !db.prepare(
             "SELECT 1 FROM backup_info WHERE format=1 AND company=? AND owner=?"
         )?.exists(params![company.to_string(), login.0])? {

@@ -3,7 +3,7 @@ use rusqlite::{ErrorCode, OptionalExtension, Transaction, TransactionBehavior, p
 
 // Additive tables for the authenticated v2 books. Install under the same
 // writer lock as the first submission, including on existing installations.
-const SCHEMA: &str = "
+pub(super) const SCHEMA: &str = "
     CREATE TABLE IF NOT EXISTS sales(
         company_id TEXT, invoice_id TEXT, number INTEGER NOT NULL CHECK(number > 0),
         buyer TEXT NOT NULL, collected INTEGER NOT NULL, request BLOB NOT NULL,
@@ -23,7 +23,7 @@ pub fn uuid() -> Result<[u8; 16]> {
     Ok(bytes)
 }
 
-fn text_id(bytes: [u8; 16]) -> String {
+pub(super) fn text_id(bytes: [u8; 16]) -> String {
     let hex = format!("{:032x}", u128::from_be_bytes(bytes));
     format!("{}-{}-{}-{}-{}", &hex[..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..])
 }

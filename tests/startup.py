@@ -84,7 +84,7 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
 
 
-def replay(stage, keys, expected, idle=0, scale=1):
+def replay(stage, keys, expected, idle=0, scale=1, size=None):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
@@ -95,7 +95,8 @@ def replay(stage, keys, expected, idle=0, scale=1):
     trace = root / "network.trace"
     prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
                                  "-o", trace]
-    subprocess.run([*prefix, binary, "--script", script, "--settle", "--tree", target,
+    dimensions = ["--size", size] if size else []
+    subprocess.run([*prefix, binary, *dimensions, "--script", script, "--settle", "--tree", target,
                     "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
         raise AssertionError(f"Network request during {stage}")
@@ -208,12 +209,24 @@ replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab",
 clerk = ["Tab", "Enter", enter("clerk"), "Tab", enter("desk-pass"), "Enter"]
 replay("staff-login", clerk, "Signed in to local books: North")
 for stage in ("active-company", "staff-login"):
-    tree = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+    workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
     for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):
-        assert name in tree, (stage, name)
+        assert name in workspace, (stage, name)
     for hidden in ("Analytics", "AI Insights", "Movements"):
-        assert hidden not in tree
-    assert ("Tally XML Import" in tree) == (stage == "active-company")
+        assert hidden not in workspace
+    assert ("Tally XML Import" in workspace) == (stage == "active-company")
+
+search = {"type": "key", "name": "k", "cmd": True}
+for role, keys in (("admin", north), ("inventor", clerk)):
+    replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
+    replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
+           "Analytics" if role == "admin" else "Page unavailable or access denied.")
+replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
+replay("refresh", clerk + [search, "Tab", "Tab", "Enter"], "Local books refreshed.")
+replay("notifications", clerk + [search, "Tab", "Enter"], "No local notifications.")
+replay("collapse", clerk + [search] + ["Tab"] * 4 + ["Enter"], "Expand Overview")
+replay("narrow-menu", clerk + [search] + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
+replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
 handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
                   "Tab", "Tab", "Tab", "Enter", "Enter", "Enter"]
 replay("staff-handoff", handoff, "Sign in to North")

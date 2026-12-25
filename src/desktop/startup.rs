@@ -2,6 +2,7 @@ use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, text, theme
 use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store};
 mod output;
 mod onboarding;
+mod shell;
 use std::{fs, io, path::Path};
 
 struct Company {
@@ -59,6 +60,7 @@ enum Page {
 }
 
 struct Startup {
+    shell: shell::Shell,
     companies: Vec<Company>,
     page: Page,
     name: TextEdit,
@@ -82,6 +84,7 @@ impl Startup {
             Err(_) => Page::Unavailable,
         };
         Self {
+            shell: shell::Shell::default(),
             companies: list.unwrap_or_default(),
             page,
             name: TextEdit::new(""),
@@ -111,6 +114,7 @@ impl Startup {
             Page::Unavailable => "retry",
         };
         self.page = page;
+        self.shell = shell::Shell::default();
         self.setup = None;
         self.after_setup = None;
         self.details = onboarding::Details::default();
@@ -306,6 +310,7 @@ enum StaffAction {
 }
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
+    let width = cx.window_size().0;
     let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_));
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
@@ -502,37 +507,13 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(action("edit-inventor", "Save and enable as Inventor", Edit(Role::Inventor)))
                 .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
         }
-        Page::Open(session, index, _) => {
+        Page::Open(..) => {
             let body = match s.after_setup {
                 Some(onboarding::AfterSetup::AddItem) => body.child(caption("Add Item is not yet available.").label("Add Item is not yet available.")),
                 Some(onboarding::AfterSetup::NewInvoice) => body.child(caption("New Invoice is not yet available.").label("New Invoice is not yet available.")),
                 _ => body,
             };
-            let body = body
-            .child(caption(format!("Signed in to local books: {}", s.companies[*index].label)))
-            .child(button(p, "logout", "Sign out or switch company", |s, tx| {
-                if let Page::Open(session, ..) = &mut s.page {
-                    session.logout();
-                }
-                s.go(Page::Picker, tx);
-            }))
-            .child(button(p, "change-password", "Change password", |s, tx| {
-                // Release the shared credential lock before requesting an exclusive update.
-                if let Page::Open(session, index, username) = &mut s.page {
-                    session.logout();
-                    let page = Page::ChangePassword(*index, std::mem::take(username));
-                    s.go(page, tx);
-                }
-            }));
-            if session.shortcut(s.companies[*index].id, Operation::Users).is_ok() {
-                body.child(button(p, "staff", "Manage staff", |s, tx| s.team(true, tx)))
-                    .child(button(p, "settings", "Settings", |s, tx| {
-                        s.settings = true;
-                        tx.focus_when_shown("idle-5", true);
-                    }))
-            } else {
-                body
-            }
+            shell::view(body, s, p, width)
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!("Change password for {}", s.companies[*i].label)))
@@ -576,10 +557,12 @@ pub(super) fn run() {
         },
         view,
     );
-    spec.poll = Some(|s, _, tx| s.check_idle(false, tx));
+    spec.poll = Some(|s, _, tx| s.check_idle(false, tx) || s.expire_feedback(tx));
     theme::fonts(&mut spec);
     rune::App::new(spec)
-        .on_key_capture(|s, _, tx| s.check_idle(true, tx))
+        .on_key_capture(|s, event, tx| {
+            s.check_idle(true, tx) || (event.is_command('k') && s.search_pages(tx))
+        })
         .run();
 }
 

@@ -153,6 +153,7 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
 }
 
 pub(super) fn run() {
+    workstation::arm();
     if std::env::var_os("SHOPPI_SYNTHETIC_BILLING").as_deref() == Some(std::ffi::OsStr::new("1")) {
         rune::run(AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view));
     } else {
@@ -161,6 +162,7 @@ pub(super) fn run() {
 }
 
 mod startup;
+mod workstation;
 
 #[test]
 fn cashier_fields_have_accessible_names() {

@@ -144,7 +144,7 @@ jobs:
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
-            xvfb-run -a python tests/billing.py
+            dbus-run-session -- xvfb-run -a python tests/billing.py
           else
             python tests/billing.py
           fi

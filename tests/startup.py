@@ -178,6 +178,14 @@ replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab",
        "clerk · Inventor")
 clerk = ["Tab", "Enter", enter("clerk"), "Tab", enter("desk-pass"), "Enter"]
 replay("staff-login", clerk, "Signed in to local books: North")
+handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
+                  "Tab", "Tab", "Tab", "Enter", "Enter", "Enter"]
+replay("staff-handoff", handoff, "Sign in to North")
+replay("staff-switched", handoff + clerk[2:], "Signed in to local books: North")
+for stage in ("staff-handoff", "staff-switched"):
+    tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+    assert all(value not in tree_text for value in
+               ("private-query", "private-pass", "owner", "Manage staff", "Staff username"))
 assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
 replay("staff-boundary", other + clerk[2:], "Unable to sign in")
 replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")

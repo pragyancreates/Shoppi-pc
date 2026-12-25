@@ -4,6 +4,31 @@ use std::{error::Error, fs, path::{Path, PathBuf}};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("creation-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic password");
+    let mut a = Store::prepare(&root, "North", owner)?;
+    let mut b = Store::prepare(&root, "South", owner)?;
+    assert!(a.key() != b.key());
+    assert!(!root.join("Shoppi/companies").join(a.id().to_string()).exists());
+    a.confirm()?;
+    b.confirm()?;
+    let north = Store::new(&root, a.id())?;
+    let session = north.unlock(owner)?;
+    assert!(session.export(a.id())?.is_empty());
+    session.shortcut(a.id(), Operation::Users)?;
+    assert!(session.shortcut(b.id(), Operation::Users).is_err());
+    drop(session);
+    let reset = ("owner", "changed password");
+    assert!(north.recover(b.key(), reset).is_err());
+    north.recover(a.key(), reset)?;
+    north.unlock(reset)?;
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
 mod credentials;
 #[cfg(feature = "rune")]
 pub use credentials::Session;

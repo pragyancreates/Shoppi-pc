@@ -84,11 +84,16 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
 
 
-def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None):
+def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
+           frame_ms=None, reduced=False, rapid=0):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
                    t=i * .2) for i, key in enumerate(keys, 1)]
+    if rapid:
+        start = events[-rapid]["t"]
+        for i, event in enumerate(events[-rapid:]):
+            event["t"] = start + i * .033333333
     if idle:
         events.append({"type": "key", "name": "Left", "t": events[-1]["t"] + idle})
     script.write_text(json.dumps(events))
@@ -98,8 +103,16 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None):
     dimensions = ["--size", size] if size else []
     if theme:
         dimensions.extend(["--theme", theme])
-    subprocess.run([*prefix, binary, *dimensions, "--script", script, "--settle", "--tree", target,
-                    "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90)
+    timing = ["--settle"]
+    if frame_ms is not None:
+        timing = ["--fps", "60", "--at", f'{events[-1]["t"] + frame_ms / 1000:.6f}']
+        (output / f"{stage}-timing.json").write_text(json.dumps(
+            dict(args=timing, last_input=events[-1]["t"], reduced=reduced)))
+    env = os.environ.copy()
+    if reduced:
+        env["SHOPPI_REDUCE_MOTION"] = "1"
+    subprocess.run([*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
+                    "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90, env=env)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
         raise AssertionError(f"Network request during {stage}")
     data = target.read_text(encoding="utf-8")
@@ -302,6 +315,29 @@ for heading in ('"Pages"', '"Actions"', '"G D"'):
     assert heading in palette, heading
 assert "Tally XML Import" not in palette
 replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")
+replay("palette-rapid", clerk + [search, "Escape", search, "Down", enter("catalog"), "Enter"],
+       "Workspace: Stock Catalog", rapid=6)
+replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
+       "Choose a company", rapid=4, frame_ms=50)
+for value in ("private-query", "Workspace:", "Export Items CSV"):
+    assert value not in (output / "palette-switch-tree.json").read_text(encoding="utf-8")
+
+for name, keys, expected in (
+    ("search", [search], "Export Items CSV"),
+    ("help", ["?"], "N V"),
+    ("dismiss", ["?", "Escape"], "Workspace: Dashboard"),
+    ("page", ["g", "c"], "Workspace: Stock Catalog"),
+):
+    for reduced in (False, True):
+        frames = []
+        for ms in (33, 250):
+            stage = f"motion-{name}-{'reduced' if reduced else 'normal'}-{ms}"
+            replay(stage, clerk + keys, expected, frame_ms=ms, reduced=reduced, size="900x680")
+            with Image.open(output / f"{stage}.png") as image:
+                frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
+        # Ignore caret blinking and clock text; a whole panel/page must visibly change.
+        changed = sum(a != b for a, b in zip(frames[0].getdata(), frames[1].getdata()))
+        assert (changed < 500 if reduced else changed > 500), (stage, changed)
 replay("typing", clerk + [search, "g", "c", "?"], "No matches")
 replay("shortcut-help", clerk + ["?"], "N V")
 replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
@@ -343,6 +379,8 @@ replay("timeout-default", settings, "Current: 15 minutes")
 assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
 replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
 replay("timeout-restart", settings, "Current: 5 minutes")
+replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
+assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
 replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],
        "Current: 15 minutes")
 replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],

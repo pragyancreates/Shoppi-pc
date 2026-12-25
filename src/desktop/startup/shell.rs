@@ -372,8 +372,10 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
     let inset = if compact { 10. } else { (rail - 44.) / 2. };
     let green = rune::oklch_mapped(0.48, 0.14, 162.);
     let mut body = body.radial_gradient([0.21, 0.], width * 0.65,
-        [(0., green.alpha(0.075)), (1., green.alpha(0.))]);
-    let utility = |el: El, glyph, label: &'static str| pill(p, el.help(label), glyph, 44.);
+        [(0., green.alpha(0.04)), (1., green.alpha(0.))]);
+    let utility = |el: El, glyph, label: &'static str| {
+        pill(p, el.help(label).help_side(rune::Side::Right), glyph, 44.)
+    };
     let logout = utility(control(p, "logout", "Sign out or switch company", |s, tx| {
             if let Page::Open(session, ..) = &mut s.page { session.logout(); }
             s.go(Page::Picker, tx);

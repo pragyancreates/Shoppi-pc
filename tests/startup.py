@@ -131,5 +131,20 @@ replay("changed", change + [enter("synthetic-pass"), "Tab", enter("replacement-p
        "Password changed")
 replay("old-password", opened, "Unable to sign in")
 replay("new-password", login("replacement-pass"), "Signed in to local books")
+south = ["Tab", "Tab", "Enter", "Enter", enter("South"), "Tab", enter("owner"),
+         "Tab", enter("south-pass"), "Tab", "Enter", enter(str(root / "south.txt")),
+         "Tab", "Enter", "Tab", "Tab", "Enter"]
+replay("second-company", south, "Sign in to South")
+north = login("replacement-pass")
+replay("active-company", north, "Signed in to local books: North")
+switch = north + ["Tab", "Tab", "Enter"]
+replay("switch", switch, "Choose a company")
+other = switch + ["Tab", "Enter"]
+replay("fresh-login", other, "Sign in to South")
+for stage in ("switch", "fresh-login"):
+    visible_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+    assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
+replay("wrong-company", other + north[2:], "Unable to sign in")
+replay("south", other + login("south-pass")[2:], "Signed in to local books: South")
 assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))
 fixture.cleanup()

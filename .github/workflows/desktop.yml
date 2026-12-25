@@ -130,7 +130,7 @@ jobs:
               xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
-            auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
+            MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
             python tests/startup.py
             pwsh -NoProfile -Command '
               $events = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=5156,5157} -ErrorAction Stop

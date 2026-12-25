@@ -145,6 +145,17 @@ def enter(value):
     return {"paste": value}
 
 
+def control_states(stage, name):
+    tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+    pending = [tree["accessibility"]]
+    while pending:
+        node = pending.pop()
+        if node.get("name") == name:
+            return node.get("states", [])
+        pending.extend(node.get("children", []))
+    raise AssertionError((stage, name))
+
+
 fresh = root / "fresh"
 fresh.mkdir()
 os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(fresh)
@@ -152,14 +163,25 @@ keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
 replay("recovery", setup, "Save or print your key first", size="420x680", scale=1.5)
+long_label = "Northern Valley Hardware and Agricultural Supplies Cooperative Society"
+replay("recovery-long", setup[:2] + [enter(long_label)] + setup[3:], long_label,
+       size="420x680")
+replay("recovery-cycle", setup + ["Tab"] * 4, "Full recovery file path")
+assert "focused" in control_states("recovery-cycle", "Full recovery file path")
+assert "disabled" in control_states("recovery", "Confirm safekeeping and create")
 replay("cancel-recovery", setup + ["Tab"] * 3 + ["Enter"], "Company name")
+assert "Full recovery file path" not in (output / "cancel-recovery-tree.json").read_text(encoding="utf-8")
+assert "focused" in control_states("cancel-recovery", "Company name")
 replay("save-error", setup + ["Tab", "Enter"], "Use a new, full file path")
+replay("saved", setup + [enter(str(root / "temporary.txt")), "Tab", "Enter"], "Saved. Check the file")
+assert "disabled" not in control_states("saved", "Confirm safekeeping and create")
 assert not list((fresh / "Shoppi/companies").glob("*/books.db"))
 replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", "Enter"],
        "Sign in to North")
 key = keyfile.read_text().splitlines()[1]
 assert len(bytes.fromhex(key)) == 32
-assert all(key.encode() not in p.read_bytes() for p in output.glob("*.json"))
+for secret in (key, (root / "temporary.txt").read_text().splitlines()[1]):
+    assert all(secret.encode() not in p.read_bytes() for p in output.glob("*.json"))
 def login(password):
     return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
 

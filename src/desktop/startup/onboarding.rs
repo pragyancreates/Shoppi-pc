@@ -1,4 +1,5 @@
-use super::{El, Page, Startup, TextEdit, Tx, button, caption, theme};
+use super::{El, Page, ScrollSpec, Startup, TextEdit, Tx, col, control, text, theme};
+use rune::{Color, TextStyle, row};
 use crate::store::{Action, Operation, Setup, Step};
 
 #[derive(Clone, Copy)]
@@ -8,7 +9,131 @@ pub(super) enum AfterSetup {
     NewInvoice,
 }
 
-pub(super) fn done(body: El, p: &theme::Palette) -> El {
+fn caption(value: impl Into<String>) -> El {
+    text(value.into()).font(theme::BODY.lh(20.)).w_full().wrap()
+}
+
+fn button(p: &theme::Palette, key: &str, label: &str,
+          action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+    let primary = matches!(key, "offline" | "prepare" | "save" | "confirm" | "start"
+        | "save-details" | "finish" | "books");
+    let ink = if primary { p.primary_foreground } else if key == "cancel" {
+        p.destructive
+    } else { p.foreground };
+    control(p, key, label, action).w_full().min_h(36.).px(16.).py(8.).radius(8.).center()
+        .fill(if primary { p.primary } else { p.card })
+        .border(1., if primary { p.primary } else { p.border })
+        .hover(if primary { p.primary.alpha(0.93) } else { p.muted })
+        .press_fill(if primary { p.foreground } else { p.primary.alpha(0.16) })
+        .shadow(1., 2., Color::default().alpha(0.06))
+        .child(text(label.to_owned()).font(TextStyle::new(14., 500.).lh(20.)).color(ink).wrap())
+}
+
+fn inset(p: &theme::Palette, message: impl Into<String>) -> El {
+    col().w_full().padding(12.).radius(8.).fill(p.muted)
+        .child(caption(message).color(p.foreground))
+}
+
+fn notice(body: El, s: &Startup, p: &theme::Palette) -> El {
+    if s.notice.is_empty() { return body; }
+    let ink = if s.delivered && s.notice != "Could not finish setup. Check storage and retry." {
+        p.primary
+    } else { p.destructive };
+    body.child(col().w_full().padding(10.).radius(8.).fill(ink.alpha(0.06))
+        .border(1., ink.alpha(0.3)).child(caption(s.notice).color(ink).label(s.notice)))
+}
+
+fn panel() -> El {
+    col().w_full().gap(10.)
+}
+
+fn frame(body: El, p: &theme::Palette, w: f32, title: &str, steps: &[&str], current: usize, form: El) -> El {
+    let width = (w - 32.).clamp(1., 640.);
+    let mut progress = row().w_full().gap(6.).center();
+    for (i, label) in steps.iter().enumerate() {
+        if i > 0 {
+            let rule = if width >= 520. { 34. } else { (width / steps.len() as f32 - 40.).max(4.) };
+            progress = progress.child(col().w(rule).h(1.).fill(if i <= current { p.primary } else { p.border }));
+        }
+        let active = i <= current;
+        progress = progress.child(col().size(26., 26.).radius(13.).center()
+            .fill(if active { p.primary } else { p.muted })
+            .child(text((i + 1).to_string()).font(TextStyle::new(12., 600.))
+                .color(if active { p.primary_foreground } else { p.muted_foreground })));
+        if width >= 520. {
+            progress = progress.child(text(label.to_string()).font(TextStyle::new(12., 500.))
+                .color(if active { p.foreground } else { p.muted_foreground }));
+        }
+    }
+    let mut content = col().w(width).gap(16.)
+        .child(text("Shoppi").font(theme::TITLE).color(p.primary))
+        .child(caption(title).font(TextStyle::new(24., 700.).lh(32.).tracking(-0.6)));
+    if !steps.is_empty() { content = content.child(progress); }
+    content = content.child(form.padding(if w < 480. { 14. } else { 24. })
+        .fill(p.card).radius(12.).border(1., p.border).shadow(3., 12., Color::default().alpha(0.07)));
+    body.radial_gradient([0.1, 0.], w.max(400.) * 0.7, [(0., p.primary.alpha(0.12)), (1., p.background)])
+        .scroll(ScrollSpec::default()).py(24.)
+        .child(row().child(col().w(((w - width) / 2.).max(0.))).child(content))
+}
+
+pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
+    let back = || button(p, "back", "Back to storage choices", |s, tx| s.go(Page::Create, tx));
+    let field = |edit: &TextEdit, label: &str| super::super::field(p, edit, label.into()).w_full();
+    let steps = ["Storage", "Administrator", "Recovery"];
+    let (title, current, form) = match &s.page {
+        Page::Create => {
+            let mut form = panel()
+                .child(inset(p, "Free offline storage · Encrypted books stay on this PC. No account, subscription or internet needed. Keep a separate backup."))
+                .child(button(p, "offline", "Create offline company", |s, tx| s.go(Page::Offline, tx)))
+                .child(caption("Optional cloud storage · Records are stored online with Supabase. Requires an internet connection and a cloud account."))
+                .child(button(p, "cloud", "Cloud requirements", |s, tx| s.go(Page::Cloud, tx)));
+            if !s.companies.is_empty() {
+                form = form.child(button(p, "picker", "Choose another company", |s, tx| s.go(Page::Picker, tx)));
+            }
+            ("Create a company", 0, form)
+        }
+        Page::Cloud => ("Cloud requirements", 0, panel()
+            .child(caption("Connect to the internet and sign in with a Shoppi cloud account."))
+            .child(inset(p, "Company records go to Supabase. Local books are never uploaded automatically."))
+            .child(caption("Cloud setup is not yet available.")).child(back())),
+        Page::Offline => ("Create offline company", 1, notice(panel(), s, p)
+            .child(caption("Company name · This label will be visible before sign-in."))
+            .child(field(&s.name, "Company name").key("company-name")
+                .on_edit(|s: &mut Startup| &mut s.name)
+                .on_submit(|_: &mut Startup, tx| tx.focus("admin", true)))
+            .child(caption("Admin username"))
+            .child(field(&s.admin, "Admin username").key("admin")
+                .on_edit(|s: &mut Startup| &mut s.admin)
+                .on_submit(|_: &mut Startup, tx| tx.focus("admin-password", true)))
+            .child(caption("Admin password"))
+            .child(field(&s.password, "Admin password").secure().key("admin-password")
+                .on_edit(|s: &mut Startup| &mut s.password).on_submit(Startup::prepare))
+            .child(button(p, "prepare", "Continue to recovery", Startup::prepare)).child(back())),
+        Page::Recovery(_, label) => {
+            let mut form = panel().child(caption(format!("Company: {label}")))
+                .child(inset(p, "Losing both password and key can permanently lock you out. Back up your books too. A key cannot restore missing records."))
+                .child(caption("Full file path on removable storage, or use a trusted default printer:"))
+                .child(field(&s.name, "Full recovery file path").key("destination")
+                    .on_edit(|s: &mut Startup| &mut s.name))
+                .child(button(p, "save", "Save recovery key", |s, _| s.deliver(false)))
+                .child(button(p, "print", "Print recovery key", |s, _| s.deliver(true)));
+            form = notice(form, s, p).child(col().w_full().h(1.).fill(p.border));
+            let confirm = button(p, "confirm", "Confirm safekeeping and create", Startup::confirm);
+            form = if s.delivered {
+                form.child(caption("I have stored the key separately from this PC and backups.")).child(confirm)
+            } else {
+                form.child(caption("Save or print your key first."))
+                    .child(confirm.disabled(true).focusable(false).fill(p.primary.alpha(0.5)))
+            };
+            ("Secure your recovery key", 2, form.child(button(p, "cancel",
+                "Cancel setup and discard this key", |s, tx| s.go(Page::Offline, tx))))
+        }
+        _ => return body,
+    };
+    frame(body, p, w, title, &steps, current, form)
+}
+
+fn done(body: El, p: &theme::Palette) -> El {
     body.child(caption("Done").label("Done"))
         .child(caption("Your store is ready."))
         .child(button(p, "add-item", "Add Item", |s, tx| s.request(AfterSetup::AddItem, tx)))
@@ -105,28 +230,34 @@ impl Startup {
     }
 }
 
-pub(super) fn view(body: El, s: &Startup, p: &theme::Palette) -> El {
+pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
+    if matches!(s.after_setup, Some(AfterSetup::Done)) {
+        return frame(root, p, w, "Setup complete", &[], 0, done(panel(), p));
+    }
     let logout = button(p, "logout", "Sign out or switch company", |s, tx| s.go(Page::Picker, tx));
     let Some(Setup::Admin(profile)) = &s.setup else {
         let guidance = "Ask an Admin to finish company setup, then sign in again.";
-        return body.child(caption(guidance).label(guidance))
-            .child(logout);
+        return frame(root, p, w, "Store setup", &[], 0,
+            panel().child(caption(guidance).label(guidance)).child(logout));
     };
     let back = || button(p, "back", "Back", |s, tx| s.advance(Action::Back, tx));
     let skip = || button(p, "skip", "Skip", |s, tx| s.advance(Action::Skip, tx));
-    let body = body.gap(10.0).child(caption(match profile.step {
-        Step::Welcome => "Step 1 of 4: Welcome",
-        Step::Details => "Step 2 of 4: Store details",
-        Step::Products => "Step 3 of 4: Product types",
-        Step::Review => "Step 4 of 4: Review",
-    })).child(caption(s.notice));
+    let steps = ["Welcome", "Store details", "Product types", "Review"];
+    let current = match profile.step {
+        Step::Welcome => 0,
+        Step::Details => 1,
+        Step::Products => 2,
+        Step::Review => 3,
+    };
+    let title = format!("Step {} of 4: {}", current + 1, steps[current]);
+    let body = notice(panel(), s, p);
     let body = match profile.step {
         Step::Welcome => body
-            .child(caption("Set up your store and choose the products you sell."))
+            .child(inset(p, "Set up your store and choose the products you sell. You can sign out and resume from the last saved step."))
             .child(button(p, "start", "Continue", |s, tx| s.advance(Action::Start, tx)))
             .child(skip()),
         Step::Details => {
-            let field = |edit: &TextEdit, label: &str| super::super::field(p, edit, label.into()).w(340.0);
+            let field = |edit: &TextEdit, label: &str| super::super::field(p, edit, label.into()).w_full();
             body.child(caption("Store name"))
                 .child(field(&s.details.name, "Store name").key("store-name")
                     .on_edit(|s: &mut Startup| &mut s.details.name)
@@ -159,7 +290,8 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette) -> El {
                 .child(back())
         }
     };
-    body.child(logout)
+    frame(root, p, w, &title, &steps, current,
+        body.child(col().w_full().h(1.).fill(p.border)).child(logout))
 }
 
 #[cfg(all(test, feature = "encrypted"))]

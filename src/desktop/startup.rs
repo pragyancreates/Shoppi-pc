@@ -105,10 +105,12 @@ impl Startup {
 
     fn go(&mut self, page: Page, tx: &mut Tx) {
         let focus = match page {
+            Page::Create if matches!(self.page, Page::Cloud) => "cloud",
             Page::Create => "offline",
             Page::Offline => "company-name",
             Page::Recovery(..) => "destination",
             Page::Cloud => "back",
+            Page::Picker if matches!(self.page, Page::Create) => "create",
             Page::Picker => "company-0",
             Page::Login(_) => "username",
             Page::Open(..) => "logout",
@@ -281,7 +283,7 @@ impl Startup {
 }
 
 fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
-    let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline" | "start" | "save-details" | "finish");
+    let primary = matches!(key, "login" | "save-password");
     control(p, key, label, action)
         .border(1.0, if primary { p.primary } else { p.border })
         .fill(if primary { p.primary } else { p.card })
@@ -319,7 +321,9 @@ enum StaffAction {
 }
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
-    let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_) | Page::Picker);
+    let wizard = matches!(s.page, Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud)
+        || s.setup.is_some() || matches!(s.after_setup, Some(onboarding::AfterSetup::Done));
+    let dark = cx.env().system_dark && !wizard && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()
@@ -334,15 +338,10 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         .gap(16.0)
         .scroll(ScrollSpec::default())
         .child(text("Shoppi").font(theme::TITLE).color(p.foreground));
-    let body = if matches!(s.page, Page::Open(..)) {
+    let body = if wizard || matches!(s.page, Page::Open(..)) {
         body
     } else {
         standard(body)
-    };
-    let back = || {
-        button(p, "back", "Back to storage choices", |s, tx| {
-            s.go(Page::Create, tx)
-        })
     };
     let picker = || {
         button(p, "picker", "Choose another company", |s, tx| {
@@ -350,80 +349,11 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         })
     };
     match &s.page {
-        Page::Create => {
-            let body = body
-                .child(caption("Create a company"))
-                .child(caption(
-                    "Free offline storage · Encrypted books stay on this PC.",
-                ))
-                .child(caption(
-                    "No account, subscription or internet needed. Keep a separate backup.",
-                ))
-                .child(button(p, "offline", "Create offline company", |s, tx| {
-                    s.go(Page::Offline, tx)
-                }))
-                .child(caption(
-                    "Optional cloud storage · Records are stored online with Supabase.",
-                ))
-                .child(caption(
-                    "Requires an internet connection and a cloud account.",
-                ))
-                .child(button(p, "cloud", "Cloud requirements", |s, tx| {
-                    s.go(Page::Cloud, tx)
-                }));
-            if s.companies.is_empty() {
-                body
-            } else {
-                body.child(picker())
-            }
-        }
-        Page::Offline => body
-            .child(caption("Create offline company"))
-            .child(caption(
-                "Company name · This label will be visible before sign-in.",
-            ))
-            .child(
-                field(&s.name, "Company name".into())
-                    .key("company-name")
-                    .w(340.0)
-                    .on_edit(|s: &mut Startup| &mut s.name),
-            )
-            .child(caption("Admin username"))
-            .child(field(&s.admin, "Admin username".into()).key("admin").w(340.0)
-                .on_edit(|s: &mut Startup| &mut s.admin))
-            .child(caption("Admin password"))
-            .child(field(&s.password, "Admin password".into()).secure().key("admin-password")
-                .w(340.0).on_edit(|s: &mut Startup| &mut s.password))
-            .child(button(p, "prepare", "Continue to recovery", Startup::prepare))
-            .child(caption(s.notice))
-            .child(back()),
-        Page::Recovery(_, label) => body
-            .child(caption(format!("Secure your recovery key · {label}")))
-            .child(caption("Losing both password and key can permanently lock you out."))
-            .child(caption("Back up your books too. A key cannot restore missing records."))
-            .child(caption("Full file path on removable storage, or use a trusted default printer:"))
-            .child(field(&s.name, "Full recovery file path".into()).key("destination")
-                .w(520.0).on_edit(|s: &mut Startup| &mut s.name))
-            .child(button(p, "save", "Save recovery key", |s, _| s.deliver(false)))
-            .child(button(p, "print", "Print recovery key", |s, _| s.deliver(true)))
-            .child(caption(s.notice))
-            .child(caption("I have stored the key separately from this PC and backups."))
-            .child(button(p, "confirm", "Confirm safekeeping and create", Startup::confirm))
-            .child(button(p, "cancel", "Cancel setup", |s, tx| s.go(Page::Offline, tx))),
-        Page::Cloud => body
-            .child(caption("Cloud requirements"))
-            .child(caption(
-                "Connect to the internet and sign in with a Shoppi cloud account.",
-            ))
-            .child(caption(
-                "Company records go to Supabase. Local books are never uploaded automatically.",
-            ))
-            .child(caption("Cloud setup is not yet available."))
-            .child(back()),
+        Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud =>
+            onboarding::creation(body, s, p, cx.window_size().0),
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
-        Page::Open(..) if matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) => onboarding::done(standard(body), p),
-        Page::Open(..) if s.setup.is_some() => onboarding::view(standard(body), s, p),
+        Page::Open(..) if wizard => onboarding::view(body, s, p, cx.window_size().0),
         Page::Open(session, index, _) if s.settings => {
             let body = standard(body);
             let company = s.companies[*index].id;
@@ -585,5 +515,12 @@ fn clean_launch_names_both_storage_choices() {
     assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Company name")));
     for label in ["Admin username", "Admin password", "Continue to recovery"] {
         assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+    }
+    for (key, expected) in [("back", "Create offline company"), ("cloud", "Back to storage choices"),
+                            ("back", "Cloud requirements")] {
+        rt.click(key);
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)));
     }
 }

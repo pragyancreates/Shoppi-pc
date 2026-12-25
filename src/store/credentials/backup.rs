@@ -159,7 +159,9 @@ impl Store {
                     if row.get::<_, String>(0)? != company.to_string() {
                         return Err(DENIED.into());
                     }
-                    let values = (0..count).map(|i| row.get_ref(i)).collect::<rusqlite::Result<Vec<_>>>()?;
+                    let values = (0..count)
+                        .map(|i| row.get::<_, rusqlite::types::Value>(i))
+                        .collect::<rusqlite::Result<Vec<_>>>()?;
                     insert.execute(rusqlite::params_from_iter(values))?;
                 }
             }

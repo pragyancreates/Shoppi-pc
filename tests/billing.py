@@ -23,7 +23,8 @@ def replay(stage, events, expected, scale=1):
     script.write_text(json.dumps([dict(event, t=i * .2)
                                   for i, event in enumerate(events, 1)]))
     subprocess.run([binary, "--script", script, "--settle", "--tree", tree,
-                    "--snap", png, "--scale", str(scale)], check=True, timeout=120)
+                    "--snap", png, "--scale", str(scale)], check=True, timeout=120,
+                   env=dict(os.environ, SHOPPI_SYNTHETIC_BILLING="1"))
     data = json.dumps(json.loads(tree.read_text(encoding="utf-8")), ensure_ascii=False)
     for value in expected:
         if value not in data:

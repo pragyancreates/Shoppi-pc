@@ -153,18 +153,14 @@ fn view(s: &Bill, _: &mut Cx<Bill>) -> El {
 }
 
 pub(super) fn run() {
-    rune::run(AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view));
-}
-
-#[test]
-fn clean_launch_names_both_storage_choices() {
-    let mut rt = rune::Runtime::new(Bill::new(), view, (900.0, 600.0), rune::Env::new(false, 1.0));
-    rt.frame(0.1);
-    let tree = rt.accessibility_tree();
-    for label in ["Create offline company", "Cloud requirements"] {
-        assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+    if std::env::var_os("SHOPPI_SYNTHETIC_BILLING").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        rune::run(AppSpec::new("Shoppi", (900.0, 600.0), Bill::new, view));
+    } else {
+        startup::run();
     }
 }
+
+mod startup;
 
 #[test]
 fn cashier_fields_have_accessible_names() {

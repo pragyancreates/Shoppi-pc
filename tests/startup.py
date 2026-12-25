@@ -3,12 +3,16 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import time
 
 from PIL import Image
 
 windows = os.name == "nt"
 binary = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / ("shoppi.exe" if windows else "shoppi")
+fixture = tempfile.TemporaryDirectory()
+root = Path(fixture.name)
+os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(root)
 
 
 def visible(pid):
@@ -65,3 +69,26 @@ if not contains_title(json.loads(tree.read_text(encoding="utf-8"))):
 
 if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
+
+
+def replay(stage, keys, expected):
+    script = output / f"{stage}.json"
+    target = output / f"{stage}-tree.json"
+    events = [{"type": "key", "name": key, "t": i * .2} for i, key in enumerate(keys, 1)]
+    script.write_text(json.dumps(events))
+    subprocess.run([binary, "--script", script, "--settle", "--tree", target,
+                    "--snap", output / f"{stage}.png"], check=True, timeout=90)
+    data = target.read_text(encoding="utf-8")
+    if expected not in data or "synthetic neighbor" in data:
+        raise AssertionError(stage)
+
+
+replay("offline", ["Tab", "Enter"], "Company name")
+replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")
+subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, check=True, timeout=90)
+company = root / "Shoppi" / "companies" / "11"
+(company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")
+replay("picker", [], "Test Grocer")
+replay("login", ["Tab", "Enter"], "Sign in to Test Grocer")
+replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
+fixture.cleanup()

@@ -5,6 +5,8 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
 
 mod credentials;
+#[cfg(feature = "rune")]
+pub use credentials::Session;
 pub use credentials::{Line, Operation, Sale, uuid};
 
 #[cfg(all(test, feature = "encrypted"))]
@@ -153,6 +155,10 @@ pub struct Store(PathBuf);
 
 impl Store {
     pub fn local(company: u64) -> Result<Self> {
+        Self::new(&Self::local_root()?, company)
+    }
+
+    pub fn local_root() -> Result<PathBuf> {
         #[cfg(windows)]
         let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("missing LOCALAPPDATA")?);
         #[cfg(not(windows))]
@@ -161,7 +167,10 @@ impl Store {
             .filter(|path| path.is_absolute())
             .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
             .ok_or("missing local data directory")?;
-        Self::new(&root, company)
+        if !root.is_absolute() {
+            return Err("absolute data directory required".into());
+        }
+        Ok(root)
     }
 
     /// The caller supplies the installation's per-user local data directory.

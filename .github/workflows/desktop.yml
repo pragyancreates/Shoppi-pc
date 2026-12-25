@@ -10,7 +10,7 @@ on:
         description: Development checks only; run full before merging
         type: choice
         default: full
-        options: [full, unit, books]
+        options: [full, unit, books, quick]
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        profile: ${{ fromJSON(inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["release"]' || '["test","release"]') }}
+        profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["release"]' || '["test","release"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -67,14 +67,32 @@ jobs:
           shared-key: desktop-${{ runner.os }}-${{ matrix.profile }}
           cache-on-failure: true
 
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
+        if: inputs.suite == 'quick' || inputs.suite == 'unit'
+        with:
+          tool: nextest
+
+      - name: Storage tests without desktop dependencies
+        if: matrix.profile == 'quick'
+        env:
+          BOOKS_PROFILE: quick
+        run: |
+          cargo nextest run --locked --cargo-profile quick --no-default-features --features encrypted
+          cargo build --locked --profile quick --no-default-features --features encrypted
+          mkdir -p "$RUNNER_TEMP/desktop-binaries"
+          exe=shoppi
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=shoppi.exe; fi
+          cp "target/quick/$exe" "$RUNNER_TEMP/desktop-binaries/"
+          cargo build --locked --profile quick --no-default-features
+          python tests/books.py
+
       - name: Test workspace
         if: matrix.profile == 'test' && steps.workspace.outputs.ready == 'true'
         run: |
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            xvfb-run -a cargo test --locked --workspace
-          else
-            cargo test --locked --workspace
-          fi
+          command=(cargo test)
+          if [[ "${{ inputs.suite }}" == unit ]]; then command=(cargo nextest run); fi
+          if [[ "$RUNNER_OS" == Linux ]]; then command=(xvfb-run -a "${command[@]}"); fi
+          "${command[@]}" --locked --workspace
 
       - name: Build and collect release binaries
         if: matrix.profile == 'release' && steps.workspace.outputs.ready == 'true'

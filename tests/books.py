@@ -1,4 +1,5 @@
-"""Exercise only disposable synthetic books in the collected release binary."""
+"""Exercise only disposable synthetic books in the collected binary."""
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 from pathlib import Path
@@ -7,6 +8,7 @@ import tempfile
 
 exe = "shoppi.exe" if os.name == "nt" else "shoppi"
 package = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / exe
+control = Path.cwd() / "target" / os.environ.get("BOOKS_PROFILE", "release") / exe
 
 
 def run(binary, root, action, expected):
@@ -36,8 +38,8 @@ with tempfile.TemporaryDirectory() as directory:
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
-    run(Path.cwd() / "target" / "release" / exe, root, "create", 20)
-    run(Path.cwd() / "target" / "release" / exe, root, "store-create", 20)
+    run(control, root, "create", 20)
+    run(control, root, "store-create", 20)
     assert not list(root.iterdir()), "plain SQLite touched storage"
 
 with tempfile.TemporaryDirectory() as directory:
@@ -46,11 +48,11 @@ with tempfile.TemporaryDirectory() as directory:
     files = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     assert files.keys() == {root / "Shoppi" / "companies" / str(i) / "books.db"
                             for i in (11, 12)}
-    run(Path.cwd() / "target" / "release" / exe, root, "store-private", 20)
+    run(control, root, "store-private", 20)
     assert files == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-for scenario in ("upgrade", "interrupt", "future"):
+def migration(scenario):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         run(package, root, "store-future" if scenario == "future" else "store-old", 0)
@@ -61,7 +63,7 @@ for scenario in ("upgrade", "interrupt", "future"):
         if scenario == "future":
             run(package, root, "store-open", 1)
             assert not safety.exists() and live.read_bytes() == before
-            continue
+            return
         if scenario == "interrupt":
             run(package, root, "store-interrupt", 42)
             run(package, root, "store-open", 1)
@@ -72,3 +74,7 @@ for scenario in ("upgrade", "interrupt", "future"):
         assert safety.read_bytes() == before
         for file in live.parent.iterdir():
             assert b"synthetic-invoice-10" not in file.read_bytes()
+
+
+with ThreadPoolExecutor(max_workers=3) as workers:
+    list(workers.map(migration, ("upgrade", "interrupt", "future")))

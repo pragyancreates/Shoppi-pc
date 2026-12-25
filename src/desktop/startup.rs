@@ -51,7 +51,8 @@ enum Page {
     Cloud,
     Picker,
     Login(usize),
-    Open(Session),
+    Open(Session, usize, String),
+    ChangePassword(usize, String),
     Unavailable,
 }
 
@@ -61,6 +62,7 @@ struct Startup {
     name: TextEdit,
     admin: TextEdit,
     password: TextEdit,
+    replacement: TextEdit,
     denied: bool,
     delivered: bool,
     notice: &'static str,
@@ -79,6 +81,7 @@ impl Startup {
             name: TextEdit::new(""),
             admin: TextEdit::new(""),
             password: TextEdit::new(""),
+            replacement: TextEdit::new(""),
             denied: false,
             delivered: false,
             notice: "",
@@ -93,13 +96,15 @@ impl Startup {
             Page::Cloud => "back",
             Page::Picker => "company-0",
             Page::Login(_) => "username",
-            Page::Open(_) => "logout",
+            Page::Open(..) => "logout",
+            Page::ChangePassword(..) => "current-password",
             Page::Unavailable => "retry",
         };
         self.page = page;
         self.name = TextEdit::new("");
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
+        self.replacement = TextEdit::new("");
         self.denied = false;
         self.delivered = false;
         self.notice = "";
@@ -157,12 +162,36 @@ impl Startup {
         let result = Store::local(self.companies[index].id)
             .and_then(|store| store.unlock((&self.name.text, &self.password.text)));
         match result {
-            Ok(session) => self.go(Page::Open(session), tx),
+            Ok(session) => self.go(Page::Open(session, index, self.name.text.to_string()), tx),
             Err(_) => {
                 self.denied = true;
                 self.password = TextEdit::new("");
                 tx.focus("password", true);
             }
+        }
+    }
+
+    fn change_password(&mut self, tx: &mut Tx) {
+        let Page::ChangePassword(index, username) = &self.page else {
+            return;
+        };
+        let index = *index;
+        if self.password.text == self.replacement.text || self.replacement.text.trim().is_empty() {
+            self.notice = "Choose a different, nonblank password.";
+            tx.focus("new-password", true);
+            return;
+        }
+        let result = Store::local(self.companies[index].id).and_then(|store| {
+            store.change_password((username, &self.password.text), &self.replacement.text)
+        });
+        if result.is_ok() {
+            self.go(Page::Login(index), tx);
+            self.notice = "Password changed. Sign in again.";
+        } else {
+            self.password = TextEdit::new("");
+            self.replacement = TextEdit::new("");
+            self.notice = "Unable to change password. Check your current password and try again.";
+            tx.focus("current-password", true);
         }
     }
 }
@@ -296,6 +325,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
         Page::Login(i) => {
             let body = body
                 .child(caption(format!("Sign in to {}", s.companies[*i].label)))
+                .child(caption(s.notice))
                 .child(caption("Username"))
                 .child(
                     field(&s.name, "Username".into())
@@ -323,14 +353,45 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 body
             }
         }
-        Page::Open(_) => body
+        Page::Open(..) => body
             .child(caption("Signed in to local books"))
             .child(button("logout", "Sign out", |s, tx| {
-                if let Page::Open(session) = &mut s.page {
+                if let Page::Open(session, ..) = &mut s.page {
                     session.logout();
                 }
                 s.go(Page::Picker, tx);
+            }))
+            .child(button("change-password", "Change password", |s, tx| {
+                // Release the shared credential lock before requesting an exclusive update.
+                if let Page::Open(session, index, username) = &mut s.page {
+                    session.logout();
+                    let page = Page::ChangePassword(*index, std::mem::take(username));
+                    s.go(page, tx);
+                }
             })),
+        Page::ChangePassword(i, _) => body
+            .child(caption(format!("Change password for {}", s.companies[*i].label)))
+            .child(caption("Current password"))
+            .child(
+                field(&s.password, "Current password".into())
+                    .secure()
+                    .key("current-password")
+                    .w(340.0)
+                    .on_edit(|s: &mut Startup| &mut s.password)
+                    .on_submit(|_: &mut Startup, tx| tx.focus("new-password", true)),
+            )
+            .child(caption("New password"))
+            .child(
+                field(&s.replacement, "New password".into())
+                    .secure()
+                    .key("new-password")
+                    .w(340.0)
+                    .on_edit(|s: &mut Startup| &mut s.replacement)
+                    .on_submit(Startup::change_password),
+            )
+            .child(button("save-password", "Save password", Startup::change_password))
+            .child(picker())
+            .child(caption(s.notice)),
         Page::Unavailable => body.child(caption(
             "Cannot read local companies. Check storage access and restart Shoppi.",
         )),

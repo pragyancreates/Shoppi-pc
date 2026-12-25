@@ -123,14 +123,21 @@ jobs:
           (echo "$GITHUB_SHA $ImageOS $ImageVersion"; rustc -Vv; cargo -V; python -m pip show Pillow) > startup/environment.txt
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update
-            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core
+            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core strace
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
               env PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
               xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
+            auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
             python tests/startup.py
+            pwsh -NoProfile -Command '
+              $events = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=5156,5157} -ErrorAction Stop
+              if ($events | Where-Object { $_.Properties[1].Value -like "*\shoppi.exe" }) {
+                throw "Shoppi attempted a network connection"
+              }
+              Write-Output "No Shoppi connections in Windows filtering platform events"'
           fi
 
       - name: Exercise keyboard billing

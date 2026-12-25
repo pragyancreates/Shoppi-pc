@@ -77,8 +77,13 @@ def replay(stage, keys, expected):
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
                    t=i * .2) for i, key in enumerate(keys, 1)]
     script.write_text(json.dumps(events))
-    subprocess.run([binary, "--script", script, "--settle", "--tree", target,
+    trace = root / "network.trace"
+    prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
+                                 "-o", trace]
+    subprocess.run([*prefix, binary, "--script", script, "--settle", "--tree", target,
                     "--snap", output / f"{stage}.png"], check=True, timeout=90)
+    if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
+        raise AssertionError(f"Network request during {stage}")
     data = target.read_text(encoding="utf-8")
     if expected not in data or "synthetic neighbor" in data:
         raise AssertionError(stage)
@@ -117,10 +122,14 @@ def login(password):
 
 opened = login("synthetic-pass")
 replay("reopened", opened, "Signed in to local books")
+replay("logout", opened + ["Enter", "Enter"], "Sign in to North")
 change = opened + ["Tab", "Enter"]
 replay("change", change, "Current password")
+replay("wrong-current", change + [enter("wrong"), "Tab", enter("replacement-pass"), "Enter"],
+       "Unable to change password")
 replay("changed", change + [enter("synthetic-pass"), "Tab", enter("replacement-pass"), "Enter"],
        "Password changed")
 replay("old-password", opened, "Unable to sign in")
 replay("new-password", login("replacement-pass"), "Signed in to local books")
+assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))
 fixture.cleanup()

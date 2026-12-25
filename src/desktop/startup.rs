@@ -314,4 +314,11 @@ fn clean_launch_names_both_storage_choices() {
             "{label}"
         );
     }
+    rt.click("offline");
+    rt.frame(0.1);
+    let tree = rt.accessibility_tree();
+    assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Company name")));
+    for label in ["Admin username", "Admin password", "Continue to recovery"] {
+        assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+    }
 }

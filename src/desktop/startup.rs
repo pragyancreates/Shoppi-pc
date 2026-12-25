@@ -67,6 +67,7 @@ struct Startup {
     delivered: bool,
     notice: &'static str,
     managing: bool,
+    settings: bool,
 }
 
 impl Startup {
@@ -86,6 +87,7 @@ impl Startup {
             delivered: false,
             notice: "",
             managing: false,
+            settings: false,
         }
     }
 
@@ -103,6 +105,7 @@ impl Startup {
         };
         self.page = page;
         self.managing = false;
+        self.settings = false;
         self.name = TextEdit::new("");
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
@@ -110,6 +113,20 @@ impl Startup {
         self.delivered = false;
         self.notice = "";
         tx.focus_when_shown(focus, true);
+    }
+
+    fn check_idle(&mut self, input: bool, tx: &mut Tx) -> bool {
+        let Page::Open(session, index, _) = &mut self.page else { return false };
+        let now = std::time::Duration::from_secs_f64(tx.clock());
+        if session.lock_if_idle(now, input) {
+            let login = Page::Login(*index);
+            self.go(login, tx);
+            return true;
+        }
+        if let Some(deadline) = session.idle_deadline() {
+            tx.wake_at(deadline.as_secs_f64());
+        }
+        false
     }
 
     fn prepare(&mut self, tx: &mut Tx) {
@@ -272,6 +289,9 @@ enum StaffAction {
 fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
     let theme = tok::theme(false);
     let body = col()
+        .on_any_press(|s: &mut Startup, _, _, tx| { s.check_idle(true, tx); })
+        .on_pointer_move_local(|s: &mut Startup, _, tx| { s.check_idle(true, tx); })
+        .on_wheel(|s: &mut Startup, _, tx| s.check_idle(true, tx))
         .w_full()
         .h_full()
         .fill(theme.bg)
@@ -397,6 +417,34 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                 .child(button("login", "Sign in", Startup::sign_in))
                 .child(picker())
         }
+        Page::Open(session, index, _) if s.settings => {
+            let company = s.companies[*index].id;
+            let Ok(current) = session.timeout(company) else {
+                return body.child(caption("Access denied.")).child(picker());
+            };
+            let label = |minutes| match minutes {
+                0 => "Never".to_owned(),
+                _ => format!("{minutes} minutes"),
+            };
+            let mut body = body.child(caption("Settings · Lock after inactivity"))
+                .child(caption(format!("Current: {}", label(current))));
+            for minutes in [5, 15, 30, 60, 0] {
+                body = body.child(button(&format!("idle-{minutes}"), &label(minutes), move |s, tx| {
+                    let Page::Open(session, ..) = &mut s.page else { return };
+                    s.notice = if session.set_timeout(company, minutes).is_ok() {
+                        "Saved"
+                    } else {
+                        "Unable to save the inactivity timeout."
+                    };
+                    s.check_idle(true, tx);
+                }));
+            }
+            body.child(button("settings-back", "Back to books", |s, tx| {
+                s.settings = false;
+                s.notice = "";
+                tx.focus_when_shown("settings", true);
+            })).child(caption(s.notice))
+        }
         Page::Open(session, index, _) if s.managing => {
             let Ok(rows) = session.staff(s.companies[*index].id) else {
                 return body.child(caption("Access denied.")).child(picker());
@@ -447,6 +495,10 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
             }));
             if session.shortcut(s.companies[*index].id, Operation::Users).is_ok() {
                 body.child(button("staff", "Manage staff", |s, tx| s.team(true, tx)))
+                    .child(button("settings", "Settings", |s, tx| {
+                        s.settings = true;
+                        tx.focus_when_shown("idle-5", true);
+                    }))
             } else {
                 body
             }
@@ -481,7 +533,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
 }
 
 pub(super) fn run() {
-    rune::run(AppSpec::new(
+    let mut spec = AppSpec::new(
         "Shoppi",
         (900.0, 600.0),
         || {
@@ -492,7 +544,11 @@ pub(super) fn run() {
             )
         },
         view,
-    ));
+    );
+    spec.poll = Some(|s, _, tx| s.check_idle(false, tx));
+    rune::App::new(spec)
+        .on_key_capture(|s, _, tx| s.check_idle(true, tx))
+        .run();
 }
 
 #[test]

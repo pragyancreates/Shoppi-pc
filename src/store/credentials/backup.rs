@@ -17,7 +17,8 @@ fn inconsistent_authenticated_backups_leave_the_destination_available() -> Resul
     let file = root.join("saved.shoppi");
     let store = Store::new(&root, 10)?;
     store.setup(owner)?;
-    let session = store.unlock(owner)?;
+    let mut session = store.unlock(owner)?;
+    session.set_timeout(10, 30)?;
     session.post(10, &super::sales::example())?;
     session.backup(10, owner, &file)?;
     drop(session);
@@ -43,6 +44,7 @@ fn inconsistent_authenticated_backups_leave_the_destination_available() -> Resul
     }
     assert!(Store::restore(&target, 10, ("owner", "wrong"), &file).is_err());
     Store::restore(&target, 10, owner, &file)?;
+    assert_eq!(Store::new(&target, 10)?.unlock(owner)?.timeout(10)?, 30);
     fs::remove_dir_all(root)?;
     Ok(())
 }
@@ -117,11 +119,11 @@ impl Store {
         let source = Self::verify_backup(path, company, login)?;
         let tables: String = source.query_row(
             "SELECT group_concat(name, ',') FROM
-             (SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name)",
+             (SELECT name FROM sqlite_schema WHERE type='table' AND name!='inactivity' ORDER BY name)",
             [], |r| r.get(0),
         )?;
         let has_timeout = source.table_exists(None, "inactivity")?;
-        let has_sales = match tables.replacen(",inactivity,", ",", 1).as_str() {
+        let has_sales = match tables.as_str() {
             "backup_info,invoice_items,invoices" |
             "backup_info,invoice_items,invoices,recovery_recipient" => false,
             "backup_info,invoice_items,invoices,sales,stock_issues" |

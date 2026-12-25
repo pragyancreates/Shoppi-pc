@@ -174,7 +174,7 @@ pub struct Session(Option<Active>);
 
 struct Active {
     timeout: u64,
-    last_input: Duration,
+    last_input: Option<Duration>,
     books: Connection,
     slots: Slots,
     name: String,
@@ -213,7 +213,8 @@ impl Session {
 
     pub fn idle_deadline(&self) -> Option<Duration> {
         let active = self.0.as_ref()?;
-        (active.timeout != 0).then(|| active.last_input + Duration::from_secs(active.timeout * 60))
+        let last = active.last_input?;
+        (active.timeout != 0).then(|| last + Duration::from_secs(active.timeout * 60))
     }
 
     pub fn lock_if_idle(&mut self, now: Duration, input: bool) -> bool {
@@ -221,8 +222,8 @@ impl Session {
             self.logout();
             return true;
         }
-        if input && let Some(active) = &mut self.0 {
-            active.last_input = now;
+        if let Some(active) = &mut self.0 && (input || active.last_input.is_none()) {
+            active.last_input = Some(now);
         }
         false
     }
@@ -372,7 +373,7 @@ impl Store {
         tx.commit()?;
         Ok(Session(Some(Active {
             timeout: read_timeout(&books)?,
-            last_input: Duration::ZERO,
+            last_input: None,
             books,
             slots,
             name: login.0.to_owned(),

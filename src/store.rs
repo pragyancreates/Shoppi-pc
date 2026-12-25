@@ -275,6 +275,11 @@ pub fn probe(action: &str) -> Result<()> {
     if PathBuf::from(std::env::var_os(local).ok_or("missing fixture root")?).canonicalize()? != root {
         return Err("isolated fixture directory required".into());
     }
+    match action {
+        "store-sale-restore" => return Store::restore(&root, 10, credentials::sales::OWNER, &root.join("saved.shoppi")),
+        "store-sale-neighbor" => return Store::local(11)?.setup(("neighbor", "synthetic neighbor")),
+        _ => {}
+    }
     let store = Store::local(10)?;
     let key = &[10; 32];
     match action {

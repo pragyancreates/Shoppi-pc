@@ -122,7 +122,70 @@ impl Session {
     }
 }
 
-const OWNER: (&str, &str) = ("synthetic", "synthetic sale fixture");
+pub(in crate::store) const OWNER: (&str, &str) = ("synthetic", "synthetic sale fixture");
+
+fn take<const N: usize>(input: &mut &[u8]) -> Result<[u8; N]> {
+    let (value, rest) = input.split_first_chunk::<N>().ok_or("truncated sale")?;
+    *input = rest;
+    Ok(*value)
+}
+
+// Item IDs are generated at posting. Compare product/quantity pairs as a
+// multiset so repeated products survive without depending on SQLite row order.
+pub(super) fn reconcile_sales(db: &rusqlite::Connection) -> Result<()> {
+    if db.prepare(
+        "SELECT 1 FROM invoice_items l LEFT JOIN stock_issues m
+         ON m.item_id=l.id AND m.company_id=l.company_id
+         WHERE m.units IS NULL OR l.quantity<>CAST(m.units AS TEXT)"
+    )?.exists([])? {
+        return Err("invalid stock issue".into());
+    }
+    let mut invoices = db.prepare(
+        "SELECT i.id,i.grand_total,s.buyer,s.collected,s.request
+         FROM invoices i LEFT JOIN sales s ON s.invoice_id=i.id AND s.company_id=i.company_id"
+    )?;
+    let mut stock = db.prepare(
+        "SELECT m.product,m.units FROM invoice_items l JOIN stock_issues m
+         ON m.item_id=l.id AND m.company_id=l.company_id WHERE l.invoice_id=?
+         ORDER BY m.product,m.units"
+    )?;
+    let mut rows = invoices.query([])?;
+    while let Some(row) = rows.next()? {
+        let id: String = row.get(0)?;
+        let mut input = row.get_ref(4)?.as_blob()?;
+        if take::<1>(&mut input)? != [1] {
+            return Err("unsupported sale".into());
+        }
+        let buyer = take::<16>(&mut input)?;
+        let collected = i64::from_be_bytes(take(&mut input)?);
+        let count = u64::from_be_bytes(take(&mut input)?);
+        if count == 0 || buyer == [0; 16] || text_id(buyer) != row.get::<_, String>(2)?
+            || collected < 0 || collected != row.get::<_, i64>(3)?
+        {
+            return Err("invalid sale header".into());
+        }
+        let mut expected = Vec::new();
+        let mut total = 0_i64;
+        for _ in 0..count {
+            let product = take::<16>(&mut input)?;
+            let units = i64::from_be_bytes(take(&mut input)?);
+            let amount = i64::from_be_bytes(take(&mut input)?);
+            if product == [0; 16] || units <= 0 || amount < 0 {
+                return Err("invalid sale line".into());
+            }
+            total = total.checked_add(amount).ok_or("sale overflow")?;
+            expected.push((text_id(product), units));
+        }
+        std::str::from_utf8(input)?;
+        expected.sort_unstable();
+        let actual = stock.query_map([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if actual != expected || total != row.get::<_, i64>(1)? || collected > total {
+            return Err("sale reconciliation failed".into());
+        }
+    }
+    Ok(())
+}
 
 pub(super) fn example() -> Sale {
     Sale {

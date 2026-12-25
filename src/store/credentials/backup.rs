@@ -115,6 +115,16 @@ impl Store {
             return Err("absolute data directory required".into());
         }
         let source = Self::verify_backup(path, company, login)?;
+        let tables: String = source.query_row(
+            "SELECT group_concat(name, ',') FROM
+             (SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name)",
+            [], |r| r.get(0),
+        )?;
+        let has_sales = match tables.as_str() {
+            "backup_info,invoice_items,invoices" => false,
+            "backup_info,invoice_items,invoices,sales,stock_issues" => true,
+            _ => return Err("unsupported backup tables".into()),
+        };
         let parent = root.join("Shoppi/companies");
         let destination = parent.join(company.to_string());
         if destination.try_exists()? {
@@ -137,9 +147,7 @@ impl Store {
                 ("sales", "company_id,invoice_id,number,buyer,collected,request"),
                 ("stock_issues", "company_id,item_id,product,units"),
             ] {
-                if matches!(table, "sales" | "stock_issues")
-                    && !source.prepare("SELECT 1 FROM sqlite_schema WHERE name=?")?.exists([table])?
-                {
+                if !has_sales && matches!(table, "sales" | "stock_issues") {
                     continue;
                 }
                 let mut query = source.prepare(&format!("SELECT {fields} FROM {table}"))?;
@@ -158,7 +166,9 @@ impl Store {
             tx.commit()?;
             drop(session);
             let reopened = store.unlock(login)?;
-            validate(&reopened.authorize(company, Operation::Settings)?.books)?;
+            let books = &reopened.authorize(company, Operation::Settings)?.books;
+            validate(books)?;
+            super::sales::reconcile_sales(books)?;
             drop(reopened);
             fs::rename(store.0.parent().ok_or(DENIED)?, destination)?;
             #[cfg(unix)]
@@ -176,7 +186,8 @@ impl Store {
         db.execute_batch("PRAGMA cipher_log_level=NONE; PRAGMA temp_store=MEMORY; PRAGMA trusted_schema=OFF;")?;
         db.execute_batch("BEGIN")?;
         if version(&db)? != 2 || !db.prepare(
-            "SELECT 1 FROM backup_info WHERE format=1 AND company=? AND owner=?"
+            "SELECT 1 FROM backup_info WHERE format=1 AND company=? AND owner=?
+             AND (SELECT count(*) FROM backup_info)=1"
         )?.exists(params![company.to_string(), login.0])? {
             return Err(DENIED.into());
         }

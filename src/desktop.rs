@@ -165,6 +165,14 @@ mod startup;
 mod workstation;
 
 #[test]
+fn desktop_background_matches_the_web_reference() {
+    for (dark, lightness, chroma) in [(false, 0.978, 0.004), (true, 0.145, 0.011)] {
+        let background = tok::theme(dark).bg;
+        assert_eq!(background, rune::oklch(lightness, chroma, 160.0));
+    }
+}
+
+#[test]
 fn cashier_fields_have_accessible_names() {
     let mut rt = rune::Runtime::new(Bill::new(), view, (900.0, 600.0), rune::Env::new(false, 1.0));
     rt.frame(0.1);

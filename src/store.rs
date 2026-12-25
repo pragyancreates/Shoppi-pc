@@ -6,6 +6,46 @@ type Key = [u8; 32];
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn company_idle_policy_survives_restart_and_expires_before_late_input() -> Result<()> {
+    use std::time::{Duration, Instant};
+    let root = std::env::temp_dir().join(format!("idle-{:x?}", uuid()?));
+    let store = Store::new(&root, 12)?;
+    let owner = ("owner", "synthetic owner");
+    let clerk = ("clerk", "synthetic clerk");
+    store.setup(owner)?;
+    let mut admin = store.unlock(owner)?;
+    admin.manage(12, StaffChange::Create(clerk, Role::Inventor))?;
+    assert_eq!(admin.timeout(12)?, 15);
+    assert!(admin.set_timeout(13, 0).is_err());
+    assert!(admin.set_timeout(12, 1).is_err());
+    admin.bill(12, "unchanged", 42)?;
+    drop(admin);
+    for minutes in [5, 15, 30, 60, 0] {
+        store.unlock(owner)?.set_timeout(12, minutes)?;
+        let reopened = Store::new(&root, 12)?;
+        assert_eq!(reopened.unlock(owner)?.timeout(12)?, minutes);
+        let mut session = reopened.unlock(clerk)?;
+        assert!(session.set_timeout(12, 0).is_err());
+        assert!(session.timeout(12).is_err());
+        let input = Instant::now() + Duration::from_secs(30);
+        assert!(!session.lock_if_idle(input, true));
+        if minutes == 0 {
+            assert!(!session.lock_if_idle(input + Duration::from_secs(86400), false));
+            session.logout();
+        } else {
+            let deadline = input + Duration::from_secs(minutes * 60);
+            assert!(!session.lock_if_idle(deadline - Duration::from_nanos(1), false));
+            assert!(session.lock_if_idle(deadline, true));
+        }
+        assert!(session.export(12).is_err());
+        assert_eq!(reopened.unlock(owner)?.export(12)?, [("unchanged".into(), 42)]);
+    }
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Result<()> {
     let root = std::env::temp_dir().join(format!("creation-{:x?}", uuid()?));
     let owner = ("owner", "synthetic password");

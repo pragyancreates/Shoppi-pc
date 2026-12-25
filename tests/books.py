@@ -27,7 +27,8 @@ def run(binary, root, action, expected):
     print(action, "exit", expected)
 
 
-for fault, code in (("before", 42), ("after", 43), ("full", 0)):
+def sale_failure(case):
+    fault, code = case
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         run(package, root, "store-sale-setup", 0)
@@ -35,6 +36,10 @@ for fault, code in (("before", 42), ("after", 43), ("full", 0)):
         run(package, root, "store-sale-one" if fault == "after" else "store-sale-empty", 0)
         run(package, root, "store-sale-retry", 0)
         run(package, root, "store-sale-one", 0)
+
+
+with ThreadPoolExecutor(max_workers=3) as workers:
+    list(workers.map(sale_failure, (("before", 42), ("after", 43), ("full", 0))))
 
 
 with tempfile.TemporaryDirectory() as directory:

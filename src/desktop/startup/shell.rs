@@ -107,6 +107,23 @@ enum Command {
 }
 
 impl Command {
+    fn group(&self) -> &'static str {
+        match self {
+            Self::Page(_) => "Pages",
+            Self::Launch(_) => "Actions",
+            Self::Item(..) => "Items",
+        }
+    }
+
+    fn hint(&self) -> Option<String> {
+        match self {
+            Self::Page(route) => GO.iter().find(|(_, slug)| *slug == route.slug)
+                .map(|(key, _)| format!("G {}", key.to_ascii_uppercase())),
+            Self::Launch(action) => action.key.map(|key| format!("N {}", key.to_ascii_uppercase())),
+            Self::Item(..) => None,
+        }
+    }
+
     fn label(&self) -> &str {
         match self {
             Self::Page(route) => route.label,
@@ -122,18 +139,18 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
         return resolve(session, company, &q).into_iter().map(Command::Page).collect();
     }
     let mut rows = Vec::new();
-    for action in ACTIONS {
-        if action.label.to_ascii_lowercase().contains(&q) && session.shortcut(company, action.operation).is_ok() {
-            rows.push(Command::Launch(*action));
-        }
+    if let Ok(items) = session.search_items(company, &q) {
+        rows.extend(items.into_iter().map(|(id, label)| Command::Item(id, label)));
     }
     for route in ROUTES {
         if route.visible() && route.label.to_ascii_lowercase().contains(&q) && route.allowed(session, company) {
             rows.push(Command::Page(*route));
         }
     }
-    if let Ok(items) = session.search_items(company, &q) {
-        rows.extend(items.into_iter().map(|(id, label)| Command::Item(id, label)));
+    for action in ACTIONS {
+        if action.label.to_ascii_lowercase().contains(&q) && session.shortcut(company, action.operation).is_ok() {
+            rows.push(Command::Launch(*action));
+        }
     }
     rows
 }
@@ -148,6 +165,7 @@ pub(super) struct Shell {
     collapsed: [bool; GROUPS.len()],
     expanded: bool,
     search: TextEdit,
+    selection: usize,
     updated: String,
     feedback: Option<(&'static str, f64)>,
 }
@@ -167,6 +185,7 @@ impl Default for Shell {
             collapsed: [false; GROUPS.len()],
             expanded: false,
             search: TextEdit::new(""),
+            selection: 0,
             updated: timestamp(),
             feedback: None,
         }
@@ -177,6 +196,7 @@ impl Startup {
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         let key = match panel { Panel::Search => "page-search", Panel::Help => "close-panel" };
         self.shell.panel = Some((panel, tx.focused().unwrap_or("menu").to_owned()));
+        self.shell.selection = 0;
         self.shell.feedback = None;
         tx.focus_when_shown(key, true);
     }
@@ -208,8 +228,8 @@ impl Startup {
     fn submit_search(&mut self, tx: &mut Tx) {
         let Page::Open(session, i, _) = &self.page else { return };
         let rows = commands(session, self.companies[*i].id, self.shell.search.text.as_str());
-        if let Some(first) = rows.first() {
-            self.run_command(first, tx);
+        if let Some(selected) = rows.get(self.shell.selection) {
+            self.run_command(selected, tx);
         } else {
             self.feedback("Page unavailable or access denied.", tx);
         }
@@ -223,6 +243,19 @@ impl Startup {
             return false;
         }
         if self.shell.panel.is_some() {
+            if tx.focused() == Some("page-search") && matches!(event.key, Key::Down | Key::Up)
+                && let Page::Open(session, i, _) = &self.page
+            {
+                let query = self.shell.search.text.as_str();
+                let count = commands(session, self.companies[*i].id, query).len();
+                if count > 0 {
+                    let step = if event.key == Key::Down { 1 } else { count - 1 };
+                    let index = (self.shell.selection + step) % count;
+                    self.shell.selection = index;
+                    tx.scroll_into_view(format!("result-{index}"));
+                }
+                return true;
+            }
             if event.key == Key::Escape {
                 self.dismiss(tx);
                 return true;
@@ -342,35 +375,59 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (
     }
     let w = (width - 68.0).clamp(180.0, 240.0);
     if let Some((panel, _)) = &shell.panel {
-        let mut panel_body = body;
+        let panel_width = (width - 16.).clamp(200., 512.);
+        let inner = panel_width - 34.;
+        let mut panel_body = col().key("command-dialog").role("dialog")
+            .w(panel_width).padding(16.).gap(10.).fill(p.background)
+            .border(1., p.border).radius(12.).shadow(6., 18., Color::default().alpha(0.15));
         match panel {
             Panel::Help => panel_body = panel_body.child(shortcuts()),
             Panel::Search => {
                 let label = "Search items, pages, actions";
-                panel_body = panel_body.child(text("Command palette").font(theme::TITLE))
-                    .child(caption(label))
+                panel_body = panel_body.child(text("Search").font(theme::TITLE))
                     .child(super::super::field(p, &shell.search, label.into()).key("page-search")
-                        .w((width - 68.0).clamp(180.0, 480.0))
+                        .w(inner)
                         .on_edit(|s: &mut Startup| &mut s.shell.search)
+                        .on_input_change(|s: &mut Startup, tx| {
+                            s.shell.selection = 0;
+                            s.shell.feedback = None;
+                            tx.scroll_to("command-list", 0., 0.);
+                        })
                         .on_submit(Startup::submit_search))
-                    .child(caption("Enter: open first match · Tab: choose · Esc: close"));
+                    .child(caption("↑ ↓  Choose    Enter  Open    Esc  Close").wrap().w(inner));
                 if let Some((message, _)) = shell.feedback {
                     panel_body = panel_body.child(caption(message).role("status").label(message));
                 }
                 let rows = commands(session, company.id, shell.search.text.as_str());
                 if rows.is_empty() {
-                    panel_body = panel_body.child(caption("No matches").role("status"));
+                    panel_body = panel_body.child(caption("No matches. Try a page, action, item name or SKU.")
+                        .role("status").wrap().w(inner));
                 }
-                let mut list = col().gap(4.0);
+                let mut list = col().key("command-list").w(inner).h((height - 250.).clamp(64., 300.))
+                    .scroll(ScrollSpec::default()).gap(4.);
+                let mut group = "";
                 for (i, command) in rows.into_iter().enumerate() {
+                    if group != command.group() {
+                        group = command.group();
+                        list = list.child(caption(group).label(group).color(p.muted_foreground).py(4.));
+                    }
                     let name = command.label().to_owned();
-                    list = list.child(button(p, &format!("result-{i}"), &name,
-                        move |s, tx| s.run_command(&command, tx)).py(5.0).w(w));
+                    let mut line = row().child(caption(&name).w(inner - 90.).wrap());
+                    if let Some(hint) = command.hint() {
+                        line = line.child(caption(hint.clone()).label(hint).color(p.muted_foreground));
+                    }
+                    let mut entry = control(p, &format!("result-{i}"), &name,
+                        move |s, tx| s.run_command(&command, tx))
+                        .w(inner - 10.).padding(10.).radius(8.).hover(p.muted).press(p.border).child(line);
+                    if shell.selection == i {
+                        entry = entry.fill(p.accent).border(1., p.primary).label(format!("Selected: {name}"));
+                    }
+                    list = list.child(entry);
                 }
                 panel_body = panel_body.child(list);
             }
         }
-        return panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(w));
+        return body.center().child(panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(inner)));
     }
     let compact = width < 820.;
     let expanded = shell.expanded;

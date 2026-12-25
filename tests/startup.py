@@ -62,3 +62,6 @@ def contains_title(node):
 
 if not contains_title(json.loads(tree.read_text(encoding="utf-8"))):
     raise ValueError("Missing Shoppi label in Rune tree")
+
+if "Create a company" not in tree.read_text(encoding="utf-8"):
+    raise ValueError("Clean launch must open company creation")

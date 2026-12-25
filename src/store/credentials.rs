@@ -9,6 +9,7 @@ use zeroize::Zeroizing;
 
 type Login<'a> = (&'a str, &'a str);
 mod sales;
+mod backup;
 pub use sales::{Line, Sale, uuid};
 pub(super) use sales::sale_probe;
 const DENIED: &str = "company access denied";

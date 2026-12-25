@@ -67,7 +67,8 @@ impl Startup {
 pub(super) fn view(body: El, s: &Startup, p: &theme::Palette) -> El {
     let logout = button(p, "logout", "Sign out or switch company", |s, tx| s.go(Page::Picker, tx));
     let Some(Setup::Admin(profile)) = &s.setup else {
-        return body.child(caption("Ask an Admin to finish company setup, then sign in again."))
+        let guidance = "Ask an Admin to finish company setup, then sign in again.";
+        return body.child(caption(guidance).label(guidance))
             .child(logout);
     };
     let back = || button(p, "back", "Back", |s, tx| s.advance(Action::Back, tx));

@@ -74,7 +74,8 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
 def replay(stage, keys, expected):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
-    events = [{"type": "key", "name": key, "t": i * .2} for i, key in enumerate(keys, 1)]
+    events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
+                   t=i * .2) for i, key in enumerate(keys, 1)]
     script.write_text(json.dumps(events))
     subprocess.run([binary, "--script", script, "--settle", "--tree", target,
                     "--snap", output / f"{stage}.png"], check=True, timeout=90)
@@ -91,4 +92,25 @@ company = root / "Shoppi" / "companies" / "11"
 replay("picker", [], "Test Grocer")
 replay("login", ["Tab", "Enter"], "Sign in to Test Grocer")
 replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
+
+
+def enter(value):
+    return {"type": "type", "text": value}
+
+
+fresh = root / "fresh"
+fresh.mkdir()
+os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(fresh)
+keyfile = root / "owner.txt"
+setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
+         enter("synthetic-pass"), "Tab", "Enter"]
+replay("recovery", setup + ["Tab"] * 3 + ["Enter"], "Save or print your key first")
+assert not list(fresh.rglob("books.db")) or not list((fresh / "Shoppi/companies").glob("*/books.db"))
+replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", "Enter"],
+       "Sign in to North")
+key = keyfile.read_text().splitlines()[1]
+assert len(bytes.fromhex(key)) == 32
+assert all(key.encode() not in p.read_bytes() for p in output.glob("*.json"))
+replay("reopened", ["Tab", "Enter", enter("owner"), "Tab", enter("synthetic-pass"), "Enter"],
+       "Signed in to local books")
 fixture.cleanup()

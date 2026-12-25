@@ -1,5 +1,6 @@
 use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, field, text, tok};
-use crate::store::{Session, Store};
+use crate::store::{PendingCompany, Session, Store};
+mod output;
 use std::{fs, io, path::Path};
 
 struct Company {
@@ -46,6 +47,7 @@ fn companies(root: &Path) -> io::Result<Vec<Company>> {
 enum Page {
     Create,
     Offline,
+    Recovery(Box<PendingCompany>, String),
     Cloud,
     Picker,
     Login(usize),
@@ -57,8 +59,11 @@ struct Startup {
     companies: Vec<Company>,
     page: Page,
     name: TextEdit,
+    admin: TextEdit,
     password: TextEdit,
     denied: bool,
+    delivered: bool,
+    notice: &'static str,
 }
 
 impl Startup {
@@ -72,8 +77,11 @@ impl Startup {
             companies: list.unwrap_or_default(),
             page,
             name: TextEdit::new(""),
+            admin: TextEdit::new(""),
             password: TextEdit::new(""),
             denied: false,
+            delivered: false,
+            notice: "",
         }
     }
 
@@ -81,6 +89,7 @@ impl Startup {
         let focus = match page {
             Page::Create => "offline",
             Page::Offline => "company-name",
+            Page::Recovery(..) => "destination",
             Page::Cloud => "back",
             Page::Picker => "company-0",
             Page::Login(_) => "username",
@@ -89,9 +98,56 @@ impl Startup {
         };
         self.page = page;
         self.name = TextEdit::new("");
+        self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
         self.denied = false;
+        self.delivered = false;
+        self.notice = "";
         tx.focus_when_shown(focus, true);
+    }
+
+    fn prepare(&mut self, tx: &mut Tx) {
+        let label = self.name.text.trim();
+        if self.companies.iter().any(|c| c.label.eq_ignore_ascii_case(label)) {
+            self.notice = "Choose a different company name.";
+            return;
+        }
+        let owner = (self.admin.text.trim(), self.password.text.as_str());
+        match Store::local_root().and_then(|root| Store::prepare(&root, label, owner)) {
+            Ok(pending) => self.go(Page::Recovery(Box::new(pending), label.to_owned()), tx),
+            Err(_) => self.notice = "Check all three fields and local storage access.",
+        }
+    }
+
+    fn deliver(&mut self, print: bool) {
+        let Page::Recovery(company, label) = &self.page else { return };
+        let sheet = output::sheet(label, company.key());
+        let result = if print {
+            output::print(&sheet)
+        } else {
+            output::save(Path::new(self.name.text.trim()), &sheet)
+        };
+        self.delivered = result.is_ok();
+        self.notice = match (print, result) {
+            (true, Ok(())) => "Print submitted. Check the paper before confirming.",
+            (true, Err(_)) => "Printing failed. Check your default printer or save a file.",
+            (false, Ok(())) => "Saved. Check the file before confirming.",
+            (false, Err(_)) => "Use a new, full file path outside Shoppi storage.",
+        };
+    }
+
+    fn confirm(&mut self, tx: &mut Tx) {
+        let Page::Recovery(company, label) = &mut self.page else { return };
+        if !self.delivered {
+            self.notice = "Save or print your key first.";
+            return;
+        }
+        if company.confirm().is_err() {
+            self.notice = "Could not finish setup. Check storage and retry.";
+            return;
+        }
+        self.companies.push(Company { id: company.id(), label: label.clone() });
+        self.go(Page::Login(self.companies.len() - 1), tx);
     }
 
     fn sign_in(&mut self, tx: &mut Tx) {
@@ -192,10 +248,28 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
                     .w(340.0)
                     .on_edit(|s: &mut Startup| &mut s.name),
             )
-            .child(caption(
-                "Admin setup is not yet available. No records have been saved.",
-            ))
+            .child(caption("Admin username"))
+            .child(field(&s.admin, "Admin username".into()).key("admin").w(340.0)
+                .on_edit(|s: &mut Startup| &mut s.admin))
+            .child(caption("Admin password"))
+            .child(field(&s.password, "Admin password".into()).secure().key("admin-password")
+                .w(340.0).on_edit(|s: &mut Startup| &mut s.password))
+            .child(button("prepare", "Continue to recovery", Startup::prepare))
+            .child(caption(s.notice))
             .child(back()),
+        Page::Recovery(_, label) => body
+            .child(caption(format!("Secure your recovery key · {label}")))
+            .child(caption("Losing both password and key can permanently lock you out."))
+            .child(caption("Back up your books too. A key cannot restore missing records."))
+            .child(caption("Use removable storage or a trusted default printer."))
+            .child(field(&s.name, "Full recovery file path".into()).key("destination")
+                .w(520.0).on_edit(|s: &mut Startup| &mut s.name))
+            .child(button("save", "Save recovery key", |s, _| s.deliver(false)))
+            .child(button("print", "Print recovery key", |s, _| s.deliver(true)))
+            .child(caption(s.notice))
+            .child(caption("I have stored the key separately from this PC and backups."))
+            .child(button("confirm", "Confirm safekeeping and create", Startup::confirm))
+            .child(button("cancel", "Cancel setup", |s, tx| s.go(Page::Offline, tx))),
         Page::Cloud => body
             .child(caption("Cloud requirements"))
             .child(caption(

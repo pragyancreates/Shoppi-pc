@@ -30,6 +30,10 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
 }
 
 mod credentials;
+#[cfg(any(feature = "rune", test))]
+mod creation;
+#[cfg(feature = "rune")]
+pub use creation::PendingCompany;
 #[cfg(feature = "rune")]
 pub use credentials::Session;
 pub use credentials::{Line, Operation, Sale, uuid};

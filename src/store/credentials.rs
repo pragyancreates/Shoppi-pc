@@ -6,6 +6,7 @@ use chacha20poly1305::{
 };
 use rusqlite::{Connection, OpenFlags, params};
 use std::sync::Arc;
+use std::time::Duration;
 use zeroize::Zeroizing;
 
 type Login<'a> = (&'a str, &'a str);
@@ -172,6 +173,8 @@ pub enum Operation {
 pub struct Session(Option<Active>);
 
 struct Active {
+    timeout: u64,
+    last_input: Duration,
     books: Connection,
     slots: Slots,
     name: String,
@@ -180,7 +183,50 @@ struct Active {
     admin: bool,
 }
 
+fn read_timeout(db: &Connection) -> Result<u64> {
+    if !db.table_exists(None, "inactivity")? {
+        return Ok(15);
+    }
+    match db.query_row("SELECT minutes FROM inactivity WHERE id=1", [], |r| r.get(0))? {
+        minutes @ (0 | 5 | 15 | 30 | 60) => Ok(minutes),
+        _ => Err("invalid inactivity timeout".into()),
+    }
+}
+
 impl Session {
+    pub fn timeout(&self, company: u64) -> Result<u64> {
+        Ok(self.authorize(company, Operation::Settings)?.timeout)
+    }
+
+    pub fn set_timeout(&mut self, company: u64, minutes: u64) -> Result<()> {
+        let active = self.authorize(company, Operation::Settings)?;
+        let tx = active.books.unchecked_transaction()?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS inactivity(
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            minutes INTEGER NOT NULL CHECK(minutes IN (0,5,15,30,60))
+        ) STRICT;")?;
+        tx.execute("INSERT OR REPLACE INTO inactivity VALUES (1,?)", [minutes])?;
+        tx.commit()?;
+        self.0.as_mut().ok_or(DENIED)?.timeout = minutes;
+        Ok(())
+    }
+
+    pub fn idle_deadline(&self) -> Option<Duration> {
+        let active = self.0.as_ref()?;
+        (active.timeout != 0).then(|| active.last_input + Duration::from_secs(active.timeout * 60))
+    }
+
+    pub fn lock_if_idle(&mut self, now: Duration, input: bool) -> bool {
+        if self.idle_deadline().is_some_and(|deadline| now >= deadline) {
+            self.logout();
+            return true;
+        }
+        if input && let Some(active) = &mut self.0 {
+            active.last_input = now;
+        }
+        false
+    }
+
     pub fn logout(&mut self) {
         self.0 = None;
     }
@@ -325,6 +371,8 @@ impl Store {
         let nonce = slots.nonce(login.0)?;
         tx.commit()?;
         Ok(Session(Some(Active {
+            timeout: read_timeout(&books)?,
+            last_input: Duration::ZERO,
             books,
             slots,
             name: login.0.to_owned(),

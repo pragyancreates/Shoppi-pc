@@ -7,7 +7,8 @@ type Key = [u8; 32];
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
 fn company_idle_policy_survives_restart_and_expires_before_late_input() -> Result<()> {
-    use std::time::{Duration, Instant};
+    use credentials::{Role, StaffChange};
+    use std::time::Duration;
     let root = std::env::temp_dir().join(format!("idle-{:x?}", uuid()?));
     let store = Store::new(&root, 12)?;
     let owner = ("owner", "synthetic owner");
@@ -27,7 +28,7 @@ fn company_idle_policy_survives_restart_and_expires_before_late_input() -> Resul
         let mut session = reopened.unlock(clerk)?;
         assert!(session.set_timeout(12, 0).is_err());
         assert!(session.timeout(12).is_err());
-        let input = Instant::now() + Duration::from_secs(30);
+        let input = Duration::from_secs(30);
         assert!(!session.lock_if_idle(input, true));
         if minutes == 0 {
             assert!(!session.lock_if_idle(input + Duration::from_secs(86400), false));

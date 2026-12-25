@@ -83,11 +83,13 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
 
 
-def replay(stage, keys, expected):
+def replay(stage, keys, expected, idle=0):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
                    t=i * .2) for i, key in enumerate(keys, 1)]
+    if idle:
+        events.append({"type": "key", "name": "Left", "t": events[-1]["t"] + idle})
     script.write_text(json.dumps(events))
     trace = root / "network.trace"
     prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
@@ -188,6 +190,19 @@ for stage in ("staff-handoff", "staff-switched"):
                ("private-query", "private-pass", "owner", "Manage staff", "Staff username"))
 assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
 replay("staff-boundary", other + clerk[2:], "Unable to sign in")
+settings = north + ["Tab"] * 3 + ["Enter"]
+replay("timeout-default", settings, "Current: 15 minutes")
+assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
+replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
+replay("timeout-restart", settings, "Current: 5 minutes")
+replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],
+       "Current: 15 minutes")
+replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],
+       "Sign in to North", idle=301)
+locked = (output / "timeout-lock-tree.json").read_text(encoding="utf-8")
+assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
+replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
+replay("timeout-logout", north + ["Enter"], "Choose a company")
 replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
 replay("staff-revoked", clerk, "Unable to sign in")
 assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))

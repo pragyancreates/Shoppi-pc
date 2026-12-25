@@ -120,7 +120,8 @@ impl Store {
              (SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name)",
             [], |r| r.get(0),
         )?;
-        let has_sales = match tables.as_str() {
+        let has_timeout = source.table_exists(None, "inactivity")?;
+        let has_sales = match tables.replacen(",inactivity,", ",", 1).as_str() {
             "backup_info,invoice_items,invoices" |
             "backup_info,invoice_items,invoices,recovery_recipient" => false,
             "backup_info,invoice_items,invoices,sales,stock_issues" |
@@ -139,7 +140,10 @@ impl Store {
             let store = Self::new(&stage, company)?;
             let public = super::recovery::recipient(&source, &company.to_string(), login.0)?;
             store.initialize_owner(login, public)?;
-            let session = store.unlock(login)?;
+            let mut session = store.unlock(login)?;
+            if has_timeout {
+                session.set_timeout(company, super::read_timeout(&source)?)?;
+            }
             let books = &session.authorize(company, Operation::Settings)?.books;
             let tx = books.unchecked_transaction()?;
             tx.execute_batch(super::sales::SCHEMA)?;

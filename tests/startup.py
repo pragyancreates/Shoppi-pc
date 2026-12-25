@@ -227,6 +227,16 @@ replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab",
        "clerk · Inventor")
 clerk = ["Tab", "Enter", enter("clerk"), "Tab", enter("desk-pass"), "Enter"]
 replay("staff-login", clerk, "Signed in to local books: North")
+for role, keys in (("admin", north), ("inventor", clerk)):
+    for theme in ("light", "dark"):
+        for size in ("420x680", "1920x990"):
+            stage = f"workspace-{role}-{theme}-{size}"
+            replay(stage, keys + ["g", "p"], "Current page: Purchase Orders",
+                   size=size, theme=theme)
+            tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+            assert "Signed in to local books: North" in tree_text
+            assert ("Manage staff" in tree_text) == (role == "admin")
+            assert "This workspace is not yet available." in tree_text
 for stage in ("active-company", "staff-login"):
     workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
     for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):

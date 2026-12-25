@@ -114,8 +114,13 @@ replay("picker", [], "Test Grocer")
 for scale in (1, 1.25, 1.5):
     stage = "login" if scale == 1 else f"login-{scale}"
     replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
-    with Image.open(output / f"{stage}.png") as image:
-        assert min(image.convert("RGB").getpixel((5, 5))) > 235, stage
+    for size in ("420x680", "1440x900"):
+        replay(f"{stage}-{size}", ["Tab", "Enter"], "Sign in to Test Grocer",
+               scale=scale, size=size)
+for path in output.glob("login*-[14]*x*.png"):
+    with Image.open(path) as image:
+        r, g, b = image.convert("RGB").getpixel((5, 5))
+        assert g - r > 40 and g > b, path
 neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
 with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:

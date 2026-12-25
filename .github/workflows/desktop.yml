@@ -127,7 +127,7 @@ jobs:
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
               env PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
-              xvfb-run -a "$(which python)" tests/startup.py
+              dbus-run-session -- xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable

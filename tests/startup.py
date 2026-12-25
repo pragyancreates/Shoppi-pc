@@ -41,8 +41,20 @@ with subprocess.Popen([binary]) as app:
             time.sleep(0.25)
         else:
             raise TimeoutError("No visible Shoppi window")
+        if windows:
+            ui = ctypes.windll.user32
+            hwnd = ctypes.c_void_p(ui.FindWindowW("Static", "Shoppi session monitor"))
+            owner = ctypes.c_ulong()
+            ui.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+            assert owner.value == app.pid
+            assert ui.PostMessageW(hwnd, 0x02B1, 7, 0)  # WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK
+        else:
+            subprocess.run(["dbus-send", "--session", "--type=signal", "/ScreenSaver",
+                            "org.freedesktop.ScreenSaver.ActiveChanged", "boolean:true"], check=True)
+        assert app.wait(timeout=10) == 0
     finally:
-        app.kill()
+        if app.poll() is None:
+            app.kill()
 
 output = Path("startup")
 output.mkdir(exist_ok=True)

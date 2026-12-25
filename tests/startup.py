@@ -84,7 +84,7 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
     raise ValueError("Clean launch must open company creation")
 
 
-def replay(stage, keys, expected, idle=0, scale=1, size=None):
+def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
@@ -96,6 +96,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None):
     prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
                                  "-o", trace]
     dimensions = ["--size", size] if size else []
+    if theme:
+        dimensions.extend(["--theme", theme])
     subprocess.run([*prefix, binary, *dimensions, "--script", script, "--settle", "--tree", target,
                     "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
@@ -115,12 +117,14 @@ for scale in (1, 1.25, 1.5):
     stage = "login" if scale == 1 else f"login-{scale}"
     replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
     for size in ("420x680", "1440x900"):
-        replay(f"{stage}-{size}", ["Tab", "Enter"], "Sign in to Test Grocer",
-               scale=scale, size=size)
-for path in output.glob("login*-[14]*x*.png"):
-    with Image.open(path) as image:
-        r, g, b = image.convert("RGB").getpixel((5, 5))
-        assert g - r > 40 and g > b, path
+        name = f"{stage}-{size}"
+        replay(name, ["Tab", "Enter"], "Sign in to Test Grocer",
+               scale=scale, size=size, theme="dark")
+        with Image.open(output / f"{name}.png") as image:
+            rgb = image.convert("RGB")
+            r, g, b = rgb.getpixel((5, 5))
+            assert g - r > 40 and g > b, name
+            assert min(rgb.getpixel((image.width - 6, image.height - 6))) > 235, name
 neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
 with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:
@@ -197,6 +201,16 @@ south = ["Tab", "Tab", "Enter", "Enter", enter("South"), "Tab", enter("owner"),
 replay("second-company", south, "Sign in to South")
 north = login("replacement-pass")
 replay("active-company", north, "Signed in to local books: North")
+invalid = ["Tab", "Enter", enter("owner"), "Enter", enter("invalid-attempt"), "Enter"]
+replay("invalid", invalid, "Unable to sign in", size="420x680")
+assert "invalid-attempt" not in (output / "invalid-tree.json").read_text(encoding="utf-8")
+for theme in ("light", "dark"):
+    stage = f"retry-{theme}"
+    replay(stage, invalid + [enter("replacement-pass"), "Enter"],
+           "Signed in to local books: North", theme=theme)
+    with Image.open(output / f"{stage}.png") as image:
+        corner = image.convert("RGB").getpixel((5, 5))
+        assert max(corner) < 60 if theme == "dark" else min(corner) > 235, stage
 assert "Sign out or switch company" in (output / "active-company-tree.json").read_text(encoding="utf-8")
 switch = north + ["Enter"]
 replay("switch", switch, "Choose a company")

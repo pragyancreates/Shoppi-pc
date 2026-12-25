@@ -3,6 +3,8 @@ use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store}
 mod output;
 mod onboarding;
 mod shell;
+mod signin;
+const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
 
 struct Company {
@@ -268,7 +270,7 @@ impl Startup {
         });
         if result.is_ok() {
             self.go(Page::Login(index), tx);
-            self.notice = "Password changed. Sign in again.";
+                self.notice = PASSWORD_CHANGED;
         } else {
             self.password = TextEdit::new("");
             self.replacement = TextEdit::new("");
@@ -291,7 +293,13 @@ fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Start
         .fill(if primary { p.primary } else { p.card })
         .radius(theme::RADIUS - 2.0).px(16.0).py(10.0)
         .w(340.0)
-        .child(caption(label.to_owned()).color(if primary { p.primary_foreground } else { p.card_foreground }))
+        .child(if key == "login" {
+            signin::action_label(p, label)
+        } else if key.starts_with("company-") {
+            text(label.to_owned()).font(theme::BODY.lh(20.)).color(p.card_foreground).wrap()
+        } else {
+            caption(label.to_owned()).color(if primary { p.primary_foreground } else { p.card_foreground })
+        })
         .on_key(move |s: &mut Startup, event, tx| {
             if event.key == rune::Key::Enter {
                 action(s, tx);
@@ -312,7 +320,7 @@ enum StaffAction {
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     let width = cx.window_size().0;
-    let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_));
+    let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()
@@ -407,46 +415,8 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             ))
             .child(caption("Cloud setup is not yet available."))
             .child(back()),
-        Page::Picker => body
-            .child(caption("Choose a company"))
-            .child(caption(
-                "Local books · Encrypted on this PC. Sign in each time.",
-            ))
-            .children(s.companies.iter().enumerate().map(|(i, company)| {
-                button(p, &format!("company-{i}"), &company.label, move |s, tx| {
-                    s.go(Page::Login(i), tx)
-                })
-            }))
-            .child(button(p, "create", "Create offline company", |s, tx| {
-                s.go(Page::Create, tx)
-            })),
-        Page::Login(i) => {
-            body
-                .children((cx.window_size().0 >= 880.0).then(|| col().absolute(440.0, 100.0).w(400.0)
-                    .child(text("Organize your").font(theme::DISPLAY).color(p.foreground))
-                    .child(text("shop today.").font(theme::DISPLAY.italic()).color(p.primary))))
-                .child(caption(format!("Sign in to {}", s.companies[*i].label)))
-                .child(caption(s.notice))
-                .child(caption("Username"))
-                .child(
-                    field(&s.name, "Username".into())
-                        .key("username")
-                        .w(340.0)
-                        .on_edit(|s: &mut Startup| &mut s.name)
-                        .on_submit(|_: &mut Startup, tx| tx.focus("password", true)),
-                )
-                .child(caption("Password"))
-                .child(
-                    field(&s.password, "Password".into())
-                        .secure()
-                        .key("password")
-                        .w(340.0)
-                        .on_edit(|s: &mut Startup| &mut s.password)
-                        .on_submit(Startup::sign_in),
-                )
-                .child(button(p, "login", "Sign in", Startup::sign_in))
-                .child(picker())
-        }
+        Page::Picker => signin::view(s, p, cx.window_size(), None),
+        Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
         Page::Open(..) if matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) => onboarding::done(body, p),
         Page::Open(..) if s.setup.is_some() => onboarding::view(body, s, p),
         Page::Open(session, index, _) if s.settings => {

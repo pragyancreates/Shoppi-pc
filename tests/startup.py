@@ -152,6 +152,18 @@ def login(password):
 
 
 opened = login("synthetic-pass")
+replay("welcome", opened, "Step 1 of 4: Welcome")
+replay("details", opened + ["Enter"], "Step 2 of 4: Store details")
+replay("resume-details", opened, "Store name")
+replay("missing-name", opened + ["Tab"] * 3 + ["Enter"], "Enter a store name")
+replay("products", opened + [enter("North Market"), "Tab", "Tab", enter("7"), "Tab", "Enter"],
+       "Step 3 of 4: Product types")
+replay("review", opened + ["Enter"], "Step 4 of 4: Review")
+review = (output / "review-tree.json").read_text(encoding="utf-8")
+assert all(value in review for value in ("North Market", "07", "Electronics"))
+replay("back-products", opened + ["Tab", "Enter"], "Product types")
+replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
+replay("finish", opened + ["Enter"], "Signed in to local books")
 replay("reopened", opened, "Signed in to local books")
 replay("logout", opened + ["Enter", "Enter"], "Sign in to North")
 change = opened + ["Tab", "Enter"]
@@ -177,7 +189,7 @@ for stage in ("switch", "fresh-login"):
     visible_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
     assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
 replay("wrong-company", other + north[2:], "Unable to sign in")
-replay("south", other + login("south-pass")[2:], "Signed in to local books: South")
+replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
 team = north + ["Tab", "Tab", "Enter"]
 replay("staff-menu", team, "Staff username")
 replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab", "Enter"],

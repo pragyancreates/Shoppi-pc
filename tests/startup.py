@@ -266,7 +266,19 @@ replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Work
 header = clerk + ["Tab", "Tab"]
 replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
 replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
-replay("collapse", header + ["Tab"] * 4 + ["Enter"], "Expand Overview")
+expanded = header + ["Tab"] * 3 + ["Enter"]
+replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
+replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")
+for event in ("move", "down"):
+    replay(f"rail-{event}", clerk + [{"type": event, "key": "nav-invoices"}],
+           "Create Invoice", size="1920x990")
+replay("resize", expanded + ["Tab", "Tab", "Tab", "Tab",
+       {"type": "resize", "dw": -480, "dur": 0.1}, "Enter"],
+       "Workspace: Create Invoice", size="900x680")
+for slug, label in (("dashboard", "Dashboard"), ("invoices", "Create Invoice"),
+                    ("suppliers", "Suppliers"), ("tally-import", "Tally XML Import")):
+    replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
+           f"Current page: {label}", size="1920x990", theme="light")
 replay("narrow-menu", header + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
 replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
 handoff = team + [enter("private-query"), "Tab", enter("private-pass"),

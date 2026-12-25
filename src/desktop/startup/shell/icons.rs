@@ -1,0 +1,27 @@
+use rune::Icon;
+
+macro_rules! glyph {
+    ($name:ident, $path:literal) => {
+        pub(super) const $name: Icon = Icon::svg(stringify!($name), concat!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d=""#,
+            $path, r#""/></svg>"#
+        ));
+    };
+}
+
+glyph!(HOME, "M3 3h7v9H3zM14 3h7v5h-7zM3 16h7v5H3zM14 12h7v9h-7z");
+glyph!(RECEIPT, "M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2zM9 9h6M9 14h4");
+glyph!(PEOPLE, "M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 6-4t6 4v2M16 4a4 4 0 0 1 0 8m1 3q5 0 5 6");
+glyph!(CALENDAR, "M4 5h16v16H4zM8 3v4m8-4v4M4 11h16m-12 5h2");
+glyph!(BOOK, "M20 3H7Q4 3 4 6v13q0-2 3-2h13zM4 19q0 2 3 2h13M9 8h6");
+glyph!(BOX, "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M8 5l8 4");
+glyph!(TRUCK, "M3 17V5h12v12H9m6-9h4l3 5v4h-1M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m12 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0");
+glyph!(CART, "M2 3h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m9 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0");
+glyph!(UPLOAD, "M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6");
+glyph!(SETTINGS, "M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z");
+glyph!(HELP, "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01");
+glyph!(EXIT, "M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5");
+glyph!(KEY, "M12 14a5 5 0 1 1-2-2L20 2l2 2-3 3 1 1-3 3-1-1z");
+glyph!(MENU, "M3 4h18v16H3zM9 4v16");
+glyph!(BELL, "M3 17q3-3 3-8a6 6 0 0 1 12 0q0 5 3 8zM10 21h4");
+glyph!(REFRESH, "M20 10a8 8 0 1 0 0 5M20 4v6h-6");

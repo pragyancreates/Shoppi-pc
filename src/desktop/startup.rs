@@ -281,14 +281,8 @@ impl Startup {
 }
 
 fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
-    let press = action.clone();
     let primary = matches!(key, "login" | "prepare" | "confirm" | "save-password" | "offline" | "start" | "save-details" | "finish");
-    col()
-        .key(key.to_owned())
-        .role("button")
-        .label(label.to_owned())
-        .focusable(true)
-        .focus_ring(2.0, 2.0, p.ring)
+    control(p, key, label, action)
         .border(1.0, if primary { p.primary } else { p.border })
         .fill(if primary { p.primary } else { p.card })
         .radius(theme::RADIUS - 2.0).px(16.0).py(10.0)
@@ -300,6 +294,12 @@ fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Start
         } else {
             caption(label.to_owned()).color(if primary { p.primary_foreground } else { p.card_foreground })
         })
+}
+
+fn control(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+    let press = action.clone();
+    col().key(key.to_owned()).role("button").label(label.to_owned())
+        .focusable(true).focus_ring(2.0, 2.0, p.ring)
         .on_key(move |s: &mut Startup, event, tx| {
             if event.key == rune::Key::Enter {
                 action(s, tx);
@@ -319,7 +319,6 @@ enum StaffAction {
 }
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
-    let width = cx.window_size().0;
     let dark = cx.env().system_dark && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
@@ -329,7 +328,13 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         .on_wheel(|s: &mut Startup, _, tx| s.check_idle(true, tx))
         .w_full()
         .h_full()
-        .fill(p.background)
+        .fill(p.background);
+    if matches!(s.page, Page::Open(..)) && !s.settings && !s.managing && s.setup.is_none()
+        && !matches!(s.after_setup, Some(onboarding::AfterSetup::Done)) && s.shell.in_workspace()
+    {
+        return shell::view(body, s, p, cx.window_size());
+    }
+    let body = body
         .padding(32.0)
         .gap(16.0)
         .scroll(ScrollSpec::default())
@@ -479,12 +484,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                 .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
         }
         Page::Open(..) => {
-            let body = match s.after_setup {
-                Some(onboarding::AfterSetup::AddItem) => body.child(caption("Add Item is not yet available.").label("Add Item is not yet available.")),
-                Some(onboarding::AfterSetup::NewInvoice) => body.child(caption("New Invoice is not yet available.").label("New Invoice is not yet available.")),
-                _ => body,
-            };
-            shell::view(body, s, p, width)
+            shell::view(body, s, p, cx.window_size())
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!("Change password for {}", s.companies[*i].label)))

@@ -1,5 +1,7 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
-use rune::{col, row, text};
+mod icons;
+use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
+use super::control;
 use std::time::{SystemTime, UNIX_EPOCH};
 use rune::Key;
 
@@ -38,6 +40,22 @@ const ROUTES: &[Route] = &[
 ];
 
 impl Route {
+    fn glyph(self) -> &'static Icon {
+        match self.slug {
+            "dashboard" => &icons::HOME,
+            "invoices" => &icons::RECEIPT,
+            "customers" => &icons::PEOPLE,
+            "daybook" => &icons::CALENDAR,
+            "ledgers" => &icons::BOOK,
+            "catalog" => &icons::BOX,
+            "suppliers" => &icons::TRUCK,
+            "purchase-orders" => &icons::CART,
+            "tally-import" => &icons::UPLOAD,
+            "settings" => &icons::SETTINGS,
+            _ => &icons::HELP,
+        }
+    }
+
     fn visible(self) -> bool {
         self.group.is_some() || self.slug == "help"
     }
@@ -128,7 +146,7 @@ pub(super) struct Shell {
     prefix: Option<(char, f64)>,
     current: Route,
     collapsed: [bool; GROUPS.len()],
-    drawer: Option<bool>,
+    expanded: bool,
     search: TextEdit,
     updated: String,
     feedback: Option<(&'static str, f64)>,
@@ -147,7 +165,7 @@ impl Default for Shell {
             request: None,
             current: DASHBOARD,
             collapsed: [false; GROUPS.len()],
-            drawer: None,
+            expanded: false,
             search: TextEdit::new(""),
             updated: timestamp(),
             feedback: None,
@@ -271,7 +289,6 @@ impl Startup {
         self.shell.search = TextEdit::new("");
         self.shell.panel = None;
         self.shell.request = None;
-        self.shell.drawer = None;
         self.shell.feedback = None;
         self.after_setup = None;
         self.settings = destination.slug == "settings";
@@ -294,16 +311,22 @@ impl Startup {
     }
 }
 
-fn link(p: &theme::Palette, route: Route, width: f32, wide: bool) -> El {
-    button(p, route.slug, route.label, move |s, tx| {
-        if !wide {
-            s.shell.drawer = None;
-        }
-        s.navigate(&format!("/app/{}", route.slug), tx);
-    }).w(width).py(5.0)
+impl Shell {
+    pub(super) fn in_workspace(&self) -> bool {
+        self.panel.is_none()
+    }
 }
 
-pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, width: f32) -> El {
+fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
+    el.size(size, size).radius(size / 2.).center()
+        .fill(p.card.alpha(0.9)).border(1., p.border.alpha(0.75))
+        .shadow(1., 3., Color::default().alpha(0.08))
+        .hover(p.sidebar_accent).press(p.sidebar_border)
+        .child(icon(glyph, size * 0.45).color(p.sidebar_foreground)
+            .absolute(size * 0.275, size * 0.275))
+}
+
+pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32)) -> El {
     let Page::Open(session, i, user) = &s.page else { return body };
     let company = &s.companies[*i];
     let shell = &s.shell;
@@ -311,7 +334,6 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, width: f32) -> El 
     if !allowed(shell.current) {
         return body.child(caption("Access denied."));
     }
-    let wide = width >= 820.0;
     let w = (width - 68.0).clamp(180.0, 240.0);
     if let Some((panel, _)) = &shell.panel {
         let mut panel_body = body;
@@ -344,49 +366,86 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, width: f32) -> El 
         }
         return panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(w));
     }
-    let stack = || if wide { row().gap(8.0) } else { col().gap(6.0) };
-    let mut account = stack()
-        .child(button(p, "logout", "Sign out or switch company", |s, tx| {
+    let compact = width < 820.;
+    let expanded = shell.expanded;
+    let rail = if expanded { 248. } else if compact { 64. } else { 92. };
+    let inset = if compact { 10. } else { (rail - 44.) / 2. };
+    let green = rune::oklch_mapped(0.48, 0.14, 162.);
+    let mut body = body.radial_gradient([0.21, 0.], width * 0.65,
+        [(0., green.alpha(0.075)), (1., green.alpha(0.))]);
+    let utility = |el: El, glyph, label: &'static str| pill(p, el.help(label), glyph, 44.);
+    let logout = utility(control(p, "logout", "Sign out or switch company", |s, tx| {
             if let Page::Open(session, ..) = &mut s.page { session.logout(); }
             s.go(Page::Picker, tx);
-        }).w(w))
-        .child(button(p, "change-password", "Change password", |s, tx| {
+        }), &icons::EXIT, "Sign out or switch company");
+    let password = utility(control(p, "change-password", "Change password", |s, tx| {
             if let Page::Open(session, index, username) = &mut s.page {
                 session.logout();
                 let page = Page::ChangePassword(*index, std::mem::take(username));
                 s.go(page, tx);
             }
-        }).w(168.0));
+        }), &icons::KEY, "Change password");
+    body = body.child(logout.absolute(inset, height - 60.))
+        .child(password.absolute(inset, height - 112.));
+    let size = if compact { 44. } else { 36. };
+    let mut right = width - 12.;
+    let mut tool = |el: El, glyph, label: &'static str| {
+        right -= size + 8.;
+        pill(p, el.help(label), glyph, size).absolute(right, 16.)
+    };
     if session.shortcut(company.id, Operation::Users).is_ok() {
-        account = account.child(button(p, "staff", "Manage staff", |s, tx| s.team(true, tx)).w(144.0));
+        body = body.child(tool(control(p, "staff", "Manage staff", |s, tx| s.team(true, tx)),
+            &icons::PEOPLE, "Manage staff"));
     }
     if session.shortcut(company.id, Settings).is_ok() {
-        account = account.child(button(p, "settings", "Settings", |s, tx| {
+        body = body.child(tool(control(p, "settings", "Settings", |s, tx| {
             s.navigate("/app/settings", tx);
-        }).w(112.0));
+        }), &icons::SETTINGS, "Settings"));
     }
-    let open = shell.drawer.unwrap_or(wide);
-    let header = stack()
-        .child(button(p, "open-search", "Search pages · Ctrl+K", |s, tx| {
-            s.show_panel(Panel::Search, tx);
-        }).w(w))
-        .child(button(p, "notifications", "Notifications", |s, tx| {
-            s.feedback("No local notifications.", tx);
-        }).w(148.0))
-        .child(button(p, "refresh", "Refresh", Startup::refresh).w(108.0))
-        .child(button(p, "menu", if open { "Hide navigation" } else { "Show navigation" },
-            move |s, _| s.shell.drawer = Some(!open)).w(164.0));
-    let mut body = body
-        .child(caption(format!("Signed in to local books: {} · Account: {user}", company.label)))
-        .child(account)
-        .child(caption("Search items, pages and actions · ? for shortcuts"))
-        .child(header)
-        .child(caption(shell.updated.clone()).font(theme::FIGURE));
+    let notifications = tool(control(p, "notifications", "Notifications", |s, tx| {
+        s.feedback("No local notifications.", tx);
+    }), &icons::BELL, "Notifications");
+    let refresh = tool(control(p, "refresh", "Refresh", Startup::refresh), &icons::REFRESH, "Refresh");
+    let search_label = "Search pages · Ctrl+K";
+    let mut search = pill(p, control(p, "open-search", search_label, |s, tx| {
+        s.show_panel(Panel::Search, tx);
+    }).help(search_label), &theme::SEARCH, size);
+    let start = if compact { 68. } else { rail + 12. };
+    if right - start >= 360. {
+        search = search.w((right - start - 12.).min(448.))
+            .child(caption("Search items, pages and actions     Ctrl+K").color(p.muted_foreground)
+                .absolute(40., (size - 18.) / 2.));
+    }
+    let menu = if expanded { "Collapse navigation" } else { "Expand navigation" };
+    body = body.child(search.absolute(start, 16.)).child(notifications).child(refresh)
+        .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
+            &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
+    let page_left = if compact { 64. } else { rail };
+    let max = if shell.current.slug == "tally-import" { 1024. } else { 1400. };
+    let available = (width - page_left).max(1.);
+    let page_width = (available - 32.).clamp(1., max);
+    let mut page = col().key("workspace").absolute(page_left, 72.)
+        .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
+        .py(12.).gap(16.).scroll(ScrollSpec::default())
+        .child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width)
+            .label(format!("Signed in to local books: {} · Account: {user}", company.label)))
+        .child(text(shell.current.label).font(theme::TITLE).wrap().w(page_width)
+            .label(format!("Workspace: {}", shell.current.label)))
+        .child(caption(shell.updated.clone()).font(theme::FIGURE).color(p.muted_foreground));
     if let Some((message, _)) = shell.feedback {
-        body = body.child(caption(message).role("status").label(message));
+        page = page.child(caption(message).role("status").label(message));
     }
-    let mut content = col().gap(10.0).padding(12.0).fill(p.card).radius(theme::RADIUS)
-        .child(text(shell.current.label).font(theme::TITLE).label(format!("Workspace: {}", shell.current.label)));
+    let mut content = col().w(page_width).gap(12.).padding(16.).fill(p.card.alpha(0.85))
+        .border(1., p.border).radius(16.).shadow(2., 6., Color::default().alpha(0.05));
+    use super::onboarding::AfterSetup;
+    let pending = match s.after_setup {
+        Some(AfterSetup::AddItem) => Some("Add Item is not yet available."),
+        Some(AfterSetup::NewInvoice) => Some("New Invoice is not yet available."),
+        _ => None,
+    };
+    if let Some(message) = pending {
+        content = content.child(caption(message).label(message));
+    }
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
@@ -394,35 +453,54 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, width: f32) -> El 
         "help" => content = content.child(shortcuts()),
         "dashboard" => {
             for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {
-                content = content.child(link(p, route, w, wide).key(format!("card-{}", route.slug)));
+                content = content.child(button(p, &format!("card-{}", route.slug), route.label,
+                    move |s, tx| { s.navigate(&format!("/app/{}", route.slug), tx); })
+                    .w(w.min(page_width - 32.)).hover(p.muted).press(p.border));
             }
+            content = content.child(caption("Dashboard data is not yet available.").wrap());
         }
-        _ => content = content.child(caption("This workspace is not yet available.")),
+        _ => content = content.child(caption("This workspace is not yet available.").wrap()
+            .label("This workspace is not yet available.")),
     }
-    let mut layout = stack();
-    if open {
-        let mut nav = col().gap(5.0).fill(p.sidebar).radius(theme::RADIUS);
-        for (group, label) in GROUPS.iter().enumerate() {
-            let routes = ROUTES.iter().copied().filter(|r| r.group == Some(group) && allowed(*r));
-            if routes.clone().next().is_none() { continue; }
-            let verb = if shell.collapsed[group] { "Expand" } else { "Collapse" };
-            nav = nav.child(button(p, &format!("group-{group}"), label, move |s, _| {
-                s.shell.collapsed[group] ^= true;
-            }).label(format!("{verb} {label}")).w(w).py(5.0).fill(p.background));
-            if !shell.collapsed[group] {
-                for route in routes {
-                    let active = route.slug == shell.current.slug;
-                    nav = nav.child(link(p, route, w, wide).key(format!("nav-{}", route.slug))
-                        .fill(if active { p.sidebar_accent } else { p.sidebar }));
-                }
+    let mut nav = col().key("navigation").absolute(0., 68.).size(rail, (height - 188.).max(1.))
+        .scroll(ScrollSpec::default()).gap(8.).py(6.).px(if expanded { 8. } else { inset });
+    if expanded {
+        nav = nav.fill(p.sidebar).radius(16.).shadow(2., 6., Color::default().alpha(0.08));
+    }
+    let mut previous_group = None;
+    for route in ROUTES.iter().copied().filter(|r| r.visible() && allowed(*r)) {
+        if let Some(group) = route.group.filter(|_| expanded) {
+            let label = GROUPS[group];
+            if previous_group != Some(group) {
+                previous_group = Some(group);
+                let verb = if shell.collapsed[group] { "Expand" } else { "Collapse" };
+                nav = nav.child(button(p, &format!("group-{group}"), label, move |s, _| {
+                    s.shell.collapsed[group] ^= true;
+                }).label(format!("{verb} {label}")).w(232.).py(5.).hover(p.muted).press(p.border));
             }
+            if shell.collapsed[group] && route.slug != shell.current.slug { continue; }
         }
-        for route in ROUTES.iter().copied().filter(|r| r.group.is_none() && r.visible() && allowed(*r)) {
-            nav = nav.child(link(p, route, w, wide));
+        let active = route.slug == shell.current.slug;
+        let fg = if active { Color::WHITE } else { p.sidebar_foreground };
+        let mut item = row().center().gap(10.).child(icon(route.glyph(), 20.).color(fg));
+        if expanded {
+            item = item.child(caption(route.label).color(fg));
         }
-        layout = layout.child(nav);
+        let mut link = control(p, &format!("nav-{}", route.slug), route.label, move |s, tx| {
+            if compact { s.shell.expanded = false; }
+            s.navigate(&format!("/app/{}", route.slug), tx);
+        }).help(route.label).size(if expanded { 232. } else { 44. }, 44.).center()
+            .radius(22.).shadow(1., 3., Color::default().alpha(0.08)).child(item);
+        link = if active {
+            link.label(format!("Current page: {}", route.label)).fill(green)
+                .hover(rune::oklch_mapped(0.44, 0.13, 162.)).press(rune::oklch_mapped(0.4, 0.12, 162.))
+        } else {
+            link.fill(p.card).border(1., p.sidebar_border.alpha(0.7))
+                .hover(p.sidebar_accent).press(p.sidebar_border)
+        };
+        nav = nav.child(link);
     }
-    body.child(layout.child(content))
+    body.child(page.child(content)).child(nav)
 }
 
 fn shortcuts() -> El {

@@ -261,7 +261,7 @@ fn view(s: &Startup, _: &mut Cx<Startup>) -> El {
             .child(caption(format!("Secure your recovery key · {label}")))
             .child(caption("Losing both password and key can permanently lock you out."))
             .child(caption("Back up your books too. A key cannot restore missing records."))
-            .child(caption("Use removable storage or a trusted default printer."))
+            .child(caption("Full file path on removable storage, or use a trusted default printer:"))
             .child(field(&s.name, "Full recovery file path".into()).key("destination")
                 .w(520.0).on_edit(|s: &mut Startup| &mut s.name))
             .child(button("save", "Save recovery key", |s, _| s.deliver(false)))

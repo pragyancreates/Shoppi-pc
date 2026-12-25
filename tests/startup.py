@@ -95,7 +95,7 @@ replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
 
 
 def enter(value):
-    return {"type": "type", "text": value}
+    return {"paste": value}
 
 
 fresh = root / "fresh"
@@ -105,7 +105,7 @@ keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
 replay("recovery", setup + ["Tab"] * 3 + ["Enter"], "Save or print your key first")
-assert not list(fresh.rglob("books.db")) or not list((fresh / "Shoppi/companies").glob("*/books.db"))
+assert not list((fresh / "Shoppi/companies").glob("*/books.db"))
 replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", "Enter"],
        "Sign in to North")
 key = keyfile.read_text().splitlines()[1]

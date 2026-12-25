@@ -11,12 +11,24 @@ fn passphrase(login: Login) -> Zeroizing<String> {
 
 impl Session {
     pub fn backup(&self, company: u64, login: Login, destination: &Path) -> Result<()> {
+        self.backup_with(company, login, destination, false, || {})
+    }
+
+    pub(super) fn backup_with(
+        &self,
+        company: u64,
+        login: Login,
+        destination: &Path,
+        limit_pages: bool,
+        before_publish: impl FnOnce(),
+    ) -> Result<()> {
         let active = self.authorize(company, Operation::Settings)?;
         let source = Store(active.books.path().ok_or(DENIED)?.into());
         let (mut db, _key, owner) = active.slots.authenticate(&source, login, false)?;
         if !owner {
             return Err(DENIED.into());
         }
+        let destination = std::path::absolute(destination)?;
         let parent = destination.parent().ok_or("missing backup directory")?.canonicalize()?;
         let stage = parent.join(format!(".shoppi-{:x?}.partial", uuid()?));
         fs::File::create_new(&stage)?;
@@ -32,6 +44,10 @@ impl Session {
             }
             validate(&tx)?;
             tx.query_row("SELECT sqlcipher_export('snapshot')", [], |_| Ok(()))?;
+            if limit_pages {
+                // SQLite clamps this to the current size. Metadata needs one more page.
+                tx.query_row("PRAGMA snapshot.max_page_count=1", [], |_| Ok(()))?;
+            }
             tx.execute_batch(
                 "PRAGMA snapshot.user_version=2;
                  CREATE TABLE snapshot.backup_info(format INTEGER, company TEXT, owner TEXT) STRICT;",
@@ -42,6 +58,7 @@ impl Session {
             drop(db);
             Store::verify_backup(&stage, company, login)?;
             fs::File::options().write(true).open(&stage)?.sync_all()?;
+            before_publish();
             // A same-directory link publishes atomically and cannot replace a prior copy.
             fs::hard_link(&stage, destination)?;
             #[cfg(unix)]

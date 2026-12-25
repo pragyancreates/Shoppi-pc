@@ -140,6 +140,25 @@ fn example() -> Sale {
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn backup_excludes_a_sale_pending_commit() -> Result<()> {
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let store = Store::new(&root, 10)?;
+    store.setup(OWNER)?;
+    let writer = store.unlock(OWNER)?;
+    let reader = store.unlock(OWNER)?;
+    let path = root.join("pending.shoppi");
+    writer.post_with(10, &example(), || {
+        reader.backup(10, OWNER, &path).expect("snapshot during pending sale");
+    })?;
+    assert!(Store::read_backup(&path, 10, OWNER)?.is_empty());
+    assert_eq!(reader.export(10)?.len(), 1);
+    drop((reader, writer));
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn racing_sales_share_only_identical_submissions() -> Result<()> {
     use std::{sync::Barrier, thread};
 
@@ -190,7 +209,27 @@ pub(in crate::store) fn sale_probe(store: &Store, action: &str) -> Result<()> {
     let session = store.unlock(OWNER)?;
     let db = &session.authorize(10, Operation::Billing)?.books;
     let sale = example();
+    let saved = std::path::Path::new("saved.shoppi");
+    let next = std::path::Path::new("new.shoppi");
     match action {
+        "store-sale-backup" | "store-sale-backup-duplicate" => session.backup(10, OWNER, saved)?,
+        "store-sale-backup-interrupt" => {
+            session.backup_with(10, OWNER, next, false, || std::process::exit(44))?;
+        }
+        "store-sale-backup-full" => {
+            let error = session.backup_with(10, OWNER, next, true, || {})
+                .err().ok_or("expected backup allocation failure")?;
+            if error.downcast_ref::<rusqlite::Error>().and_then(|e| e.sqlite_error_code())
+                != Some(ErrorCode::DiskFull)
+            {
+                return Err(error);
+            }
+        }
+        "store-sale-backup-read" => {
+            if Store::read_backup(saved, 10, OWNER)? != [(text_id(sale.submission), 23600)] {
+                return Err("unexpected backup contents".into());
+            }
+        }
         "store-sale-before" => {
             db.execute_batch("PRAGMA cache_size=2; PRAGMA cache_spill=ON;")?;
             session.post_with(10, &sale, || std::process::exit(42))?;

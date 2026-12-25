@@ -237,6 +237,22 @@ for role, keys in (("admin", north), ("inventor", clerk)):
             assert "Signed in to local books: North" in tree_text
             assert ("Manage staff" in tree_text) == (role == "admin")
             assert "This workspace is not yet available." in tree_text
+
+
+def rail_state(stage):
+    tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+    nav = next(n for n in tree["accessibility"]["children"] if n.get("key") == "navigation")
+    focused = next(n for n in nav["children"] if "focused" in n.get("states", []))
+    return focused["name"], nav["scroll"][1]
+
+
+scrolled = north + ["g", "p", "Tab", "Tab", "Tab"]
+replay("scroll-before", scrolled, "Current page: Purchase Orders", size="900x600")
+replay("scroll-after", scrolled + [{"type": "resize", "dw": -480, "dur": 0.1}],
+       "Current page: Purchase Orders", size="900x600")
+name, offset = rail_state("scroll-before")
+assert name == "Help & Shortcuts" and offset > 0, (name, offset)
+assert rail_state("scroll-after") == (name, offset)
 for stage in ("active-company", "staff-login"):
     workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
     for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):

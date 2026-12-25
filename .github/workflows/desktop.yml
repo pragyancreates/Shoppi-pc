@@ -125,7 +125,9 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
-            sudo -E unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env PYTHONPATH="$pillow" xvfb-run -a "$(which python)" tests/startup.py
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
+              env PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
+              xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             python tests/startup.py

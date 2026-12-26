@@ -34,6 +34,8 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     shop.gstin.clear();
     admin.save_settings(id, &shop)?;
     admin.bill(id, "test-sale", 1200)?;
+    assert_eq!(admin.invoice_count(id)?, 1);
+    assert!(admin.invoice_count(id + 1).is_err());
     assert!(admin.clear_cache(id + 1).is_err());
     admin.clear_cache(id)?;
     drop(admin);
@@ -51,10 +53,14 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     assert!(session.save_settings(id, &shop).is_err());
     let staff = store.unlock(clerk)?;
     assert!(staff.clear_cache(id).is_err());
+    assert_eq!(staff.invoice_count(id)?, 1);
     assert!(staff.settings(id).is_err());
     assert!(staff.save_settings(id, &shop).is_err());
     drop(staff);
     assert_eq!(store.unlock(owner)?.settings(id)?.days, 7);
+    let reset = ("owner", "reset synthetic owner");
+    store.recover(pending.key(), reset)?;
+    assert_eq!(store.unlock(reset)?.invoice_count(id)?, 1);
     drop(store);
     fs::remove_dir_all(root)?;
     Ok(())

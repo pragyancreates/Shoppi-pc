@@ -419,8 +419,9 @@ if group in ("all", "help"):
     replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
     header = clerk + ["Tab", "Tab"]
     replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
+    assert "Invoices: 0" in (output / "refresh-tree.json").read_text(encoding="utf-8")
     replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
-    expanded = header + ["Tab"] * 3 + ["Enter"]
+    expanded = header + ["Tab"] * 4 + ["Enter"]
     replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
     replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")
     for event in ("move", "down"):
@@ -433,7 +434,7 @@ if group in ("all", "help"):
                         ("suppliers", "Suppliers"), ("tally-import", "Tally XML Import")):
         replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
                f"Current page: {label}", size="1920x990", theme="light")
-    replay("narrow-menu", header + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
+    replay("narrow-menu", expanded, "Help & Shortcuts", size="420x680")
     replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
 if group in ("all", "workspace"):
     handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
@@ -449,6 +450,7 @@ if group in ("all", "workspace"):
 if group in ("all", "commands"):
     settings = north + ["Tab"] * 3 + ["Enter"]
     replay("timeout-default", settings, "Current: 15 minutes")
+    replay("clear-cache", settings + ["Tab"] * 9 + ["Enter"], "Local cache cleared.")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
@@ -501,6 +503,13 @@ if group in ("all", "commands"):
     assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
     replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
     replay("timeout-logout", north + ["Enter"], "Choose a company")
+    toggle = header + ["Tab"] * 3 + ["Enter"]
+    replay("theme-dark", toggle, "Switch to light mode", theme="light")
+    replay("theme-login", clerk + ["Enter", "Enter"], "Sign in to North", theme="dark")
+    with Image.open(output / "theme-login.png") as image:
+        assert min(image.convert("RGB").getpixel((image.width - 5, image.height - 5))) > 235
+    replay("theme-return", north, "Switch to light mode", theme="light")
+    replay("theme-light", toggle, "Switch to dark mode", theme="dark")
 if group in ("all", "workspace"):
     replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
     replay("staff-revoked", clerk, "Unable to sign in")

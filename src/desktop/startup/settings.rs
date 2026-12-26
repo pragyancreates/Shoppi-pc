@@ -200,6 +200,15 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
             card = card.child(super::onboarding::button(p, section.title(), section.title(),
                 move |s, tx| s.edit_settings(section, tx)));
         }
+        card = card.child(super::onboarding::button(p, "clear-cache", "Clear cache", move |s, _| {
+            let Page::Open(session, ..) = &s.page else { return };
+            s.notice = if session.clear_cache(id).is_ok() {
+                s.shell.discard_summary();
+                "Local cache cleared."
+            } else {
+                "Unable to clear local cache."
+            };
+        }));
         card = card.child(super::onboarding::button(p, "books", "Back to books", |s, tx| {
             s.settings = false;
             s.notice = "";

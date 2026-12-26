@@ -214,6 +214,7 @@ pub(super) struct Shell {
     answer: Option<usize>,
     selection: usize,
     updated: String,
+    invoices: Option<u64>,
     feedback: Option<(&'static str, f64)>,
 }
 
@@ -237,6 +238,7 @@ impl Default for Shell {
             answer: None,
             selection: 0,
             updated: timestamp(),
+            invoices: None,
             feedback: None,
         }
     }
@@ -422,12 +424,21 @@ impl Startup {
             self.feedback("Cannot refresh local books. Sign in again.", tx);
             return;
         }
+        let Ok(count) = session.invoice_count(id) else {
+            self.feedback("Cannot refresh local books. Sign in again.", tx);
+            return;
+        };
+        self.shell.invoices = Some(count);
         self.shell.updated = timestamp();
         self.feedback("Local books refreshed.", tx);
     }
 }
 
 impl Shell {
+    pub(super) fn discard_summary(&mut self) {
+        self.invoices = None;
+    }
+
     fn close_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
@@ -571,6 +582,17 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         s.feedback("No local notifications.", tx);
     }), &icons::BELL, "Notifications");
     let refresh = tool(control(p, "refresh", "Refresh", Startup::refresh), &icons::REFRESH, "Refresh");
+    let mode = if dark { "Switch to light mode" } else { "Switch to dark mode" };
+    let toggle = tool(control(p, "theme", mode, move |s, tx| {
+        let value = if dark { "light" } else { "dark" };
+        let saved = super::Store::local_root().is_ok_and(|root|
+            std::fs::write(root.join("Shoppi/theme"), value).is_ok());
+        if saved {
+            s.dark = Some(!dark);
+        } else {
+            s.feedback("Unable to save theme.", tx);
+        }
+    }), &icons::MODE, mode);
     let search_label = "Search pages · Ctrl+K";
     let mut search = pill(p, control(p, "open-search", search_label, |s, tx| {
         s.show_panel(Panel::Search, tx);
@@ -582,7 +604,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 .absolute(40., (size - 18.) / 2.));
     }
     let menu = if expanded { "Collapse navigation" } else { "Expand navigation" };
-    body = body.child(search.absolute(start, 16.)).child(notifications).child(refresh)
+    body = body.child(search.absolute(start, 16.)).child(notifications).child(refresh).child(toggle)
         .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
             &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
     let page_left = if compact { 64. } else { rail };
@@ -624,7 +646,12 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     move |s, tx| { s.navigate(&format!("/app/{}", route.slug), tx); })
                     .w(w.min(page_width - 32.)).hover(p.muted).press(p.border));
             }
-            content = content.child(caption("Dashboard data is not yet available.").wrap());
+            if let Some(count) = shell.invoices {
+                let summary = format!("Invoices: {count}");
+                content = content.child(caption(summary.clone()).label(summary));
+            } else {
+                content = content.child(caption("Refresh to see the invoice count.").wrap());
+            }
         }
         _ => content = content.child(caption("This workspace is not yet available.").wrap()
             .label("This workspace is not yet available.")),

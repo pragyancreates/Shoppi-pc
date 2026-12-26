@@ -224,6 +224,22 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
 
 impl Session {
     #[cfg(any(feature = "rune", test))]
+    pub fn invoice_count(&self, company: u64) -> Result<u64> {
+        let active = self.authorize(company, Operation::Billing)?;
+        Ok(active.books.query_row(
+            "SELECT count(*) FROM invoices WHERE company_id=?",
+            [&active.slots.company], |row| row.get(0),
+        )?)
+    }
+
+    #[cfg(any(feature = "rune", test))]
+    pub fn clear_cache(&self, company: u64) -> Result<()> {
+        let db = &self.authorize(company, Operation::Settings)?.books;
+        db.execute_batch("PRAGMA shrink_memory")?;
+        Ok(())
+    }
+
+    #[cfg(any(feature = "rune", test))]
     pub fn search_items(&self, company: u64, term: &str) -> Result<Vec<(String, String)>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;

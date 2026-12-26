@@ -63,6 +63,7 @@ enum Page {
 }
 
 struct Startup {
+    dark: Option<bool>,
     shell: shell::Shell,
     companies: Vec<Company>,
     page: Page,
@@ -88,6 +89,13 @@ impl Startup {
             Err(_) => Page::Unavailable,
         };
         Self {
+            dark: Store::local_root().ok()
+                .and_then(|root| fs::read(root.join("Shoppi/theme")).ok())
+                .and_then(|value| match value.as_slice() {
+                    b"dark" => Some(true),
+                    b"light" => Some(false),
+                    _ => None,
+                }),
             shell: shell::Shell::default(),
             companies: list.unwrap_or_default(),
             page,
@@ -331,7 +339,8 @@ enum StaffAction {
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     let wizard = matches!(s.page, Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud)
         || s.setup.is_some() || matches!(s.after_setup, Some(onboarding::AfterSetup::Done));
-    let dark = cx.env().system_dark && !wizard && !matches!(s.page, Page::Login(_) | Page::Picker);
+    let dark = s.dark.unwrap_or(cx.env().system_dark) && !wizard
+        && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()

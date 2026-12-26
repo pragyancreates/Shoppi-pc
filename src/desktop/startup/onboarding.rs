@@ -329,6 +329,12 @@ fn setup_navigation_focus_and_inventor_guidance() -> Result<(), Box<dyn std::err
         ] {
             rt.click(key);
             rt.frame(0.1);
+            if key == "new-invoice" {
+                // The bare Runtime does not run AppSpec.poll during the page fade.
+                rt.frame(0.4);
+                rt.update(|s, tx| { s.poll_shell(tx); });
+                rt.frame(0.5);
+            }
             let tree = rt.accessibility_tree();
             assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
             if key == "new-invoice" {

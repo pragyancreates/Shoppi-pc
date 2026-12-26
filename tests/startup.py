@@ -240,6 +240,7 @@ if group in ("all", "setup"):
         os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
         replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
                "Item name" if stage == "add-item" else "Find customer")
+    assert "focused" in control_states("new-invoice", "Find customer")
     os.environ[data_home] = str(fresh)
 replay("finish", opened + ["Enter"], "Done")
 done = (output / "finish-tree.json").read_text(encoding="utf-8")

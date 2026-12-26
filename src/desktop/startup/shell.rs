@@ -211,6 +211,7 @@ struct Specifications {
 pub(super) struct Shell {
     inventory: inventory::State,
     bill: inventory::billing::Bill,
+    customer_editor: inventory::billing::Bill,
     specs: Specifications,
     motion: Motion,
     panel: Option<(Panel, String)>,
@@ -242,6 +243,7 @@ impl Default for Shell {
             request: None,
             inventory: inventory::State::default(),
             bill: inventory::billing::Bill::default(),
+            customer_editor: inventory::billing::Bill::default(),
             specs: Specifications::default(),
             current: DASHBOARD,
             collapsed: [false; GROUPS.len()],
@@ -385,6 +387,12 @@ impl Startup {
         tx.wake_at(until);
     }
 
+    pub(super) fn flush_bill(&mut self) {
+        if self.shell.current.slug=="invoices" && let Page::Open(session,i,..)=&self.page {
+            self.shell.bill.flush(session,self.companies[*i].id);
+        }
+    }
+
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         let closing = self.shell.motion.closing.is_some();
         let moving = self.shell.motion.tick(tx);
@@ -418,6 +426,13 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
+        if self.shell.current.slug=="invoices" && self.shell.bill.recovering() && destination.slug!="invoices" {
+            tx.focus_when_shown("resume-draft",true);
+            return false;
+        }
+        if (self.shell.current.slug=="customers") != (destination.slug=="customers") {
+            std::mem::swap(&mut self.shell.bill,&mut self.shell.customer_editor);
+        }
         self.shell.bill.leave_editor();
         if destination.slug == "invoices" {
             self.shell.bill.start(session, self.companies[*i].id);
@@ -440,7 +455,7 @@ impl Startup {
             tx.focus_when_shown("idle-5", true);
         } else if matches!(destination.slug, "customers" | "invoices") {
             tx.scroll_to("workspace", 0., 0.);
-            tx.focus_when_shown("bill-0", true);
+            tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else {"bill-0"}, true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
         } else {

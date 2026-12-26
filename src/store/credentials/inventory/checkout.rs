@@ -1,7 +1,7 @@
-use super::{Item, Result};
 use super::super::onboarding::state_code;
+use super::{Item, Result};
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DraftLine {
     pub product: Item,
     pub units: i64,
@@ -19,25 +19,701 @@ pub struct Totals {
     pub grand: i64,
 }
 
-pub fn quote(lines: &[DraftLine], store: &str, buyer: &str, place: &str, counter: bool) -> Result<Totals> {
-    Ok(Totals::default())
+pub fn quote(
+    lines: &[DraftLine],
+    store: &str,
+    buyer: &str,
+    place: &str,
+    counter: bool,
+) -> Result<Totals> {
+    let (_, remote) = supply(store, buyer, place, counter)?;
+    let mut sum = Totals::default();
+    for row in lines {
+        let t = row.tax(remote)?;
+        sum.taxable = sum
+            .taxable
+            .checked_add(t.taxable)
+            .ok_or("Invoice overflow")?;
+        sum.cgst = sum.cgst.checked_add(t.cgst).ok_or("Invoice overflow")?;
+        sum.sgst = sum.cgst;
+        sum.igst = sum.igst.checked_add(t.igst).ok_or("Invoice overflow")?;
+        sum.grand = sum.grand.checked_add(t.grand).ok_or("Invoice overflow")?;
+    }
+    sum.grand = sum.grand.checked_add(50).ok_or("Invoice overflow")? / 100 * 100;
+    Ok(sum)
+}
+
+fn supply(store: &str, buyer: &str, place: &str, counter: bool) -> Result<(String, bool)> {
+    let seller = state_code(store)?;
+    if seller.is_empty() {
+        return Err("Set the store state before billing".into());
+    }
+    let target: &str = if counter {
+        &seller
+    } else {
+        [place, buyer, &seller]
+            .into_iter()
+            .find(|s| !s.trim().is_empty())
+            .ok_or("Missing state")?
+    };
+    let code = state_code(target)?;
+    let remote = code != seller;
+    Ok((code, remote))
+}
+
+impl DraftLine {
+    fn tax(&self, remote: bool) -> Result<Totals> {
+        let rate = self.product.gst;
+        let off = self.discount.unwrap_or_default();
+        if !(0..=10000).contains(&rate)
+            || !(0..=10000).contains(&off)
+            || self.units <= 0
+            || self.product.price < 0
+        {
+            return Err("Invalid invoice line".into());
+        }
+        // Keep discount and inclusive tax as fractions until each component is rounded.
+        let gross = self
+            .units
+            .checked_mul(self.product.price)
+            .ok_or("Line overflow")?;
+        let numerator = i128::from(gross) * i128::from(10000 - off);
+        let divisor = i128::from(10000 + rate);
+        let round = |n: i128, d: i128| i64::try_from((n + d / 2) / d);
+        let taxable = round(numerator, divisor)?;
+        let tax = numerator * i128::from(rate);
+        let cgst = if remote {
+            0
+        } else {
+            round(tax, divisor * 20000)?
+        };
+        let igst = if remote {
+            round(tax, divisor * 10000)?
+        } else {
+            0
+        };
+        let grand = taxable
+            .checked_add(cgst * 2 + igst)
+            .ok_or("Line overflow")?;
+        Ok(Totals {
+            taxable,
+            cgst,
+            sgst: cgst,
+            igst,
+            grand,
+        })
+    }
 }
 
 #[test]
 fn inclusive_after_discount_and_supply_precedence() -> Result<()> {
-    for rate in [0,5,12,18,28] {
+    for rate in [0, 5, 12, 18, 28] {
         let lines = [DraftLine {
-            product: Item { price: (100+rate)*200, gst: rate*100, ..Item::default() },
-            units: 2, discount: Some(5000), note: String::new(), serials: vec![],
+            product: Item {
+                price: (100 + rate) * 200,
+                gst: rate * 100,
+                ..Item::default()
+            },
+            units: 2,
+            discount: Some(5000),
+            note: String::new(),
+            serials: vec![],
         }];
-        let local = Totals { taxable: 20000, cgst: rate*100, sgst: rate*100, igst: 0, grand: 20000+rate*200 };
-        let remote = Totals { cgst: 0, sgst: 0, igst: rate*200, ..local };
-        assert_eq!(quote(&lines,"18","","",false)?, local);
-        assert_eq!(quote(&lines,"18","Delhi","",false)?, remote);
-        assert_eq!(quote(&lines,"18","07","Assam",false)?, local);
-        assert_eq!(quote(&lines,"18","07","07",true)?, local);
-        assert!(quote(&lines,"","07","",false).is_err());
-        assert!(quote(&lines,"18","","??",false).is_err());
+        let local = Totals {
+            taxable: 20000,
+            cgst: rate * 100,
+            sgst: rate * 100,
+            igst: 0,
+            grand: 20000 + rate * 200,
+        };
+        let remote = Totals {
+            cgst: 0,
+            sgst: 0,
+            igst: rate * 200,
+            ..local
+        };
+        assert_eq!(quote(&lines, "18", "", "", false)?, local);
+        assert_eq!(quote(&lines, "18", "Delhi", "", false)?, remote);
+        assert_eq!(quote(&lines, "18", "07", "Assam", false)?, local);
+        assert_eq!(quote(&lines, "18", "07", "07", true)?, local);
+        assert!(quote(&lines, "", "07", "", false).is_err());
+        assert!(quote(&lines, "18", "", "??", false).is_err());
     }
     Ok(())
+}
+
+use super::super::sales::{self, text_id, uuid};
+use super::{
+    Operation, Session,
+    billing::{PROFILES, normalize_date},
+    draft::Draft,
+};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn concurrent_daily_numbers_follow_the_company_prefix_and_survive_restart() -> Result<()> {
+    use super::super::Store;
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let store = Store::new(&root, 10)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let mut settings = s.settings(10)?;
+    settings.name = "North".into();
+    settings.state = "18".into();
+    settings.prefix = "NW".into();
+    s.save_settings(10, &settings)?;
+    let mut item = Item {
+        name: "Repair".into(),
+        kind: "Service".into(),
+        price: 1250,
+        ..Default::default()
+    };
+    item.id = s.save_item(10, &item, &[])?;
+    let mut draft = Draft {
+        payment: "Paid".into(),
+        ..Draft::default()
+    };
+    draft.fields[1] = "9-Dec-26".into();
+    draft.lines.push(DraftLine {
+        product: item,
+        units: 1,
+        discount: None,
+        note: "Install".into(),
+        serials: vec![],
+    });
+    assert!(s.invoice_hint(10, "2025-02-29").is_err());
+    assert_eq!(s.invoice_hint(10, "9-Dec-26")?, "NW/20261209/001");
+    let other = store.unlock(owner)?;
+    let barrier = std::sync::Barrier::new(2);
+    let mut numbers = std::thread::scope(|scope| {
+        let start = &barrier;
+        let jobs = [s, other].map(|session| {
+            let mut sale = draft.clone();
+            sale.submission = uuid().unwrap();
+            scope.spawn(move || {
+                start.wait();
+                let receipt = session.checkout(10, &sale).unwrap();
+                assert_eq!(receipt.totals.grand, 1300);
+                receipt.number
+            })
+        });
+        jobs.map(|j| j.join().unwrap())
+    });
+    numbers.sort();
+    assert_eq!(numbers, ["NW/20261209/001", "NW/20261209/002"]);
+    let s = store.unlock(owner)?;
+    assert_eq!(s.invoice_hint(10, "20261209")?, "NW/20261209/003");
+    assert_eq!(s.invoice_hint(10, "20261210")?, "NW/20261210/001");
+    draft.fields[2] = "nw/20261209/002".into();
+    draft.submission = uuid()?;
+    assert_eq!(
+        s.checkout(10, &draft).err().unwrap().to_string(),
+        "Invoice number already used"
+    );
+    assert_eq!(s.invoice_count(10)?, 2);
+    let db = &s.authorize(10, Operation::Billing)?.books;
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM adjustments", [], |r| r
+            .get::<_, i64>(0))?,
+        0
+    );
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM stock_issues", [], |r| r
+            .get::<_, i64>(0))?,
+        0
+    );
+    Ok(())
+}
+
+const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
+    company TEXT, invoice TEXT, number TEXT NOT NULL COLLATE NOCASE, business_date TEXT NOT NULL,
+    cashier TEXT NOT NULL, seller TEXT NOT NULL, supply TEXT NOT NULL, taxable INTEGER NOT NULL,
+    cgst INTEGER NOT NULL, sgst INTEGER NOT NULL, igst INTEGER NOT NULL, negative INTEGER NOT NULL,
+    PRIMARY KEY(company,invoice), UNIQUE(company,number),
+    FOREIGN KEY(company,invoice) REFERENCES sales(company_id,invoice_id)) STRICT;";
+
+fn shop(db: &Connection) -> Result<(String, String)> {
+    if db.table_exists(None, "company_settings")? {
+        return Ok(db.query_row("SELECT state_code,coalesce(nullif(invoice_prefix,''),'INV') FROM company_settings WHERE id=1",[],|r|Ok((r.get(0)?,r.get(1)?)))?);
+    }
+    let state = if db.table_exists(None, "onboarding")? {
+        db.query_row("SELECT state FROM onboarding WHERE id=1", [], |r| r.get(0))?
+    } else {
+        String::new()
+    };
+    Ok((state, "INV".into()))
+}
+
+fn next_number(db: &Connection, company: &str, prefix: &str, date: &str) -> Result<String> {
+    let base = format!("{prefix}/{}/", date.replace('-', ""));
+    let mut maximum = 0_u64;
+    if db.table_exists(None, "posted_invoices")? {
+        let mut q =
+            db.prepare("SELECT number FROM posted_invoices WHERE company=? AND number LIKE ?")?;
+        for value in q.query_map((company, format!("{base}%")), |r| r.get::<_, String>(0))? {
+            let value = value?;
+            let suffix = &value[base.len()..];
+            if !suffix.is_empty() && suffix.bytes().all(|b| b.is_ascii_digit()) {
+                maximum = maximum.max(suffix.parse()?);
+            }
+        }
+    }
+    Ok(format!(
+        "{base}{:03}",
+        maximum.checked_add(1).ok_or("Invoice sequence exhausted")?
+    ))
+}
+
+impl Session {
+    pub fn invoice_hint(&self, id: u64, date: &str) -> Result<String> {
+        self.validate_date(id, date)?;
+        let a = self.authorize(id, Operation::Billing)?;
+        let (_, prefix) = shop(&a.books)?;
+        next_number(
+            &a.books,
+            &a.slots.company,
+            &prefix,
+            &normalize_date(date).ok_or("Invalid date")?,
+        )
+    }
+
+    pub fn preview(&self, id: u64, d: &Draft) -> Result<Totals> {
+        let a = self.authorize(id, Operation::Billing)?;
+        quote(
+            &d.lines,
+            &shop(&a.books)?.0,
+            &d.fields[7],
+            &d.fields[8],
+            d.counter,
+        )
+    }
+
+    pub fn set_opening_debt(&self, id: u64, buyer: &str, amount: i64) -> Result<()> {
+        let a = self.authorize(id, Operation::EditOpeningDebt)?;
+        a.books.execute_batch(PROFILES)?;
+        a.books.execute(
+            "INSERT OR REPLACE INTO opening_debts VALUES(?,?,?)",
+            (&a.slots.company, buyer, amount),
+        )?;
+        Ok(())
+    }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()> {
+    use super::super::{Role, StaffChange, Store};
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let store = Store::new(&root, 10)?;
+    let owner = ("owner", "synthetic owner");
+    let clerk = ("clerk", "synthetic clerk");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    s.manage(10, StaffChange::Create(clerk, Role::Inventor))?;
+    let mut settings = s.settings(10)?;
+    settings.name = "North".into();
+    settings.state = "18".into();
+    s.save_settings(10, &settings)?;
+    let buyer = s.save_customer(10, "", "Mira", "", "")?;
+    s.set_opening_debt(10, &buyer, 10000)?;
+    let mut item = Item {
+        name: "Desk".into(),
+        kind: "Tracked".into(),
+        price: 11800,
+        gst: 1800,
+        opening: 5,
+        ..Default::default()
+    };
+    item.id = s.save_item(10, &item, &[])?;
+    drop(s);
+    let s = store.unlock(clerk)?;
+    assert!(s.set_opening_debt(10, &buyer, 0).is_err());
+    let mut d = Draft {
+        submission: uuid()?,
+        payment: "Partial".into(),
+        ..Draft::default()
+    };
+    d.fields[1] = "2026-12-09".into();
+    d.fields[9] = "36".into();
+    d.lines.push(DraftLine {
+        product: item.clone(),
+        units: 2,
+        discount: None,
+        note: String::new(),
+        serials: vec!["A".into(), "B".into()],
+    });
+    assert!(s.checkout(10, &d).is_err());
+    d.buyer = Some((buyer, "Mira".into()));
+    assert!(s.checkout(11, &d).is_err());
+    s.autosave(10, &d)?;
+    assert_eq!(s.history(10, &item.id)?.0, 5);
+    assert_eq!(s.customers(10, "Mira")?[0].due, 10000);
+    let db = &s.authorize(10, Operation::Billing)?.books;
+    db.execute_batch("CREATE TEMP TRIGGER fail BEFORE INSERT ON adjustments BEGIN SELECT RAISE(ABORT,'fail'); END;")?;
+    assert!(s.checkout(10, &d).is_err());
+    assert_eq!(s.invoice_count(10)?, 0);
+    assert!(s.recover(10)?.is_some());
+    db.execute_batch("DROP TRIGGER fail")?;
+    assert_eq!(s.checkout(10, &d)?.number, "INV/20261209/001");
+    drop(s);
+    let s = store.unlock(clerk)?;
+    assert!(s.recover(10)?.is_none());
+    let receipt = s.checkout(10, &d)?;
+    let db = &s.authorize(10, Operation::Billing)?.books;
+    assert_eq!(
+        db.query_row("SELECT count(*),sum(amount) FROM sales_vouchers", [], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+        })?,
+        (1, 23600)
+    );
+    let serials = db
+        .prepare(
+            "SELECT serial FROM billed_serials JOIN billed_lines USING(company,line)
+        WHERE position=0 AND taxable=20000 ORDER BY serial",
+        )?
+        .query_map([], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    assert_eq!(serials, ["A", "B"]);
+    assert_eq!(
+        receipt.totals,
+        Totals {
+            taxable: 20000,
+            cgst: 1800,
+            sgst: 1800,
+            igst: 0,
+            grand: 23600
+        }
+    );
+    assert_eq!(receipt.due, 20000);
+    assert_eq!(s.customers(10, "Mira")?[0].due, 30000);
+    assert_eq!(s.history(10, &item.id)?.0, 3);
+    assert_eq!(s.invoice_count(10)?, 1);
+    assert!(s.autosave(10, &d).is_err());
+    d.payment = "Unpaid".into();
+    d.fields[9].clear();
+    assert!(s.checkout(10, &d).is_err());
+    d.submission = uuid()?;
+    d.fields[8] = "Delhi".into();
+    d.lines[0].units = 4;
+    d.lines[0].serials.clear();
+    let credit = s.checkout(10, &d)?;
+    assert!(credit.negative);
+    assert_eq!((credit.totals.igst, credit.due), (7200, 47200));
+    assert_eq!(s.history(10, &item.id)?.0, -1);
+    d.submission = uuid()?;
+    d.buyer = Some((String::new(), "Ren".into()));
+    d.fields[2] = "DESK-3".into();
+    d.lines[0].serials = vec!["ABC".into(), "abc".into()];
+    assert!(s.checkout(10, &d).is_err());
+    assert!(s.customers(10, "Ren")?.is_empty());
+    d.lines[0].serials.pop();
+    assert_eq!(s.checkout(10, &d)?.number, "DESK-3");
+    assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
+    assert_eq!(s.history(10, &item.id)?.1.len(), 4);
+    Ok(())
+}
+
+pub struct Receipt {
+    pub number: String,
+    pub totals: Totals,
+    pub due: i64,
+    pub negative: bool,
+}
+
+const DETAILS:&str = "
+CREATE TABLE IF NOT EXISTS billed_lines(
+ company TEXT,line TEXT,invoice TEXT NOT NULL,position INTEGER NOT NULL,product TEXT NOT NULL,
+ description TEXT NOT NULL,model TEXT NOT NULL,hsn TEXT NOT NULL,price INTEGER NOT NULL,gst INTEGER NOT NULL,
+ discount INTEGER,note TEXT NOT NULL,taxable INTEGER NOT NULL,cgst INTEGER NOT NULL,sgst INTEGER NOT NULL,
+ igst INTEGER NOT NULL,total INTEGER NOT NULL,PRIMARY KEY(company,line),UNIQUE(company,invoice,position),
+ FOREIGN KEY(company,line) REFERENCES invoice_items(company_id,id),
+ FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice)) STRICT;
+CREATE TABLE IF NOT EXISTS billed_serials(
+ company TEXT,line TEXT,serial TEXT COLLATE NOCASE,PRIMARY KEY(company,line,serial),
+ FOREIGN KEY(company,line) REFERENCES billed_lines(company,line)) STRICT;
+CREATE TABLE IF NOT EXISTS sales_vouchers(
+ company TEXT,invoice TEXT,amount INTEGER NOT NULL,PRIMARY KEY(company,invoice),
+ FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice)) STRICT;";
+
+fn prepare_stock(db: &Connection) -> Result<()> {
+    db.execute_batch(super::MOVEMENTS)?;
+    // Previous books allowed only non-negative balances. Preserve movement order
+    // and the composite foreign key while lifting that restriction for sales.
+    if db
+        .prepare(
+            "SELECT 1 FROM sqlite_schema WHERE name='balances' AND sql LIKE '%CHECK(units>=0)%'",
+        )?
+        .exists([])?
+    {
+        db.execute_batch(
+            "ALTER TABLE adjustments RENAME TO old_adjustments;
+            ALTER TABLE balances RENAME TO old_balances;",
+        )?;
+        db.execute_batch(super::MOVEMENTS)?;
+        db.execute_batch(
+            "INSERT INTO balances SELECT * FROM old_balances;
+            INSERT INTO adjustments SELECT * FROM old_adjustments ORDER BY rowid;
+            DROP TABLE old_adjustments; DROP TABLE old_balances;",
+        )?;
+    }
+    Ok(())
+}
+
+fn collect(d: &Draft, total: i64) -> Result<i64> {
+    let value = d.fields[9].trim();
+    match d.payment.as_str() {
+        "Paid" if value.is_empty() => Ok(total),
+        "Unpaid" if value.is_empty() => Ok(0),
+        "Partial" => {
+            let (whole, fraction) = value.split_once('.').unwrap_or((value, ""));
+            if !whole.is_empty()
+                && fraction.len() <= 2
+                && whole
+                    .bytes()
+                    .chain(fraction.bytes())
+                    .all(|b| b.is_ascii_digit())
+                && let Ok(amount) = format!("{whole}{fraction:0<2}").parse::<i64>()
+                && amount > 0
+                && amount < total
+            {
+                return Ok(amount);
+            }
+            Err("Enter a partial collection between zero and the total".into())
+        }
+        _ => Err("Clear partial collection for Paid or Unpaid".into()),
+    }
+}
+
+fn buyer_id(db: &Connection, company: &str, d: &Draft, due: i64) -> Result<String> {
+    if !d.fields[0].trim().is_empty() {
+        return Err("Choose a customer or walk-in".into());
+    }
+    if let Some((key, name)) = &d.buyer {
+        if key.is_empty() && !name.trim().is_empty() {
+            let key = text_id(uuid()?);
+            db.execute(
+                "INSERT INTO buyer_profiles VALUES(?,?,?,?,?)",
+                (
+                    company,
+                    &key,
+                    name.trim(),
+                    d.contact[1].trim(),
+                    d.contact[2].trim(),
+                ),
+            )?;
+            return Ok(key);
+        }
+        if !db
+            .prepare("SELECT 1 FROM buyer_profiles WHERE company=? AND id=?")?
+            .exists((company, key))?
+        {
+            return Err("Select a customer in this company".into());
+        }
+        return Ok(key.clone());
+    }
+    if due > 0 {
+        return Err("Choose a customer for credit".into());
+    }
+    Ok(String::new())
+}
+
+fn save_line(
+    db: &Connection,
+    company: &str,
+    invoice: &str,
+    actor: &str,
+    index: usize,
+    row: &DraftLine,
+    remote: bool,
+) -> Result<bool> {
+    let p = &row.product;
+    if !db
+        .prepare(
+            "SELECT 1 FROM stock_items WHERE company_id=? AND id=? AND kind=? AND NOT archived",
+        )?
+        .exists((company, &p.id, &p.kind))?
+    {
+        return Err("Item no longer available".into());
+    }
+    if row.note.chars().count() > 500
+        || (p.kind != "Service" && !row.note.is_empty())
+        || row.serials.len() as i64 > row.units
+        || (p.kind == "Service" && !row.serials.is_empty())
+    {
+        return Err("Check notes and serials".into());
+    }
+    let line = text_id(uuid()?);
+    let t = row.tax(remote)?;
+    db.execute(
+        "INSERT INTO invoice_items VALUES(?,?,?,?)",
+        (company, &line, invoice, row.units.to_string()),
+    )?;
+    db.execute(
+        "INSERT INTO billed_lines VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        params![
+            company,
+            line,
+            invoice,
+            index,
+            p.id,
+            p.name,
+            p.model,
+            p.code,
+            p.price,
+            p.gst,
+            row.discount,
+            row.note,
+            t.taxable,
+            t.cgst,
+            t.sgst,
+            t.igst,
+            t.grand
+        ],
+    )?;
+    for serial in &row.serials {
+        if serial.trim().is_empty() {
+            return Err("Missing serial".into());
+        }
+        db.execute(
+            "INSERT INTO billed_serials VALUES(?,?,?)",
+            (company, &line, serial.trim()),
+        )?;
+    }
+    if p.kind != "Tracked" {
+        return Ok(false);
+    }
+    db.execute(
+        "INSERT INTO stock_issues VALUES(?,?,?,?)",
+        (company, &line, &p.id, row.units),
+    )?;
+    let remaining:i64 = db.query_row("INSERT INTO balances SELECT company_id,id,opening-?3 FROM stock_items
+        WHERE company_id=?1 AND id=?2 ON CONFLICT(company,item) DO UPDATE SET units=units-?3 RETURNING units",
+        (company,&p.id,row.units),|r|r.get(0))?;
+    db.execute(
+        "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",
+        (company, &p.id, -row.units, format!("Sale {invoice}"), actor),
+    )?;
+    Ok(remaining < 0)
+}
+
+impl Session {
+    pub fn checkout(&self, id: u64, d: &Draft) -> Result<Receipt> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let company = &a.slots.company;
+        let invoice = text_id(d.submission);
+        let snapshot = serde_json::to_vec(d)?;
+        let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
+        tx.execute_batch(sales::SCHEMA)?;
+        tx.execute_batch(HEADERS)?;
+        tx.execute_batch(DETAILS)?;
+        if let Some((saved,receipt)) = tx.query_row(
+            "SELECT s.request,h.number,h.taxable,h.cgst,h.sgst,h.igst,v.amount,s.collected,h.negative
+             FROM posted_invoices h JOIN sales s ON h.company=s.company_id AND h.invoice=s.invoice_id
+             JOIN sales_vouchers v USING(company,invoice)
+             JOIN invoices i ON i.id=h.invoice AND i.company_id=h.company AND i.grand_total=v.amount
+             WHERE h.company=? AND h.invoice=? AND h.cashier=?",
+            (company,&invoice,&a.name),|r| {
+                let grand:i64 = r.get(6)?;
+                Ok((r.get::<_,Vec<u8>>(0)?,Receipt{ number:r.get(1)?,
+                    totals:Totals{taxable:r.get(2)?,cgst:r.get(3)?,sgst:r.get(4)?,igst:r.get(5)?,grand},
+                    due:grand-r.get::<_,i64>(7)?,negative:r.get(8)?}))
+            }).optional()? {
+            if saved!=snapshot {return Err("Submission content changed".into())}
+            return Ok(receipt)
+        }
+        if d.submission == [0; 16] || d.lines.is_empty() {
+            return Err("Add a line first".into());
+        }
+        if !d.fields[3].trim().is_empty() || !d.fields[10].trim().is_empty() || d.profile.is_some()
+        {
+            return Err("Finish the current line or customer first".into());
+        }
+        self.validate_date(id, &d.fields[1])?;
+        let date = normalize_date(&d.fields[1]).ok_or("Invalid date")?;
+        let (store, prefix) = shop(&tx)?;
+        let (place, remote) = supply(&store, &d.fields[7], &d.fields[8], d.counter)?;
+        let totals = quote(&d.lines, &store, &d.fields[7], &d.fields[8], d.counter)?;
+        let collected = collect(d, totals.grand)?;
+        let due = totals.grand - collected;
+        let number =
+            match d.fields[2].trim() {
+                "" => next_number(&tx, company, &prefix, &date)?,
+                n if n.len() <= 64
+                    && n.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"/-_.".contains(&b)) =>
+                {
+                    n.to_owned()
+                }
+                _ => return Err(
+                    "Use letters, digits, slash, dot, dash or underscore for the invoice number"
+                        .into(),
+                ),
+            };
+        if tx
+            .prepare("SELECT 1 FROM posted_invoices WHERE company=? AND number=?")?
+            .exists((company, &number))?
+        {
+            return Err("Invoice number already used".into());
+        }
+        tx.execute_batch(PROFILES)?;
+        let buyer = buyer_id(&tx, company, d, due)?;
+        tx.execute(
+            "INSERT INTO invoices VALUES(?,?,?)",
+            (company, &invoice, totals.grand),
+        )?;
+        tx.execute("INSERT INTO sales SELECT ?1,?2,coalesce(max(number),0)+1,?3,?4,?5 FROM sales WHERE company_id=?1",
+            params![company,invoice,buyer,collected,snapshot])?;
+        tx.execute(
+            "INSERT INTO posted_invoices VALUES(?,?,?,?,?,?,?,?,?,?,?,0)",
+            params![
+                company,
+                invoice,
+                number,
+                date,
+                a.name,
+                store,
+                place,
+                totals.taxable,
+                totals.cgst,
+                totals.sgst,
+                totals.igst
+            ],
+        )?;
+        tx.execute(
+            "INSERT INTO sales_vouchers VALUES(?,?,?)",
+            (company, &invoice, totals.grand),
+        )?;
+        prepare_stock(&tx)?;
+        let mut negative = false;
+        for (index, row) in d.lines.iter().enumerate() {
+            negative |= save_line(&tx, company, &invoice, &a.name, index, row, remote)?;
+        }
+        if negative {
+            tx.execute(
+                "UPDATE posted_invoices SET negative=1 WHERE company=? AND invoice=?",
+                (company, &invoice),
+            )?;
+        }
+        if tx.table_exists(None, "invoice_drafts")? {
+            if tx
+                .prepare("SELECT 1 FROM invoice_drafts WHERE company=? AND submission=?")?
+                .exists((company, &invoice))?
+                && tx.execute(
+                    "DELETE FROM invoice_drafts WHERE company=? AND account=? AND submission=?",
+                    params![company, a.account.as_slice(), invoice],
+                )? != 1
+            {
+                return Err("Draft belongs to another cashier".into());
+            }
+        }
+        tx.commit()?;
+        Ok(Receipt {
+            number,
+            totals,
+            due,
+            negative,
+        })
+    }
 }

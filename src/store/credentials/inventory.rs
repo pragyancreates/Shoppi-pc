@@ -262,9 +262,10 @@ impl Session {
 // Prices are paise and GST is in basis points. Codes retain leading zeros.
 mod billing;
 pub mod checkout;
+pub mod draft;
 mod exchange;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Item {
     pub id: String,
     pub name: String,
@@ -589,7 +590,7 @@ fn failed_movement_rolls_back_balance() -> Result<()> {
 }
 
 const MOVEMENTS:&str="
-CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NULL CHECK(units>=0),
+CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NULL,
  PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
 CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,
  actor TEXT NOT NULL,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -610,7 +611,7 @@ impl Session {
              ON CONFLICT(company,item) DO NOTHING",
             (owner, key),
         )?;
-        if tx.execute("UPDATE balances SET units=units+?1 WHERE company=?2 AND item=?3 AND EXISTS
+        if tx.execute("UPDATE balances SET units=units+?1 WHERE company=?2 AND item=?3 AND (?1>0 OR units+?1>=0) AND EXISTS
             (SELECT 1 FROM stock_items WHERE company_id=?2 AND id=?3 AND kind='Tracked' AND NOT archived)", (delta,owner,key))?!=1 {return Err("Select an active tracked item".into())}
         tx.execute(
             "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",

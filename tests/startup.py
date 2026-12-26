@@ -402,21 +402,33 @@ if group in ("all", "commands"):
     assert barcode and f"</svg>{barcode.text}</article>" in label
     invoice = clerk + ["n", "v"]
     customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
-    replay("buyer-inline", customer + ["Tab", "Enter"], "Product, model or barcode")
+    replay("buyer-inline", customer + ["Tab", "Tab", "Enter"], "Product, model or barcode")
     assert "focused" in control_states("buyer-inline", "Product, model or barcode")
+    replay("draft-offer", clerk, "Unfinished invoice")
+    assert "focused" in control_states("draft-offer", "Resume")
+    assert "Mira" not in (output / "draft-offer-tree.json").read_text(encoding="utf-8")
+    replay("draft-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     replay("buyer-search", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira")
     goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
     nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 13 + ["Enter"]
     replay("nested-lookup", nested + ["Escape"], "Unfinished")
     assert "focused" in control_states("nested-lookup", "Look up HSN / SAC")
+    replay("lookup-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     replay("nested-item", nested + ["Escape", "Escape"], "North Leaf")
     for stage in ("nested-item", "buyer-inline"):
         product = control_node(stage, "Product, model or barcode")
         _, y, _, height = product["bounds"]
         assert "focused" in product["states"] and 72 <= y and y + height <= 600, (stage, product)
+    replay("item-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch", size="1920x990")
     assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")
+    replay("draft-resume", clerk + ["Enter"], "2. Dispatch", size="1920x990")
+    resumed = (output / "draft-resume-tree.json").read_text(encoding="utf-8")
+    assert all(label in resumed for label in ("1. North Leaf", "Setup", "Taxable", "CGST", "Place of supply", "Post invoice"))
+    assert "focused" in control_states("draft-resume", "Product, model or barcode")
+    replay("post-paid", clerk + ["Enter"] + ["Tab"] * 14 + ["Enter"], "Posted INV/")
+    replay("posted-reopen", clerk, "Workspace: Dashboard")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

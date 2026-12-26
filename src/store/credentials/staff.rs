@@ -66,6 +66,11 @@ impl Session {
             };
             slots.insert(login, access, active.key.as_deref().ok_or(DENIED)?, false)?;
         }
+        match change {
+            Remove(name) => { tx.execute("DELETE FROM cashier_ids WHERE name=?", [name])?; }
+            Edit(name, login, _) => { tx.execute("UPDATE cashier_ids SET name=? WHERE name=?", (login.0,name))?; }
+            _ => {}
+        }
         tx.commit()?;
         Ok(())
     }

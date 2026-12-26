@@ -150,6 +150,7 @@ impl Startup {
     }
 
     fn check_idle(&mut self, input: bool, tx: &mut Tx) -> bool {
+        self.flush_bill();
         let Page::Open(session, index, _) = &mut self.page else { return false };
         let now = std::time::Duration::from_secs_f64(tx.clock());
         if session.lock_if_idle(now, input) {
@@ -223,6 +224,7 @@ impl Startup {
                 };
                 self.go(Page::Open(session, index, self.name.text.to_string()), tx);
                 self.show_setup(setup, tx);
+                if self.setup.is_none() { self.offer_recovery(tx); }
             }
             Err(error) => {
                 self.notice = match error.downcast_ref::<std::fs::TryLockError>() {

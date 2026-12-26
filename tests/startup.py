@@ -455,7 +455,15 @@ if group in ("all", "commands"):
     commercial = library + ["Tab"] * 3 + ["Enter"]
     replay("group-enable", commercial, "Disable General & Commercial (3/3)")
     assert "focused" in control_states("group-enable", "Disable General & Commercial (3/3)")
-    replay("group-restart", library, "Disable General & Commercial (3/3)", theme="dark")
+    for width, height in ((420, 680), (1920, 990)):
+        for theme in ("light", "dark"):
+            for scale in (1, 1.25, 1.5):
+                stage = f"group-restart-{theme}-{width}-{scale}"
+                replay(stage, library, "Disable General & Commercial (3/3)",
+                       size=f"{width}x{height}", theme=theme, scale=scale)
+                with Image.open(output / f"{stage}.png") as image:
+                    assert image.size == (round(width * scale), round(height * scale)), stage
+    replay("staff-presets", clerk + ["g", "c"], "Commercial Equipment")
     replay("group-disable", commercial, "Enable General & Commercial (0/3)")
     replay("category-list", library + ["Tab"] * 7 + ["Enter"],
            "Televisions", size="420x680")

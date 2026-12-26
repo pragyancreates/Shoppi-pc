@@ -26,6 +26,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
+        # The regular Windows desktop job runs setup and all non-UI probes.
+        # Keep release checks on the exact binary uploaded for distribution.
+        include: ${{ fromJSON((inputs.suite == 'full' || !inputs.suite) && '[{"os":"windows-latest","profile":"ui","group":"workspace"},{"os":"windows-latest","profile":"ui","group":"commands"},{"os":"windows-latest","profile":"ui","group":"help"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     env:
       BOOKS_PROFILE: ${{ matrix.profile == 'release' && 'release' || 'quick' }}
@@ -66,7 +69,8 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
-          shared-key: desktop-${{ runner.os }}-${{ matrix.profile }}
+          shared-key: desktop-${{ runner.os }}-${{ matrix.profile == 'ui' && 'desktop' || matrix.profile }}
+          save-if: ${{ matrix.profile != 'ui' }}
           cache-on-failure: true
 
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
@@ -95,7 +99,7 @@ jobs:
           "${command[@]}" --locked --workspace
 
       - name: Build and collect desktop binaries
-        if: matrix.profile == 'desktop' || matrix.profile == 'release'
+        if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui'
         id: build
         run: |
           cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
@@ -131,7 +135,7 @@ jobs:
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
-            python tests/startup.py
+            python tests/startup.py --group "${{ matrix.group || (matrix.profile == 'release' && 'all') || 'setup' }}"
             pwsh -NoProfile -Command '
               $events = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=5156,5157} -ErrorAction Stop
               if ($events | Where-Object { $_.Properties[1].Value -like "*\shoppi.exe" }) {
@@ -141,7 +145,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             dbus-run-session -- xvfb-run -a python tests/billing.py
@@ -150,15 +154,15 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
-        if: steps.build.outputs.binaries == 'true'
+        if: steps.build.outputs.binaries == 'true' && matrix.profile != 'ui'
         run: |
           cargo build --locked --profile "$BOOKS_PROFILE" --no-default-features --features rune/tooling
           python tests/books.py
@@ -167,7 +171,7 @@ jobs:
         if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: startup-${{ runner.os }}-${{ github.sha }}
+          name: startup-${{ runner.os }}-${{ github.sha }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
           path: startup/
 
       - name: Upload executables for manual checks

@@ -1,3 +1,4 @@
+import argparse
 import ctypes
 import json
 import os
@@ -9,6 +10,11 @@ import time
 
 from PIL import Image
 
+# Each hosted worker creates its own books. Ungrouped replays are the
+# state transitions needed to reach the signed-in North and South fixture.
+parser = argparse.ArgumentParser()
+parser.add_argument("--group", choices=("all", "setup", "workspace", "commands", "help"), default="all")
+group = parser.parse_args().group
 windows = os.name == "nt"
 binary = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / ("shoppi.exe" if windows else "shoppi")
 fixture = tempfile.TemporaryDirectory()
@@ -120,41 +126,42 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         raise AssertionError(stage)
 
 
-replay("offline", ["Tab", "Enter"], "Company name")
-replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")
-subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, check=True, timeout=90)
-company = root / "Shoppi" / "companies" / "11"
-(company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")
-replay("picker", [], "Test Grocer")
-for scale in (1, 1.25, 1.5):
-    stage = "login" if scale == 1 else f"login-{scale}"
-    replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
-    for size in ("420x680", "1440x900", "1920x990"):
-        name = f"{stage}-{size}"
-        replay(name, ["Tab", "Enter"], "Sign in to Test Grocer",
-               scale=scale, size=size, theme="dark")
-        with Image.open(output / f"{name}.png") as image:
-            rgb = image.convert("RGB")
-            r, g, b = rgb.getpixel((5, 5))
-            assert g - r > 40 and g > b, name
-            assert min(rgb.getpixel((image.width - 6, image.height - 6))) > 235, name
-            x, y = (32, 24) if size == "420x680" else (64, 48)
-            brand = rgb.crop(tuple(round(n * scale) for n in (x, y, x + 80, y + 32)))
-            assert sum(min(pixel) > 240 for pixel in brand.getdata()) > 60, name
-neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
-with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
-                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:
-    try:
-        assert holder.stdout.readline().startswith(b"SQLCipher ")
-        assert holder.stdout.readline().strip() == b"ready"
-        replay("busy", neighbor, "This company is already open")
-        busy = (output / "busy-tree.json").read_text(encoding="utf-8")
-        assert "Password" in busy and "Signed in" not in busy and "Unable to sign in" not in busy
-    finally:
-        holder.stdin.close()
-        holder.wait(timeout=15)
-replay("available", neighbor, "Signed in to local books: Test Grocer")
-replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
+if group in ("all", "setup"):
+    replay("offline", ["Tab", "Enter"], "Company name")
+    replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")
+    subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, check=True, timeout=90)
+    company = root / "Shoppi" / "companies" / "11"
+    (company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")
+    replay("picker", [], "Test Grocer")
+    for scale in (1, 1.25, 1.5):
+        stage = "login" if scale == 1 else f"login-{scale}"
+        replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
+        for size in ("420x680", "1440x900", "1920x990"):
+            name = f"{stage}-{size}"
+            replay(name, ["Tab", "Enter"], "Sign in to Test Grocer",
+                   scale=scale, size=size, theme="dark")
+            with Image.open(output / f"{name}.png") as image:
+                rgb = image.convert("RGB")
+                r, g, b = rgb.getpixel((5, 5))
+                assert g - r > 40 and g > b, name
+                assert min(rgb.getpixel((image.width - 6, image.height - 6))) > 235, name
+                x, y = (32, 24) if size == "420x680" else (64, 48)
+                brand = rgb.crop(tuple(round(n * scale) for n in (x, y, x + 80, y + 32)))
+                assert sum(min(pixel) > 240 for pixel in brand.getdata()) > 60, name
+    neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
+    with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:
+        try:
+            assert holder.stdout.readline().startswith(b"SQLCipher ")
+            assert holder.stdout.readline().strip() == b"ready"
+            replay("busy", neighbor, "This company is already open")
+            busy = (output / "busy-tree.json").read_text(encoding="utf-8")
+            assert "Password" in busy and "Signed in" not in busy and "Unable to sign in" not in busy
+        finally:
+            holder.stdin.close()
+            holder.wait(timeout=15)
+    replay("available", neighbor, "Signed in to local books: Test Grocer")
+    replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
 
 
 def enter(value):
@@ -178,107 +185,123 @@ os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(fresh)
 keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
-replay("recovery", setup, "Save or print your key first", size="420x680", scale=1.5)
-long_label = "Northern Valley Hardware and Agricultural Supplies Cooperative Society"
-replay("recovery-long", setup[:2] + [enter(long_label)] + setup[3:], long_label,
-       size="420x680")
-replay("recovery-cycle", setup + ["Tab"] * 4, "Full recovery file path")
-assert "focused" in control_states("recovery-cycle", "Full recovery file path")
-assert "disabled" in control_states("recovery", "Confirm safekeeping and create")
-replay("cancel-recovery", setup + ["Tab"] * 3 + ["Enter"], "Company name")
-assert "Full recovery file path" not in (output / "cancel-recovery-tree.json").read_text(encoding="utf-8")
-assert "focused" in control_states("cancel-recovery", "Company name")
-replay("save-error", setup + ["Tab", "Enter"], "Use a new, full file path")
-replay("saved", setup + [enter(str(root / "temporary.txt")), "Tab", "Enter"], "Saved. Check the file")
-assert "disabled" not in control_states("saved", "Confirm safekeeping and create")
-assert not list((fresh / "Shoppi/companies").glob("*/books.db"))
+if group in ("all", "setup"):
+    replay("recovery", setup, "Save or print your key first", size="420x680", scale=1.5)
+    long_label = "Northern Valley Hardware and Agricultural Supplies Cooperative Society"
+    replay("recovery-long", setup[:2] + [enter(long_label)] + setup[3:], long_label,
+           size="420x680")
+    replay("recovery-cycle", setup + ["Tab"] * 4, "Full recovery file path")
+    assert "focused" in control_states("recovery-cycle", "Full recovery file path")
+    assert "disabled" in control_states("recovery", "Confirm safekeeping and create")
+    replay("cancel-recovery", setup + ["Tab"] * 3 + ["Enter"], "Company name")
+    assert "Full recovery file path" not in (output / "cancel-recovery-tree.json").read_text(encoding="utf-8")
+    assert "focused" in control_states("cancel-recovery", "Company name")
+    replay("save-error", setup + ["Tab", "Enter"], "Use a new, full file path")
+    replay("saved", setup + [enter(str(root / "temporary.txt")), "Tab", "Enter"], "Saved. Check the file")
+    assert "disabled" not in control_states("saved", "Confirm safekeeping and create")
+    assert not list((fresh / "Shoppi/companies").glob("*/books.db"))
 replay("confirmed", setup + [enter(str(keyfile)), "Tab", "Enter", "Tab", "Tab", "Enter"],
        "Sign in to North")
 key = keyfile.read_text().splitlines()[1]
 assert len(bytes.fromhex(key)) == 32
-for secret in (key, (root / "temporary.txt").read_text().splitlines()[1]):
+secrets = [key]
+if group in ("all", "setup"):
+    secrets.append((root / "temporary.txt").read_text().splitlines()[1])
+for secret in secrets:
     assert all(secret.encode() not in p.read_bytes() for p in output.glob("*.json"))
 def login(password):
     return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
 
 
 opened = login("synthetic-pass")
-replay("welcome", opened, "Step 1 of 4: Welcome")
+if group in ("all", "setup"):
+    replay("welcome", opened, "Step 1 of 4: Welcome")
 replay("details", opened + ["Enter"], "Step 2 of 4: Store details")
-replay("resume-details", opened, "Store name")
-replay("pause-details", opened + ["Tab"] * 6 + ["Enter"], "Choose a company")
-replay("missing-name", opened + ["Tab"] * 3 + ["Enter"], "Enter a store name",
-       size="420x680", scale=1.25)
+if group in ("all", "setup"):
+    replay("resume-details", opened, "Store name")
+    replay("pause-details", opened + ["Tab"] * 6 + ["Enter"], "Choose a company")
+    replay("missing-name", opened + ["Tab"] * 3 + ["Enter"], "Enter a store name",
+           size="420x680", scale=1.25)
 replay("products", opened + [enter("North Market"), "Tab", "Tab", enter("7"), "Tab", "Enter"],
        "Step 3 of 4: Product types")
 replay("review", opened + ["Enter"], "Step 4 of 4: Review")
 review = (output / "review-tree.json").read_text(encoding="utf-8")
 assert all(value in review for value in ("North Market", "07", "Electronics"))
-replay("back-products", opened + ["Tab", "Enter"], "Product types")
-replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
-data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
-for stage, tabs, destination in (("add-item", 0, "Add Item"), ("new-invoice", 1, "New Invoice")):
-    # Each run needs its own unfinished synthetic books: Done lasts one session.
-    os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
-    replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
-           f"{destination} is not yet available.")
-os.environ[data_home] = str(fresh)
+if group in ("all", "setup"):
+    replay("back-products", opened + ["Tab", "Enter"], "Product types")
+    replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
+    data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+    for stage, tabs, destination in (("add-item", 0, "Add Item"), ("new-invoice", 1, "New Invoice")):
+        # Each run needs its own unfinished synthetic books: Done lasts one session.
+        os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
+        replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
+               f"{destination} is not yet available.")
+    os.environ[data_home] = str(fresh)
 replay("finish", opened + ["Enter"], "Done")
 done = (output / "finish-tree.json").read_text(encoding="utf-8")
 assert all(label in done for label in ("Add Item", "New Invoice", "Go to books"))
-replay("reopened", opened, "Signed in to local books")
-assert "Add Item" not in (output / "reopened-tree.json").read_text(encoding="utf-8")
-replay("logout", opened + ["Enter", "Enter"], "Sign in to North")
+if group in ("all", "setup"):
+    replay("reopened", opened, "Signed in to local books")
+    assert "Add Item" not in (output / "reopened-tree.json").read_text(encoding="utf-8")
+    replay("logout", opened + ["Enter", "Enter"], "Sign in to North")
 change = opened + ["Tab", "Enter"]
-replay("change", change, "Current password")
-replay("wrong-current", change + [enter("wrong"), "Tab", enter("replacement-pass"), "Enter"],
-       "Unable to change password")
+if group in ("all", "setup"):
+    replay("change", change, "Current password")
+    replay("wrong-current", change + [enter("wrong"), "Tab", enter("replacement-pass"), "Enter"],
+           "Unable to change password")
 replay("changed", change + [enter("synthetic-pass"), "Tab", enter("replacement-pass"), "Enter"],
        "Password changed")
-replay("old-password", opened, "Unable to sign in")
-replay("new-password", login("replacement-pass"), "Signed in to local books")
+if group in ("all", "setup"):
+    replay("old-password", opened, "Unable to sign in")
+    replay("new-password", login("replacement-pass"), "Signed in to local books")
 south = ["Tab", "Tab", "Enter", "Enter", enter("South"), "Tab", enter("owner"),
          "Tab", enter("south-pass"), "Tab", "Enter", enter(str(root / "south.txt")),
          "Tab", "Enter", "Tab", "Tab", "Enter"]
 replay("second-company", south, "Sign in to South")
 north = login("replacement-pass")
 replay("active-company", north, "Signed in to local books: North")
-invalid = ["Tab", "Enter", enter("owner"), "Enter", enter("invalid-attempt"), "Enter"]
-replay("invalid", invalid, "Unable to sign in", size="420x680")
-assert "invalid-attempt" not in (output / "invalid-tree.json").read_text(encoding="utf-8")
-for theme in ("light", "dark"):
-    stage = f"retry-{theme}"
-    replay(stage, invalid + [enter("replacement-pass"), "Enter"],
-           "Signed in to local books: North", theme=theme)
-    with Image.open(output / f"{stage}.png") as image:
-        corner = image.convert("RGB").getpixel((5, 5))
-        assert max(corner) < 60 if theme == "dark" else min(corner) > 235, stage
-assert "Sign out or switch company" in (output / "active-company-tree.json").read_text(encoding="utf-8")
+if group in ("all", "setup"):
+    invalid = ["Tab", "Enter", enter("owner"), "Enter", enter("invalid-attempt"), "Enter"]
+    replay("invalid", invalid, "Unable to sign in", size="420x680")
+    assert "invalid-attempt" not in (output / "invalid-tree.json").read_text(encoding="utf-8")
+    for theme in ("light", "dark"):
+        stage = f"retry-{theme}"
+        replay(stage, invalid + [enter("replacement-pass"), "Enter"],
+               "Signed in to local books: North", theme=theme)
+        with Image.open(output / f"{stage}.png") as image:
+            corner = image.convert("RGB").getpixel((5, 5))
+            assert max(corner) < 60 if theme == "dark" else min(corner) > 235, stage
+    assert "Sign out or switch company" in (output / "active-company-tree.json").read_text(encoding="utf-8")
 switch = north + ["Enter"]
-replay("switch", switch, "Choose a company")
+if group in ("all", "setup"):
+    replay("switch", switch, "Choose a company")
 other = switch + ["Tab", "Enter"]
-replay("fresh-login", other, "Sign in to South")
-for stage in ("switch", "fresh-login"):
-    visible_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
-    assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
-replay("wrong-company", other + north[2:], "Unable to sign in")
-replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
+if group in ("all", "setup"):
+    replay("fresh-login", other, "Sign in to South")
+    for stage in ("switch", "fresh-login"):
+        visible_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+        assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
+    replay("wrong-company", other + north[2:], "Unable to sign in")
+if group in ("all", "commands"):
+    replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
 team = north + ["Tab", "Tab", "Enter"]
-replay("staff-menu", team, "Staff username")
+if group in ("all", "setup"):
+    replay("staff-menu", team, "Staff username")
 replay("staff-create", team + [enter("clerk"), "Tab", enter("desk-pass"), "Tab", "Enter"],
        "clerk · Inventor")
 clerk = ["Tab", "Enter", enter("clerk"), "Tab", enter("desk-pass"), "Enter"]
 replay("staff-login", clerk, "Signed in to local books: North")
-for role, keys in (("admin", north), ("inventor", clerk)):
-    for theme in ("light", "dark"):
-        for size in ("420x680", "1920x990"):
-            stage = f"workspace-{role}-{theme}-{size}"
-            replay(stage, keys + ["g", "p"], "Current page: Purchase Orders",
-                   size=size, theme=theme)
-            tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
-            assert "Signed in to local books: North" in tree_text
-            assert ("Manage staff" in tree_text) == (role == "admin")
-            assert "This workspace is not yet available." in tree_text
+if group in ("all", "workspace"):
+    for role, keys in (("admin", north), ("inventor", clerk)):
+        for theme in ("light", "dark"):
+            for size in ("420x680", "1920x990"):
+                stage = f"workspace-{role}-{theme}-{size}"
+                replay(stage, keys + ["g", "p"], "Current page: Purchase Orders",
+                       size=size, theme=theme)
+                tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+                assert "Signed in to local books: North" in tree_text
+                assert ("Manage staff" in tree_text) == (role == "admin")
+                assert "This workspace is not yet available." in tree_text
 
 
 def rail_state(stage):
@@ -288,148 +311,155 @@ def rail_state(stage):
     return focused["name"], nav["scroll"][1]
 
 
-scrolled = north + ["g", "p", "Tab", "Tab", "Tab"]
-replay("scroll-before", scrolled, "Current page: Purchase Orders", size="900x600")
-replay("scroll-after", scrolled + [{"type": "resize", "dw": -480, "dur": 0.1}],
-       "Current page: Purchase Orders", size="900x600")
-name, offset = rail_state("scroll-before")
-assert name == "Help & Shortcuts" and offset > 0, (name, offset)
-assert rail_state("scroll-after") == (name, offset)
-for stage in ("active-company", "staff-login"):
-    workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
-    for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):
-        assert name in workspace, (stage, name)
-    for hidden in ("Analytics", "AI Insights", "Movements"):
-        assert hidden not in workspace
-    assert ("Tally XML Import" in workspace) == (stage == "active-company")
+if group in ("all", "workspace"):
+    scrolled = north + ["g", "p", "Tab", "Tab", "Tab"]
+    replay("scroll-before", scrolled, "Current page: Purchase Orders", size="900x600")
+    replay("scroll-after", scrolled + [{"type": "resize", "dw": -480, "dur": 0.1}],
+           "Current page: Purchase Orders", size="900x600")
+    name, offset = rail_state("scroll-before")
+    assert name == "Help & Shortcuts" and offset > 0, (name, offset)
+    assert rail_state("scroll-after") == (name, offset)
+    for stage in ("active-company", "staff-login"):
+        workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+        for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):
+            assert name in workspace, (stage, name)
+        for hidden in ("Analytics", "AI Insights", "Movements"):
+            assert hidden not in workspace
+        assert ("Tally XML Import" in workspace) == (stage == "active-company")
 
 search = {"type": "key", "name": "k", "cmd": True}
 # Match the hosted web component captures in logical pixels. Reuse the
 # existing 100% workspace replay; all variants use the same North owner.
-for width, height in ((420, 680), (1920, 990)):
-    size = f"{width}x{height}"
-    for theme in ("light", "dark"):
-        for scale in (1, 1.25, 1.5):
-            suffix = f"{theme}-{width}-{scale}"
-            if scale != 1:
-                replay(f"rail-{suffix}", north + ["g", "p"], "Current page: Purchase Orders",
+if group in ("all", "workspace"):
+    for width, height in ((420, 680), (1920, 990)):
+        size = f"{width}x{height}"
+        for theme in ("light", "dark"):
+            for scale in (1, 1.25, 1.5):
+                suffix = f"{theme}-{width}-{scale}"
+                if scale != 1:
+                    replay(f"rail-{suffix}", north + ["g", "p"], "Current page: Purchase Orders",
+                           size=size, theme=theme, scale=scale)
+                stage = f"palette-{suffix}"
+                replay(stage, north + ["g", "p", search], "Export Items CSV",
                        size=size, theme=theme, scale=scale)
-            stage = f"palette-{suffix}"
-            replay(stage, north + ["g", "p", search], "Export Items CSV",
-                   size=size, theme=theme, scale=scale)
-            with Image.open(output / f"{stage}.png") as image:
-                assert image.size == (round(width * scale), round(height * scale)), stage
+                with Image.open(output / f"{stage}.png") as image:
+                    assert image.size == (round(width * scale), round(height * scale)), stage
 
-replay("journey-catalog", north + ["g", "p", search, enter("catalog"), "Enter"],
-       "Workspace: Stock Catalog")
-replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
-for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
-                     ("gs", "Suppliers"), ("gp", "Purchase Orders")]:
-    replay(f"go-{chord}", clerk + ["g", "c", *chord], f"Workspace: {label}")
-for chord, label in [("ni", "New Item"), ("nv", "New Tax Invoice"), ("np", "New Purchase Order")]:
-    replay(f"create-{chord}", clerk + list(chord), f"Requested: {label}")
-for action in ("New Supplier", "Export Items CSV"):
-    replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
-replay("palette", clerk + [search], "Export Items CSV")
-palette = (output / "palette-tree.json").read_text(encoding="utf-8")
-for heading in ('"Pages"', '"Actions"', '"G D"'):
-    assert heading in palette, heading
-assert "Tally XML Import" not in palette
-replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")
-replay("palette-rapid", clerk + [search, "Escape", search, "Down", enter("catalog"), "Enter"],
-       "Workspace: Stock Catalog", rapid=6)
-replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
-       "Choose a company", rapid=4, frame_ms=50)
-for value in ("private-query", "Workspace:", "Export Items CSV"):
-    assert value not in (output / "palette-switch-tree.json").read_text(encoding="utf-8")
+if group in ("all", "commands"):
+    replay("journey-catalog", north + ["g", "p", search, enter("catalog"), "Enter"],
+           "Workspace: Stock Catalog")
+    replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
+    for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
+                         ("gs", "Suppliers"), ("gp", "Purchase Orders")]:
+        replay(f"go-{chord}", clerk + ["g", "c", *chord], f"Workspace: {label}")
+    for chord, label in [("ni", "New Item"), ("nv", "New Tax Invoice"), ("np", "New Purchase Order")]:
+        replay(f"create-{chord}", clerk + list(chord), f"Requested: {label}")
+    for action in ("New Supplier", "Export Items CSV"):
+        replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
+    replay("palette", clerk + [search], "Export Items CSV")
+    palette = (output / "palette-tree.json").read_text(encoding="utf-8")
+    for heading in ('"Pages"', '"Actions"', '"G D"'):
+        assert heading in palette, heading
+    assert "Tally XML Import" not in palette
+    replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")
+    replay("palette-rapid", clerk + [search, "Escape", search, "Down", enter("catalog"), "Enter"],
+           "Workspace: Stock Catalog", rapid=6)
+    replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
+           "Choose a company", rapid=4, frame_ms=50)
+    for value in ("private-query", "Workspace:", "Export Items CSV"):
+        assert value not in (output / "palette-switch-tree.json").read_text(encoding="utf-8")
 
-for name, keys, expected in (
-    ("search", [search], "Export Items CSV"),
-    ("help", ["?"], "N V"),
-    ("dismiss", ["?", "Escape"], "Workspace: Dashboard"),
-    ("page", ["g", "c"], "Workspace: Stock Catalog"),
-):
-    for reduced in (False, True):
-        frames = []
-        for ms in (33, 250):
-            stage = f"motion-{name}-{'reduced' if reduced else 'normal'}-{ms}"
-            replay(stage, clerk + keys, expected, frame_ms=ms, reduced=reduced, size="900x680")
-            with Image.open(output / f"{stage}.png") as image:
-                frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
-        # Ignore caret blinking and clock text; a whole panel/page must visibly change.
-        changed = sum(a != b for a, b in zip(frames[0].getdata(), frames[1].getdata()))
-        assert (changed < 500 if reduced else changed > 500), (stage, changed)
-replay("typing", clerk + [search, "g", "c", "?"], "No matches")
-replay("shortcut-help", clerk + ["?"], "N V")
-help_page = clerk + [search, enter("/app/help"), "Enter"]
-replay("help-center", help_page, "Search questions")
-tour = help_page + ["Tab", "Enter"]
-replay("tour-start", tour, "Welcome to Shoppi!")
-replay("tour-inventor", tour + ["Enter"], "Open Daybook")
-assert "Open Settings" not in (output / "tour-inventor-tree.json").read_text(encoding="utf-8")
-admin_tour = north + [search, enter("/app/help"), "Enter", "Tab", "Enter", "Enter"]
-replay("tour-admin", admin_tour, "Open Settings")
-replay("tour-open", tour + ["Enter", "Tab", "Tab", "Enter"], "Workspace: Daybook")
-replay("tour-back", tour + ["Enter", "Tab", "Enter"], "Step 1 of 5")
-replay("tour-skip", tour + ["Escape"], "Search questions")
-assert "focused" in control_states("tour-skip", "Start guided tour")
-replay("tour-finish", tour + ["Enter"] * 5, "Search questions")
-assert "focused" in control_states("tour-finish", "Start guided tour")
-replay("tour-stock", tour + ["Enter"] * 2, "Stock health", size="420x680")
-replay("faq-answer", help_page + [enter("THRESHOLD"), "Tab", "Tab", "Tab", "Enter"],
-       "Collapse What is a reorder point?")
-replay("faq-empty", help_page + [enter("xyzzy")], "No matching questions")
-replay("help-reference", help_page + ["Tab", "Tab", "Enter"], "N V")
-replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
-for role, keys in (("admin", north), ("inventor", clerk)):
-    replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
-    replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
-           "Analytics" if role == "admin" else "Page unavailable or access denied.")
-replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
-header = clerk + ["Tab", "Tab"]
-replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
-replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
-expanded = header + ["Tab"] * 3 + ["Enter"]
-replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
-replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")
-for event in ("move", "down"):
-    replay(f"rail-{event}", clerk + [{"type": event, "key": "nav-invoices"}],
-           "Create Invoice", size="1920x990")
-replay("resize", expanded + ["Tab", "Tab", "Tab", "Tab",
-       {"type": "resize", "dw": -480, "dur": 0.1}, "Enter"],
-       "Workspace: Create Invoice", size="900x680")
-for slug, label in (("dashboard", "Dashboard"), ("invoices", "Create Invoice"),
-                    ("suppliers", "Suppliers"), ("tally-import", "Tally XML Import")):
-    replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
-           f"Current page: {label}", size="1920x990", theme="light")
-replay("narrow-menu", header + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
-replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
-handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
-                  "Tab", "Tab", "Tab", "Enter", "Enter", "Enter"]
-replay("staff-handoff", handoff, "Sign in to North")
-replay("staff-switched", handoff + clerk[2:], "Signed in to local books: North")
-for stage in ("staff-handoff", "staff-switched"):
-    tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
-    assert all(value not in tree_text for value in
-               ("private-query", "private-pass", "owner", "Manage staff", "Staff username"))
-assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
-replay("staff-boundary", other + clerk[2:], "Unable to sign in")
-settings = north + ["Tab"] * 3 + ["Enter"]
-replay("timeout-default", settings, "Current: 15 minutes")
-assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
-replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
-replay("timeout-restart", settings, "Current: 5 minutes")
-replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
-assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
-replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],
-       "Current: 15 minutes")
-replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],
-       "Sign in to North", idle=301)
-locked = (output / "timeout-lock-tree.json").read_text(encoding="utf-8")
-assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
-replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
-replay("timeout-logout", north + ["Enter"], "Choose a company")
-replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
-replay("staff-revoked", clerk, "Unable to sign in")
+    for name, keys, expected in (
+        ("search", [search], "Export Items CSV"),
+        ("help", ["?"], "N V"),
+        ("dismiss", ["?", "Escape"], "Workspace: Dashboard"),
+        ("page", ["g", "c"], "Workspace: Stock Catalog"),
+    ):
+        for reduced in (False, True):
+            frames = []
+            for ms in (33, 250):
+                stage = f"motion-{name}-{'reduced' if reduced else 'normal'}-{ms}"
+                replay(stage, clerk + keys, expected, frame_ms=ms, reduced=reduced, size="900x680")
+                with Image.open(output / f"{stage}.png") as image:
+                    frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
+            # Ignore caret blinking and clock text; a whole panel/page must visibly change.
+            changed = sum(a != b for a, b in zip(frames[0].getdata(), frames[1].getdata()))
+            assert (changed < 500 if reduced else changed > 500), (stage, changed)
+    replay("typing", clerk + [search, "g", "c", "?"], "No matches")
+    replay("shortcut-help", clerk + ["?"], "N V")
+if group in ("all", "help"):
+    help_page = clerk + [search, enter("/app/help"), "Enter"]
+    replay("help-center", help_page, "Search questions")
+    tour = help_page + ["Tab", "Enter"]
+    replay("tour-start", tour, "Welcome to Shoppi!")
+    replay("tour-inventor", tour + ["Enter"], "Open Daybook")
+    assert "Open Settings" not in (output / "tour-inventor-tree.json").read_text(encoding="utf-8")
+    admin_tour = north + [search, enter("/app/help"), "Enter", "Tab", "Enter", "Enter"]
+    replay("tour-admin", admin_tour, "Open Settings")
+    replay("tour-open", tour + ["Enter", "Tab", "Tab", "Enter"], "Workspace: Daybook")
+    replay("tour-back", tour + ["Enter", "Tab", "Enter"], "Step 1 of 5")
+    replay("tour-skip", tour + ["Escape"], "Search questions")
+    assert "focused" in control_states("tour-skip", "Start guided tour")
+    replay("tour-finish", tour + ["Enter"] * 5, "Search questions")
+    assert "focused" in control_states("tour-finish", "Start guided tour")
+    replay("tour-stock", tour + ["Enter"] * 2, "Stock health", size="420x680")
+    replay("faq-answer", help_page + [enter("THRESHOLD"), "Tab", "Tab", "Tab", "Enter"],
+           "Collapse What is a reorder point?")
+    replay("faq-empty", help_page + [enter("xyzzy")], "No matching questions")
+    replay("help-reference", help_page + ["Tab", "Tab", "Enter"], "N V")
+    replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
+    for role, keys in (("admin", north), ("inventor", clerk)):
+        replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
+        replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
+               "Analytics" if role == "admin" else "Page unavailable or access denied.")
+    replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
+    header = clerk + ["Tab", "Tab"]
+    replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
+    replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
+    expanded = header + ["Tab"] * 3 + ["Enter"]
+    replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
+    replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")
+    for event in ("move", "down"):
+        replay(f"rail-{event}", clerk + [{"type": event, "key": "nav-invoices"}],
+               "Create Invoice", size="1920x990")
+    replay("resize", expanded + ["Tab", "Tab", "Tab", "Tab",
+           {"type": "resize", "dw": -480, "dur": 0.1}, "Enter"],
+           "Workspace: Create Invoice", size="900x680")
+    for slug, label in (("dashboard", "Dashboard"), ("invoices", "Create Invoice"),
+                        ("suppliers", "Suppliers"), ("tally-import", "Tally XML Import")):
+        replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
+               f"Current page: {label}", size="1920x990", theme="light")
+    replay("narrow-menu", header + ["Tab"] * 3 + ["Enter"], "Help & Shortcuts", size="420x680")
+    replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
+if group in ("all", "workspace"):
+    handoff = team + [enter("private-query"), "Tab", enter("private-pass"),
+                      "Tab", "Tab", "Tab", "Enter", "Enter", "Enter"]
+    replay("staff-handoff", handoff, "Sign in to North")
+    replay("staff-switched", handoff + clerk[2:], "Signed in to local books: North")
+    for stage in ("staff-handoff", "staff-switched"):
+        tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+        assert all(value not in tree_text for value in
+                   ("private-query", "private-pass", "owner", "Manage staff", "Staff username"))
+    assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
+    replay("staff-boundary", other + clerk[2:], "Unable to sign in")
+if group in ("all", "commands"):
+    settings = north + ["Tab"] * 3 + ["Enter"]
+    replay("timeout-default", settings, "Current: 15 minutes")
+    assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
+    replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
+    replay("timeout-restart", settings, "Current: 5 minutes")
+    replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
+    assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
+    replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],
+           "Current: 15 minutes")
+    replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],
+           "Sign in to North", idle=301)
+    locked = (output / "timeout-lock-tree.json").read_text(encoding="utf-8")
+    assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
+    replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
+    replay("timeout-logout", north + ["Enter"], "Choose a company")
+if group in ("all", "workspace"):
+    replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
+    replay("staff-revoked", clerk, "Unable to sign in")
 assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))
 fixture.cleanup()

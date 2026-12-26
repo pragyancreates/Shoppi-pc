@@ -133,6 +133,8 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
 mod credentials;
 #[cfg(any(feature = "rune", test))]
 pub use credentials::onboarding::{Action, Setup, Step};
+#[cfg(feature = "rune")]
+pub use credentials::settings::CompanySettings;
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]

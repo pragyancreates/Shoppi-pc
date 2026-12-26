@@ -16,6 +16,8 @@ mod recovery;
 mod staff;
 #[cfg(any(feature = "rune", test))]
 pub mod onboarding;
+#[cfg(any(feature = "rune", test))]
+pub mod settings;
 pub use staff::{Role, StaffChange};
 use staff::Access;
 pub use sales::{Line, Sale, uuid};

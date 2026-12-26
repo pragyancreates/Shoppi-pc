@@ -146,7 +146,7 @@ pub enum Action<'a> {
 }
 
 // Indexed by GST code, including gaps for retired territories.
-fn state_code(input: &str) -> Result<String> {
+pub(super) fn state_code(input: &str) -> Result<String> {
     const STATES: &[&str] = &[
         "", "Jammu and Kashmir", "Himachal Pradesh", "Punjab", "Chandigarh",
         "Uttarakhand", "Haryana", "Delhi", "Rajasthan", "Uttar Pradesh", "Bihar",

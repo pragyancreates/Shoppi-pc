@@ -129,7 +129,7 @@ replay("picker", [], "Test Grocer")
 for scale in (1, 1.25, 1.5):
     stage = "login" if scale == 1 else f"login-{scale}"
     replay(stage, ["Tab", "Enter"], "Sign in to Test Grocer", scale=scale)
-    for size in ("420x680", "1440x900"):
+    for size in ("420x680", "1440x900", "1920x990"):
         name = f"{stage}-{size}"
         replay(name, ["Tab", "Enter"], "Sign in to Test Grocer",
                scale=scale, size=size, theme="dark")
@@ -138,6 +138,9 @@ for scale in (1, 1.25, 1.5):
             r, g, b = rgb.getpixel((5, 5))
             assert g - r > 40 and g > b, name
             assert min(rgb.getpixel((image.width - 6, image.height - 6))) > 235, name
+            x, y = (32, 24) if size == "420x680" else (64, 48)
+            brand = rgb.crop(tuple(round(n * scale) for n in (x, y, x + 80, y + 32)))
+            assert sum(min(pixel) > 240 for pixel in brand.getdata()) > 60, name
 neighbor = ["Tab", "Enter", {"paste": "neighbor"}, "Tab", {"paste": "synthetic neighbor"}, "Enter"]
 with subprocess.Popen([binary, "--synthetic-book", "store-hold-neighbor"], cwd=root,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as holder:

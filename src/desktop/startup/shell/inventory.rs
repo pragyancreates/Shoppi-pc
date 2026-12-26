@@ -27,7 +27,7 @@ const LABELS: [&str; 12] = [
 ];
 
 pub(super) struct State {
-    search: TextEdit,
+    pub(super) search: TextEdit,
     offset: usize,
     filter: usize,
     reverse: bool,
@@ -68,7 +68,8 @@ fn hundredths(text: &str) -> Option<i64> {
         return Some(0);
     }
     let (whole, part) = text.split_once('.').unwrap_or((text, ""));
-    if part.len() > 2 || !text.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+    if whole.is_empty() || part.len() > 2 || !text.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+    {
         return None;
     }
     format!("{whole}{part:0<2}").parse().ok()
@@ -284,6 +285,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 continue;
             }
             let key = row.id.clone();
+            let record_name = row.name.clone();
             el = el
                 .child(button(
                     p,
@@ -300,7 +302,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 .child(button(
                     p,
                     &format!("stop-{key}"),
-                    "Deactivate supplier",
+                    &format!("Deactivate supplier {record_name}"),
                     move |s, tx| {
                         let Page::Open(session, ..) = &s.page else {
                             return;
@@ -347,6 +349,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 continue;
             }
             let key = row.id.clone();
+            let record_name = row.name.clone();
             el = el
                 .child(button(
                     p,
@@ -367,7 +370,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 .child(button(
                     p,
                     &format!("archive-{key}"),
-                    "Archive item",
+                    &format!("Archive item {record_name}"),
                     move |s, tx| {
                         let Page::Open(session, ..) = &s.page else {
                             return;
@@ -424,32 +427,12 @@ fn editor(
                     .collect()
             }),
             "preset" => session.item_presets(id),
-            _ => {
-                let codes = if f.kind == "Service" {
-                    [
-                        ("9987", "Maintenance and repair"),
-                        ("9965", "Goods transport"),
-                        ("9983", "Professional services"),
-                    ]
-                } else {
-                    [
-                        ("8517", "Telephones"),
-                        ("8528", "Televisions"),
-                        ("0902", "Tea"),
-                    ]
-                };
-                el = el.child(
-                    caption("Sample headings for synthetic books. Enter other codes manually.")
-                        .wrap(),
-                );
-                Ok(codes
-                    .into_iter()
-                    .map(|(code, name)| (code.to_owned(), format!("{code} · {name}")))
-                    .collect())
-            }
+            _ => Ok(code_choices(&query, f.kind == "Service")),
         }
         .unwrap_or_default();
-        choices.retain(|(_, name)| name.to_lowercase().contains(query.trim()));
+        if picker == "preset" {
+            choices.retain(|(_, name)| name.to_lowercase().contains(query.trim()));
+        }
         choices.insert(0, (String::new(), format!("Clear {picker}")));
         for (key, name) in choices.into_iter().take(12) {
             el = el.child(button(p, &format!("choice-{key}"), &name, move |s, tx| {
@@ -579,4 +562,45 @@ fn editor(
     }
     el.child(button(p, "save", "Save", Startup::save_record))
         .child(button(p, "cancel", "Cancel", Startup::close_record))
+}
+
+// Web 2533a26 public/hsn/*.json, pack hsn-051108e31063. Union by code,
+// followed by description and optional search aliases. Never infer GST.
+fn code_choices(query: &str, service: bool) -> Vec<(String, String)> {
+    let query = query.trim();
+    include_str!("../../../../assets/item-codes.tsv")
+        .lines()
+        .filter(|line| line.starts_with("99") == service)
+        .filter(|line| {
+            if query.bytes().all(|b| b.is_ascii_digit()) {
+                line.starts_with(query)
+            } else {
+                line.to_lowercase().contains(query)
+            }
+        })
+        .take(11)
+        .filter_map(|line| {
+            let mut fields = line.split('\t');
+            let code = fields.next()?;
+            let description = fields.next()?;
+            Some((
+                code.to_owned(),
+                format!(
+                    "{code} · {}",
+                    description.chars().take(64).collect::<String>()
+                ),
+            ))
+        })
+        .collect()
+}
+
+#[test]
+fn offline_lookup_separates_services_and_preserves_zeroes() {
+    assert!(
+        code_choices("chai", false)
+            .iter()
+            .any(|(code, _)| code == "0902")
+    );
+    assert_eq!(code_choices("9987", true)[0].0, "9987");
+    assert!(code_choices("9987", false).is_empty());
 }

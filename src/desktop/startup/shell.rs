@@ -293,6 +293,9 @@ impl Startup {
             _ => return self.feedback("Page unavailable or access denied.", tx),
         };
         if self.navigate(&format!("/app/{slug}"), tx) && !matches!(command, Command::Page(_)) {
+            if matches!(command, Command::Item(..)) {
+                self.shell.inventory.search = TextEdit::new(self.shell.search.text.as_str());
+            }
             self.shell.request = Some(command.clone());
             if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
                 self.new_record(tx);
@@ -654,9 +657,12 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
-        "suppliers" | "catalog" => {
-            content = inventory::view(content,s,p,session,company.id);
-            if shell.current.slug=="catalog" && shell.inventory.form.is_none() {
+        "suppliers" => content = inventory::view(content, s, p, session, company.id),
+        "catalog" if shell.inventory.form.is_some() => {
+            content = inventory::view(content, s, p, session, company.id);
+        }
+        "catalog" => {
+            content = inventory::view(content, s, p, session, company.id);
             if let Some(Command::Item(item, _)) = &shell.request
                 && let Ok(Some(history)) = session.item_classification(company.id, item)
             {
@@ -715,7 +721,6 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     }
                 }
             }
-        }
         }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {

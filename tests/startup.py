@@ -360,6 +360,17 @@ if group in ("all", "commands"):
         replay(f"create-{chord}", clerk + list(chord), f"Requested: {label}")
     for action in ("New Supplier", "Export Items CSV"):
         replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
+    assert "focused" in control_states("create-ni", "Item name")
+    assert "focused" in control_states("New-Supplier", "Supplier name")
+    supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
+    replay("supplier-save", supplier + ["Tab", "Enter"], "Edit Mill")
+    goods = clerk + ["n", "i", enter("North Leaf")]
+    replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 5 + ["Enter"],
+           "Edit North Leaf")
+    service = clerk + ["n", "i", enter("Dispatch"), "Tab", "Enter", "Enter"]
+    replay("service-editor", service, "SAC", size="420x680", theme="dark")
+    replay("service-save", service + ["Tab"] * 15 + ["Enter"], "Edit Dispatch")
+    replay("inventory-reopen", clerk + ["g", "c"], "Edit North Leaf")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

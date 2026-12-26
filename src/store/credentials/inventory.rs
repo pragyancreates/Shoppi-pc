@@ -37,7 +37,11 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         )?,
         1
     );
+    let current_supplier = session.save_supplier(id, "", "Orchard", "456")?;
+    session.set_classification(id, "group:grocery", true)?;
     let mut item = Item {
+        supplier: current_supplier.clone(),
+        preset: "tea_coffee".into(),
         name: "Leaf".into(),
         barcode: "001".into(),
         kind: "Tracked".into(),
@@ -47,6 +51,13 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         ..Item::default()
     };
     let key = session.save_item(id, &item, &[])?;
+    assert_eq!(
+        session.catalog(id, "Grocery & Staples", "Active", false, 0)?[0].id,
+        key
+    );
+    session.deactivate_supplier(id, &current_supplier)?;
+    item.supplier.clear();
+    item.preset.clear();
     assert!(session.save_item(id, &item, &[]).is_err());
     db.execute_batch(
         "CREATE TEMP TRIGGER fail BEFORE INSERT ON opening_movements
@@ -61,6 +72,7 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         .catalog(id, "spring", "Tracked", false, 0)?
         .remove(0);
     assert_eq!((saved.opening, saved.price), (12, 12345));
+    assert_eq!(saved.supplier, current_supplier);
     let db = &session.authorize(id, Operation::Inventory)?.books;
     assert_eq!(
         db.query_row(
@@ -95,6 +107,42 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         assert_eq!(session.catalog(id, "", kind, false, 0)?[0].opening, 0);
     }
     assert!(session.search_items(id, "001")?.is_empty());
+    let preset = session.save_custom(id, None, "Blend", "chai", "Origin", "")?;
+    assert!(
+        session
+            .save_specs(id, &key, &preset, &[("Origin", "Hidden")])
+            .is_err()
+    );
+    let mut service = Item {
+        kind: "Service".into(),
+        name: "Delivery".into(),
+        preset,
+        code: "9987".into(),
+        brand: "Parcel".into(),
+        sku: "S-42".into(),
+        ..Item::default()
+    };
+    assert!(session.save_item(id, &service, &[]).is_err());
+    session.save_item(id, &service, &[("Origin", "Assam")])?;
+    for term in ["Chai", "assam", "parcel", "S-42"] {
+        assert_eq!(
+            session.catalog(id, term, "Service", false, 0)?[0].name,
+            "Delivery"
+        );
+    }
+    service.preset.clear();
+    for n in 0..13 {
+        service.name = format!("Row {n:02}");
+        session.save_item(id, &service, &[])?;
+    }
+    assert_eq!(
+        session.catalog(id, "Row", "Active", false, 10)?[0].name,
+        "Row 10"
+    );
+    assert_eq!(
+        session.catalog(id, "Row", "Active", true, 0)?[0].name,
+        "Row 12"
+    );
     assert!(session.catalog(id, "001", "Archived", false, 0)?[0].needs);
     let db = &session.authorize(id, Operation::Inventory)?.books;
     assert_eq!(
@@ -257,7 +305,8 @@ impl Session {
         let owner = &active.slots.company;
         if i.name.trim().is_empty()
             || (!i.code.is_empty()
-                && (!matches!(i.code.len(), 4 | 6 | 8)
+                && (!matches!(i.code.len(), 2 | 4 | 6 | 8)
+                    || i.code.starts_with("99") != (i.kind == "Service")
                     || !i.code.bytes().all(|v| v.is_ascii_digit())))
         {
             return Err("Check name and classification code".into());

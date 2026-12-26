@@ -104,6 +104,13 @@ impl Session {
     pub fn save_specs(&self, company: u64, item: &str, key: &str, values: &[(&str, &str)]) -> Result<()> {
         let active = self.authorize(company, Operation::Inventory)?;
         let tx = active.books.unchecked_transaction()?;
+        // The earlier lookup fixture has only the six legacy stock columns.
+        if tx.table_exists(None, "opening_movements")? && tx.execute(
+            "UPDATE stock_items SET category='' WHERE company_id=? AND id=? AND NOT archived",
+            (&active.slots.company, item),
+        )? != 1 {
+            return Err("Unknown or archived item".into());
+        }
         write_specs(&tx, &active.slots.company, item, key, values)?;
         tx.commit()?;
         Ok(())

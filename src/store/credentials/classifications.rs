@@ -48,14 +48,7 @@ impl Session {
     }
 
     pub fn available_presets(&self, company: u64) -> Result<Vec<String>> {
-        let db = &self.authorize(company, Operation::Inventory)?.books;
-        let state = Catalog::read(db)?;
-        let mut names: Vec<_> = PRESETS.iter().filter(|p| state.enabled(p.0, p.2))
-            .map(|p| p.1.to_owned()).collect();
-        for (_, name, enabled) in super::custom::rows(db)? {
-            if enabled { names.push(name); }
-        }
-        Ok(names)
+        Ok(self.item_presets(company)?.into_iter().map(|(_, label)| label).collect())
     }
 
     pub fn classifications(&self, company: u64) -> Result<Vec<(String, String, bool)>> {

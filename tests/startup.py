@@ -361,6 +361,8 @@ for name, keys, expected in (
         assert (changed < 500 if reduced else changed > 500), (stage, changed)
 replay("typing", clerk + [search, "g", "c", "?"], "No matches")
 replay("shortcut-help", clerk + ["?"], "N V")
+help_page = clerk + [search, enter("/app/help"), "Enter"]
+replay("help-center", help_page, "Search questions")
 replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
 for role, keys in (("admin", north), ("inventor", clerk)):
     replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")

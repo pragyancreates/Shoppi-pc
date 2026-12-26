@@ -712,6 +712,8 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
         assert_eq!(page("/app"), Some("Dashboard"));
         assert_eq!(page("/app/parties"), Some("Customers"));
         assert_eq!(page("help"), Some("Help & Shortcuts"));
+        assert_eq!(page("/app/help"), Some("Help & Shortcuts"));
+        assert!(resolve(&session, id.wrapping_add(1), "/app/help").is_none());
         for input in ["analytics", "AI Insights", "/app/movements", "/app/unknown"] {
             assert_eq!(page(input), None, "{input}");
         }

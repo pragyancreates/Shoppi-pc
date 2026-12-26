@@ -427,7 +427,10 @@ if group in ("all", "commands"):
     resumed = (output / "draft-resume-tree.json").read_text(encoding="utf-8")
     assert all(label in resumed for label in ("1. North Leaf", "Setup", "Taxable", "CGST", "Place of supply", "Post invoice"))
     assert "focused" in control_states("draft-resume", "Product, model or barcode")
-    replay("post-paid", clerk + ["Enter"] + ["Tab"] * 14 + ["Enter"], "Posted INV/")
+    review_paid = clerk + ["Enter"] + ["Tab"] * 14
+    replay("review-paid", review_paid, "Total ₹11.00 · Paid", size="900x900")
+    assert "focused" in control_states("review-paid", "Post invoice")
+    replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
@@ -488,7 +491,9 @@ if group in ("all", "help"):
     replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
     header = clerk + ["Tab", "Tab"]
     replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
-    assert "Invoices: 0" in (output / "refresh-tree.json").read_text(encoding="utf-8")
+    # The combined replay already posted one sale in commands. Help alone uses fresh books.
+    expected_invoices = 1 if group == "all" else 0
+    assert f"Invoices: {expected_invoices}" in (output / "refresh-tree.json").read_text(encoding="utf-8")
     replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
     expanded = header + ["Tab"] * 4 + ["Enter"]
     replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")

@@ -2,11 +2,33 @@ use super::super::sales::text_id;
 use super::{Operation, Result, Session, checkout::DraftLine};
 use rusqlite::{OptionalExtension, params};
 
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum Buyer {
+    Existing {
+        id: String,
+        label: String,
+    },
+    New {
+        name: String,
+        phone: String,
+        village: String,
+    },
+}
+
+impl Buyer {
+    pub fn label(&self) -> &str {
+        match self {
+            Self::Existing { label, .. } => label,
+            Self::New { name, .. } => name,
+        }
+    }
+}
+
 #[derive(Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Draft {
     pub submission: [u8; 16],
     pub fields: [String; 11],
-    pub buyer: Option<(String, String)>,
+    pub buyer: Option<Buyer>,
     pub created: Option<String>,
     pub lines: Vec<DraftLine>,
     pub counter: bool,

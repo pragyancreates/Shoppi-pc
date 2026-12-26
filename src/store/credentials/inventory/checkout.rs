@@ -146,7 +146,7 @@ use super::super::sales::{self, text_id, uuid};
 use super::{
     Operation, Session,
     billing::{PROFILES, normalize_date},
-    draft::Draft,
+    draft::{Buyer, Draft},
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 
@@ -279,15 +279,16 @@ impl Session {
         )
     }
 
-    pub fn preview(&self, id: u64, d: &Draft) -> Result<Totals> {
+    pub fn preview(
+        &self,
+        id: u64,
+        lines: &[DraftLine],
+        buyer: &str,
+        place: &str,
+        counter: bool,
+    ) -> Result<Totals> {
         let a = self.authorize(id, Operation::Billing)?;
-        quote(
-            &d.lines,
-            &shop(&a.books)?.0,
-            &d.fields[7],
-            &d.fields[8],
-            d.counter,
-        )
+        quote(lines, &shop(&a.books)?.0, buyer, place, counter)
     }
 
     pub fn set_opening_debt(&self, id: u64, buyer: &str, amount: i64) -> Result<()> {
@@ -345,7 +346,10 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
         serials: vec!["A".into(), "B".into()],
     });
     assert!(s.checkout(10, &d).is_err());
-    d.buyer = Some((buyer, "Mira".into()));
+    d.buyer = Some(Buyer::Existing {
+        id: buyer,
+        label: "Mira".into(),
+    });
     assert!(s.checkout(11, &d).is_err());
     s.autosave(10, &d)?;
     assert_eq!(s.history(10, &item.id)?.0, 5);
@@ -403,7 +407,11 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert_eq!((credit.totals.igst, credit.due), (7200, 47200));
     assert_eq!(s.history(10, &item.id)?.0, -1);
     d.submission = uuid()?;
-    d.buyer = Some((String::new(), "Ren".into()));
+    d.buyer = Some(Buyer::New {
+        name: "Ren".into(),
+        phone: "042".into(),
+        village: "Hill".into(),
+    });
     d.fields[2] = "DESK-3".into();
     d.lines[0].serials = vec!["ABC".into(), "abc".into()];
     assert!(s.checkout(10, &d).is_err());
@@ -490,33 +498,34 @@ fn buyer_id(db: &Connection, company: &str, d: &Draft, due: i64) -> Result<Strin
     if !d.fields[0].trim().is_empty() {
         return Err("Choose a customer or walk-in".into());
     }
-    if let Some((key, name)) = &d.buyer {
-        if key.is_empty() && !name.trim().is_empty() {
+    match &d.buyer {
+        Some(Buyer::New {
+            name,
+            phone,
+            village,
+        }) => {
+            if name.trim().is_empty() {
+                return Err("Enter a customer name".into());
+            }
             let key = text_id(uuid()?);
             db.execute(
                 "INSERT INTO buyer_profiles VALUES(?,?,?,?,?)",
-                (
-                    company,
-                    &key,
-                    name.trim(),
-                    d.contact[1].trim(),
-                    d.contact[2].trim(),
-                ),
+                (company, &key, name.trim(), phone.trim(), village.trim()),
             )?;
-            return Ok(key);
+            Ok(key)
         }
-        if !db
-            .prepare("SELECT 1 FROM buyer_profiles WHERE company=? AND id=?")?
-            .exists((company, key))?
-        {
-            return Err("Select a customer in this company".into());
+        Some(Buyer::Existing { id, .. }) => {
+            if !db
+                .prepare("SELECT 1 FROM buyer_profiles WHERE company=? AND id=?")?
+                .exists((company, id))?
+            {
+                return Err("Select a customer in this company".into());
+            }
+            Ok(id.clone())
         }
-        return Ok(key.clone());
+        None if due > 0 => Err("Choose a customer for credit".into()),
+        None => Ok(String::new()),
     }
-    if due > 0 {
-        return Err("Choose a customer for credit".into());
-    }
-    Ok(String::new())
 }
 
 fn save_line(

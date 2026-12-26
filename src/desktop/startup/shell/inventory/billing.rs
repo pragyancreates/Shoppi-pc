@@ -1,6 +1,9 @@
 use super::*;
 use crate::store::{
-    inventory::{checkout::DraftLine, draft::Draft},
+    inventory::{
+        checkout::DraftLine,
+        draft::{Buyer, Draft},
+    },
     uuid,
 };
 
@@ -64,7 +67,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     payment: String,
     message: String,
     failed: bool,
-    buyer: Option<(String, String)>,
+    buyer: Option<Buyer>,
     profile: Option<String>,
     contact: [TextEdit; 3],
     created: Option<String>,
@@ -93,9 +96,7 @@ impl Default for Bill {
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
         self.profile = None;
-        if !self.buyer.as_ref().is_some_and(|v| v.0.is_empty()) {
-            self.contact = [""; 3].map(TextEdit::new);
-        }
+        self.contact = [""; 3].map(TextEdit::new);
     }
 
     pub(super) fn created_item(&mut self, key: String, name: &str) {
@@ -292,7 +293,11 @@ impl Startup {
         };
         let invoice = self.shell.current.slug == "invoices";
         if invoice {
-            b.buyer = Some((key, name.text.to_string()))
+            b.fields[7] = TextEdit::new("");
+            b.buyer = Some(Buyer::Existing {
+                id: key,
+                label: name.text.to_string(),
+            })
         }
         b.fields[0] = TextEdit::new("");
         b.profile = None;
@@ -401,7 +406,12 @@ pub(in crate::desktop::startup::shell) fn view(
                 if name.is_empty() {
                     return s.feedback("Enter a customer name.", tx);
                 }
-                b.buyer = Some((String::new(), name));
+                b.buyer = Some(Buyer::New {
+                    name,
+                    phone: b.contact[1].text.to_string(),
+                    village: b.contact[2].text.to_string(),
+                });
+                b.fields[7] = TextEdit::new("");
                 b.profile = None;
                 b.fields[0] = TextEdit::new("");
                 s.focus_product(tx);
@@ -419,7 +429,7 @@ pub(in crate::desktop::startup::shell) fn view(
             }));
     }
     if invoice {
-        let buyer = b.buyer.as_ref().map_or("Walk-in", |v| v.1.as_str());
+        let buyer = b.buyer.as_ref().map_or("Walk-in", Buyer::label);
         el = el.child(caption(format!("New Invoice · Draft · {buyer}")).wrap());
     }
     el = el
@@ -477,7 +487,10 @@ pub(in crate::desktop::startup::shell) fn view(
                     move |s, tx| {
                         let b = &mut s.shell.bill;
                         if invoice {
-                            b.buyer = Some((row.id.clone(), info.clone()));
+                            b.buyer = Some(Buyer::Existing {
+                                id: row.id.clone(),
+                                label: info.clone(),
+                            });
                             b.fields[7] = TextEdit::new("");
                             b.fields[0] = TextEdit::new("");
                             tx.focus_when_shown("bill-1", true);
@@ -589,7 +602,13 @@ pub(in crate::desktop::startup::shell) fn view(
             s.shell.bill.payment = method.into()
         }));
     }
-    match session.preview(id, &b.snapshot()) {
+    match session.preview(
+        id,
+        &b.lines,
+        &b.fields[7].text,
+        &b.fields[8].text,
+        b.counter,
+    ) {
         Ok(t) => {
             let label = format!(
                 "Taxable ₹{} · CGST ₹{} · SGST ₹{} · IGST ₹{} · Total ₹{} · {}",

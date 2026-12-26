@@ -457,9 +457,9 @@ if group in ("all", "commands"):
     assert "focused" in control_states("group-enable", "Disable General & Commercial (3/3)")
     replay("group-restart", library, "Disable General & Commercial (3/3)", theme="dark")
     replay("group-disable", commercial, "Enable General & Commercial (0/3)")
-    replay("category-list", library + [{"type": "tap", "key": "categories"}],
+    replay("category-list", library + ["Tab"] * 7 + ["Enter"],
            "Televisions", size="420x680")
-    replay("preset-list", library + [{"type": "tap", "key": "presets"}],
+    replay("preset-list", library + ["Tab"] * 8 + ["Enter"],
            "Refrigerator")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")

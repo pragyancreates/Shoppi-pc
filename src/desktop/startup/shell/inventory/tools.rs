@@ -117,7 +117,7 @@ pub(super) fn toolbar(
             el = el
                 .child(caption("Change in whole units · use - for reductions"))
                 .child(
-                    field(p, &t.delta, "Quantity change".into())
+                    inventory_field(p, &t.delta, "Quantity change".into())
                         .key("units")
                         .w_full()
                         .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.delta),
@@ -127,7 +127,7 @@ pub(super) fn toolbar(
                 }))
                 .child(caption("Reason for adjustment"))
                 .child(
-                    field(p, &t.reason, "Adjustment reason".into())
+                    inventory_field(p, &t.reason, "Adjustment reason".into())
                         .key("reason")
                         .w_full()
                         .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.reason),
@@ -148,7 +148,7 @@ pub(super) fn toolbar(
                 t.selected.len()
             )))
             .child(
-                field(p, &t.price, "New sale price".into())
+                inventory_field(p, &t.price, "New sale price".into())
                     .key("bulk-price")
                     .w_full()
                     .on_edit(|s: &mut Startup| {
@@ -170,7 +170,7 @@ pub(super) fn toolbar(
     el = el
         .child(caption("Local file · use a new path for exports and labels").wrap())
         .child(
-            field(p, &t.path, "Absolute file path".into())
+            inventory_field(p, &t.path, "Absolute file path".into())
                 .key("catalog-file")
                 .w_full()
                 .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.path),

@@ -33,8 +33,12 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     admin.set_timeout(id, 30)?;
     shop.gstin.clear();
     admin.save_settings(id, &shop)?;
+    admin.bill(id, "test-sale", 1200)?;
+    assert!(admin.clear_cache(id + 1).is_err());
+    admin.clear_cache(id)?;
     drop(admin);
     let mut session = store.unlock(owner)?;
+    assert_eq!(session.export(id)?, [("test-sale".to_owned(), 1200)]);
     assert_eq!(session.settings(id)?, shop);
     assert_eq!(session.timeout(id)?, 30);
     assert!(session.settings(id + 1).is_err());
@@ -43,8 +47,10 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     assert!(session.save_settings(id, &shop).is_err());
     shop.days = 9;
     session.logout();
+    assert!(session.clear_cache(id).is_err());
     assert!(session.save_settings(id, &shop).is_err());
     let staff = store.unlock(clerk)?;
+    assert!(staff.clear_cache(id).is_err());
     assert!(staff.settings(id).is_err());
     assert!(staff.save_settings(id, &shop).is_err());
     drop(staff);

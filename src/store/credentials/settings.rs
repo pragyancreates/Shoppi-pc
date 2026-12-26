@@ -22,6 +22,54 @@ pub struct CompanySettings {
     pub safety: f64,
 }
 
+impl CompanySettings {
+    pub fn validate(&self) -> std::result::Result<(), (&'static str, &'static str)> {
+        if !(1..=120).contains(&self.name.trim().chars().count()) {
+            return Err(("Store name", "Enter a store name (1–120 characters)."));
+        }
+        let gst = self.gstin.trim().to_ascii_uppercase();
+        if !gst.is_empty() && (gst.len() != 15 || !gst.bytes().enumerate().all(|(i, c)| match i {
+            0..=1 | 7..=10 => c.is_ascii_digit(),
+            2..=6 | 11 => c.is_ascii_uppercase(),
+            12 => c.is_ascii_alphanumeric() && c != b'0',
+            13 => c == b'Z',
+            _ => c.is_ascii_alphanumeric(),
+        })) {
+            return Err(("GSTIN", "Enter a 15-character GSTIN or leave it blank."));
+        }
+        if state_code(&self.state).is_err() {
+            return Err(("State or GST code", "Enter a state name or GST state code."));
+        }
+        if self.prefix.chars().filter(char::is_ascii_alphanumeric).count() > 6 {
+            return Err(("Invoice prefix", "Use up to six letters or digits for the invoice prefix."));
+        }
+        let phone = self.phone.trim();
+        if !phone.is_empty() && (!(6..=20).contains(&phone.len())
+            || !phone.bytes().all(|b| b.is_ascii_digit() || b"+()- ".contains(&b))) {
+            return Err(("Phone", "Enter a valid phone number or leave it blank."));
+        }
+        let email = self.email.trim();
+        if !email.is_empty() && (email.contains(char::is_whitespace)
+            || !email.split_once('@').is_some_and(|(user, host)| {
+                !user.is_empty() && !host.contains('@')
+                    && host.rsplit_once('.').is_some_and(|(a, b)| !a.is_empty() && !b.is_empty())
+            })) {
+            return Err(("Email", "Enter a valid email address or leave it blank."));
+        }
+        let pin = self.pincode.trim();
+        if !pin.is_empty() && (pin.len() != 6 || !pin.bytes().all(|b| b.is_ascii_digit())) {
+            return Err(("Pincode", "Enter a six-digit pincode or leave it blank."));
+        }
+        if self.days == 0 {
+            return Err(("Lead time (days)", "Enter at least one day."));
+        }
+        if !self.safety.is_finite() || self.safety < 1.0 {
+            return Err(("Safety multiplier", "Enter a multiplier of at least 1."));
+        }
+        Ok(())
+    }
+}
+
 impl Session {
     pub fn settings(&self, company: u64) -> Result<CompanySettings> {
         let db = &self.authorize(company, Operation::Settings)?.books;
@@ -59,16 +107,12 @@ impl Session {
 
     pub fn save_settings(&self, company: u64, shop: &CompanySettings) -> Result<()> {
         let db = &self.authorize(company, Operation::Settings)?.books;
+        shop.validate().map_err(|(_, message)| message)?;
         let state = state_code(&shop.state)?;
         let gstin = shop.gstin.trim().to_ascii_uppercase();
         let prefix: String = shop.prefix.chars().filter(char::is_ascii_alphanumeric)
             .map(|c| c.to_ascii_uppercase()).collect();
         let name = shop.name.trim();
-        if name.is_empty() || name.chars().count() > 120 || prefix.len() > 6
-            || shop.days == 0 || !shop.safety.is_finite() || shop.safety < 1.0
-        {
-            return Err("invalid company settings".into());
-        }
         let tx = db.unchecked_transaction()?;
         tx.execute_batch(
             "CREATE TABLE IF NOT EXISTS company_settings(

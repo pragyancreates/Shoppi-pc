@@ -3,6 +3,7 @@ use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store}
 mod output;
 mod onboarding;
 mod shell;
+mod settings;
 mod signin;
 const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
@@ -73,6 +74,7 @@ struct Startup {
     notice: &'static str,
     managing: bool,
     settings: bool,
+    editor: settings::Editor,
     setup: Option<crate::store::Setup>,
     after_setup: Option<onboarding::AfterSetup>,
     details: onboarding::Details,
@@ -97,6 +99,7 @@ impl Startup {
             notice: "",
             managing: false,
             settings: false,
+            editor: settings::Editor::default(),
             setup: None,
             after_setup: None,
             details: onboarding::Details::default(),
@@ -128,6 +131,7 @@ impl Startup {
         self.details = onboarding::Details::default();
         self.managing = false;
         self.settings = false;
+        self.editor = settings::Editor::default();
         self.name = TextEdit::new("");
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
@@ -359,33 +363,11 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
         Page::Open(..) if wizard => onboarding::view(body, s, p, cx.window_size().0),
         Page::Open(session, index, _) if s.settings => {
-            let body = standard(body);
-            let company = s.companies[*index].id;
-            let Ok(current) = session.timeout(company) else {
-                return body.child(caption("Access denied.")).child(picker());
+            let company = &s.companies[*index];
+            let Ok(current) = session.timeout(company.id) else {
+                return standard(body).child(caption("Access denied.")).child(picker());
             };
-            let label = |minutes| match minutes {
-                0 => "Never".to_owned(),
-                _ => format!("{minutes} minutes"),
-            };
-            let mut body = body.child(caption("Settings · Lock after inactivity"))
-                .child(caption(format!("Current: {}", label(current))));
-            for minutes in [5, 15, 30, 60, 0] {
-                body = body.child(button(p, &format!("idle-{minutes}"), &label(minutes), move |s, tx| {
-                    let Page::Open(session, ..) = &mut s.page else { return };
-                    s.notice = if session.set_timeout(company, minutes).is_ok() {
-                        "Saved"
-                    } else {
-                        "Unable to save the inactivity timeout."
-                    };
-                    s.check_idle(true, tx);
-                }));
-            }
-            body.child(button(p, "settings-back", "Back to books", |s, tx| {
-                s.settings = false;
-                s.notice = "";
-                tx.focus_when_shown("settings", true);
-            })).child(caption(s.notice))
+            settings::view(body, s, p, cx.window_size().0, company, current)
         }
         Page::Open(session, index, _) if s.managing => {
             let body = standard(body);

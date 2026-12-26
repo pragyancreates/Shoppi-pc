@@ -13,7 +13,7 @@ fn caption(value: impl Into<String>) -> El {
     text(value.into()).font(theme::BODY.lh(20.)).w_full().wrap()
 }
 
-fn button(p: &theme::Palette, key: &str, label: &str,
+pub(super) fn button(p: &theme::Palette, key: &str, label: &str,
           action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
     let primary = matches!(key, "offline" | "prepare" | "save" | "confirm" | "start"
         | "save-details" | "finish" | "books");

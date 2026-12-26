@@ -238,6 +238,11 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
     }
     let filter = FILTERS[state.filter];
     let inactive = filter == "Archived";
+    let search_label = if suppliers {
+        "Search suppliers"
+    } else {
+        "Search stock"
+    };
     el = el
         .child(button(
             p,
@@ -249,23 +254,15 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             },
             Startup::new_record,
         ))
+        .child(caption(search_label))
         .child(
-            field(
-                p,
-                &state.search,
-                if suppliers {
-                    "Search suppliers"
-                } else {
-                    "Search stock"
-                }
-                .into(),
-            )
-            .key("inventory-search")
-            .w_full()
-            .on_edit(|s: &mut Startup| {
-                s.shell.inventory.offset = 0;
-                &mut s.shell.inventory.search
-            }),
+            field(p, &state.search, search_label.into())
+                .key("inventory-search")
+                .w_full()
+                .on_edit(|s: &mut Startup| {
+                    s.shell.inventory.offset = 0;
+                    &mut s.shell.inventory.search
+                }),
         )
         .child(button(
             p,

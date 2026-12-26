@@ -43,6 +43,7 @@ pub(super) fn actions(
             &format!("history-{key}"),
             &format!("Stock history · {name}"),
             move |s, tx| {
+                s.shell.request = None;
                 let t = &mut s.shell.inventory.tools;
                 t.history = Some((key.clone(), name.clone(), inactive));
                 t.delta = TextEdit::new("");
@@ -67,6 +68,7 @@ pub(super) fn actions(
         &format!("select-{key}"),
         &format!("{verb} {} {}", row.name, row.model),
         move |s, tx| {
+            s.shell.request = None;
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
             t.report.clear();
@@ -123,6 +125,7 @@ pub(super) fn toolbar(
                 .child(button(p, "quick", "Quick Entry", |s, tx| {
                     s.change_stock(true, tx)
                 }))
+                .child(caption("Reason for adjustment"))
                 .child(
                     field(p, &t.reason, "Adjustment reason".into())
                         .key("reason")
@@ -184,6 +187,7 @@ pub(super) fn toolbar(
             let Page::Open(session, ..) = &s.page else {
                 return;
             };
+            s.shell.request = None;
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
             let path = Path::new(t.path.text.trim());

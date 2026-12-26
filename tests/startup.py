@@ -405,10 +405,13 @@ if group in ("all", "commands"):
     assert "focused" in control_states("buyer-inline", "Product, model or barcode")
     replay("buyer-search", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira")
     goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
-    replay("nested-item", goods_line + ["Tab", "Enter", "Escape"], "North Leaf")
+    nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 13 + ["Enter"]
+    replay("nested-lookup", nested + ["Escape"], "Unfinished")
+    assert "focused" in control_states("nested-lookup", "Look up HSN / SAC")
+    replay("nested-item", nested + ["Escape", "Escape"], "North Leaf")
     assert "focused" in control_states("nested-item", "Product, model or barcode")
     mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
-    replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch")
+    replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch", size="1920x990")
     assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")

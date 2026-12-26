@@ -469,6 +469,25 @@ if group in ("all", "commands"):
            "Televisions", size="420x680")
     replay("preset-list", library + ["Tab"] * 8 + ["Enter"],
            "Refrigerator")
+    custom = library + ["Tab"] * 9 + ["Enter"]
+    new = custom + ["Enter"]
+    replay("custom-new", new, "Required fields", size="420x680")
+    assert "focused" in control_states("custom-new", "Preset name")
+    replay("custom-save", new + [enter("Blend"), "Tab", enter("chai"), "Tab",
+           enter("Origin"), "Tab", enter("Grade"), "Tab", "Enter"], "Disable Blend")
+    edit = custom + ["Tab", "Enter"]
+    for width, height in ((420, 680), (1920, 990)):
+        for theme in ("light", "dark"):
+            for scale in (1, 1.25, 1.5):
+                stage = f"custom-edit-{theme}-{width}-{scale}"
+                replay(stage, edit, "Origin", theme=theme, size=f"{width}x{height}", scale=scale)
+                assert control_node(stage, "Aliases")["value"] == "chai"
+                assert "focused" in control_states(stage, "Preset name")
+    replay("custom-update", edit + ["End", enter("s")] + ["Tab"] * 4 + ["Enter"], "Edit Blends")
+    toggle = custom + ["Tab", "Tab", "Enter"]
+    replay("custom-disable", toggle, "Enable Blends")
+    replay("custom-restore", toggle, "Disable Blends")
+    replay("custom-staff", clerk + ["g", "c"], "Blends")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")

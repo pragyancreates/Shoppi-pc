@@ -22,6 +22,8 @@ pub mod settings;
 mod registry;
 #[cfg(any(feature = "rune", test))]
 mod classifications;
+#[cfg(any(feature = "rune", test))]
+mod custom;
 pub use staff::{Role, StaffChange};
 use staff::Access;
 pub use sales::{Line, Sale, uuid};
@@ -220,7 +222,7 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     assert_eq!(session.available_presets(id)?.len(), 10);
     session.set_classification(id, "category:grocery-staples", false)?;
     drop(session);
-    let mut session = store.unlock(owner)?;
+    let session = store.unlock(owner)?;
     assert!(session.available_presets(id)?.is_empty());
     assert_eq!(session.item_classification(id, "1")?.as_deref(), Some("Grocery & Staples · Tea / Coffee"));
     assert_eq!(session.item_classification(id, "2")?, None);
@@ -244,6 +246,8 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     assert!(session.save_specs(id, "2", &key, &[("Origin", "Assam")]).is_err());
     assert!(session.save_specs(id, "1", &key, &[("Origin", " ")]).is_err());
     session.save_specs(id, "1", &key, &[("Origin", "Assam"), ("Grade", "A")])?;
+    assert_eq!(session.spec_fields(id, "1", &key)?,
+        [("Origin".into(), true, "Assam".into()), ("Grade".into(), false, "A".into())]);
     assert_eq!(session.search_items(id, "CHAI")?.len(), 1);
     session.save_custom(id, Some(&key), "Leaf", "loose", "Origin", "")?;
     assert!(session.search_items(id, "chai")?.is_empty());
@@ -287,11 +291,16 @@ impl Session {
         if term.trim().is_empty() || !db.table_exists(None, "stock_items")? {
             return Ok(Vec::new());
         }
-        let mut query = db.prepare(
+        let lookup = if db.table_exists(None, "custom_presets")?
+            && custom::has_preset_column(db)? {
+            "OR EXISTS (SELECT 1 FROM custom_names n WHERE n.key=stock_items.preset_key
+                AND instr(lower(n.name),lower(?2)))"
+        } else { "" };
+        let mut query = db.prepare(&format!(
             "SELECT id,name || ' · ' || sku FROM stock_items WHERE company_id=?1 AND
-             (instr(lower(name),lower(?2)) OR instr(lower(sku),lower(?2)) OR instr(barcode,?2))
+             (instr(lower(name),lower(?2)) OR instr(lower(sku),lower(?2)) OR instr(barcode,?2) {lookup})
              ORDER BY name, id LIMIT 8",
-        )?;
+        ))?;
         let rows = query.query_map(params![active.slots.company, term.trim()], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }

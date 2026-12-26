@@ -201,7 +201,14 @@ impl Motion {
     }
 }
 
+#[derive(Default)]
+struct Specifications {
+    key: Option<String>,
+    fields: Vec<(String, bool, TextEdit)>,
+}
+
 pub(super) struct Shell {
+    specs: Specifications,
     motion: Motion,
     panel: Option<(Panel, String)>,
     request: Option<Command>,
@@ -230,6 +237,7 @@ impl Default for Shell {
             prefix: None,
             panel: None,
             request: None,
+            specs: Specifications::default(),
             current: DASHBOARD,
             collapsed: [false; GROUPS.len()],
             expanded: false,
@@ -396,6 +404,7 @@ impl Startup {
             tx.wake_at(now + 1. / 60.);
         }
         self.shell.request = None;
+        self.shell.specs = Specifications::default();
         self.shell.feedback = None;
         self.after_setup = None;
         self.settings = destination.slug == "settings";
@@ -646,11 +655,58 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 content = content.child(caption(format!("Item classification: {history}")).wrap());
             }
             let summary = match session.available_presets(company.id) {
-                Ok(names) if names.is_empty() => "No system presets enabled.".to_owned(),
+                Ok(names) if names.is_empty() => "No presets enabled.".to_owned(),
                 Ok(names) => format!("Available presets: {}", names.join(", ")),
-                Err(_) => "Unable to read system presets.".to_owned(),
+                Err(_) => "Unable to read presets.".to_owned(),
             };
             content = content.child(caption(summary).wrap().w(page_width - 34.));
+            if let Some(Command::Item(item, _)) = &shell.request {
+                let id = company.id;
+                use super::onboarding::button;
+                if shell.specs.key.is_some() {
+                    for (index, (field, required, edit)) in shell.specs.fields.iter().enumerate() {
+                        let label = if *required { format!("{field} (required)") } else { field.clone() };
+                        content = content.child(caption(label.clone()).wrap())
+                            .child(super::super::field(p, edit, label).w_full().key(format!("spec-{index}"))
+                                .on_edit(move |s: &mut Startup| &mut s.shell.specs.fields[index].2));
+                    }
+                    let item = item.clone();
+                    content = content.child(button(p, "save-specs", "Save specifications", move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else { return };
+                        let Some(key) = &s.shell.specs.key else { return };
+                        let fields = &s.shell.specs.fields;
+                        if let Some(index) = fields.iter().position(|(_, required, edit)| *required && edit.text.trim().is_empty()) {
+                            tx.focus(format!("spec-{index}"), true);
+                            s.feedback("Complete the required fields.", tx);
+                            return;
+                        }
+                        let values: Vec<_> = fields.iter().map(|(name, _, edit)| (name.as_str(), edit.text.as_str())).collect();
+                        if session.save_specs(id, &item, key, &values).is_ok() {
+                            s.shell.specs = Specifications::default();
+                            s.feedback("Specifications saved.", tx);
+                        } else {
+                            s.feedback("Unable to save specifications.", tx);
+                        }
+                    })).child(button(p, "cancel-specs", "Cancel", |s, _| s.shell.specs = Specifications::default()));
+                } else if let Ok(presets) = session.enabled_custom(id) {
+                    for (key, name) in presets {
+                        let item = item.clone();
+                        content = content.child(button(p, &format!("apply-{key}"), &format!("Use {name}"), move |s, tx| {
+                            let Page::Open(session, ..) = &s.page else { return };
+                            let Ok(fields) = session.spec_fields(id, &item, &key) else {
+                                s.feedback("Unable to load specifications.", tx);
+                                return;
+                            };
+                            tx.focus_when_shown(if fields.is_empty() { "save-specs" } else { "spec-0" }, true);
+                            s.shell.specs = Specifications {
+                                key: Some(key.clone()),
+                                fields: fields.into_iter().map(|(field, required, value)|
+                                    (field, required, TextEdit::new(&value))).collect(),
+                            };
+                        }));
+                    }
+                }
+            }
         }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {

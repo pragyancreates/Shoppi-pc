@@ -50,6 +50,8 @@ impl Section {
 
 #[derive(Default)]
 pub(super) struct Editor {
+    custom_key: Option<String>,
+    custom_offset: usize,
     library: Option<(&'static str, usize)>,
     section: Option<Section>,
     fields: Vec<(&'static str, TextEdit)>,
@@ -102,18 +104,39 @@ impl Startup {
             self.notice = "Unable to read company settings.";
             return;
         };
-        self.editor = Editor { section: Some(section), fields: section.fields(&shop), library: None };
+        self.editor = Editor { section: Some(section), fields: section.fields(&shop), ..Editor::default() };
+        self.notice = "";
+        tx.focus_when_shown("setting-0", true);
+    }
+
+    fn edit_custom(&mut self, key: Option<&str>, offset: usize, tx: &mut Tx) {
+        let Page::Open(session, i, _) = &self.page else { return };
+        let values = match key {
+            None => Default::default(),
+            Some(key) => match session.custom_definition(self.companies[*i].id, key) {
+                Ok(values) => values,
+                Err(_) => { self.notice = "Unable to load preset."; return; }
+            },
+        };
+        let fields = ["Preset name", "Aliases", "Required fields", "Optional fields"]
+            .into_iter().zip(values).map(|(name, value)| (name, TextEdit::new(&value))).collect();
+        self.editor = Editor { fields, custom_key: key.map(str::to_owned), custom_offset: offset,
+            ..Editor::default() };
         self.notice = "";
         tx.focus_when_shown("setting-0", true);
     }
 
     fn library(&mut self, kind: &'static str, offset: usize, tx: &mut Tx) {
-        self.editor.library = Some((kind, offset));
+        self.editor = Editor { library: Some((kind, offset)), ..Editor::default() };
         self.notice = "";
-        tx.focus_when_shown("choice-0", true);
+        tx.focus_when_shown(if kind == "Custom presets" { "new-custom" } else { "choice-0" }, true);
     }
 
     fn close_editor(&mut self, tx: &mut Tx) {
+        if self.editor.section.is_none() && !self.editor.fields.is_empty() {
+            self.library("Custom presets", self.editor.custom_offset, tx);
+            return;
+        }
         if self.editor.library.is_some() {
             tx.focus_when_shown("classifications", true);
         }
@@ -126,8 +149,19 @@ impl Startup {
 
     fn save_settings(&mut self, tx: &mut Tx) {
         let Page::Open(session, i, _) = &self.page else { return };
-        let Some(section) = self.editor.section else { return };
         let company = self.companies[*i].id;
+        let Some(section) = self.editor.section else {
+            let [name, aliases, required, optional] = self.editor.fields.as_slice() else { return };
+            if session.save_custom(company, self.editor.custom_key.as_deref(), &name.1.text,
+                &aliases.1.text, &required.1.text, &optional.1.text).is_err() {
+                self.notice = "Unable to save. Check the name, aliases and fields for blanks or duplicates.";
+                tx.focus("setting-0", true);
+                return;
+            }
+            self.close_editor(tx);
+            self.notice = "Custom preset saved";
+            return;
+        };
         let Ok(mut shop) = session.settings(company) else {
             self.notice = "Unable to read company settings.";
             return;
@@ -161,7 +195,8 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
     let label = |value: &str| text(value.to_owned()).font(theme::BODY.lh(20.)).wrap();
     let mut card = col().w(width).gap(10.).padding(pad).fill(p.card).border(1., p.border)
         .radius(theme::RADIUS).shadow(3., 12., Color::default().alpha(0.07));
-    let title = s.editor.library.map_or_else(|| s.editor.section.map_or("Settings", Section::title),
+    let fallback = if s.editor.fields.is_empty() { "Settings" } else { "Custom preset" };
+    let title = s.editor.library.map_or_else(|| s.editor.section.map_or(fallback, Section::title),
         |(kind, _)| kind);
     card = card.child(text(title).font(theme::TITLE))
         .child(label(&format!("Local books · {}", company.label)).color(p.muted_foreground));
@@ -174,6 +209,7 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
         let Page::Open(session, ..) = &s.page else { return body };
         let id = company.id;
         let prefix = match kind {
+            "Custom presets" => "custom:",
             "Categories" => "category:",
             "System presets" => "preset:",
             _ => "group:",
@@ -181,8 +217,18 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
         if let Ok(rows) = session.classifications(id) {
             let choices: Vec<_> = rows.into_iter().filter(|r| r.0.starts_with(prefix)).collect();
             const PAGE: usize = 7;
-            card = card.child(label("Changes save immediately. Enabling presets also enables their categories. Existing items keep their classifications.").color(p.muted_foreground));
+            if kind == "Custom presets" {
+                card = card.child(label("Disabling a preset keeps saved item values.").color(p.muted_foreground))
+                    .child(button(p, "new-custom", "Create custom preset", move |s, tx| s.edit_custom(None, offset, tx)));
+            } else {
+                card = card.child(label("Changes save immediately. Enabling presets also enables their categories. Existing items keep their classifications.").color(p.muted_foreground));
+            }
             for (index, (target, name, enabled)) in choices.iter().skip(offset).take(PAGE).enumerate() {
+                if kind == "Custom presets" {
+                    let key = target.clone();
+                    card = card.child(button(p, &format!("edit-{index}"), &format!("Edit {name}"),
+                        move |s, tx| s.edit_custom(Some(&key), offset, tx)));
+                }
                 let next = !enabled;
                 let action = if next { "Enable" } else { "Disable" };
                 let target = target.clone();
@@ -208,17 +254,18 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
         } else {
             card = card.child(label("Unable to load classifications."));
         }
-        for (key, title) in [("groups", "Preset groups"), ("categories", "Categories"), ("presets", "System presets")] {
+        for (key, title) in [("groups", "Preset groups"), ("categories", "Categories"), ("presets", "System presets"), ("custom", "Custom presets")] {
             if title != kind {
                 card = card.child(button(p, key, title, move |s, tx| s.library(title, 0, tx)));
             }
         }
         card = card.child(button(p, "close-library", "Back to Settings", Startup::close_editor));
-    } else if let Some(section) = s.editor.section {
-        let note = match section {
-            Shop => "Store name is required. A blank prefix uses INV.",
-            Contact | Bank => "All fields are optional.",
-            Reorder => "Point and quantity can be zero. Lead time and multiplier start at 1.",
+    } else if !s.editor.fields.is_empty() {
+        let note = match s.editor.section {
+            Some(Shop) => "Store name is required. A blank prefix uses INV.",
+            Some(Contact | Bank) => "All fields are optional.",
+            Some(Reorder) => "Point and quantity can be zero. Lead time and multiplier start at 1.",
+            None => "Enter a unique name. Separate aliases and field names with commas. Use up to 60 characters per entry.",
         };
         card = card.child(label(note).color(p.muted_foreground));
         for (i, (name, edit)) in s.editor.fields.iter().enumerate() {

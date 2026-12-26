@@ -38,10 +38,15 @@ impl Catalog {
 }
 
 impl Session {
-    pub fn available_presets(&self, company: u64) -> Result<Vec<&'static str>> {
-        let state = Catalog::read(&self.authorize(company, Operation::Inventory)?.books)?;
-        Ok(PRESETS.iter().filter_map(|&(key, label, slug, _)|
-            state.enabled(key, slug).then_some(label)).collect())
+    pub fn available_presets(&self, company: u64) -> Result<Vec<String>> {
+        let db = &self.authorize(company, Operation::Inventory)?.books;
+        let state = Catalog::read(db)?;
+        let mut names: Vec<_> = PRESETS.iter().filter(|p| state.enabled(p.0, p.2))
+            .map(|p| p.1.to_owned()).collect();
+        for (_, name, enabled) in super::custom::rows(db)? {
+            if enabled { names.push(name); }
+        }
+        Ok(names)
     }
 
     pub fn classifications(&self, company: u64) -> Result<Vec<(String, String, bool)>> {
@@ -60,6 +65,7 @@ impl Session {
         for &(key, label, slug, _) in PRESETS {
             rows.push((format!("preset:{key}"), label.to_owned(), state.enabled(key, slug)));
         }
+        rows.extend(super::custom::rows(&self.authorize(company, Operation::Settings)?.books)?);
         Ok(rows)
     }
 
@@ -81,7 +87,11 @@ impl Session {
             tx.execute("INSERT OR IGNORE INTO categories(slug,name) VALUES(?,?)", [slug, name])?;
             toggle(&format!("category:{slug}"))
         };
-        if let Some(slug) = target.strip_prefix("category:") {
+        if target.starts_with("custom:") {
+            if tx.execute("UPDATE custom_presets SET enabled=? WHERE key=?", (enabled, target))? != 1 {
+                return Err("Unknown custom preset".into());
+            }
+        } else if let Some(slug) = target.strip_prefix("category:") {
             category(slug)?;
         } else {
             let mut matched = false;
@@ -105,14 +115,16 @@ impl Session {
     pub fn item_classification(&self, company: u64, item: &str) -> Result<Option<String>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;
-        if !db.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('stock_items')
-            WHERE name='preset_key')", [], |r| r.get::<_, bool>(0))? {
+        if !super::custom::has_preset_column(db)? {
             return Ok(None);
         }
         let key: Option<String> = db.query_row(
             "SELECT preset_key FROM stock_items WHERE company_id=? AND id=? AND preset_key IS NOT NULL",
             [active.slots.company.as_str(), item], |r| r.get(0)).optional()?;
         let Some(key) = key else { return Ok(None) };
+        if key.starts_with("custom:") && db.table_exists(None, "custom_presets")? {
+            return super::custom::history(db, &active.slots.company, item, &key);
+        }
         let Some(&(_, label, slug, _)) = PRESETS.iter().find(|p| p.0 == key) else {
             return Ok(Some(key));
         };

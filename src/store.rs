@@ -6,6 +6,56 @@ type Key = [u8; 32];
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn only_company_admin_can_replace_operational_settings_across_restarts() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("settings-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let clerk = ("clerk", "synthetic clerk");
+    let mut pending = Store::prepare(&root, "North", owner)?;
+    let id = pending.id();
+    pending.confirm()?;
+    let store = Store::new(&root, id)?;
+    let mut admin = store.unlock(owner)?;
+    admin.advance(id, Action::Start)?;
+    admin.advance(id, Action::Details("Market", "18ABCDE1234F1Z5", "Assam"))?;
+    admin.advance(id, Action::Skip)?;
+    admin.advance(id, Action::Finish)?;
+    admin.manage(id, credentials::StaffChange::Create(clerk, credentials::Role::Inventor))?;
+    let mut shop = admin.settings(id)?;
+    assert_eq!(shop.name, "Market");
+    assert_eq!(shop.state, "18");
+    assert_eq!(shop.gstin, "18ABCDE1234F1Z5");
+    assert_eq!((shop.point, shop.quantity, shop.days, shop.safety), (10, 25, 7, 1.5));
+    shop.account = "001234".into();
+    shop.prefix = "NW".into();
+    shop.point = 0;
+    shop.quantity = 0;
+    admin.save_settings(id, &shop)?;
+    admin.set_timeout(id, 30)?;
+    shop.gstin.clear();
+    admin.save_settings(id, &shop)?;
+    drop(admin);
+    let mut session = store.unlock(owner)?;
+    assert_eq!(session.settings(id)?, shop);
+    assert_eq!(session.timeout(id)?, 30);
+    assert!(session.settings(id + 1).is_err());
+    assert!(session.save_settings(id + 1, &shop).is_err());
+    shop.days = 0;
+    assert!(session.save_settings(id, &shop).is_err());
+    shop.days = 9;
+    session.logout();
+    assert!(session.save_settings(id, &shop).is_err());
+    let staff = store.unlock(clerk)?;
+    assert!(staff.settings(id).is_err());
+    assert!(staff.save_settings(id, &shop).is_err());
+    drop(staff);
+    assert_eq!(store.unlock(owner)?.settings(id)?.days, 7);
+    drop(store);
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn company_idle_policy_survives_restart_and_expires_before_late_input() -> Result<()> {
     use credentials::{Role, StaffChange};
     use std::time::Duration;

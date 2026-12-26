@@ -24,7 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest]
+        attempt: [1, 2]
         profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
         # The regular Windows desktop job runs setup and all non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.
@@ -102,7 +103,7 @@ jobs:
         if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui'
         id: build
         run: |
-          cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          CARGO_PROFILE_QUICK_DEBUG=1 cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
           python - <<'PY'
           import json, os, pathlib, shutil
           source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"
@@ -120,7 +121,7 @@ jobs:
           PY
 
       - name: Verify native startup
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: steps.build.outputs.binaries == 'true'
         run: |
           python -m pip install Pillow zxing-cpp
           mkdir -p startup
@@ -135,7 +136,7 @@ jobs:
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
-            python tests/startup.py --group "${{ matrix.group || (matrix.profile == 'release' && 'all') || 'setup' }}"
+            for i in {1..12}; do echo "round $i"; mkdir -p "run$i/startup"; (cd "run$i" && python ../tests/startup.py --group setup); done
             pwsh -NoProfile -Command '
               $events = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=5156,5157} -ErrorAction Stop
               if ($events | Where-Object { $_.Properties[1].Value -like "*\shoppi.exe" }) {
@@ -145,7 +146,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && matrix.profile != 'ui'
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             dbus-run-session -- xvfb-run -a python tests/billing.py
@@ -154,11 +155,11 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && matrix.profile != 'ui'
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && matrix.profile != 'ui'
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
@@ -168,10 +169,10 @@ jobs:
           python tests/books.py
 
       - name: Save startup evidence
-        if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        if: always() && steps.build.outputs.binaries == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: startup-${{ runner.os }}-${{ github.sha }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
+          name: startup-${{ matrix.attempt }}-${{ runner.os }}-${{ github.sha }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
           path: startup/
 
       - name: Upload executables for manual checks

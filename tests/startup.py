@@ -168,15 +168,19 @@ def enter(value):
     return {"paste": value}
 
 
-def control_states(stage, name):
+def control_node(stage, name):
     tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
     pending = [tree["accessibility"]]
     while pending:
         node = pending.pop()
         if node.get("name") == name:
-            return node.get("states", [])
+            return node
         pending.extend(node.get("children", []))
     raise AssertionError((stage, name))
+
+
+def control_states(stage, name):
+    return control_node(stage, name).get("states", [])
 
 
 fresh = root / "fresh"
@@ -454,10 +458,19 @@ if group in ("all", "commands"):
     replay("shop-invalid", shop + ["Tab", enter("invalid")] + ["Tab"] * 3 + ["Enter"],
            "15-character GSTIN")
     assert "focused" in control_states("shop-invalid", "GSTIN")
-    replay("shop-save", shop + ["Tab", enter("07ABCDE1234F1Z5")] + ["Tab"] * 3 + ["Enter"],
+    replay("shop-save", shop + ["Tab", enter("07ABCDE1234F1Z5"), "Tab", "Tab", "End",
+           "Backspace", "Backspace", "Backspace", enter("nw"), "Tab", "Enter"],
            "Shop details saved")
     assert "focused" in control_states("shop-save", "Shop details")
     replay("shop-restart", shop, "07ABCDE1234F1Z5", theme="dark", size="1920x990")
+    assert control_node("shop-restart", "Invoice prefix")["value"] == "NW"
+    contact = settings + ["Tab"] * 6 + ["Enter"]
+    replay("contact-save", contact + ["Tab", enter("north@example.test"), "Tab",
+           enter("Test Lane"), "Tab", "Tab", enter("Delhi"), "Tab", enter("110001"),
+           "Tab", "Enter"], "Contact and address saved", theme="light")
+    replay("contact-restart", contact, "north@example.test", theme="light", size="420x680", scale=1.25)
+    assert control_node("contact-restart", "Pincode")["value"] == "110001"
+    assert not control_node("contact-restart", "Address line 2").get("value")
     banking = settings + ["Tab"] * 7 + ["Enter"]
     replay("bank-save", banking + [enter("North Market"), "Tab", enter("Test Bank"),
            "Tab", enter("001234"), "Tab", enter("Test Branch"), "Tab", "Enter"],
@@ -470,6 +483,13 @@ if group in ("all", "commands"):
            "Tab", "End", "Backspace", "Backspace", enter("0")] + ["Tab"] * 3 + ["Enter"],
            "Reorder defaults saved")
     replay("reorder-restart", reorder, "Safety multiplier")
+    for field in ("Reorder point", "Order quantity"):
+        assert control_node("reorder-restart", field)["value"] == "0"
+    south_settings = other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"]
+    replay("reorder-south", south_settings + ["Tab"] * 8 + ["Enter"], "Safety multiplier",
+           theme="light", size="1920x990", scale=1.5)
+    assert control_node("reorder-south", "Reorder point")["value"] == "10"
+    assert control_node("reorder-south", "Order quantity")["value"] == "25"
     replay("shop-timeout", settings, "Current: 5 minutes")
     replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
     assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")

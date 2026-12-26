@@ -1,7 +1,10 @@
 use super::super::onboarding::button;
 use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
-use crate::desktop::field;
 use crate::store::inventory::Item;
+
+pub(super) fn field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
+    crate::desktop::field(p, edit, label).border(2., p.muted_foreground)
+}
 
 const FILTERS: [&str; 6] = [
     "Active",
@@ -222,6 +225,11 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         return editor(el, f, p, session, id, suppliers);
     }
     let filter = FILTERS[state.filter];
+    let search_label = if suppliers {
+        "Search suppliers"
+    } else {
+        "Search stock"
+    };
     let inactive = filter == "Archived";
     el = el
         .child(button(
@@ -234,23 +242,15 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             },
             Startup::new_record,
         ))
+        .child(caption(search_label))
         .child(
-            field(
-                p,
-                &state.search,
-                if suppliers {
-                    "Search suppliers"
-                } else {
-                    "Search stock"
-                }
-                .into(),
-            )
-            .key("inventory-search")
-            .w_full()
-            .on_edit(|s: &mut Startup| {
-                s.shell.inventory.offset = 0;
-                &mut s.shell.inventory.search
-            }),
+            field(p, &state.search, search_label.into())
+                .key("inventory-search")
+                .w_full()
+                .on_edit(|s: &mut Startup| {
+                    s.shell.inventory.offset = 0;
+                    &mut s.shell.inventory.search
+                }),
         )
         .child(button(
             p,
@@ -280,7 +280,12 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         };
         more = rows.len() > 10;
         for row in rows.into_iter().take(10) {
-            el = el.child(caption(format!("{} · {}", row.name, row.contact)).wrap());
+            let status = if inactive { "Inactive" } else { "Active" };
+            let mut label = format!("{} · {status}", row.name);
+            if !row.contact.trim().is_empty() {
+                label.push_str(&format!(" · {}", row.contact));
+            }
+            el = el.child(caption(label).wrap());
             if inactive {
                 continue;
             }
@@ -337,14 +342,18 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         more = rows.len() > 10;
         for row in rows.into_iter().take(10) {
             let details = if row.needs { " · Needs Details" } else { "" };
-            let label = format!(
-                "{} · {} · {} · {}{details}",
-                row.name,
-                row.kind,
-                row.sku,
-                decimal(row.price)
-            );
-            el = el.child(caption(label.clone()).wrap());
+            let mut label = format!("{} · {}", row.name, row.kind);
+            if !row.sku.trim().is_empty() {
+                label.push_str(&format!(" · {}", row.sku));
+            }
+            label.push_str(details);
+            let mut pricing = format!("Sale price ₹{}", decimal(row.price));
+            if row.kind == "Tracked" {
+                pricing.push_str(&format!(" · Opening stock: {} units", row.opening));
+            }
+            el = el
+                .child(caption(label).wrap())
+                .child(caption(pricing).wrap());
             if inactive {
                 continue;
             }
@@ -413,6 +422,7 @@ fn editor(
             .child(button(p, "back-editor", "Back to item", |s, _| {
                 s.inventory_form().picker = ""
             }))
+            .child(caption(format!("Search {picker}")))
             .child(
                 field(p, &f.query, format!("Search {picker}"))
                     .key("choice-search")
@@ -490,6 +500,8 @@ fn editor(
                     f.fields[11] = TextEdit::new("0");
                     f.fields[10] = TextEdit::new("");
                 }));
+            } else if f.kind != "Tracked" {
+                el = el.child(caption(f.kind.clone()));
             } else {
                 el = el.child(caption(format!(
                     "{} · Opening units: {}",

@@ -365,6 +365,10 @@ if group in ("all", "commands"):
     supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
     replay("supplier-save", supplier + ["Tab", "Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
+    for tabs, target in [(8, "Sale price"), (17, "Save")]:
+        stage = f"inventory-tab-{tabs}"
+        replay(stage, goods + ["Tab"] * tabs, target, size="420x680")
+        assert "focused" in control_states(stage, target), target
     replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 5 + ["Enter"],
            "Edit North Leaf")
     service = clerk + ["n", "i", enter("Dispatch"), "Tab", "Enter", "Enter"]
@@ -389,7 +393,16 @@ if group in ("all", "commands"):
                     with Image.open(output / f"{stage}.png") as img:
                         assert img.size == (round(width*scale), round(height*scale)), stage
                         assert img.convert("RGB").getcolors(8) is None, stage
-                    node = control_node(stage, expected)
+                    control_node(stage, expected)
+                    if state in ("directory", "catalog"):
+                        tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+                        captions = [e.get("text", "") for e in tree["elements"] if e.get("role") == "text"]
+                        prompt = "Search suppliers" if state == "directory" else "Search stock"
+                        assert prompt in captions, stage
+                        if state == "catalog":
+                            assert "Sale price ₹0.00 · Opening stock: 12 units" in captions, stage
+                            assert "Sale price ₹0.00" in captions, stage
+                            assert not any("·  ·" in t for t in captions), stage
                     if state in ("supplier", "tracked", "service", "untracked"):
                         focus = {"supplier": "Supplier name", "tracked": "Item name",
                                  "service": "Type: Service", "untracked": "Type: Untracked"}[state]

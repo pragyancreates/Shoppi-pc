@@ -681,7 +681,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     for (index, (field, required, edit)) in shell.specs.fields.iter().enumerate() {
                         let label = if *required { format!("{field} (required)") } else { field.clone() };
                         content = content.child(caption(label.clone()).wrap())
-                            .child(super::super::field(p, edit, label).w_full().key(format!("spec-{index}"))
+                            .child(inventory::field(p, edit, label).w_full().key(format!("spec-{index}"))
                                 .on_edit(move |s: &mut Startup| &mut s.shell.specs.fields[index].2));
                     }
                     let item = item.clone();

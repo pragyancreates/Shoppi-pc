@@ -371,6 +371,33 @@ if group in ("all", "commands"):
     replay("service-editor", service, "SAC", size="420x680", theme="dark")
     replay("service-save", service + ["Tab"] * 15 + ["Enter"], "Edit Dispatch")
     replay("inventory-reopen", clerk + ["g", "c"], "Edit North Leaf")
+    # Same keys as the web fixture. Keep reads independent of the order of screenshots.
+    comparisons = [
+        ("directory", clerk + ["g", "s"], "Edit Mill"),
+        ("supplier", clerk + [search, enter("New Supplier"), "Enter"], "Supplier name"),
+        ("catalog", clerk + ["g", "c"], "Edit North Leaf"),
+        ("tracked", clerk + ["n", "i"], "Opening quantity"),
+        ("untracked", clerk + ["n", "i", "Tab", "Enter"], "Type: Untracked"),
+        ("service", clerk + ["n", "i", "Tab", "Enter", "Enter"], "SAC"),
+    ]
+    for width, height in [(420, 680), (1920, 990)]:
+        for theme in ("light", "dark"):
+            for scale in (1, 1.25, 1.5):
+                for state, keys, expected in comparisons:
+                    stage = f"compare-{state}-{theme}-{width}-{scale}"
+                    replay(stage, keys, expected, size=f"{width}x{height}", theme=theme, scale=scale)
+                    with Image.open(output / f"{stage}.png") as img:
+                        assert img.size == (round(width*scale), round(height*scale)), stage
+                        assert img.convert("RGB").getcolors(8) is None, stage
+                    node = control_node(stage, expected)
+                    if state in ("supplier", "tracked", "service", "untracked"):
+                        focus = {"supplier": "Supplier name", "tracked": "Item name",
+                                 "service": "Type: Service", "untracked": "Type: Untracked"}[state]
+                        assert "focused" in control_states(stage, focus), stage
+                        control_node(stage, "Save")
+                        control_node(stage, "Cancel")
+    replay("inventory-invalid", clerk + ["n","i"] + ["Tab"]*17 + ["Enter"], "Enter a name.")
+    replay("supplier-long", supplier + [enter("contact " * 20)], "Supplier name")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

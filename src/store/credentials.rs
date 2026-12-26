@@ -209,9 +209,26 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     let mut session = store.unlock(owner)?;
     assert!(session.search_items(id, "tea")?.is_empty());
     let db = &session.authorize(id, Operation::Inventory)?.books;
-    db.execute_batch("CREATE TABLE stock_items(company_id TEXT,id TEXT,name TEXT,sku TEXT,barcode TEXT);
-        INSERT INTO stock_items VALUES ('other','2','Tea','T%1','788');")?;
-    db.execute("INSERT INTO stock_items VALUES (?,'1','Tea','T%1','788')", [id.to_string()])?;
+    db.execute_batch("CREATE TABLE stock_items(company_id TEXT,id TEXT,name TEXT,sku TEXT,barcode TEXT,preset_key TEXT);
+        INSERT INTO stock_items VALUES ('other','2','Tea','T%1','788','tea_coffee');")?;
+    db.execute("INSERT INTO stock_items VALUES (?,'1','Tea','T%1','788','tea_coffee')", [id.to_string()])?;
+    session.set_classification(id, "group:grocery", true)?;
+    assert_eq!(session.available_presets(id)?.len(), 10);
+    session.set_classification(id, "category:grocery-staples", false)?;
+    drop(session);
+    let mut session = store.unlock(owner)?;
+    assert!(session.available_presets(id)?.is_empty());
+    assert_eq!(session.item_classification(id, "1")?.as_deref(), Some("Grocery & Staples · Tea / Coffee"));
+    assert_eq!(session.item_classification(id, "2")?, None);
+    session.set_classification(id, "category:grocery-staples", true)?;
+    session.set_classification(id, "preset:tea_coffee", false)?;
+    assert_eq!(session.available_presets(id)?.len(), 9);
+    session.set_classification(id, "group:grocery", false)?;
+    for _ in 0..2 {
+        session.set_classification(id, "group:grocery", true)?;
+        assert_eq!(session.available_presets(id)?.len(), 10);
+    }
+    assert!(session.set_classification(id + 1, "group:grocery", false).is_err());
     for term in ["TEA", "t%", "788"] {
         assert_eq!(session.search_items(id, term)?, [("1".to_string(), "Tea · T%1".to_string())]);
     }

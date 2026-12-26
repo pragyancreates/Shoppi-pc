@@ -428,6 +428,9 @@ impl Startup {
             tx.focus_when_shown("faq-search", true);
         } else if self.settings {
             tx.focus_when_shown("idle-5", true);
+        } else if matches!(destination.slug, "suppliers" | "catalog") {
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("new-record", true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
         } else {

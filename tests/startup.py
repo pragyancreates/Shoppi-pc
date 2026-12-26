@@ -399,6 +399,8 @@ if group in ("all", "commands"):
                         captions = [e.get("text", "") for e in tree["elements"] if e.get("role") == "text"]
                         prompt = "Search suppliers" if state == "directory" else "Search stock"
                         assert prompt in captions, stage
+                        add = "Add supplier" if state == "directory" else "Add Item"
+                        assert "focused" in control_states(stage, add), stage
                         if state == "catalog":
                             assert "Sale price ₹0.00 · Opening stock: 12 units" in captions, stage
                             assert "Sale price ₹0.00" in captions, stage

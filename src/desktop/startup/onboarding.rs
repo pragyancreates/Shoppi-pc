@@ -180,8 +180,7 @@ impl Startup {
             if self.navigate("/app/catalog",tx) { self.new_record(tx); }
             return;
         }
-        self.after_setup = Some(destination);
-        tx.focus_when_shown("logout", true);
+        self.navigate("/app/invoices", tx);
     }
 
     pub(super) fn show_setup(&mut self, setup: Option<Setup>, tx: &mut Tx) {
@@ -326,14 +325,20 @@ fn setup_navigation_focus_and_inventor_guidance() -> Result<(), Box<dyn std::err
         for (key, expected) in [
             ("start", "Store name"), ("back", "Continue"), ("start", "Store name"),
             ("skip", "Electronics"), ("skip", "Finish setup"), ("finish", "Add Item"),
-            ("new-invoice", "Sign out or switch company"),
+            ("new-invoice", "Find customer"),
         ] {
             rt.click(key);
             rt.frame(0.1);
+            if key == "new-invoice" {
+                // The bare Runtime does not run AppSpec.poll during the page fade.
+                rt.frame(0.4);
+                rt.update(|s, tx| { s.poll_shell(tx); });
+                rt.frame(0.5);
+            }
             let tree = rt.accessibility_tree();
             assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
             if key == "new-invoice" {
-                assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("New Invoice is not yet available.")));
+                assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("Invoice number")));
             }
         }
     }

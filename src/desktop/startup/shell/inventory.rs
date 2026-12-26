@@ -1,10 +1,13 @@
 use super::super::onboarding::button;
 use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
+use crate::desktop::field;
 use crate::store::inventory::Item;
 
-pub(super) fn field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
+pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
     crate::desktop::field(p, edit, label).border(2., p.muted_foreground)
 }
+pub(super) mod billing;
+mod tools;
 
 const FILTERS: [&str; 6] = [
     "Active",
@@ -31,6 +34,7 @@ const LABELS: [&str; 12] = [
 
 pub(super) struct State {
     pub(super) search: TextEdit,
+    pub(super) tools: tools::Tools,
     offset: usize,
     filter: usize,
     reverse: bool,
@@ -41,6 +45,7 @@ impl Default for State {
     fn default() -> Self {
         Self {
             search: TextEdit::new(""),
+            tools: tools::Tools::default(),
             offset: 0,
             filter: 0,
             reverse: false,
@@ -57,7 +62,7 @@ pub(super) struct Form {
     supplier: String,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
-    picker: &'static str,
+    pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
 
@@ -168,11 +173,15 @@ impl Startup {
         tx.focus_when_shown("record-0", true);
     }
 
-    fn close_record(&mut self, tx: &mut Tx) {
+    pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
         self.shell.inventory = State::default();
         self.shell.request = None;
-        tx.scroll_to("workspace", 0., 0.);
-        tx.focus_when_shown("new-record", true);
+        if self.shell.current.slug == "invoices" {
+            self.focus_product(tx);
+        } else {
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("new-record", true);
+        }
     }
 
     fn save_record(&mut self, tx: &mut Tx) {
@@ -208,7 +217,10 @@ impl Startup {
                 .collect();
             session.save_item(id, &item, &values)
         };
-        if result.is_ok() {
+        if let Ok(key) = result {
+            if self.shell.current.slug == "invoices" {
+                self.shell.bill.created_item(key, &form.fields[0].text);
+            }
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
         } else {
@@ -225,12 +237,12 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         return editor(el, f, p, session, id, suppliers);
     }
     let filter = FILTERS[state.filter];
+    let inactive = filter == "Archived";
     let search_label = if suppliers {
         "Search suppliers"
     } else {
         "Search stock"
     };
-    let inactive = filter == "Archived";
     el = el
         .child(button(
             p,
@@ -244,7 +256,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         ))
         .child(caption(search_label))
         .child(
-            field(p, &state.search, search_label.into())
+            inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
                 .w_full()
                 .on_edit(|s: &mut Startup| {
@@ -274,6 +286,9 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             },
         ));
     let more;
+    if !suppliers {
+        el = tools::toolbar(el, state, p, session, id);
+    }
     if suppliers {
         let Ok(rows) = session.suppliers(id, &state.search.text, inactive, state.offset) else {
             return el.child(caption("Cannot load suppliers."));
@@ -354,6 +369,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             el = el
                 .child(caption(label).wrap())
                 .child(caption(pricing).wrap());
+            el = tools::actions(el, state, p, &row, inactive);
             if inactive {
                 continue;
             }
@@ -424,7 +440,7 @@ fn editor(
             }))
             .child(caption(format!("Search {picker}")))
             .child(
-                field(p, &f.query, format!("Search {picker}"))
+                inventory_field(p, &f.query, format!("Search {picker}"))
                     .key("choice-search")
                     .w_full()
                     .on_edit(|s: &mut Startup| &mut s.inventory_form().query),
@@ -482,7 +498,7 @@ fn editor(
             label
         };
         el = el.child(caption(label)).child(
-            field(p, &f.fields[n], label.into())
+            inventory_field(p, &f.fields[n], label.into())
                 .w_full()
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),
@@ -555,7 +571,7 @@ fn editor(
                 name.clone()
             };
             el = el.child(caption(label.clone())).child(
-                field(p, v, label)
+                inventory_field(p, v, label)
                     .key(format!("attribute-{n}"))
                     .w_full()
                     .on_edit(move |s: &mut Startup| &mut s.inventory_form().specs[n].2),

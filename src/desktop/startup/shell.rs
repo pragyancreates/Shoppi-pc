@@ -210,6 +210,7 @@ struct Specifications {
 
 pub(super) struct Shell {
     inventory: inventory::State,
+    bill: inventory::billing::Bill,
     specs: Specifications,
     motion: Motion,
     panel: Option<(Panel, String)>,
@@ -240,6 +241,7 @@ impl Default for Shell {
             panel: None,
             request: None,
             inventory: inventory::State::default(),
+            bill: inventory::billing::Bill::default(),
             specs: Specifications::default(),
             current: DASHBOARD,
             collapsed: [false; GROUPS.len()],
@@ -296,6 +298,9 @@ impl Startup {
             if matches!(command, Command::Item(..)) {
                 self.shell.inventory.search = TextEdit::new(self.shell.search.text.as_str());
             }
+            if matches!(command, Command::Launch(a) if a.label == "Export Items CSV") {
+                tx.focus_when_shown("catalog-file", true);
+            }
             self.shell.request = Some(command.clone());
             if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
                 self.new_record(tx);
@@ -340,6 +345,7 @@ impl Startup {
             }
             return false;
         }
+        if event.key == Key::Escape && self.dismiss_editor(tx) { return true; }
         if tx.text_focused() { return false; }
         if event.is_command('k') {
             self.show_panel(Panel::Search, tx);
@@ -412,6 +418,10 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
+        self.shell.bill.leave_editor();
+        if destination.slug == "invoices" {
+            self.shell.bill.start(session, self.companies[*i].id);
+        }
         self.shell.inventory = inventory::State::default();
         self.shell.request = None;
         self.shell.specs = Specifications::default();
@@ -431,6 +441,9 @@ impl Startup {
         } else if matches!(destination.slug, "suppliers" | "catalog") {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("new-record", true);
+        } else if matches!(destination.slug, "customers" | "invoices") {
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("bill-0", true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
         } else {
@@ -648,18 +661,12 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     }
     let mut content = col().w(page_width).gap(12.).padding(16.).fill(p.card.alpha(0.85))
         .border(1., p.border).radius(16.).shadow(2., 6., Color::default().alpha(0.05));
-    use super::onboarding::AfterSetup;
-    let pending = match s.after_setup {
-        Some(AfterSetup::NewInvoice) => Some("New Invoice is not yet available."),
-        _ => None,
-    };
-    if let Some(message) = pending {
-        content = content.child(caption(message).label(message));
-    }
+
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
+        "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id),
         "suppliers" => content = inventory::view(content, s, p, session, company.id),
         "catalog" if shell.inventory.form.is_some() => {
             content = inventory::view(content, s, p, session, company.id);
@@ -684,7 +691,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     for (index, (field, required, edit)) in shell.specs.fields.iter().enumerate() {
                         let label = if *required { format!("{field} (required)") } else { field.clone() };
                         content = content.child(caption(label.clone()).wrap())
-                            .child(inventory::field(p, edit, label).w_full().key(format!("spec-{index}"))
+                            .child(inventory::inventory_field(p, edit, label).w_full().key(format!("spec-{index}"))
                                 .on_edit(move |s: &mut Startup| &mut s.shell.specs.fields[index].2));
                     }
                     let item = item.clone();

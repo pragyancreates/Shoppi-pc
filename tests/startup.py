@@ -459,6 +459,24 @@ if group in ("all", "commands"):
     mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch", size="1920x990")
     assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")
+    cases = [
+        ("bulk", preview, "Apply selected prices"),
+        ("stock", stock + ["Enter", enter("3")], "Quick Entry"),
+        ("exchange", exchange, "Absolute file path"),
+        ("buyer", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira"),
+        ("invoice", invoice, "Find customer"),
+        ("lines", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch"),
+    ]
+    data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+    for state, keys, expected in cases:
+        for width, height in [(420, 680), (1920, 990)]:
+            for theme in ("light", "dark"):
+                for scale in (1, 1.25, 1.5):
+                    stage = f"review-{state}-{theme}-{width}-{scale}"
+                    with tempfile.TemporaryDirectory() as folder:
+                        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+                        replay(stage, keys, expected, size=f"{width}x{height}", theme=theme, scale=scale)
+                        os.environ[data_home] = str(fresh)
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

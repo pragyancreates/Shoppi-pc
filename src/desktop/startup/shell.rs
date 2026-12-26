@@ -351,7 +351,7 @@ impl Startup {
         tx.wake_at(until);
     }
 
-    pub(super) fn expire_feedback(&mut self, tx: &mut Tx) -> bool {
+    pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         let closing = self.shell.motion.closing.is_some();
         let moving = self.shell.motion.tick(tx);
         if closing && self.shell.motion.closing.is_none() {
@@ -420,7 +420,6 @@ impl Shell {
         self.motion = Motion { now, closing: Some((panel, now)), ..Motion::default() };
         tx.wake_at(now + 1. / 60.);
     }
-
 }
 
 fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
@@ -463,6 +462,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 panel_body = panel_body.child(text("Search").font(theme::TITLE))
                     .child(super::super::field(p, &shell.search, label.into()).key("page-search")
                         .w(inner)
+                        .placeholder("Search items, pages, actions…", p.muted_foreground)
                         .on_edit(|s: &mut Startup| &mut s.shell.search)
                         .on_input_change(|s: &mut Startup, tx| {
                             s.shell.selection = 0;

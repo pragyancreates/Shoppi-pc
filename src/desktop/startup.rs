@@ -105,7 +105,8 @@ impl Startup {
 
     fn go(&mut self, page: Page, tx: &mut Tx) {
         if matches!(self.page, Page::Open(..)) {
-            tx.instant();
+            // Discard any running workspace animation before displaying a different session.
+            tx.settle();
         }
         let focus = match page {
             Page::Create if matches!(self.page, Page::Cloud) => "cloud",
@@ -469,7 +470,7 @@ pub(super) fn run() {
         },
         view,
     );
-    spec.poll = Some(|s, _, tx| s.check_idle(false, tx) || s.expire_feedback(tx));
+    spec.poll = Some(|s, _, tx| s.check_idle(false, tx) || s.poll_shell(tx));
     theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, event, tx| {

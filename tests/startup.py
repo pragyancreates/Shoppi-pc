@@ -363,6 +363,18 @@ replay("typing", clerk + [search, "g", "c", "?"], "No matches")
 replay("shortcut-help", clerk + ["?"], "N V")
 help_page = clerk + [search, enter("/app/help"), "Enter"]
 replay("help-center", help_page, "Search questions")
+tour = help_page + ["Tab", "Enter"]
+replay("tour-start", tour, "Welcome to Shoppi!")
+replay("tour-back", tour + ["Enter", "Tab", "Enter"], "Step 1 of 5")
+replay("tour-skip", tour + ["Escape"], "Search questions")
+assert "focused" in control_states("tour-skip", "Start guided tour")
+replay("tour-finish", tour + ["Enter"] * 5, "Search questions")
+assert "focused" in control_states("tour-finish", "Start guided tour")
+replay("tour-stock", tour + ["Enter"] * 2, "Stock health", size="420x680")
+replay("faq-answer", help_page + [enter("THRESHOLD"), "Tab", "Tab", "Tab", "Enter"],
+       "Collapse What is a reorder point?")
+replay("faq-empty", help_page + [enter("xyzzy")], "No matching questions")
+replay("help-reference", help_page + ["Tab", "Tab", "Enter"], "N V")
 replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")
 for role, keys in (("admin", north), ("inventor", clerk)):
     replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")

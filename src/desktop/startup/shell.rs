@@ -1,5 +1,6 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
 mod icons;
+mod help;
 use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
 use super::control;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -209,6 +210,8 @@ pub(super) struct Shell {
     collapsed: [bool; GROUPS.len()],
     expanded: bool,
     search: TextEdit,
+    faq: TextEdit,
+    answer: Option<usize>,
     selection: usize,
     updated: String,
     feedback: Option<(&'static str, f64)>,
@@ -230,6 +233,8 @@ impl Default for Shell {
             collapsed: [false; GROUPS.len()],
             expanded: false,
             search: TextEdit::new(""),
+            faq: TextEdit::new(""),
+            answer: None,
             selection: 0,
             updated: timestamp(),
             feedback: None,
@@ -391,7 +396,12 @@ impl Startup {
         if !self.settings {
             self.shell.current = destination;
         }
-        if self.settings {
+        if destination.slug == "help" {
+            self.shell.faq = TextEdit::new("");
+            self.shell.answer = None;
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("faq-search", true);
+        } else if self.settings {
             tx.focus_when_shown("idle-5", true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
@@ -599,7 +609,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
-        "help" => content = content.child(shortcuts(p, page_width - 34., height)),
+        "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {
             for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {
                 content = content.child(button(p, &format!("card-{}", route.slug), route.label,

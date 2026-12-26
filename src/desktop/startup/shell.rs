@@ -460,9 +460,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             Panel::Search => {
                 let label = "Search items, pages, actions";
                 panel_body = panel_body.child(text("Search").font(theme::TITLE))
+                    .child(caption(label).color(p.muted_foreground))
                     .child(super::super::field(p, &shell.search, label.into()).key("page-search")
                         .w(inner)
-                        .placeholder("Search items, pages, actions…", p.muted_foreground)
                         .on_edit(|s: &mut Startup| &mut s.shell.search)
                         .on_input_change(|s: &mut Startup, tx| {
                             s.shell.selection = 0;

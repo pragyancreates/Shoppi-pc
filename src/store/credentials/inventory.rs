@@ -261,6 +261,7 @@ impl Session {
 
 // Prices are paise and GST is in basis points. Codes retain leading zeros.
 mod billing;
+pub mod checkout;
 mod exchange;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]

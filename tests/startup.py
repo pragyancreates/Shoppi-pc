@@ -448,6 +448,29 @@ if group in ("all", "commands"):
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
+    shop = settings + ["Tab"] * 5 + ["Enter"]
+    replay("shop-details", shop, "North Market", size="420x680")
+    assert "focused" in control_states("shop-details", "Store name")
+    replay("shop-invalid", shop + ["Tab", enter("invalid")] + ["Tab"] * 3 + ["Enter"],
+           "15-character GSTIN")
+    assert "focused" in control_states("shop-invalid", "GSTIN")
+    replay("shop-save", shop + ["Tab", enter("07ABCDE1234F1Z5")] + ["Tab"] * 3 + ["Enter"],
+           "Shop details saved")
+    assert "focused" in control_states("shop-save", "Shop details")
+    replay("shop-restart", shop, "07ABCDE1234F1Z5", theme="dark", size="1920x990")
+    banking = settings + ["Tab"] * 7 + ["Enter"]
+    replay("bank-save", banking + [enter("North Market"), "Tab", enter("Test Bank"),
+           "Tab", enter("001234"), "Tab", enter("Test Branch"), "Tab", "Enter"],
+           "Banking saved")
+    replay("bank-restart", banking, "001234")
+    replay("bank-lock", banking, "Sign in to North", idle=301)
+    assert "001234" not in (output / "bank-lock-tree.json").read_text(encoding="utf-8")
+    reorder = settings + ["Tab"] * 8 + ["Enter"]
+    replay("reorder-save", reorder + ["End", "Backspace", "Backspace", enter("0"),
+           "Tab", "End", "Backspace", "Backspace", enter("0")] + ["Tab"] * 3 + ["Enter"],
+           "Reorder defaults saved")
+    replay("reorder-restart", reorder, "Safety multiplier")
+    replay("shop-timeout", settings, "Current: 5 minutes")
     replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
     assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
     replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],

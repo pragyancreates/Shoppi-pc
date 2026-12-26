@@ -1,4 +1,45 @@
-use super::{El, Shell, Startup, caption, control, theme};
+use super::{El, Panel, Session, Shell, Startup, Tx, button, caption, control, resolve, theme};
+
+const STEPS: &[(&str, &str, &str)] = &[
+    ("Welcome to Shoppi!", "Explore your local books. Choose Next to continue or Esc to return to Help.", "/app/dashboard"),
+    ("Navigation", "Use the sidebar to switch pages. Outside text fields, press G then B for Daybook or Ctrl+K to search.", "/app/daybook"),
+    ("Stock health", "The catalog groups items by SKU. Check the reorder point to distinguish healthy stock from low stock.", "/app/catalog"),
+    ("Needs attention", "Review low stock and pending orders together before reordering. Live dashboard alerts are pending on desktop.", "/app/purchase-orders"),
+    ("You're all set!", "Finish to return to Help. To explore a destination now, choose Open below.", "/app/dashboard"),
+];
+
+fn move_to(s: &mut Startup, tx: &mut Tx, index: usize) {
+    if let Some((panel, _)) = &mut s.shell.panel {
+        *panel = Panel::Tour(index);
+        tx.focus_when_shown("tour-next", true);
+    }
+}
+
+pub(super) fn tour(mut dialog: El, index: usize, session: &Session, company: u64,
+                   p: &theme::Palette, width: f32) -> El {
+    let (title, description, path) = STEPS[index];
+    let last = index + 1 == STEPS.len();
+    dialog = dialog.label("Guided tour")
+        .child(caption(format!("Step {} of {}", index + 1, STEPS.len())).role("status"))
+        .child(rune::text(title).font(theme::TITLE).w(width).wrap())
+        .child(caption(description).w(width).wrap())
+        .child(button(p, "tour-next", if last { "Finish" } else { "Next" }, move |s, tx| {
+            if last { s.dismiss(tx); } else { move_to(s, tx, index + 1); }
+        }).w(width));
+    if index > 0 {
+        dialog = dialog.child(button(p, "tour-back", "Back", move |s, tx| {
+            move_to(s, tx, index - 1);
+        }).w(width));
+    }
+    let settings = (index == 1).then_some("/app/settings");
+    for path in [Some(path), settings].into_iter().flatten() {
+        let Some(route) = resolve(session, company, path) else { continue };
+        dialog = dialog.child(button(p, &format!("tour-{}", route.slug), &format!("Open {}", route.label), move |s, tx| {
+            s.navigate(path, tx);
+        }).w(width));
+    }
+    dialog
+}
 
 const FAQ: &[(&str, &str, &str)] = &[
     ("Getting Started", "What is Shoppi?", "Shoppi keeps billing, inventory and accounts for each company in separate local books."),
@@ -25,13 +66,20 @@ const FAQ: &[(&str, &str, &str)] = &[
 
 pub(super) fn center(mut card: El, shell: &Shell, p: &theme::Palette, width: f32) -> El {
     card = card.child(caption("Tab: move focus · Enter: open · Esc: close").wrap().w(width))
+        .child(caption("Search questions and answers").color(p.muted_foreground))
         .child(super::super::super::field(p, &shell.faq, "Search questions".into())
             .key("faq-search").w(width)
             .on_edit(|s: &mut Startup| &mut s.shell.faq)
             .on_input_change(|s: &mut Startup, tx| {
                 s.shell.answer = None;
                 tx.scroll_to("workspace", 0., 0.);
-            }));
+            }))
+        .child(button(p, "start-tour", "Start guided tour", |s, tx| {
+            s.show_panel(Panel::Tour(0), tx);
+        }).w(width))
+        .child(button(p, "shortcut-reference", "Keyboard shortcuts", |s, tx| {
+            s.show_panel(Panel::Help, tx);
+        }).w(width));
     let query = shell.faq.text.as_str().trim().to_lowercase();
     let mut group = "";
     for (i, &(category, question, answer)) in FAQ.iter().enumerate() {

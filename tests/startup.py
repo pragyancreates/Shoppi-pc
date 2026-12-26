@@ -365,6 +365,11 @@ help_page = clerk + [search, enter("/app/help"), "Enter"]
 replay("help-center", help_page, "Search questions")
 tour = help_page + ["Tab", "Enter"]
 replay("tour-start", tour, "Welcome to Shoppi!")
+replay("tour-inventor", tour + ["Enter"], "Open Daybook")
+assert "Open Settings" not in (output / "tour-inventor-tree.json").read_text(encoding="utf-8")
+admin_tour = north + [search, enter("/app/help"), "Enter", "Tab", "Enter", "Enter"]
+replay("tour-admin", admin_tour, "Open Settings")
+replay("tour-open", tour + ["Enter", "Tab", "Tab", "Enter"], "Workspace: Daybook")
 replay("tour-back", tour + ["Enter", "Tab", "Enter"], "Step 1 of 5")
 replay("tour-skip", tour + ["Escape"], "Search questions")
 assert "focused" in control_states("tour-skip", "Start guided tour")

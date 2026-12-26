@@ -157,7 +157,7 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
 }
 
 #[derive(Clone, Copy)]
-enum Panel { Search, Help }
+enum Panel { Search, Help, Tour(usize) }
 
 #[derive(Default)]
 struct Motion {
@@ -249,7 +249,11 @@ impl Startup {
         self.shell.motion = Motion { now, opened: Some(now), ..Motion::default() };
         tx.wake_at(now + 1. / 60.);
         self.shell.search = TextEdit::new("");
-        let key = match panel { Panel::Search => "page-search", Panel::Help => "close-panel" };
+        let key = match panel {
+            Panel::Search => "page-search",
+            Panel::Help => "close-panel",
+            Panel::Tour(_) => "tour-next",
+        };
         self.shell.panel = Some((panel, tx.focused().unwrap_or("menu").to_owned()));
         self.shell.selection = 0;
         self.shell.feedback = None;
@@ -466,6 +470,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             .w(panel_width).padding(16.).gap(10.).fill(p.background)
             .border(1., p.border).radius(12.).shadow(6., 18., Color::default().alpha(0.15));
         match panel {
+            Panel::Tour(index) => {
+                panel_body = help::tour(panel_body, index, session, company.id, p, inner);
+            }
             Panel::Help => panel_body = panel_body.child(shortcuts(p, inner, height)),
             Panel::Search => {
                 let label = "Search items, pages, actions";
@@ -514,7 +521,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             }
         }
         let (opacity, scale, dy, shade) = if reduced { (1., 1., 0., 1.) } else { shell.motion.dialog() };
-        let dialog = panel_body.child(button(p, "close-panel", "Close · Esc", Startup::dismiss).w(inner))
+        let close = if matches!(panel, Panel::Tour(_)) { "Skip tour · Esc" } else { "Close · Esc" };
+        let dialog = panel_body.child(button(p, "close-panel", close, Startup::dismiss).w(inner))
             .scale(scale).opacity(opacity);
         let layer = col().key("panel-layer").absolute(0., 0.).size(width, height)
             .fill(Color::default().alpha(0.3 * shade))

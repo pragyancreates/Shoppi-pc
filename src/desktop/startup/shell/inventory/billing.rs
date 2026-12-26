@@ -202,7 +202,7 @@ pub(in crate::desktop::startup::shell) fn view(
             .enumerate()
         {
             el = el.child(caption(label)).child(
-                field(p, &b.contact[n], label.into())
+                inventory_field(p, &b.contact[n], label.into())
                     .key(format!("contact-{n}"))
                     .w_full()
                     .on_edit(move |s: &mut Startup| &mut s.shell.bill.contact[n]),
@@ -226,7 +226,7 @@ pub(in crate::desktop::startup::shell) fn view(
     el = el
         .child(caption("Find by name, phone or village"))
         .child(
-            field(p, &b.fields[0], "Find customer".into())
+            inventory_field(p, &b.fields[0], "Find customer".into())
                 .key("bill-0")
                 .w_full()
                 .on_edit(|s: &mut Startup| &mut s.shell.bill.fields[0]),
@@ -298,17 +298,18 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     for (index, row) in b.lines.iter().enumerate() {
         let product = &row.product;
-        let label = format!(
-            "{}. {} · {} · {} × ₹{} · {} · {}",
-            index + 1,
-            product.name,
-            product.model,
-            row.units,
-            decimal(product.price),
-            row.discount
-                .map_or(String::new(), |d| format!("Discount {}%", decimal(d))),
-            row.note
-        );
+        let mut parts = vec![format!("{}. {}", index + 1, product.name)];
+        if !product.model.is_empty() {
+            parts.push(product.model.clone());
+        }
+        parts.push(format!("{} × ₹{}", row.units, decimal(product.price)));
+        if let Some(discount) = row.discount {
+            parts.push(format!("Discount {}%", decimal(discount)));
+        }
+        if !row.note.is_empty() {
+            parts.push(row.note.clone());
+        }
+        let label = parts.join(" · ");
         el = el
             .child(caption(label.clone()).label(label).wrap())
             .child(button(
@@ -339,7 +340,7 @@ pub(in crate::desktop::startup::shell) fn view(
             el = el.child(caption(format!("Next number {hint} · unconfirmed")).wrap())
         }
         el = el.child(caption(label)).child(
-            field(p, &b.fields[n], label.into())
+            inventory_field(p, &b.fields[n], label.into())
                 .key(format!("bill-{n}"))
                 .w_full()
                 .on_edit(move |s: &mut Startup| {

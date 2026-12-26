@@ -1,6 +1,5 @@
 use super::super::onboarding::button;
 use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
-use crate::desktop::field;
 use crate::store::inventory::Item;
 
 pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {

@@ -431,6 +431,10 @@ if group in ("all", "commands"):
     label_path = root / "labels.html"
     replay("print-labels", selected + ["Tab", "Tab", enter(str(label_path)), "Tab", "Tab", "Tab", "Enter"],
            "Open the saved HTML")
+    for stage in ("csv-export", "csv-import", "print-labels", "bulk-apply"):
+        anchor = control_node(stage, "Show: Active")
+        _, y, _, height = anchor["bounds"]
+        assert "focused" in anchor["states"] and 72 <= y and y + height <= 600, stage
     import re
     import zxingcpp
     from PIL import ImageDraw

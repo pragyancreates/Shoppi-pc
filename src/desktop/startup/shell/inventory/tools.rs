@@ -215,6 +215,7 @@ pub(super) fn toolbar(
                 }
             };
             t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
+            tx.focus_when_shown("inventory-filter", true);
             tx.scroll_to("workspace", 0., 0.);
         }));
     }
@@ -246,6 +247,9 @@ impl Startup {
                 Err(e) => format!("{key} · {e}"),
             })
             .collect();
+        if apply {
+            tx.focus_when_shown("inventory-filter", true);
+        }
         tx.scroll_to("workspace", 0., 0.);
     }
     fn change_stock(&mut self, quick: bool, tx: &mut Tx) {

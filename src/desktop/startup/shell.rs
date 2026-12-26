@@ -639,6 +639,19 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
+        "catalog" => {
+            if let Some(Command::Item(item, _)) = &shell.request
+                && let Ok(Some(history)) = session.item_classification(company.id, item)
+            {
+                content = content.child(caption(format!("Item classification: {history}")).wrap());
+            }
+            let summary = match session.available_presets(company.id) {
+                Ok(names) if names.is_empty() => "No system presets enabled.".to_owned(),
+                Ok(names) => format!("Available presets: {}", names.join(", ")),
+                Err(_) => "Unable to read system presets.".to_owned(),
+            };
+            content = content.child(caption(summary).wrap().w(page_width - 34.));
+        }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {
             for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {

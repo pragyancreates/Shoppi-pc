@@ -50,6 +50,7 @@ impl Section {
 
 #[derive(Default)]
 pub(super) struct Editor {
+    library: Option<(&'static str, usize)>,
     section: Option<Section>,
     fields: Vec<(&'static str, TextEdit)>,
 }
@@ -101,12 +102,21 @@ impl Startup {
             self.notice = "Unable to read company settings.";
             return;
         };
-        self.editor = Editor { section: Some(section), fields: section.fields(&shop) };
+        self.editor = Editor { section: Some(section), fields: section.fields(&shop), library: None };
         self.notice = "";
         tx.focus_when_shown("setting-0", true);
     }
 
+    fn library(&mut self, kind: &'static str, offset: usize, tx: &mut Tx) {
+        self.editor.library = Some((kind, offset));
+        self.notice = "";
+        tx.focus_when_shown("choice-0", true);
+    }
+
     fn close_editor(&mut self, tx: &mut Tx) {
+        if self.editor.library.is_some() {
+            tx.focus_when_shown("classifications", true);
+        }
         if let Some(section) = self.editor.section {
             tx.focus_when_shown(section.title(), true);
         }
@@ -151,14 +161,60 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
     let label = |value: &str| text(value.to_owned()).font(theme::BODY.lh(20.)).wrap();
     let mut card = col().w(width).gap(10.).padding(pad).fill(p.card).border(1., p.border)
         .radius(theme::RADIUS).shadow(3., 12., Color::default().alpha(0.07));
-    let title = s.editor.section.map_or("Settings", Section::title);
+    let title = s.editor.library.map_or_else(|| s.editor.section.map_or("Settings", Section::title),
+        |(kind, _)| kind);
     card = card.child(text(title).font(theme::TITLE))
         .child(label(&format!("Local books · {}", company.label)).color(p.muted_foreground));
     if !s.notice.is_empty() {
         let color = if s.editor.section.is_some() { p.destructive } else { p.foreground };
         card = card.child(label(s.notice).label(s.notice).color(color));
     }
-    if let Some(section) = s.editor.section {
+    if let Some((kind, offset)) = s.editor.library {
+        use super::onboarding::button;
+        let Page::Open(session, ..) = &s.page else { return body };
+        let id = company.id;
+        let prefix = match kind {
+            "Categories" => "category:",
+            "System presets" => "preset:",
+            _ => "group:",
+        };
+        if let Ok(rows) = session.classifications(id) {
+            let choices: Vec<_> = rows.into_iter().filter(|r| r.0.starts_with(prefix)).collect();
+            const PAGE: usize = 7;
+            card = card.child(label("Changes save immediately. Enabling presets also enables their categories. Existing items keep their classifications.").color(p.muted_foreground));
+            for (index, (target, name, enabled)) in choices.iter().skip(offset).take(PAGE).enumerate() {
+                let next = !enabled;
+                let action = if next { "Enable" } else { "Disable" };
+                let target = target.clone();
+                card = card.child(button(p, &format!("choice-{index}"), &format!("{action} {name}"),
+                    move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else { return };
+                        s.notice = if session.set_classification(id, &target, next).is_ok() {
+                            "Changes saved"
+                        } else {
+                            "Unable to save classification."
+                        };
+                        tx.focus(format!("choice-{index}"), true);
+                    }));
+            }
+            if offset > 0 {
+                card = card.child(button(p, "previous", "Previous page",
+                    move |s, tx| s.library(kind, offset - PAGE, tx)));
+            }
+            if offset + PAGE < choices.len() {
+                card = card.child(button(p, "next", "Next page",
+                    move |s, tx| s.library(kind, offset + PAGE, tx)));
+            }
+        } else {
+            card = card.child(label("Unable to load classifications."));
+        }
+        for (key, title) in [("groups", "Preset groups"), ("categories", "Categories"), ("presets", "System presets")] {
+            if title != kind {
+                card = card.child(button(p, key, title, move |s, tx| s.library(title, 0, tx)));
+            }
+        }
+        card = card.child(button(p, "close-library", "Back to Settings", Startup::close_editor));
+    } else if let Some(section) = s.editor.section {
         let note = match section {
             Shop => "Store name is required. A blank prefix uses INV.",
             Contact | Bank => "All fields are optional.",
@@ -209,6 +265,8 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
                 "Unable to clear local cache."
             };
         }));
+        card = card.child(super::onboarding::button(p, "classifications", "Categories and presets",
+            |s, tx| s.library("Preset groups", 0, tx)));
         card = card.child(super::onboarding::button(p, "books", "Back to books", |s, tx| {
             s.settings = false;
             s.notice = "";

@@ -58,6 +58,7 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     assert!(staff.save_settings(id, &shop).is_err());
     assert!(staff.set_classification(id, "group:grocery", true).is_err());
     assert!(staff.classifications(id).is_err());
+    assert!(staff.save_custom(id, None, "Blend", "chai", "Origin", "").is_err());
     assert!(staff.available_presets(id)?.is_empty());
     drop(staff);
     assert_eq!(store.unlock(owner)?.settings(id)?.days, 7);

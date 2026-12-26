@@ -237,6 +237,25 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
         assert_eq!(session.search_items(id, term)?, [("1".to_string(), "Tea · T%1".to_string())]);
     }
     assert!(session.search_items(id.wrapping_add(1), "tea").is_err());
+    let key = session.save_custom(id, None, "Blend", "chai, brew", "Origin", "Grade")?;
+    assert!(session.save_custom(id + 1, None, "Blend", "", "", "").is_err());
+    assert!(session.save_custom(id, None, "Other", "CHAI", "", "").is_err());
+    assert!(session.save_custom(id, None, "Other", "", "Origin", "origin").is_err());
+    assert!(session.save_specs(id, "2", &key, &[("Origin", "Assam")]).is_err());
+    assert!(session.save_specs(id, "1", &key, &[("Origin", " ")]).is_err());
+    session.save_specs(id, "1", &key, &[("Origin", "Assam"), ("Grade", "A")])?;
+    assert_eq!(session.search_items(id, "CHAI")?.len(), 1);
+    session.save_custom(id, Some(&key), "Leaf", "loose", "Origin", "")?;
+    assert!(session.search_items(id, "chai")?.is_empty());
+    session.set_classification(id, &key, false)?;
+    drop(session);
+    let mut session = store.unlock(owner)?;
+    assert_eq!(session.available_presets(id)?.len(), 10);
+    assert!(session.save_specs(id, "1", &key, &[("Origin", "New")]).is_err());
+    assert_eq!(session.item_classification(id, "1")?.as_deref(), Some("Leaf · Origin: Assam · Grade: A"));
+    session.set_classification(id, &key, true)?;
+    assert_eq!(session.available_presets(id)?.last().map(String::as_str), Some("Leaf"));
+    assert_eq!(session.search_items(id, "loose")?.len(), 1);
     session.logout();
     assert!(session.search_items(id, "tea").is_err());
     std::fs::remove_dir_all(root)?;

@@ -7,8 +7,8 @@ fn service_notes_and_discounts_respect_line_limits() {
         price: 250,
         ..Item::default()
     };
-    assert!(line(&item, "2", "5.00", &"茶".repeat(500)).is_ok());
-    assert!(line(&item, "2", "5.01", "").is_err());
+    assert!(line(&item, "2", "100.00", &"茶".repeat(500)).is_ok());
+    assert!(line(&item, "2", "100.01", "").is_err());
     assert!(line(&item, "2", "", "a".repeat(501).as_str()).is_err());
     for units in ["", "0", "-1", "1.5", "9999999999999999999"] {
         assert!(line(&item, units, "", "").is_err())
@@ -39,20 +39,19 @@ fn line(
         .ok()
         .filter(|n| *n > 0)
         .ok_or("Enter a positive whole quantity.")?;
-    let gross = item
-        .price
+    item.price
         .checked_mul(units)
         .ok_or("Line value is too large.")?;
-    let amount = hundredths(discount)
-        .filter(|n| *n <= gross)
-        .ok_or("Discount must be between zero and line value.")?;
+    let percent = hundredths(discount)
+        .filter(|n| *n <= 10000)
+        .ok_or("Discount must be between 0 and 100%.")?;
     if note.chars().count() > 500 || (item.kind != "Service" && !note.is_empty()) {
         return Err("Notes are for services only, up to 500 characters.");
     }
     Ok(DraftLine {
         product: item.clone(),
         units,
-        discount: (!discount.trim().is_empty()).then_some(amount),
+        discount: (!discount.trim().is_empty()).then_some(percent),
         note: note.into(),
     })
 }
@@ -293,7 +292,7 @@ pub(in crate::desktop::startup::shell) fn view(
             row.units,
             decimal(product.price),
             row.discount
-                .map_or(String::new(), |d| format!("Discount ₹{}", decimal(d))),
+                .map_or(String::new(), |d| format!("Discount {}%", decimal(d))),
             row.note
         );
         el = el
@@ -313,7 +312,7 @@ pub(in crate::desktop::startup::shell) fn view(
         "Invoice number",
         "Product, model or barcode",
         "Quantity",
-        "Line discount (₹)",
+        "Line discount (%)",
         "Service note",
     ]
     .into_iter()

@@ -99,10 +99,15 @@ impl Bill {
 }
 
 impl Startup {
+    pub(super) fn focus_product(&self, tx: &mut Tx) {
+        tx.focus_when_shown("bill-3", true);
+        tx.scroll_center("bill-3");
+    }
     pub(in crate::desktop::startup::shell) fn dismiss_editor(&mut self, tx: &mut Tx) -> bool {
         if let Some(form) = &mut self.shell.inventory.form {
             if !form.picker.is_empty() {
                 tx.focus_when_shown(format!("choose-{}", form.picker), true);
+                tx.scroll_center(format!("choose-{}", form.picker));
                 form.picker = "";
             } else {
                 self.close_record(tx)
@@ -138,7 +143,11 @@ impl Startup {
         }
         b.fields[0] = TextEdit::new("");
         b.profile = None;
-        tx.focus_when_shown(if invoice { "bill-3" } else { "bill-0" }, true);
+        if invoice {
+            self.focus_product(tx);
+        } else {
+            tx.focus_when_shown("bill-0", true);
+        }
     }
 
     fn add_line(&mut self, tx: &mut Tx) {
@@ -171,7 +180,7 @@ impl Startup {
         for (i, value) in ["", "1", "", ""].into_iter().enumerate() {
             b.fields[i + 3] = TextEdit::new(value)
         }
-        tx.focus("bill-3", true);
+        self.focus_product(tx);
     }
 }
 

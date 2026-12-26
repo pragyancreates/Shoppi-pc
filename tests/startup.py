@@ -410,7 +410,10 @@ if group in ("all", "commands"):
     replay("nested-lookup", nested + ["Escape"], "Unfinished")
     assert "focused" in control_states("nested-lookup", "Look up HSN / SAC")
     replay("nested-item", nested + ["Escape", "Escape"], "North Leaf")
-    assert "focused" in control_states("nested-item", "Product, model or barcode")
+    for stage in ("nested-item", "buyer-inline"):
+        product = control_node(stage, "Product, model or barcode")
+        _, y, _, height = product["bounds"]
+        assert "focused" in product["states"] and 72 <= y and y + height <= 600, (stage, product)
     mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch", size="1920x990")
     assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")

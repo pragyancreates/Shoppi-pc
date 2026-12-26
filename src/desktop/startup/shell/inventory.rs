@@ -173,15 +173,12 @@ impl Startup {
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
         self.shell.inventory = State::default();
         self.shell.request = None;
-        tx.scroll_to("workspace", 0., 0.);
-        tx.focus_when_shown(
-            if self.shell.current.slug == "invoices" {
-                "bill-3"
-            } else {
-                "new-record"
-            },
-            true,
-        );
+        if self.shell.current.slug == "invoices" {
+            self.focus_product(tx);
+        } else {
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("new-record", true);
+        }
     }
 
     fn save_record(&mut self, tx: &mut Tx) {

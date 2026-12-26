@@ -112,11 +112,12 @@ pub(super) fn view(s: &Startup, p: &theme::Palette, (w, h): (f32, f32), index: O
     let brand_top = if wide { (h - 80. - size * 2.06).max(100.) } else { top - 100. };
     backdrop(p, w.max(1.), h.max(1.), wide)
         .child(col().w_full().h_full().scroll(ScrollSpec::default())
-            .child(text("Shoppi").font(HEADING).absolute(brand_left, if wide { 48. } else { 24. }))
+            .child(text("Shoppi").font(TextStyle::new(20., 900.).lh(28.)).color(Color::WHITE)
+                .absolute(brand_left, if wide { 48. } else { 24. }))
             .child(col().absolute(brand_left, brand_top)
                 .child(text("Organize your").font(display))
                 .child(text("shop today.").font(display.italic()).color(p.primary)))
-            .child(col().h(top))
+            .child(col().h(if wide { top } else { top + 24. }))
             .child(row().child(col().w(left)).child(form))
             .child(col().h(24.)))
 }

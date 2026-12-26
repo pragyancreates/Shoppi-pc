@@ -304,6 +304,24 @@ for stage in ("active-company", "staff-login"):
     assert ("Tally XML Import" in workspace) == (stage == "active-company")
 
 search = {"type": "key", "name": "k", "cmd": True}
+# Match the hosted web component captures in logical pixels. Reuse the
+# existing 100% workspace replay; all variants use the same North owner.
+for width, height in ((420, 680), (1920, 990)):
+    size = f"{width}x{height}"
+    for theme in ("light", "dark"):
+        for scale in (1, 1.25, 1.5):
+            suffix = f"{theme}-{width}-{scale}"
+            if scale != 1:
+                replay(f"rail-{suffix}", north + ["g", "p"], "Current page: Purchase Orders",
+                       size=size, theme=theme, scale=scale)
+            stage = f"palette-{suffix}"
+            replay(stage, north + ["g", "p", search], "Export Items CSV",
+                   size=size, theme=theme, scale=scale)
+            with Image.open(output / f"{stage}.png") as image:
+                assert image.size == (round(width * scale), round(height * scale)), stage
+
+replay("journey-catalog", north + ["g", "p", search, enter("catalog"), "Enter"],
+       "Workspace: Stock Catalog")
 replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
 for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
                      ("gs", "Suppliers"), ("gp", "Purchase Orders")]:

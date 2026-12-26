@@ -25,6 +25,9 @@ Font and icon licenses accompany the assets.
 
 ## Hosted comparison
 
+Use the [visual acceptance checklist](visual-acceptance.md) before closing
+any ticket that changes a screen.
+
 Run Desktop CI with `-Suite release` for both platforms. Use the `startup-`
 artifacts for that SHA. `tests/startup.py` uses temporary synthetic companies,
 Linux network isolation and tracing or the Windows outbound block and audit.

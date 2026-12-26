@@ -18,6 +18,10 @@ mod staff;
 pub mod onboarding;
 #[cfg(any(feature = "rune", test))]
 pub mod settings;
+#[cfg(any(feature = "rune", test))]
+mod registry;
+#[cfg(any(feature = "rune", test))]
+mod classifications;
 pub use staff::{Role, StaffChange};
 use staff::Access;
 pub use sales::{Line, Sale, uuid};
@@ -206,7 +210,7 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     company.confirm()?;
     let id = company.id();
     let store = Store::new(&root, id)?;
-    let mut session = store.unlock(owner)?;
+    let session = store.unlock(owner)?;
     assert!(session.search_items(id, "tea")?.is_empty());
     let db = &session.authorize(id, Operation::Inventory)?.books;
     db.execute_batch("CREATE TABLE stock_items(company_id TEXT,id TEXT,name TEXT,sku TEXT,barcode TEXT,preset_key TEXT);

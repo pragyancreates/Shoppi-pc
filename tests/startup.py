@@ -451,6 +451,16 @@ if group in ("all", "commands"):
     settings = north + ["Tab"] * 3 + ["Enter"]
     replay("timeout-default", settings, "Current: 15 minutes")
     replay("clear-cache", settings + ["Tab"] * 9 + ["Enter"], "Local cache cleared.")
+    library = settings + ["Tab"] * 10 + ["Enter"]
+    commercial = library + ["Tab"] * 3 + ["Enter"]
+    replay("group-enable", commercial, "Disable General & Commercial (3/3)")
+    assert "focused" in control_states("group-enable", "Disable General & Commercial (3/3)")
+    replay("group-restart", library, "Disable General & Commercial (3/3)", theme="dark")
+    replay("group-disable", commercial, "Enable General & Commercial (0/3)")
+    replay("category-list", library + [{"type": "tap", "key": "categories"}],
+           "Televisions", size="420x680")
+    replay("preset-list", library + [{"type": "tap", "key": "presets"}],
+           "Refrigerator")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")

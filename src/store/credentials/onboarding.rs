@@ -33,7 +33,7 @@ fn defaults(kind: &str) -> &'static [Category] {
     }
 }
 
-fn initialize(tx: &rusqlite::Transaction<'_>, kind: &str) -> Result<()> {
+pub(super) fn ensure_catalog(tx: &rusqlite::Transaction<'_>) -> Result<()> {
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS categories(slug TEXT PRIMARY KEY, name TEXT NOT NULL) STRICT;
          CREATE TABLE IF NOT EXISTS company_presets(
@@ -45,6 +45,11 @@ fn initialize(tx: &rusqlite::Transaction<'_>, kind: &str) -> Result<()> {
          INSERT INTO categories(slug,name) VALUES('uncategorized','Uncategorized')
              ON CONFLICT(slug) DO NOTHING;"
     )?;
+    Ok(())
+}
+
+fn initialize(tx: &rusqlite::Transaction<'_>, kind: &str) -> Result<()> {
+    ensure_catalog(tx)?;
     let existing: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM company_presets)", [], |r| r.get(0))?;
     if !existing {
         let mut preset = tx.prepare("INSERT INTO company_presets(preset_key,category_slug) VALUES(?,?)")?;

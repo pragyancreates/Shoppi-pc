@@ -1,0 +1,418 @@
+use super::{Operation, Result, Session, uuid};
+use rusqlite::{Connection, params};
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn supplier_history_and_stock_survive_reopening() -> Result<()> {
+    use super::Store;
+    let root = std::env::temp_dir().join(format!("inventory-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let store = Store::new(&root, id)?;
+    let session = store.unlock(owner)?;
+    assert!(session.save_supplier(id ^ 1, "", "North", "").is_err());
+    let supplier = session.save_supplier(id, "", "North", "123")?;
+    session.save_supplier(id, &supplier, "Mill", "123")?;
+    assert_eq!(session.suppliers(id, "mill", false, 0)?[0].id, supplier);
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    db.execute_batch(
+        "CREATE TABLE purchases(supplier TEXT REFERENCES suppliers(id));
+        CREATE TABLE customers(id TEXT PRIMARY KEY);",
+    )?;
+    db.execute("INSERT INTO purchases VALUES(?)", [&supplier])?;
+    db.execute("INSERT INTO customers VALUES(?)", [&supplier])?;
+    assert!(
+        db.execute("DELETE FROM suppliers WHERE id=?", [&supplier])
+            .is_err()
+    );
+    session.deactivate_supplier(id, &supplier)?;
+    assert!(session.suppliers(id, "", false, 0)?.is_empty());
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM customers JOIN purchases ON supplier=id",
+            [],
+            |r| r.get::<_, i64>(0)
+        )?,
+        1
+    );
+    let mut item = Item {
+        name: "Leaf".into(),
+        barcode: "001".into(),
+        kind: "Tracked".into(),
+        opening: 12,
+        price: 12345,
+        model: "Spring".into(),
+        ..Item::default()
+    };
+    let key = session.save_item(id, &item, &[])?;
+    assert!(session.save_item(id, &item, &[]).is_err());
+    db.execute_batch(
+        "CREATE TEMP TRIGGER fail BEFORE INSERT ON opening_movements
+        BEGIN SELECT RAISE(ABORT,'simulated failure'); END;",
+    )?;
+    item.barcode = "002".into();
+    assert!(session.save_item(id, &item, &[]).is_err());
+    drop(session);
+    let session = store.unlock(owner)?;
+    assert!(session.catalog(id, "002", "Active", false, 0)?.is_empty());
+    let mut saved = session
+        .catalog(id, "spring", "Tracked", false, 0)?
+        .remove(0);
+    assert_eq!((saved.opening, saved.price), (12, 12345));
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    assert_eq!(
+        db.query_row(
+            "SELECT sum(quantity) FROM opening_movements WHERE item=?",
+            [&key],
+            |r| r.get::<_, i64>(0)
+        )?,
+        12
+    );
+    let mut other = Store::prepare(&root, "South", owner)?;
+    other.confirm()?;
+    let south = Store::new(&root, other.id())?.unlock(owner)?;
+    assert!(south.suppliers(other.id(), "", true, 0)?.is_empty());
+    item.barcode = "001".into();
+    south.save_item(other.id(), &item, &[])?;
+    drop(south);
+    for kind in ["Service", "Untracked"] {
+        item.kind = kind.into();
+        item.barcode.clear();
+        assert!(session.save_item(id, &item, &[]).is_err());
+        item.opening = 0;
+        item.code = if kind == "Service" { "9987" } else { "8517" }.into();
+        session.save_item(id, &item, &[])?;
+        item.opening = 12;
+    }
+    saved.needs = true;
+    session.save_item(id, &saved, &[])?;
+    session.archive_item(id, &key)?;
+    drop(session);
+    let session = store.unlock(owner)?;
+    for kind in ["Service", "Untracked"] {
+        assert_eq!(session.catalog(id, "", kind, false, 0)?[0].opening, 0);
+    }
+    assert!(session.search_items(id, "001")?.is_empty());
+    assert!(session.catalog(id, "001", "Archived", false, 0)?[0].needs);
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM opening_movements", [], |r| r
+            .get::<_, i64>(0))?,
+        1
+    );
+    drop(session);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+fn new_id() -> Result<String> {
+    Ok(format!("{:032x}", u128::from_be_bytes(uuid()?)))
+}
+
+#[derive(Clone)]
+pub struct Supplier {
+    pub id: String,
+    pub name: String,
+    pub contact: String,
+}
+
+fn ensure_suppliers(db: &Connection) -> Result<()> {
+    db.execute_batch(
+        "CREATE TABLE IF NOT EXISTS suppliers(
+        id TEXT PRIMARY KEY, company TEXT NOT NULL, name TEXT NOT NULL,
+        contact TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+        UNIQUE(company,id)) STRICT;
+        CREATE TRIGGER IF NOT EXISTS preserve_supplier BEFORE DELETE ON suppliers
+        BEGIN SELECT RAISE(ABORT,'Deactivate suppliers to preserve history'); END;",
+    )?;
+    Ok(())
+}
+
+impl Session {
+    pub fn inventory_supplier_name(&self, company: u64, key: &str) -> Result<String> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        if key.is_empty() {
+            return Ok("None".into());
+        }
+        Ok(active.books.query_row(
+            "SELECT name FROM suppliers WHERE company=? AND id=?",
+            (&active.slots.company, key),
+            |r| r.get(0),
+        )?)
+    }
+
+    pub fn suppliers(
+        &self,
+        company: u64,
+        term: &str,
+        inactive: bool,
+        offset: usize,
+    ) -> Result<Vec<Supplier>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        if !db.table_exists(None, "suppliers")? {
+            return Ok(Vec::new());
+        }
+        Ok(db.prepare("SELECT id,name,contact FROM suppliers WHERE company=?1 AND active=?2
+            AND instr(lower(name||' '||contact),lower(?3)) ORDER BY name COLLATE NOCASE,id LIMIT 11 OFFSET ?4")?
+            .query_map((&active.slots.company,!inactive,term.trim(),offset), |r| Ok(Supplier {
+                id:r.get(0)?, name:r.get(1)?, contact:r.get(2)?,
+            }))?.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn save_supplier(
+        &self,
+        company: u64,
+        id: &str,
+        name: &str,
+        contact: &str,
+    ) -> Result<String> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let name = name.trim();
+        if name.is_empty() {
+            return Err("Supplier name required".into());
+        }
+        let tx = active.books.unchecked_transaction()?;
+        ensure_suppliers(&tx)?;
+        let owner = &active.slots.company;
+        let key = if id.is_empty() {
+            let key = new_id()?;
+            tx.execute(
+                "INSERT INTO suppliers(id,company,name,contact) VALUES(?,?,?,?)",
+                (&key, owner, name, contact.trim()),
+            )?;
+            key
+        } else {
+            if tx.execute(
+                "UPDATE suppliers SET name=?,contact=? WHERE company=? AND id=? AND active",
+                (name, contact.trim(), owner, id),
+            )? != 1
+            {
+                return Err("Unknown supplier".into());
+            }
+            id.to_owned()
+        };
+        tx.commit()?;
+        Ok(key)
+    }
+
+    pub fn deactivate_supplier(&self, company: u64, id: &str) -> Result<()> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        if active.books.execute(
+            "UPDATE suppliers SET active=0 WHERE company=? AND id=? AND active",
+            (&active.slots.company, id),
+        )? != 1
+        {
+            return Err("Unknown supplier".into());
+        }
+        Ok(())
+    }
+}
+
+// Prices are paise and GST is in basis points. Codes retain leading zeros.
+#[derive(Clone, Default)]
+pub struct Item {
+    pub id: String,
+    pub name: String,
+    pub source: String,
+    pub brand: String,
+    pub model: String,
+    pub sku: String,
+    pub barcode: String,
+    pub supplier: String,
+    pub preset: String,
+    pub specs: String,
+    pub price: i64,
+    pub cost: i64,
+    pub gst: i64,
+    pub code: String,
+    pub kind: String,
+    pub opening: i64,
+    pub needs: bool,
+}
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS stock_items(
+    company_id TEXT, id TEXT, name TEXT NOT NULL, source TEXT NOT NULL, brand TEXT NOT NULL,
+    model TEXT NOT NULL, sku TEXT NOT NULL, barcode TEXT NOT NULL, supplier TEXT,
+    preset_key TEXT, specs TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=0),
+    cost INTEGER NOT NULL CHECK(cost>=0), gst INTEGER NOT NULL CHECK(gst BETWEEN 0 AND 10000),
+    code TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('Tracked','Untracked','Service')),
+    opening INTEGER NOT NULL CHECK(opening>=0 AND (kind='Tracked' OR opening=0)),
+    needs INTEGER NOT NULL, archived INTEGER NOT NULL DEFAULT 0, category TEXT NOT NULL,
+    PRIMARY KEY(company_id,id), FOREIGN KEY(company_id,supplier) REFERENCES suppliers(company,id)
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS item_barcode ON stock_items(company_id,barcode) WHERE barcode<>'';
+CREATE INDEX IF NOT EXISTS item_order ON stock_items(company_id,archived,name COLLATE NOCASE,id);
+CREATE TABLE IF NOT EXISTS opening_movements(
+    company TEXT,item TEXT,quantity INTEGER NOT NULL CHECK(quantity>0),
+    PRIMARY KEY(company,item), FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)
+) STRICT;";
+
+impl Session {
+    pub fn save_item(&self, company: u64, i: &Item, values: &[(&str, &str)]) -> Result<String> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let owner = &active.slots.company;
+        if i.name.trim().is_empty()
+            || (!i.code.is_empty()
+                && (!matches!(i.code.len(), 4 | 6 | 8)
+                    || !i.code.bytes().all(|v| v.is_ascii_digit())))
+        {
+            return Err("Check name and classification code".into());
+        }
+        let tx = active.books.unchecked_transaction()?;
+        ensure_suppliers(&tx)?;
+        tx.execute_batch(SCHEMA)?;
+        let creating = i.id.is_empty();
+        let id = if creating { new_id()? } else { i.id.clone() };
+        let (old_supplier, old_preset) = if creating {
+            (String::new(), String::new())
+        } else {
+            tx.query_row(
+                "SELECT coalesce(supplier,''),coalesce(preset_key,'') FROM stock_items
+                WHERE company_id=? AND id=? AND NOT archived AND kind=? AND opening=?",
+                (owner, &id, &i.kind, i.opening),
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+            )?
+        };
+        if !i.supplier.is_empty() && i.supplier != old_supplier {
+            tx.query_row(
+                "SELECT id FROM suppliers WHERE company=? AND id=? AND active",
+                (owner, &i.supplier),
+                |_| Ok(()),
+            )?;
+        }
+        if !i.preset.is_empty()
+            && i.preset != old_preset
+            && !self.item_presets(company)?.iter().any(|p| p.0 == i.preset)
+        {
+            return Err("Unavailable preset".into());
+        }
+        let mut category = String::new();
+        if let Some(&(_, label, slug, _)) =
+            super::registry::PRESETS.iter().find(|p| p.0 == i.preset)
+        {
+            let alias: String =
+                tx.query_row("SELECT name FROM categories WHERE slug=?", [slug], |r| {
+                    r.get(0)
+                })?;
+            let original = super::registry::CATEGORIES
+                .iter()
+                .find(|c| c.0 == slug)
+                .map_or(slug, |c| c.1);
+            category = format!("{label} {slug} {original} {alias}");
+        }
+        tx.execute(
+            "INSERT INTO stock_items(company_id,id,name,source,brand,model,sku,barcode,supplier,
+            preset_key,specs,price,cost,gst,code,kind,opening,needs,category)
+            VALUES(?,?,?,?,?,?,?,?,nullif(?,''),nullif(?,''),?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(company_id,id) DO UPDATE SET name=excluded.name,source=excluded.source,
+            brand=excluded.brand,model=excluded.model,sku=excluded.sku,barcode=excluded.barcode,
+            supplier=excluded.supplier,preset_key=excluded.preset_key,specs=excluded.specs,
+            price=excluded.price,cost=excluded.cost,gst=excluded.gst,code=excluded.code,
+            needs=excluded.needs,category=excluded.category",
+            params![
+                owner,
+                id,
+                i.name.trim(),
+                i.source.trim(),
+                i.brand.trim(),
+                i.model.trim(),
+                i.sku.trim(),
+                i.barcode.trim(),
+                i.supplier,
+                i.preset,
+                i.specs,
+                i.price,
+                i.cost,
+                i.gst,
+                i.code,
+                i.kind,
+                i.opening,
+                i.needs,
+                category
+            ],
+        )?;
+        if i.preset.starts_with("custom:") {
+            super::custom::write_specs(&tx, owner, &id, &i.preset, values)?;
+        }
+        if creating && i.opening > 0 {
+            tx.execute(
+                "INSERT INTO opening_movements VALUES(?,?,?)",
+                (owner, &id, i.opening),
+            )?;
+        }
+        tx.commit()?;
+        Ok(id)
+    }
+
+    pub fn archive_item(&self, company: u64, id: &str) -> Result<()> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        if active.books.execute(
+            "UPDATE stock_items SET archived=1 WHERE company_id=? AND id=? AND NOT archived",
+            (&active.slots.company, id),
+        )? != 1
+        {
+            return Err("Unknown item".into());
+        }
+        Ok(())
+    }
+
+    pub fn catalog(
+        &self,
+        company: u64,
+        term: &str,
+        filter: &str,
+        descending: bool,
+        offset: usize,
+    ) -> Result<Vec<Item>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        if !db.table_exists(None, "opening_movements")? {
+            return Ok(Vec::new());
+        }
+        let custom = if db.table_exists(None, "custom_presets")? {
+            "OR EXISTS(SELECT 1 FROM custom_names n WHERE n.key=i.preset_key AND instr(lower(n.name),lower(?3)))
+             OR EXISTS(SELECT 1 FROM item_specs s WHERE s.company=i.company_id AND s.item=i.id
+                AND s.key=i.preset_key AND instr(lower(s.field||' '||s.value),lower(?3)))"
+        } else {
+            ""
+        };
+        let order = if descending { "DESC" } else { "ASC" };
+        let sql = format!(
+            "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
+            coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs FROM stock_items i
+            WHERE company_id=?1 AND archived=(?2='Archived')
+            AND (?2 IN ('Active','Archived') OR kind=?2 OR (?2='Needs Details' AND needs))
+            AND (?3='' OR instr(lower(name||' '||source||' '||brand||' '||model||' '||sku||' '||
+                barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
+            ORDER BY name COLLATE NOCASE {order},id {order} LIMIT 11 OFFSET ?4"
+        );
+        Ok(db
+            .prepare(&sql)?
+            .query_map((&active.slots.company, filter, term.trim(), offset), |r| {
+                Ok(Item {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    source: r.get(2)?,
+                    brand: r.get(3)?,
+                    model: r.get(4)?,
+                    sku: r.get(5)?,
+                    barcode: r.get(6)?,
+                    supplier: r.get(7)?,
+                    preset: r.get(8)?,
+                    specs: r.get(9)?,
+                    price: r.get(10)?,
+                    cost: r.get(11)?,
+                    gst: r.get(12)?,
+                    code: r.get(13)?,
+                    kind: r.get(14)?,
+                    opening: r.get(15)?,
+                    needs: r.get(16)?,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+}

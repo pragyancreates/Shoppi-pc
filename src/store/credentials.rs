@@ -24,6 +24,8 @@ mod registry;
 mod classifications;
 #[cfg(any(feature = "rune", test))]
 mod custom;
+#[cfg(any(feature = "rune", test))]
+pub mod inventory;
 pub use staff::{Role, StaffChange};
 use staff::Access;
 pub use sales::{Line, Sale, uuid};
@@ -290,6 +292,10 @@ impl Session {
         // Pre-catalog books have no stock master. Never create one on a read.
         if term.trim().is_empty() || !db.table_exists(None, "stock_items")? {
             return Ok(Vec::new());
+        }
+        if db.table_exists(None, "opening_movements")? {
+            return Ok(self.catalog(company, term, "Active", false, 0)?.into_iter().take(8)
+                .map(|i| (i.id, format!("{} · {} · {}", i.name,i.sku,i.kind))).collect());
         }
         let lookup = if db.table_exists(None, "custom_presets")?
             && custom::has_preset_column(db)? {

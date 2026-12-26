@@ -176,6 +176,10 @@ impl Startup {
             self.go(Page::Picker, tx);
             return;
         }
+        if matches!(destination, AfterSetup::AddItem) {
+            if self.navigate("/app/catalog",tx) { self.new_record(tx); }
+            return;
+        }
         self.after_setup = Some(destination);
         tx.focus_when_shown("logout", true);
     }

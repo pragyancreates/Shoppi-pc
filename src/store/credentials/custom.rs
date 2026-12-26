@@ -104,6 +104,13 @@ impl Session {
     pub fn save_specs(&self, company: u64, item: &str, key: &str, values: &[(&str, &str)]) -> Result<()> {
         let active = self.authorize(company, Operation::Inventory)?;
         let tx = active.books.unchecked_transaction()?;
+        write_specs(&tx, &active.slots.company, item, key, values)?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+pub(super) fn write_specs(tx: &Connection, owner:&str, item:&str, key:&str, values:&[(&str,&str)]) -> Result<()> {
         let (required, optional): (String, String) = tx.query_row(
             "SELECT required,optional FROM custom_presets WHERE key=? AND enabled=1",
             [key], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -116,7 +123,6 @@ impl Session {
         if list(&required).any(|f| !values.iter().any(|&(k,v)| k == f && !v.trim().is_empty())) {
             return Err("Complete all required specifications".into());
         }
-        let owner = &active.slots.company;
         if tx.execute("UPDATE stock_items SET preset_key=? WHERE company_id=? AND id=?",
             (key, owner, item))? != 1 {
             return Err("Unknown item".into());
@@ -126,9 +132,7 @@ impl Session {
                 ON CONFLICT(company,item,key,field) DO UPDATE SET value=excluded.value",
                 params![owner, item, key, field, value.trim()])?;
         }
-        tx.commit()?;
         Ok(())
-    }
 }
 
 pub(super) fn history(db: &Connection, company: &str, item: &str, key: &str) -> Result<Option<String>> {

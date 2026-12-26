@@ -38,6 +38,15 @@ impl Catalog {
 }
 
 impl Session {
+    pub fn item_presets(&self, company:u64) -> Result<Vec<(String,String)>> {
+        let db = &self.authorize(company,Operation::Inventory)?.books;
+        let state = Catalog::read(db)?;
+        let mut choices:Vec<_> = PRESETS.iter().filter(|p| state.enabled(p.0,p.2))
+            .map(|p| (p.0.to_owned(),p.1.to_owned())).collect();
+        choices.extend(self.enabled_custom(company)?);
+        Ok(choices)
+    }
+
     pub fn available_presets(&self, company: u64) -> Result<Vec<String>> {
         let db = &self.authorize(company, Operation::Inventory)?.books;
         let state = Catalog::read(db)?;

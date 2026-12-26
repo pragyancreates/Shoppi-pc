@@ -239,7 +239,7 @@ if group in ("all", "setup"):
         # Each run needs its own unfinished synthetic books: Done lasts one session.
         os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
         replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
-               f"{destination} is not yet available.")
+               "Item name" if stage == "add-item" else f"{destination} is not yet available.")
     os.environ[data_home] = str(fresh)
 replay("finish", opened + ["Enter"], "Done")
 done = (output / "finish-tree.json").read_text(encoding="utf-8")

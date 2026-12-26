@@ -1,5 +1,6 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
 mod icons;
+mod inventory;
 mod help;
 use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
 use super::control;
@@ -208,6 +209,7 @@ struct Specifications {
 }
 
 pub(super) struct Shell {
+    inventory: inventory::State,
     specs: Specifications,
     motion: Motion,
     panel: Option<(Panel, String)>,
@@ -237,6 +239,7 @@ impl Default for Shell {
             prefix: None,
             panel: None,
             request: None,
+            inventory: inventory::State::default(),
             specs: Specifications::default(),
             current: DASHBOARD,
             collapsed: [false; GROUPS.len()],
@@ -291,6 +294,9 @@ impl Startup {
         };
         if self.navigate(&format!("/app/{slug}"), tx) && !matches!(command, Command::Page(_)) {
             self.shell.request = Some(command.clone());
+            if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
+                self.new_record(tx);
+            }
         }
     }
 
@@ -386,7 +392,7 @@ impl Startup {
         moving
     }
 
-    fn navigate(&mut self, input: &str, tx: &mut Tx) -> bool {
+    pub(super) fn navigate(&mut self, input: &str, tx: &mut Tx) -> bool {
         let Page::Open(session, i, _) = &self.page else { return false };
         let Some(destination) = resolve(session, self.companies[*i].id, input) else {
             self.feedback("Page unavailable or access denied.", tx);
@@ -403,6 +409,7 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
+        self.shell.inventory = inventory::State::default();
         self.shell.request = None;
         self.shell.specs = Specifications::default();
         self.shell.feedback = None;
@@ -637,7 +644,6 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .border(1., p.border).radius(16.).shadow(2., 6., Color::default().alpha(0.05));
     use super::onboarding::AfterSetup;
     let pending = match s.after_setup {
-        Some(AfterSetup::AddItem) => Some("Add Item is not yet available."),
         Some(AfterSetup::NewInvoice) => Some("New Invoice is not yet available."),
         _ => None,
     };
@@ -648,7 +654,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
-        "catalog" => {
+        "suppliers" | "catalog" => {
+            content = inventory::view(content,s,p,session,company.id);
+            if shell.current.slug=="catalog" && shell.inventory.form.is_none() {
             if let Some(Command::Item(item, _)) = &shell.request
                 && let Ok(Some(history)) = session.item_classification(company.id, item)
             {
@@ -707,6 +715,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     }
                 }
             }
+        }
         }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {

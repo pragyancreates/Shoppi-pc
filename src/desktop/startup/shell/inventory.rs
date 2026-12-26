@@ -1,0 +1,582 @@
+use super::super::onboarding::button;
+use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
+use crate::desktop::field;
+use crate::store::inventory::Item;
+
+const FILTERS: [&str; 6] = [
+    "Active",
+    "Tracked",
+    "Untracked",
+    "Service",
+    "Needs Details",
+    "Archived",
+];
+const LABELS: [&str; 12] = [
+    "Item name",
+    "SKU",
+    "Barcode",
+    "Source",
+    "Brand",
+    "Model",
+    "Specifications / attributes",
+    "Sale price",
+    "Purchase price",
+    "GST (%)",
+    "HSN",
+    "Opening quantity",
+];
+
+pub(super) struct State {
+    search: TextEdit,
+    offset: usize,
+    filter: usize,
+    reverse: bool,
+    pub(super) form: Option<Form>,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            search: TextEdit::new(""),
+            offset: 0,
+            filter: 0,
+            reverse: false,
+            form: None,
+        }
+    }
+}
+
+pub(super) struct Form {
+    id: String,
+    fields: Vec<TextEdit>,
+    kind: String,
+    needs: bool,
+    supplier: String,
+    preset: String,
+    specs: Vec<(String, bool, TextEdit)>,
+    picker: &'static str,
+    query: TextEdit,
+}
+
+fn decimal(n: i64) -> String {
+    format!("{}.{:02}", n / 100, n % 100)
+}
+
+fn hundredths(text: &str) -> Option<i64> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Some(0);
+    }
+    let (whole, part) = text.split_once('.').unwrap_or((text, ""));
+    if part.len() > 2 || !text.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return None;
+    }
+    format!("{whole}{part:0<2}").parse().ok()
+}
+
+impl Form {
+    fn new(i: &Item) -> Self {
+        let fields = [
+            &i.name,
+            &i.sku,
+            &i.barcode,
+            &i.source,
+            &i.brand,
+            &i.model,
+            &i.specs,
+            &decimal(i.price),
+            &decimal(i.cost),
+            &decimal(i.gst),
+            &i.code,
+            &i.opening.to_string(),
+        ]
+        .into_iter()
+        .map(|v| TextEdit::new(v))
+        .collect();
+        Self {
+            id: i.id.clone(),
+            fields,
+            kind: if i.kind.is_empty() {
+                "Tracked".into()
+            } else {
+                i.kind.clone()
+            },
+            needs: i.needs,
+            supplier: i.supplier.clone(),
+            preset: i.preset.clone(),
+            specs: vec![],
+            picker: "",
+            query: TextEdit::new(""),
+        }
+    }
+
+    fn item(&self) -> Option<Item> {
+        let v = |n: usize| self.fields[n].text.trim().to_owned();
+        Some(Item {
+            id: self.id.clone(),
+            name: v(0),
+            sku: v(1),
+            barcode: v(2),
+            source: v(3),
+            brand: v(4),
+            model: v(5),
+            specs: v(6),
+            price: hundredths(&v(7))?,
+            cost: hundredths(&v(8))?,
+            gst: hundredths(&v(9))?,
+            code: v(10),
+            opening: v(11).parse().ok()?,
+            kind: self.kind.clone(),
+            needs: self.needs,
+            preset: self.preset.clone(),
+            supplier: self.supplier.clone(),
+        })
+    }
+
+    fn select(&mut self, session: &Session, id: u64, key: &str) -> bool {
+        self.specs = if key.starts_with("custom:") {
+            let Ok(rows) = session.spec_fields(id, &self.id, key) else {
+                return false;
+            };
+            rows.into_iter()
+                .map(|(k, r, v)| (k, r, TextEdit::new(&v)))
+                .collect()
+        } else {
+            vec![]
+        };
+        self.preset = key.into();
+        true
+    }
+}
+
+impl Startup {
+    fn inventory_form(&mut self) -> &mut Form {
+        self.shell
+            .inventory
+            .form
+            .as_mut()
+            .expect("only bound to mounted editor")
+    }
+
+    pub(in crate::desktop::startup) fn new_record(&mut self, tx: &mut Tx) {
+        self.shell.inventory.form = Some(Form::new(&Item::default()));
+        tx.scroll_to("workspace", 0., 0.);
+        tx.focus_when_shown("record-0", true);
+    }
+
+    fn close_record(&mut self, tx: &mut Tx) {
+        self.shell.inventory = State::default();
+        self.shell.request = None;
+        tx.scroll_to("workspace", 0., 0.);
+        tx.focus_when_shown("new-record", true);
+    }
+
+    fn save_record(&mut self, tx: &mut Tx) {
+        let Page::Open(session, index, _) = &self.page else {
+            return;
+        };
+        let id = self.companies[*index].id;
+        let Some(form) = &self.shell.inventory.form else {
+            return;
+        };
+        if form.fields[0].text.trim().is_empty() {
+            tx.focus("record-0", true);
+            return self.feedback("Enter a name.", tx);
+        }
+        let result = if self.shell.current.slug == "suppliers" {
+            session.save_supplier(id, &form.id, &form.fields[0].text, &form.fields[1].text)
+        } else {
+            let Some(item) = form.item() else {
+                return self.feedback("Check prices, GST and whole opening units.", tx);
+            };
+            if let Some(n) = form
+                .specs
+                .iter()
+                .position(|(_, required, v)| *required && v.text.trim().is_empty())
+            {
+                tx.focus(format!("attribute-{n}"), true);
+                return self.feedback("Complete the required fields.", tx);
+            }
+            let values: Vec<_> = form
+                .specs
+                .iter()
+                .map(|(k, _, v)| (k.as_str(), v.text.as_str()))
+                .collect();
+            session.save_item(id, &item, &values)
+        };
+        if result.is_ok() {
+            self.close_record(tx);
+            self.feedback("Saved to local books.", tx);
+        } else {
+            tx.scroll_to("workspace", 0., 0.);
+            self.feedback("Save failed. Check barcode, code, amounts and preset.", tx);
+        }
+    }
+}
+
+pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64) -> El {
+    let state = &s.shell.inventory;
+    let suppliers = s.shell.current.slug == "suppliers";
+    if let Some(f) = &state.form {
+        return editor(el, f, p, session, id, suppliers);
+    }
+    let filter = FILTERS[state.filter];
+    let inactive = filter == "Archived";
+    el = el
+        .child(button(
+            p,
+            "new-record",
+            if suppliers {
+                "Add supplier"
+            } else {
+                "Add Item"
+            },
+            Startup::new_record,
+        ))
+        .child(
+            field(
+                p,
+                &state.search,
+                if suppliers {
+                    "Search suppliers"
+                } else {
+                    "Search stock"
+                }
+                .into(),
+            )
+            .key("inventory-search")
+            .w_full()
+            .on_edit(|s: &mut Startup| {
+                s.shell.inventory.offset = 0;
+                &mut s.shell.inventory.search
+            }),
+        )
+        .child(button(
+            p,
+            "inventory-filter",
+            &format!(
+                "Show: {}",
+                if suppliers && inactive {
+                    "Inactive"
+                } else {
+                    filter
+                }
+            ),
+            move |s, _| {
+                let state = &mut s.shell.inventory;
+                state.offset = 0;
+                state.filter = if suppliers {
+                    if inactive { 0 } else { 5 }
+                } else {
+                    (state.filter + 1) % FILTERS.len()
+                };
+            },
+        ));
+    let more;
+    if suppliers {
+        let Ok(rows) = session.suppliers(id, &state.search.text, inactive, state.offset) else {
+            return el.child(caption("Cannot load suppliers."));
+        };
+        more = rows.len() > 10;
+        for row in rows.into_iter().take(10) {
+            el = el.child(caption(format!("{} · {}", row.name, row.contact)).wrap());
+            if inactive {
+                continue;
+            }
+            let key = row.id.clone();
+            el = el
+                .child(button(
+                    p,
+                    &format!("edit-{key}"),
+                    &format!("Edit {}", row.name),
+                    move |s, tx| {
+                        s.new_record(tx);
+                        let f = s.inventory_form();
+                        f.id = row.id.clone();
+                        f.fields[0] = TextEdit::new(&row.name);
+                        f.fields[1] = TextEdit::new(&row.contact);
+                    },
+                ))
+                .child(button(
+                    p,
+                    &format!("stop-{key}"),
+                    "Deactivate supplier",
+                    move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else {
+                            return;
+                        };
+                        if session.deactivate_supplier(id, &key).is_ok() {
+                            s.close_record(tx);
+                            s.feedback("Supplier deactivated.", tx)
+                        } else {
+                            s.feedback("Unable to deactivate supplier.", tx)
+                        }
+                    },
+                ));
+        }
+    } else {
+        el = el.child(button(
+            p,
+            "sort",
+            if state.reverse {
+                "Name Z–A"
+            } else {
+                "Name A–Z"
+            },
+            |s, _| {
+                s.shell.inventory.reverse ^= true;
+                s.shell.inventory.offset = 0;
+            },
+        ));
+        let Ok(rows) = session.catalog(id, &state.search.text, filter, state.reverse, state.offset)
+        else {
+            return el.child(caption("Cannot load items."));
+        };
+        more = rows.len() > 10;
+        for row in rows.into_iter().take(10) {
+            let details = if row.needs { " · Needs Details" } else { "" };
+            let label = format!(
+                "{} · {} · {} · {}{details}",
+                row.name,
+                row.kind,
+                row.sku,
+                decimal(row.price)
+            );
+            el = el.child(caption(label.clone()).wrap());
+            if inactive {
+                continue;
+            }
+            let key = row.id.clone();
+            el = el
+                .child(button(
+                    p,
+                    &format!("edit-{key}"),
+                    &format!("Edit {}", row.name),
+                    move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else {
+                            return;
+                        };
+                        let mut form = Form::new(&row);
+                        if !form.select(session, id, &row.preset) {
+                            return s.feedback("Enable the preset before editing.", tx);
+                        }
+                        s.shell.inventory.form = Some(form);
+                        tx.focus_when_shown("record-0", true);
+                    },
+                ))
+                .child(button(
+                    p,
+                    &format!("archive-{key}"),
+                    "Archive item",
+                    move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else {
+                            return;
+                        };
+                        if session.archive_item(id, &key).is_ok() {
+                            s.close_record(tx);
+                            s.feedback("Item archived.", tx)
+                        } else {
+                            s.feedback("Unable to archive item.", tx)
+                        }
+                    },
+                ));
+        }
+    }
+    el = el.child(caption(format!("Page {}", state.offset / 10 + 1)));
+    if state.offset > 0 {
+        el = el.child(button(p, "previous", "Previous page", |s, _| {
+            s.shell.inventory.offset -= 10
+        }))
+    }
+    if more {
+        el = el.child(button(p, "next", "Next page", |s, _| {
+            s.shell.inventory.offset += 10
+        }))
+    }
+    el
+}
+
+fn editor(
+    mut el: El,
+    f: &Form,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    suppliers: bool,
+) -> El {
+    if !f.picker.is_empty() {
+        let picker = f.picker;
+        el = el
+            .child(button(p, "back-editor", "Back to item", |s, _| {
+                s.inventory_form().picker = ""
+            }))
+            .child(
+                field(p, &f.query, format!("Search {picker}"))
+                    .key("choice-search")
+                    .w_full()
+                    .on_edit(|s: &mut Startup| &mut s.inventory_form().query),
+            );
+        let query = f.query.text.to_lowercase();
+        let mut choices = match picker {
+            "supplier" => session.suppliers(id, &query, false, 0).map(|rows| {
+                rows.into_iter()
+                    .map(|r| (r.id, format!("{} · {}", r.name, r.contact)))
+                    .collect()
+            }),
+            "preset" => session.item_presets(id),
+            _ => {
+                let codes = if f.kind == "Service" {
+                    [
+                        ("9987", "Maintenance and repair"),
+                        ("9965", "Goods transport"),
+                        ("9983", "Professional services"),
+                    ]
+                } else {
+                    [
+                        ("8517", "Telephones"),
+                        ("8528", "Televisions"),
+                        ("0902", "Tea"),
+                    ]
+                };
+                el = el.child(
+                    caption("Sample headings for synthetic books. Enter other codes manually.")
+                        .wrap(),
+                );
+                Ok(codes
+                    .into_iter()
+                    .map(|(code, name)| (code.to_owned(), format!("{code} · {name}")))
+                    .collect())
+            }
+        }
+        .unwrap_or_default();
+        choices.retain(|(_, name)| name.to_lowercase().contains(query.trim()));
+        choices.insert(0, (String::new(), format!("Clear {picker}")));
+        for (key, name) in choices.into_iter().take(12) {
+            el = el.child(button(p, &format!("choice-{key}"), &name, move |s, tx| {
+                let Page::Open(session, ..) = &s.page else {
+                    return;
+                };
+                let Some(form) = s.shell.inventory.form.as_mut() else {
+                    return;
+                };
+                match picker {
+                    "supplier" => form.supplier = key.clone(),
+                    "preset" => {
+                        if !form.select(session, id, &key) {
+                            return s.feedback("Cannot load preset.", tx);
+                        }
+                    }
+                    _ => form.fields[10] = TextEdit::new(&key),
+                }
+                form.picker = "";
+                tx.focus_when_shown(format!("choose-{picker}"), true);
+            }));
+        }
+        return el;
+    }
+    let labels: &[&str] = if suppliers {
+        &["Supplier name", "Phone, email or address"]
+    } else {
+        &LABELS
+    };
+    for (n, &label) in labels.iter().enumerate() {
+        if n == 11 && (f.kind != "Tracked" || !f.id.is_empty()) {
+            continue;
+        }
+        let label = if n == 10 && f.kind == "Service" {
+            "SAC"
+        } else {
+            label
+        };
+        el = el.child(caption(label)).child(
+            field(p, &f.fields[n], label.into())
+                .w_full()
+                .key(format!("record-{n}"))
+                .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),
+        );
+        if n == 0 && !suppliers {
+            if f.id.is_empty() {
+                el = el.child(button(p, "kind", &format!("Type: {}", f.kind), |s, _| {
+                    let f = s.inventory_form();
+                    f.kind = match f.kind.as_str() {
+                        "Tracked" => "Untracked",
+                        "Untracked" => "Service",
+                        _ => "Tracked",
+                    }
+                    .into();
+                    f.fields[11] = TextEdit::new("0");
+                    f.fields[10] = TextEdit::new("");
+                }));
+            } else {
+                el = el.child(caption(format!(
+                    "{} · Opening units: {}",
+                    f.kind,
+                    f.fields[11].text.as_str()
+                )));
+            }
+        }
+    }
+    if !suppliers {
+        for (picker, label) in [
+            ("code", "Look up HSN / SAC".to_string()),
+            (
+                "supplier",
+                format!(
+                    "Supplier: {}",
+                    session
+                        .inventory_supplier_name(id, &f.supplier)
+                        .unwrap_or_default()
+                ),
+            ),
+            (
+                "preset",
+                format!(
+                    "Preset: {}",
+                    session
+                        .item_presets(id)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .find(|r| r.0 == f.preset)
+                        .map_or_else(|| "None".to_owned(), |r| r.1)
+                ),
+            ),
+        ] {
+            el = el.child(button(
+                p,
+                &format!("choose-{picker}"),
+                &label,
+                move |s, tx| {
+                    let form = s.inventory_form();
+                    form.picker = picker;
+                    form.query = TextEdit::new("");
+                    tx.focus_when_shown("choice-search", true);
+                },
+            ));
+        }
+        for (n, (name, required, v)) in f.specs.iter().enumerate() {
+            let label = if *required {
+                format!("{name} (required)")
+            } else {
+                name.clone()
+            };
+            el = el.child(caption(label.clone())).child(
+                field(p, v, label)
+                    .key(format!("attribute-{n}"))
+                    .w_full()
+                    .on_edit(move |s: &mut Startup| &mut s.inventory_form().specs[n].2),
+            );
+        }
+        el = el.child(button(
+            p,
+            "needs",
+            if f.needs {
+                "Needs Details: Yes"
+            } else {
+                "Needs Details: No"
+            },
+            |s, _| s.inventory_form().needs ^= true,
+        ));
+    }
+    el.child(button(p, "save", "Save", Startup::save_record))
+        .child(button(p, "cancel", "Cancel", Startup::close_record))
+}

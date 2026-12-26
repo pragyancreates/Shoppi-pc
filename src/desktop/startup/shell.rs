@@ -418,7 +418,7 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
-        self.shell.bill.profile = None;
+        self.shell.bill.leave_editor();
         if destination.slug == "invoices" {
             self.shell.bill.start(session, self.companies[*i].id);
         }

@@ -79,6 +79,11 @@ impl Default for Bill {
     }
 }
 impl Bill {
+    pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.profile = None;
+        self.contact = [""; 3].map(TextEdit::new);
+    }
+
     pub(super) fn created_item(&mut self, key: String, name: &str) {
         self.fields[3] = TextEdit::new(name);
         self.created = Some(key);
@@ -145,7 +150,7 @@ impl Startup {
         let f = &b.fields;
         if session.validate_date(id, &f[1].text).is_err() {
             tx.focus("bill-1", true);
-            return self.feedback("Enter a real date in YYYY-MM-DD.", tx);
+            return self.feedback("Enter a real date such as 09/12/2026.", tx);
         }
         if !f[0].text.trim().is_empty() {
             return self.feedback("Choose a customer or walk-in.", tx);

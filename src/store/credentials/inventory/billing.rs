@@ -49,8 +49,23 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
         &[],
     )?;
     assert_eq!(session.draft_defaults(id)?.1, 2);
-    assert!(session.validate_date(id, "2024-02-29").is_ok());
-    for date in ["2025-02-29", "2026-04-31", "0000-01-01", "2026-2-3"] {
+    for date in [
+        "2024-02-29",
+        "29/fEb/24",
+        "20240229",
+        "29 02 2024",
+        "9-Dec-26",
+    ] {
+        session.validate_date(id, date)?;
+    }
+    for date in [
+        "2025-02-29",
+        "2026-04-31",
+        "0000-01-01",
+        "2026-2-3",
+        "31/Apr/26",
+        "29/2/23",
+    ] {
         assert!(session.validate_date(id, date).is_err())
     }
     assert_eq!(session.exact_item(id, "desk")?.id, key);
@@ -85,6 +100,48 @@ fn rank(value: &str, term: &str) -> Option<u8> {
     }
     let mut chars = value.chars();
     term.chars().all(|q| chars.any(|c| c == q)).then_some(3)
+}
+
+fn normalize_date(input: &str) -> Option<String> {
+    let text = input.trim();
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let parts: Vec<_> = text.split(['-', '/', ' ']).collect();
+    match parts.as_slice() {
+        [year, ..] if matches!(year.len(), 4 | 6 | 8) && parts.iter().all(|s| digits(s)) => {
+            let compact = parts.concat();
+            if compact.len() != 8 || parts.iter().any(|s| s.len() % 2 != 0) {
+                return None;
+            }
+            Some(format!(
+                "{}-{}-{}",
+                &compact[..4],
+                &compact[4..6],
+                &compact[6..]
+            ))
+        }
+        [day, month, year]
+            if day.len() <= 2 && digits(day) && matches!(year.len(), 2 | 4) && digits(year) =>
+        {
+            let month = if month.len() <= 2 && digits(month) {
+                month.parse::<usize>().ok()?
+            } else {
+                [
+                    "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                    "dec",
+                ]
+                .iter()
+                .position(|name| name.eq_ignore_ascii_case(month))?
+                    + 1
+            };
+            let year = if year.len() == 2 {
+                format!("20{year}")
+            } else {
+                year.to_string()
+            };
+            Some(format!("{year}-{month:02}-{day:0>2}"))
+        }
+        _ => None,
+    }
 }
 
 impl Session {
@@ -177,8 +234,8 @@ impl Session {
 
     pub fn validate_date(&self, id: u64, date: &str) -> Result<()> {
         let a = self.authorize(id, Operation::Billing)?;
-        if date.len() != 10
-            || date.starts_with("0000")
+        let date = normalize_date(date).ok_or("Invalid date format")?;
+        if date.starts_with("0000")
             || !a
                 .books
                 .prepare("SELECT 1 WHERE date(?1,'+0 days')=?1")?

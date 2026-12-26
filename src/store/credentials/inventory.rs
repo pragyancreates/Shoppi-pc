@@ -465,3 +465,33 @@ impl Session {
             .collect::<rusqlite::Result<_>>()?)
     }
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn bulk_prices_preserve_unselected_items_and_report_each_failure() -> Result<()> {
+    use super::Store;
+    let root = std::env::temp_dir().join(format!("bulk-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let store = Store::new(&root, id)?;
+    let session = store.unlock(owner)?;
+    let mut item = Item { name: "Tea".into(), price: 115, kind: "Tracked".into(), ..Item::default() };
+    let tea = session.save_item(id, &item, &[])?;
+    item.name = "Milk".into();
+    session.save_item(id, &item, &[])?;
+    let rows = [tea.clone(), "missing".into()];
+    assert!(session.bulk_price(id ^ 1, &rows, 200, false).is_err());
+    let preview = session.bulk_price(id, &rows, 200, false)?;
+    assert!(preview[0].is_ok() && preview[1].is_err());
+    assert_eq!(session.catalog(id, "Tea", "Active", false, 0)?[0].price, 115);
+    let results = session.bulk_price(id, &rows, 200, true)?;
+    assert!(results[0].is_ok() && results[1].is_err());
+    drop(session);
+    let session = store.unlock(owner)?;
+    let items = session.catalog(id, "", "Active", false, 0)?;
+    assert_eq!((items[0].price, items[1].price), (115, 200));
+    assert_eq!(items[1].id, tea);
+    Ok(())
+}

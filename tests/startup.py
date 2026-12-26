@@ -239,7 +239,7 @@ if group in ("all", "setup"):
         # Each run needs its own unfinished synthetic books: Done lasts one session.
         os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
         replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
-               "Item name" if stage == "add-item" else f"{destination} is not yet available.")
+               "Item name" if stage == "add-item" else "Find customer")
     os.environ[data_home] = str(fresh)
 replay("finish", opened + ["Enter"], "Done")
 done = (output / "finish-tree.json").read_text(encoding="utf-8")
@@ -371,6 +371,45 @@ if group in ("all", "commands"):
     replay("service-editor", service, "SAC", size="420x680", theme="dark")
     replay("service-save", service + ["Tab"] * 15 + ["Enter"], "Edit Dispatch")
     replay("inventory-reopen", clerk + ["g", "c"], "Edit North Leaf")
+    assert "focused" in control_states("create-nv", "Find customer")
+    assert "focused" in control_states("Export-Items-CSV", "Absolute file path")
+    exchange = clerk + [search, enter("Export Items CSV"), "Enter"]
+    csv_path = root / "catalog.csv"
+    replay("csv-export", exchange + [enter(str(csv_path)), "Tab", "Enter"], "Catalog exported.")
+    assert "North Leaf" in csv_path.read_text(encoding="utf-8")
+    replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
+    # From file path through Export, Import, Sort and the three service actions.
+    stock = exchange + ["Tab"] * 7
+    replay("stock-quick", stock + ["Enter", enter("3"), "Tab", "Enter"], "On hand 15")
+    selected = stock + ["Tab", "Enter"]
+    preview = selected + [enter("11.20"), "Tab", "Enter"]
+    replay("bulk-preview", preview, "Apply selected prices")
+    replay("bulk-apply", preview + ["Tab", "Enter"], "Saved · North Leaf")
+    label_path = root / "labels.html"
+    replay("print-labels", selected + ["Tab", "Tab", enter(str(label_path)), "Tab", "Tab", "Tab", "Enter"],
+           "Open the saved HTML")
+    import re
+    import zxingcpp
+    from PIL import ImageDraw
+    label = label_path.read_text(encoding="utf-8")
+    width = int(re.search(r"viewBox='0 0 (\d+) 60'", label).group(1))
+    raster = Image.new("L", (width * 3, 180), "white")
+    draw = ImageDraw.Draw(raster)
+    for x in re.findall(r"<rect x='(\d+)'", label):
+        draw.rectangle((int(x) * 3, 0, int(x) * 3 + 2, 179), fill="black")
+    barcode = zxingcpp.read_barcode(raster)
+    assert barcode and f"</svg>{barcode.text}</article>" in label
+    invoice = clerk + ["n", "v"]
+    customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
+    replay("buyer-inline", customer + ["Tab", "Enter"], "Product, model or barcode")
+    assert "focused" in control_states("buyer-inline", "Product, model or barcode")
+    replay("buyer-search", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira")
+    goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
+    replay("nested-item", goods_line + ["Tab", "Enter", "Escape"], "North Leaf")
+    assert "focused" in control_states("nested-item", "Product, model or barcode")
+    mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
+    replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch")
+    assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

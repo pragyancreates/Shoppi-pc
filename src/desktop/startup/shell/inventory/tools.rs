@@ -1,0 +1,271 @@
+use super::*;
+use crate::desktop::startup::output;
+use std::path::Path;
+
+pub(in crate::desktop::startup::shell) struct Tools {
+    selected: Vec<String>,
+    price: TextEdit,
+    preview: Option<i64>,
+    path: TextEdit,
+    report: Vec<String>,
+    history: Option<(String, String, bool)>,
+    delta: TextEdit,
+    reason: TextEdit,
+}
+
+impl Default for Tools {
+    fn default() -> Self {
+        Self {
+            selected: vec![],
+            price: TextEdit::new(""),
+            preview: None,
+            path: TextEdit::new(""),
+            report: vec![],
+            history: None,
+            delta: TextEdit::new(""),
+            reason: TextEdit::new(""),
+        }
+    }
+}
+
+pub(super) fn actions(
+    mut el: El,
+    state: &State,
+    p: &theme::Palette,
+    row: &Item,
+    inactive: bool,
+) -> El {
+    if row.kind == "Tracked" {
+        let key = row.id.clone();
+        let name = row.name.clone();
+        el = el.child(button(
+            p,
+            &format!("history-{key}"),
+            &format!("Stock history · {name}"),
+            move |s, tx| {
+                let t = &mut s.shell.inventory.tools;
+                t.history = Some((key.clone(), name.clone(), inactive));
+                t.delta = TextEdit::new("");
+                t.reason = TextEdit::new("");
+                t.report.clear();
+                tx.scroll_to("workspace", 0., 0.);
+                tx.focus_when_shown(if inactive { "close-history" } else { "units" }, true);
+            },
+        ));
+    }
+    if inactive {
+        return el;
+    }
+    let key = row.id.clone();
+    let verb = if state.tools.selected.contains(&key) {
+        "Deselect"
+    } else {
+        "Select"
+    };
+    el.child(button(
+        p,
+        &format!("select-{key}"),
+        &format!("{verb} {} {}", row.name, row.model),
+        move |s, tx| {
+            let t = &mut s.shell.inventory.tools;
+            t.preview = None;
+            t.report.clear();
+            if let Some(index) = t.selected.iter().position(|k| k == &key) {
+                t.selected.remove(index);
+            } else {
+                t.selected.push(key.clone());
+                tx.focus_when_shown("bulk-price", true);
+            }
+        },
+    ))
+}
+
+pub(super) fn toolbar(
+    mut el: El,
+    state: &State,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+) -> El {
+    let t = &state.tools;
+    for line in &t.report {
+        el = el.child(
+            caption(line.clone())
+                .role("status")
+                .label(line.clone())
+                .wrap(),
+        )
+    }
+    if let Some((key, name, inactive)) = &t.history {
+        let Ok((units, events)) = session.history(id, key) else {
+            return el.child(caption("History unavailable"));
+        };
+        el = el
+            .child(
+                caption(format!("{name} · On hand {units}"))
+                    .label(format!("On hand {units}"))
+                    .wrap(),
+            )
+            .child(button(p, "close-history", "Close history", |s, tx| {
+                if let Some((key, ..)) = s.shell.inventory.tools.history.take() {
+                    tx.focus_when_shown(format!("history-{key}"), true)
+                }
+            }));
+        if !inactive {
+            el = el
+                .child(caption("Change in whole units · use - for reductions"))
+                .child(
+                    field(p, &t.delta, "Quantity change".into())
+                        .key("units")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.delta),
+                )
+                .child(button(p, "quick", "Quick Entry", |s, tx| {
+                    s.change_stock(true, tx)
+                }))
+                .child(
+                    field(p, &t.reason, "Adjustment reason".into())
+                        .key("reason")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.reason),
+                )
+                .child(button(p, "adjust", "Record adjustment", |s, tx| {
+                    s.change_stock(false, tx)
+                }));
+        }
+        for (reason, delta) in events {
+            el = el.child(caption(format!("{reason} · {delta:+}")).wrap())
+        }
+        return el;
+    }
+    if !t.selected.is_empty() {
+        el = el
+            .child(caption(format!(
+                "{} selected · new sale price",
+                t.selected.len()
+            )))
+            .child(
+                field(p, &t.price, "New sale price".into())
+                    .key("bulk-price")
+                    .w_full()
+                    .on_edit(|s: &mut Startup| {
+                        let t = &mut s.shell.inventory.tools;
+                        t.preview = None;
+                        t.report.clear();
+                        &mut t.price
+                    }),
+            )
+            .child(button(p, "preview", "Preview prices", |s, tx| {
+                s.update_prices(false, tx)
+            }));
+        if t.preview.is_some() {
+            el = el.child(button(p, "apply", "Apply selected prices", |s, tx| {
+                s.update_prices(true, tx)
+            }));
+        }
+    }
+    el = el
+        .child(caption("Local file · use a new path for exports and labels").wrap())
+        .child(
+            field(p, &t.path, "Absolute file path".into())
+                .key("catalog-file")
+                .w_full()
+                .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.path),
+        );
+    for (key, label) in [
+        ("export", "Export CSV"),
+        ("import", "Import CSV"),
+        ("labels", "Save printable labels (.html)"),
+    ] {
+        if key == "labels" && t.selected.is_empty() {
+            continue;
+        }
+        el = el.child(button(p, key, label, move |s, tx| {
+            let Page::Open(session, ..) = &s.page else {
+                return;
+            };
+            let t = &mut s.shell.inventory.tools;
+            t.preview = None;
+            let path = Path::new(t.path.text.trim());
+            let extension = if key == "labels" { "html" } else { "csv" };
+            if !path.is_absolute()
+                || path.to_string_lossy().starts_with(r"\\")
+                || path.extension().and_then(|x| x.to_str()) != Some(extension)
+            {
+                return s.feedback("Enter a local absolute path with the right extension.", tx);
+            }
+            let run = || -> Result<Vec<String>, Box<dyn std::error::Error>> {
+                match key {
+                    "import" => session.import_items(id, &std::fs::read_to_string(path)?),
+                    "export" => {
+                        output::save(path, &session.export_items(id)?)?;
+                        Ok(vec!["Catalog exported.".into()])
+                    }
+                    _ => {
+                        session.labels(id, &t.selected, |html| output::save(path, html))?;
+                        Ok(vec![
+                            "Open the saved HTML file to print. Missing barcodes were assigned."
+                                .into(),
+                        ])
+                    }
+                }
+            };
+            t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
+            tx.scroll_to("workspace", 0., 0.);
+        }));
+    }
+    el
+}
+
+impl Startup {
+    fn update_prices(&mut self, apply: bool, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let t = &mut self.shell.inventory.tools;
+        let Some(price) = hundredths(&t.price.text).filter(|_| !t.price.text.trim().is_empty())
+        else {
+            return self.feedback("Enter a valid price.", tx);
+        };
+        if apply && t.preview != Some(price) {
+            return;
+        }
+        let Ok(rows) = session.bulk_price(self.companies[*i].id, &t.selected, price, apply) else {
+            return self.feedback("Access denied.", tx);
+        };
+        t.preview = (!apply).then_some(price);
+        t.report = rows
+            .into_iter()
+            .zip(&t.selected)
+            .map(|(r, key)| match r {
+                Ok(label) => format!("{} · {label}", if apply { "Saved" } else { "Preview" }),
+                Err(e) => format!("{key} · {e}"),
+            })
+            .collect();
+        tx.scroll_to("workspace", 0., 0.);
+    }
+    fn change_stock(&mut self, quick: bool, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let t = &mut self.shell.inventory.tools;
+        let Some((key, ..)) = &t.history else { return };
+        let reason = if quick {
+            "Quick Entry"
+        } else {
+            t.reason.text.as_str()
+        };
+        let Ok(delta) = t.delta.text.trim().parse() else {
+            return self.feedback("Enter whole units.", tx);
+        };
+        if session
+            .adjust(self.companies[*i].id, key, delta, reason)
+            .is_err()
+        {
+            return self.feedback("Check the reason and available units.", tx);
+        }
+        t.delta = TextEdit::new("");
+        t.reason = TextEdit::new("");
+        tx.focus("units", true);
+    }
+}

@@ -3,6 +3,9 @@ use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
 use crate::desktop::field;
 use crate::store::inventory::Item;
 
+pub(super) mod billing;
+mod tools;
+
 const FILTERS: [&str; 6] = [
     "Active",
     "Tracked",
@@ -28,6 +31,7 @@ const LABELS: [&str; 12] = [
 
 pub(super) struct State {
     pub(super) search: TextEdit,
+    pub(super) tools: tools::Tools,
     offset: usize,
     filter: usize,
     reverse: bool,
@@ -38,6 +42,7 @@ impl Default for State {
     fn default() -> Self {
         Self {
             search: TextEdit::new(""),
+            tools: tools::Tools::default(),
             offset: 0,
             filter: 0,
             reverse: false,
@@ -54,7 +59,7 @@ pub(super) struct Form {
     supplier: String,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
-    picker: &'static str,
+    pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
 
@@ -165,11 +170,18 @@ impl Startup {
         tx.focus_when_shown("record-0", true);
     }
 
-    fn close_record(&mut self, tx: &mut Tx) {
+    pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
         self.shell.inventory = State::default();
         self.shell.request = None;
         tx.scroll_to("workspace", 0., 0.);
-        tx.focus_when_shown("new-record", true);
+        tx.focus_when_shown(
+            if self.shell.current.slug == "invoices" {
+                "bill-3"
+            } else {
+                "new-record"
+            },
+            true,
+        );
     }
 
     fn save_record(&mut self, tx: &mut Tx) {
@@ -205,7 +217,10 @@ impl Startup {
                 .collect();
             session.save_item(id, &item, &values)
         };
-        if result.is_ok() {
+        if let Ok(key) = result {
+            if self.shell.current.slug == "invoices" {
+                self.shell.bill.created_item(key, &form.fields[0].text);
+            }
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
         } else {
@@ -274,6 +289,9 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             },
         ));
     let more;
+    if !suppliers {
+        el = tools::toolbar(el, state, p, session, id);
+    }
     if suppliers {
         let Ok(rows) = session.suppliers(id, &state.search.text, inactive, state.offset) else {
             return el.child(caption("Cannot load suppliers."));
@@ -345,6 +363,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 decimal(row.price)
             );
             el = el.child(caption(label.clone()).wrap());
+            el = tools::actions(el, state, p, &row, inactive);
             if inactive {
                 continue;
             }

@@ -1,0 +1,185 @@
+use super::{Item, Operation, Result, Session};
+use csv::StringRecord;
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn quoted_rows_retry_without_copying_successes() -> Result<()> {
+    use super::super::{Store, uuid};
+    let root = std::env::temp_dir().join(format!("exchange-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let session = Store::new(&root, id)?.unlock(owner)?;
+    let supplier = session.save_supplier(id, "", "Mill", "")?;
+    let name = "चाय, \"leaf\"\n新";
+    let key = session.save_item(
+        id,
+        &Item {
+            name: name.into(),
+            barcode: "00123".into(),
+            supplier: supplier.clone(),
+            kind: "Tracked".into(),
+            price: 10001,
+            ..Item::default()
+        },
+        &[],
+    )?;
+    let csv = session.export_items(id)?;
+    let revised = csv.replace(",10001,", ",20002,");
+    let extra = format!("{id},[],,Milk,,,,,0009,,,,invalid,0,0,,Tracked,0,false\n");
+    let data = format!("{revised}{extra}");
+    assert_eq!(session.import_items(id, &data)?.len(), 2);
+    assert_eq!(session.catalog(id, "", "Active", false, 0)?.len(), 1);
+    for _ in 0..2 {
+        let report = session.import_items(id, &data.replace("invalid", "300"))?;
+        assert!(
+            report.iter().all(|line| line.contains("Saved")),
+            "{report:?}"
+        );
+    }
+    assert_eq!(session.catalog(id, "", "Active", false, 0)?.len(), 2);
+    let item = session.catalog(id, "00123", "Active", false, 0)?.remove(0);
+    assert_eq!(
+        (item.name.as_str(), item.price, item.supplier),
+        (name, 20002, supplier)
+    );
+    let mut label = String::new();
+    session.labels(id, &[key], |html| {
+        label.push_str(html);
+        Ok(())
+    })?;
+    assert!(label.contains("00123") && label.contains("<rect"));
+    assert!(session.export_items(id ^ 1).is_err());
+    Ok(())
+}
+
+const HEADER: &str = "company,attributes,id,name,source,brand,model,sku,barcode,supplier,preset,specs,price_paise,cost_paise,gst_hundredths,code,kind,opening,needs";
+
+impl Session {
+    pub fn export_items(&self, id: u64) -> Result<String> {
+        let a = self.authorize(id, Operation::Export)?;
+        let mut out = csv::WriterBuilder::new()
+            .has_headers(false)
+            .from_writer(vec![]);
+        out.write_record(HEADER.split(','))?;
+        let mut offset = 0;
+        loop {
+            let rows = self.catalog(id, "", "Active", false, offset)?;
+            let more = rows.len() > 10;
+            for item in rows.into_iter().take(10) {
+                let mut attributes = Vec::<(String, String)>::new();
+                if item.preset.starts_with("custom:") {
+                    attributes=a.books.prepare("SELECT field,value FROM item_specs WHERE company=? AND item=? AND key=? ORDER BY field")?
+                        .query_map((&a.slots.company,&item.id,&item.preset),|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+                }
+                out.serialize((id, serde_json::to_string(&attributes)?, item))?;
+            }
+            if !more {
+                break;
+            }
+            offset += 10;
+        }
+        Ok(String::from_utf8(out.into_inner()?)?)
+    }
+
+    pub fn import_items(&self, id: u64, data: &str) -> Result<Vec<String>> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        let mut input = csv::Reader::from_reader(data.as_bytes());
+        if !input.headers()?.iter().eq(HEADER.split(',')) {
+            return Err("Use exported catalog headers".into());
+        }
+        let mut report = vec![];
+        for (n, row) in input.records().enumerate() {
+            let save = || -> Result<String> {
+                let row = row?;
+                if row[0] != a.slots.company {
+                    return Err("Different company".into());
+                }
+                let attributes: Vec<(String, String)> = serde_json::from_str(&row[1])?;
+                let fields: StringRecord = row.iter().skip(2).collect();
+                let mut item: Item = fields.deserialize(None)?;
+                if item.id.is_empty() {
+                    if item.barcode.trim().is_empty() {
+                        return Err("New rows need a unique barcode".into());
+                    }
+                    if a.books.table_exists(None, "stock_items")? {
+                        use rusqlite::OptionalExtension;
+                        let prior: Option<(String, String)> = a
+                            .books
+                            .query_row(
+                                "SELECT id,name FROM stock_items WHERE company_id=? AND barcode=?",
+                                (&a.slots.company, item.barcode.trim()),
+                                |r| Ok((r.get(0)?, r.get(1)?)),
+                            )
+                            .optional()?;
+                        if let Some((key, name)) = prior {
+                            if name != item.name.trim() {
+                                return Err("Barcode in use".into());
+                            }
+                            item.id = key;
+                        }
+                    }
+                }
+                let values: Vec<_> = attributes
+                    .iter()
+                    .map(|(k, v)| (k.as_str(), v.as_str()))
+                    .collect();
+                self.save_item(id, &item, &values)?;
+                Ok(item.name)
+            };
+            report.push(match save() {
+                Ok(name) => format!("Row {} · Saved {name}", n + 2),
+                Err(e) => format!("Row {} · {e}", n + 2),
+            });
+        }
+        Ok(report)
+    }
+
+    pub fn labels(
+        &self,
+        id: u64,
+        keys: &[String],
+        save: impl FnOnce(&str) -> std::io::Result<()>,
+    ) -> Result<()> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        if keys.is_empty() {
+            return Err("Select items".into());
+        }
+        let tx = a.books.unchecked_transaction()?;
+        let mut html = String::from(
+            "<!doctype html><meta charset=utf-8><title>Shoppi labels</title><style>article{text-align:center;break-inside:avoid;margin:5mm;font:14pt sans-serif}svg{display:block;margin:auto}</style><body onload='window.print()'>",
+        );
+        for key in keys {
+            let args = (&a.slots.company, key);
+            tx.execute("UPDATE stock_items SET barcode=upper(substr(id,1,14)) WHERE company_id=? AND id=? AND barcode='' AND NOT archived",args)?;
+            let (name, code): (String, String) = tx.query_row(
+                "SELECT name,barcode FROM stock_items WHERE company_id=? AND id=? AND NOT archived",
+                args,
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?;
+            if !code.bytes().all(|c| (32..=126).contains(&c)) {
+                return Err("Use printable ASCII codes".into());
+            }
+            let bars = barcoders::sym::code128::Code128::new(format!("Ɓ{code}"))
+                .map_err(|_| "Invalid barcode")?
+                .encode();
+            let escape = |s: &str| {
+                s.replace('&', "&amp;")
+                    .replace('<', "&lt;")
+                    .replace('>', "&gt;")
+            };
+            let width = bars.len() + 24;
+            html.push_str(&format!("<article>{}<svg xmlns='http://www.w3.org/2000/svg' width='{}mm' height='15mm' viewBox='0 0 {width} 60' preserveAspectRatio='none'>",escape(&name),width as f64*0.3));
+            for (x, bar) in bars.iter().enumerate() {
+                if *bar == 1 {
+                    html.push_str(&format!("<rect x='{}' width='1' height='60'/>", x + 12))
+                }
+            }
+            html.push_str(&format!("</svg>{}</article>", escape(&code)));
+        }
+        save(&html)?;
+        tx.commit()?;
+        Ok(())
+    }
+}

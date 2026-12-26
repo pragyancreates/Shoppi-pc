@@ -1,0 +1,220 @@
+use super::super::sales::{self, text_id, uuid};
+use super::{Item, Operation, Result, Session};
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<()> {
+    use super::super::{Line, Sale, Store};
+    let root = std::env::temp_dir().join(format!("buyers-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let session = Store::new(&root, id)?.unlock(owner)?;
+    let first = session.save_customer(id, "", "Mira", "001", "North")?;
+    let second = session.save_customer(id, "", "Mira", "002", "South")?;
+    session.save_customer(id, &second, "Mira", "003", "South")?;
+    assert!(session.customers(id ^ 1, "").is_err());
+    assert_eq!(session.customers(id, "003")?[0].id, second);
+    assert_eq!(session.customers(id, "nrt")?[0].id, first);
+    let buyer = u128::from_str_radix(&first.replace('-', ""), 16)?.to_be_bytes();
+    session.post(
+        id,
+        &Sale {
+            submission: uuid()?,
+            buyer,
+            lines: vec![Line {
+                product: uuid()?,
+                units: 1,
+                amount: 23600,
+            }],
+            collected: 3600,
+            note: String::new(),
+        },
+    )?;
+    let people = session.customers(id, "mra")?;
+    assert_eq!(people.len(), 2);
+    let p = &session.customers(id, "north")?[0];
+    assert_eq!((p.count, p.total, p.due), (1, 23600, 20000));
+    assert_eq!(session.customers(id, "south")?[0].due, 0);
+    let key = session.save_item(
+        id,
+        &Item {
+            name: "Lamp".into(),
+            model: "Desk".into(),
+            opening: 2,
+            kind: "Tracked".into(),
+            ..Item::default()
+        },
+        &[],
+    )?;
+    assert_eq!(session.draft_defaults(id)?.1, 2);
+    assert!(session.validate_date(id, "2024-02-29").is_ok());
+    for date in ["2025-02-29", "2026-04-31", "0000-01-01", "2026-2-3"] {
+        assert!(session.validate_date(id, date).is_err())
+    }
+    assert_eq!(session.exact_item(id, "desk")?.id, key);
+    assert_eq!(session.exact_item(id, "LAMP")?.model, "Desk");
+    assert!(session.exact_item(id, "Lam").is_err());
+    assert_eq!(session.history(id, &key)?.0, 2);
+    assert_eq!(session.invoice_count(id)?, 1);
+    assert_eq!(session.draft_defaults(id)?.1, 2);
+    Ok(())
+}
+
+pub struct Customer {
+    pub id: String,
+    pub name: String,
+    pub phone: String,
+    pub village: String,
+    pub count: i64,
+    pub total: i64,
+    pub due: i64,
+}
+
+fn rank(value: &str, term: &str) -> Option<u8> {
+    let value = value.to_lowercase();
+    if value == term {
+        return Some(0);
+    }
+    if value.starts_with(term) {
+        return Some(1);
+    }
+    if value.contains(term) {
+        return Some(2);
+    }
+    let mut chars = value.chars();
+    term.chars().all(|q| chars.any(|c| c == q)).then_some(3)
+}
+
+impl Session {
+    pub fn save_customer(
+        &self,
+        id: u64,
+        key: &str,
+        name: &str,
+        phone: &str,
+        village: &str,
+    ) -> Result<String> {
+        let a = self.authorize(id, Operation::Billing)?;
+        if name.trim().is_empty() {
+            return Err("Enter customer name".into());
+        }
+        a.books.execute_batch("CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;")?;
+        a.books.execute_batch(sales::SCHEMA)?;
+        let (name, phone, village, company) =
+            (name.trim(), phone.trim(), village.trim(), &a.slots.company);
+        if key.is_empty() {
+            let key = text_id(uuid()?);
+            a.books.execute(
+                "INSERT INTO buyer_profiles(name,phone,village,company,id) VALUES(?,?,?,?,?)",
+                (name, phone, village, company, &key),
+            )?;
+            return Ok(key);
+        }
+        if a.books.execute(
+            "UPDATE buyer_profiles SET name=?,phone=?,village=? WHERE company=? AND id=?",
+            (name, phone, village, company, key),
+        )? != 1
+        {
+            return Err("Unknown customer".into());
+        }
+        Ok(key.into())
+    }
+
+    pub fn customers(&self, id: u64, term: &str) -> Result<Vec<Customer>> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let db = &a.books;
+        if !db.table_exists(None, "buyer_profiles")? {
+            return Ok(vec![]);
+        }
+        let term = term.trim().to_lowercase();
+        let mut rows = vec![];
+        let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)
+            FROM buyer_profiles b LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
+            LEFT JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
+            WHERE b.company=? GROUP BY b.company,b.id ORDER BY b.name COLLATE NOCASE,b.id")?;
+        for row in query.query_map([&a.slots.company], |r| {
+            Ok(Customer {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                phone: r.get(2)?,
+                village: r.get(3)?,
+                count: r.get(4)?,
+                total: r.get(5)?,
+                due: r.get(6)?,
+            })
+        })? {
+            let p = row?;
+            if let Some(score) = [&p.name, &p.phone, &p.village]
+                .into_iter()
+                .filter_map(|v| rank(v, &term))
+                .min()
+            {
+                rows.push((score, p))
+            }
+        }
+        rows.sort_by_key(|r| r.0);
+        Ok(rows.into_iter().map(|r| r.1).collect())
+    }
+
+    pub fn draft_defaults(&self, id: u64) -> Result<(String, i64)> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let date = a
+            .books
+            .query_row("SELECT date('now','localtime')", [], |r| r.get(0))?;
+        let next = if a.books.table_exists(None, "sales")? {
+            a.books.query_row(
+                "SELECT coalesce(max(number),0)+1 FROM sales WHERE company_id=?",
+                [&a.slots.company],
+                |r| r.get(0),
+            )?
+        } else {
+            1
+        };
+        Ok((date, next))
+    }
+
+    pub fn validate_date(&self, id: u64, date: &str) -> Result<()> {
+        let a = self.authorize(id, Operation::Billing)?;
+        if date.len() != 10
+            || date.starts_with("0000")
+            || !a
+                .books
+                .prepare("SELECT 1 WHERE date(?1,'+0 days')=?1")?
+                .exists([date])?
+        {
+            return Err("Use a real date in YYYY-MM-DD".into());
+        }
+        Ok(())
+    }
+
+    pub fn catalog_item(&self, id: u64, key: &str) -> Result<Item> {
+        self.catalog_page(id, "", "Active", false, 0, Some(key))?
+            .pop()
+            .ok_or_else(|| "Item unavailable".into())
+    }
+
+    pub fn exact_item(&self, id: u64, term: &str) -> Result<Item> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let term = term.trim();
+        if term.is_empty() || !a.books.table_exists(None, "stock_items")? {
+            return Err("Enter an existing product or model".into());
+        }
+        let mut query=a.books.prepare("SELECT id,barcode=?2 FROM stock_items WHERE company_id=?1 AND NOT archived AND
+            (barcode=?2 OR name=?2 COLLATE NOCASE OR model=?2 COLLATE NOCASE OR sku=?2 COLLATE NOCASE)
+            ORDER BY 2 DESC LIMIT 2")?;
+        let keys = query
+            .query_map((&a.slots.company, term), |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, bool>(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let Some((key, barcode)) = keys.first() else {
+            return Err("No match. Check spelling or add an item".into());
+        };
+        if !barcode && keys.len() > 1 {
+            return Err("Multiple matches. Enter a unique barcode".into());
+        }
+        self.catalog_item(id, key)
+    }
+}

@@ -180,8 +180,7 @@ impl Startup {
             if self.navigate("/app/catalog",tx) { self.new_record(tx); }
             return;
         }
-        self.after_setup = Some(destination);
-        tx.focus_when_shown("logout", true);
+        self.navigate("/app/invoices",tx);
     }
 
     pub(super) fn show_setup(&mut self, setup: Option<Setup>, tx: &mut Tx) {

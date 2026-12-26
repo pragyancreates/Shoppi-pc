@@ -503,7 +503,7 @@ if group in ("all", "commands"):
     assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
     replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
     replay("timeout-logout", north + ["Enter"], "Choose a company")
-    toggle = header + ["Tab"] * 3 + ["Enter"]
+    toggle = clerk + ["Tab"] * 5 + ["Enter"]
     replay("theme-dark", toggle, "Switch to light mode", theme="light")
     replay("theme-login", clerk + ["Enter", "Enter"], "Sign in to North", theme="dark")
     with Image.open(output / "theme-login.png") as image:

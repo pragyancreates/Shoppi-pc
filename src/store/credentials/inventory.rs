@@ -247,12 +247,12 @@ impl Session {
     }
 
     pub fn save_profile(&self, company: u64, id: &str, name: &str, contact: &str,
-                        terms: &SupplierTerms) -> Result<String> {
-        self.write_supplier(company, id, name, contact, Some(terms))
+                        terms: &SupplierTerms, enabled: bool) -> Result<String> {
+        self.write_supplier(company, id, name, contact, Some((terms, enabled)))
     }
 
     fn write_supplier(&self, company: u64, id: &str, name: &str, contact: &str,
-                      terms: Option<&SupplierTerms>) -> Result<String> {
+                      terms: Option<(&SupplierTerms, bool)>) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         let name = name.trim();
         if name.is_empty() {
@@ -278,7 +278,10 @@ impl Session {
             }
             id.to_owned()
         };
-        if let Some(t) = terms {
+        if let Some((t, enabled)) = terms {
+            if !enabled {
+                tx.execute("UPDATE suppliers SET active=0 WHERE company=? AND id=?", (owner, &key))?;
+            }
             tx.execute_batch(super::backup::known_table("supplier_terms").ok_or("Missing supplier schema")?)?;
             tx.execute_batch(super::backup::known_table("lead_times").ok_or("Missing planning schema")?)?;
             tx.execute("DELETE FROM lead_times WHERE company=? AND supplier=?", (owner, &key))?;
@@ -724,10 +727,10 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
         address: "North".into(), notes: "Gate 2".into(),
         payment: "Net 30".into(), lead_days: Some(0), minimum: None,
     };
-    assert!(s.save_profile(43, &first, "Mill", "Mira", &terms).is_err());
-    s.save_profile(42, &first, "Mill", "Mira", &terms)?;
+    assert!(s.save_profile(43, &first, "Mill", "Mira", &terms, true).is_err());
+    s.save_profile(42, &first, "Mill", "Mira", &terms, true)?;
     terms.minimum = Some(-1);
-    assert!(s.save_profile(42, &first, "Wrong", "", &terms).is_err());
+    assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
     terms.minimum = None;
     s.deactivate_supplier(42, &first)?;
     drop(s);
@@ -738,11 +741,14 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     assert_eq!(rows[0].terms, SupplierTerms::default());
     s.reactivate_supplier(42, &first)?;
     assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
+    let inactive = s.save_profile(42, "", "Mill", "Ina", &terms, false)?;
+    assert_eq!(s.suppliers(42, "Ina", true, 0)?[0].id, inactive);
+    assert!(s.suppliers(42, "Ina", false, 0)?.is_empty());
     terms.lead_days = Some(-1);
-    assert!(s.save_profile(42, &first, "Wrong", "", &terms).is_err());
+    assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
     terms.lead_days = None;
     terms.minimum = Some(0);
-    s.save_profile(42, &first, "Mill", "Mira", &terms)?;
+    s.save_profile(42, &first, "Mill", "Mira", &terms, true)?;
     assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
     drop(s);
     std::fs::remove_dir_all(root)?;

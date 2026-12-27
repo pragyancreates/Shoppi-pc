@@ -1106,3 +1106,67 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+// Recompute from immutable checkout input, without executing the posting path.
+#[cfg(any(test, feature = "verifier"))]
+pub(in crate::store::credentials) fn verify_documents(db: &Connection) -> Result<()> {
+    let mut headers = db.prepare(
+        "SELECT p.invoice,s.request,p.number,p.business_date,p.seller,p.supply,
+                p.taxable,p.cgst,p.sgst,p.igst,i.grand_total,s.collected
+         FROM posted_invoices p JOIN sales s ON s.invoice_id=p.invoice
+         JOIN invoices i ON i.id=p.invoice WHERE length(s.request)>0")?;
+    let mut lines = db.prepare(
+        "SELECT l.line,l.product,l.description,l.model,l.hsn,l.price,l.gst,l.discount,l.note,
+                l.taxable,l.cgst,l.sgst,l.igst,l.total,i.quantity,l.position
+         FROM billed_lines l JOIN invoice_items i ON i.id=l.line WHERE l.invoice=? ORDER BY l.position")?;
+    let mut serials = db.prepare("SELECT serial FROM billed_serials WHERE line=? ORDER BY rowid")?;
+    let mut rows = headers.query([])?;
+    while let Some(r) = rows.next()? {
+        let id: String = r.get(0)?;
+        let draft: Draft = serde_json::from_slice(r.get_ref(1)?.as_blob()?)?;
+        let seller: String = r.get(4)?;
+        let buyer = &draft.fields[7];
+        let place = &draft.fields[8];
+        let (code, remote) = supply(&seller, buyer, place, draft.counter)?;
+        let totals = quote(&draft.lines, &seller, buyer, place, draft.counter)?;
+        if text_id(draft.submission) != id || draft.lines.is_empty()
+            || (!draft.fields[2].trim().is_empty() && draft.fields[2].trim() != r.get_ref(2)?.as_str()?)
+            || normalize_date(&draft.fields[1]).as_deref() != Some(r.get_ref(3)?.as_str()?)
+            || code != r.get_ref(5)?.as_str()?
+            || totals != stored_totals(r, 6)?
+            || collect(&draft, totals.grand)? != r.get::<_,i64>(11)? {
+            return Err("Invoice header differs from checkout".into());
+        }
+        let mut saved = lines.query([id])?;
+        for (pos, item) in draft.lines.iter().enumerate() {
+            let line = saved.next()?.ok_or("Missing billed line")?;
+            let p = &item.product;
+            let numbers = serials.query_map([line.get_ref(0)?.as_str()?], |r| r.get::<_,String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            if p.id != line.get_ref(1)?.as_str()? || p.name != line.get_ref(2)?.as_str()?
+                || p.model != line.get_ref(3)?.as_str()? || p.code != line.get_ref(4)?.as_str()?
+                || p.price != line.get::<_,i64>(5)? || p.gst != line.get::<_,i64>(6)?
+                || item.discount != line.get::<_,Option<i64>>(7)? || item.note != line.get_ref(8)?.as_str()?
+                || item.tax(remote)? != stored_totals(line, 9)?
+                || item.units.to_string() != line.get_ref(14)?.as_str()? || pos != line.get::<_,usize>(15)?
+                || !item.serials.iter().map(|n| n.trim()).eq(numbers.iter().map(String::as_str)) {
+                return Err("Billed line differs from checkout".into());
+            }
+        }
+        if saved.next()?.is_some() {
+            return Err("Unexpected billed line".into());
+        }
+    }
+    Ok(())
+}
+
+#[cfg(any(test, feature = "verifier"))]
+fn stored_totals(row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Totals> {
+    Ok(Totals {
+        taxable: row.get(start)?,
+        cgst: row.get(start+1)?,
+        sgst: row.get(start+2)?,
+        igst: row.get(start+3)?,
+        grand: row.get(start+4)?,
+    })
+}

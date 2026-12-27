@@ -381,3 +381,35 @@ pub(in crate::store) fn sale_probe(store: &Store, action: &str) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(feature = "rune")]
+pub(in crate::store) fn package_probe(root: &std::path::Path, action: &str) -> Result<()> {
+    use std::fs;
+    // Temporary synthetic stores outside the install tree. Nothing in
+    // this directory is collected as startup evidence.
+    for id in [81, 82] {
+        let company = Store::local(id)?;
+        let owner = ("synthetic", "package rehearsal");
+        let backup = root.join(format!("{id}.shoppi"));
+        let recovery = root.join(format!("{id}.fixture"));
+        if action == "store-package-init" {
+            let seed = company.setup(owner)?;
+            fs::write(&recovery, seed.as_slice())?;
+            let session = company.unlock(owner)?;
+            let mut sale = example();
+            sale.lines[0].amount = id as i64 * 100;
+            session.post(id, &sale)?;
+            session.backup(id, owner, &backup)?;
+        } else {
+            let seed: super::Key = fs::read(recovery)?.try_into().map_err(|_| "bad recovery fixture")?;
+            let recovered = ("synthetic", "recovered fixture");
+            company.recover(&seed, recovered)?;
+            if company.unlock(recovered)?.invoice_count(id)? != 1
+                || Store::read_backup(&backup, id, owner)?.as_slice()
+                    != [(text_id(example().submission), id as i64 * 100)] {
+                return Err("Package changed company records".into());
+            }
+        }
+    }
+    Ok(())
+}

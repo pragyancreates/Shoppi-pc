@@ -549,6 +549,8 @@ pub fn probe(action: &str) -> Result<()> {
         return Err("isolated fixture directory required".into());
     }
     match action {
+        #[cfg(feature = "rune")]
+        "store-package-init" | "store-package-verify" => return credentials::sales::package_probe(&root, action),
         "store-hold-neighbor" => {
             use std::io::Write;
             let _session = Store::local(11)?.unlock(("neighbor", "synthetic neighbor"))?;

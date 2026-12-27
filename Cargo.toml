@@ -28,7 +28,7 @@ qrcode = { version = "0.14", default-features = false, optional = true }
 httparse = { version = "1", optional = true }
 
 [features]
-verifier = []
+verifier = ["rune"]
 default = ["encrypted", "rune"]
 encrypted = ["rusqlite/bundled-sqlcipher-vendored-openssl"]
 rune = ["dep:rune", "dep:ring", "dep:rxing", "dep:image", "dep:rustls", "dep:qrcode", "dep:httparse"]

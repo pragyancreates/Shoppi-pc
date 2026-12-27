@@ -62,11 +62,15 @@ impl Snapshot {
         // Install empty optional relations only after comparing the full stream.
         if db.table_exists(None, "posted_invoices")? {
             for name in ["receipt_allocations", "opening_debts", "receipt_reversals",
-                         "buyer_profiles", "deliveries", "purchase_versions", "invoice_links"] {
+                         "buyer_profiles", "deliveries", "purchase_versions", "invoice_links",
+                         "billed_serials", "deleted_invoices", "receipt_vouchers",
+                         "customer_receipts", "tally_batches", "tally_sources"] {
                 db.execute_batch(backup::known_table(name).ok_or(DENIED)?)?;
             }
-            if db.prepare(include_str!("discrepancies.sql"))?.exists([])? {
-                return Err("Business projections differ".into());
+            super::super::inventory::checkout::verify_documents(&db)?;
+            let mut checks = db.prepare(include_str!("discrepancies.sql"))?;
+            if let Some(row) = checks.query([])?.next()? {
+                return Err(row.get::<_,String>(0)?.into());
             }
         }
         let mut query = db.prepare("SELECT id,number,grand_total,collected,buyer FROM invoices

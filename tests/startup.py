@@ -461,13 +461,23 @@ if group in ("all", "commands"):
         replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")
         detail_po = clerk + ["n", "p", "Escape", "Tab", "Tab", "Tab", "Enter"]
         replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
+        edit = detail_po + ["Tab"] * 3 + ["Enter", {"type": "tap", "key": "po-date"},
+                                          enter("2020-01-01"), "Tab", "Tab", "Tab", "End",
+                                          "Backspace", enter("5"), "Tab", "End"] + ["Backspace"] * 4
+        replay("order-edit", edit + [enter("80"), "Tab", "Tab", "Enter"], "5 × ₹80.00", size="900x900")
+        replay("dashboard-overdue", clerk + [{"type": "tap", "key": "late-PO/1"}], "Expected 2020-01-01", size="1440x990")
         receive = detail_po + ["Tab", "Tab", "Enter"]
         replay("order-receive", receive, "Record delivery", size="900x900")
-        replay("order-partial", receive + ["End", "Backspace", enter("1"), "Tab", "Tab", "Enter"],
-               "Received 1", size="900x900")
+        replay("order-partial", receive + ["End", "Backspace", enter("2"), "Tab", "Tab", "Enter"],
+               "₹160.00", size="900x900")
         replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
-        replay("order-reopen", detail_po, "Received 2", size="420x680", theme="dark")
+        replay("order-reopen", detail_po, "Received 5", size="420x680", theme="dark")
         replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
+        replay("dashboard-order", clerk + [{"type": "tap", "key": "activity-0"}], "Received 5", size="1440x990")
+        replay("dashboard-stock", clerk + [{"type": "tap", "key": "metric-1"}],
+               "North Leaf · On hand 20", size="1440x990")
+        replay("dashboard-tour", clerk + [{"type": "tap", "key": "dashboard-tour"}],
+               "Skip tour", size="1440x1500")
         os.environ[home] = str(fresh)
     invoice = clerk + ["n", "v"]
     customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
@@ -524,6 +534,9 @@ if group in ("all", "commands"):
         os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
+    recent_sale = clerk + [{"type": "tap", "key": "activity-0"}]
+    replay("dashboard-sale", recent_sale, "Saved invoice INV/", size="1440x990")
+    replay("dashboard-sale-back", recent_sale + ["g", "d"], "Workspace: Dashboard", size="1440x990")
     history = invoice + ["Tab"] * 24 + ["Enter"]
     replay("invoice-history", history, "North Leaf", size="900x900")
     assert "focused" in control_states("invoice-history", "Search invoices")
@@ -573,6 +586,8 @@ if group in ("all", "commands"):
             os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "data"))
             replay("payment-save-print", preview_payment + ["Tab", "Tab", "Enter"], "Received ₹50.00", size="900x900")
             replay("statement-after-payment", clerk + account, "Due ₹50.00", size="900x900")
+            os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "statement"))
+            replay("payment-save-statement", preview_payment + ["Tab"] * 3 + ["Enter"], "Total due ₹50.00", size="900x900")
             os.environ[data_home] = str(Path(folder) / "data")
         replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
         replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")

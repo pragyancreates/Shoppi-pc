@@ -239,10 +239,26 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
                 paper::pdf(&copy.html(paper))?,
             )?;
         }
-        std::fs::write(
-            root.join(format!("{name}.pdf")),
-            paper::pdf(&doc.html(paper))?,
-        )?;
+        let path = root.join(format!("{name}.pdf"));
+        if paper.roll() {
+            // The hosted queue captures the exact PDF handed off for direct printing.
+            let preferences = root.join("virtual-queue");
+            super::thermal::configure(&preferences, "Virtual Roll", paper)?;
+            super::thermal::send(
+                &preferences,
+                "Virtual Roll",
+                paper,
+                &doc.html(paper),
+                |queue, file, width| {
+                    assert_eq!(queue, "Virtual Roll");
+                    assert_eq!(width, paper);
+                    std::fs::copy(file, &path)?;
+                    Ok(())
+                },
+            )?;
+        } else {
+            std::fs::write(path, paper::pdf(&doc.html(paper))?)?;
+        }
     }
     Ok(())
 }

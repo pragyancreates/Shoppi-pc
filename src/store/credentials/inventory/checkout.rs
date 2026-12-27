@@ -541,6 +541,7 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     d.lines[0].serials.clear();
     let credit = s.checkout(10, &d)?;
     assert!(credit.negative);
+    assert!(s.dashboard(10)?.stock.iter().any(|row|row.key==item.id && row.units == -1 && row.group==4));
     assert_eq!((credit.totals.igst, credit.due), (7200, 47200));
     assert_eq!(s.history(10, &item.id)?.0, -1);
     d.submission = uuid()?;

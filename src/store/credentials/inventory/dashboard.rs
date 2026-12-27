@@ -33,8 +33,16 @@ fn dashboard_respects_tracking_and_reorder_boundary() -> Result<()> {
     assert!(s.dashboard(77).is_err());
     let board = s.dashboard(76)?;
     assert_eq!(board.counts(), [3, 1, 1, 1, 0]);
-    assert_eq!(bucket(-1, 10), 4);
-    assert_eq!(bucket(1, 0), 1);
+    let mut settings = s.settings(76)?;
+    settings.name = "North".into();
+    settings.state = "18".into();
+    settings.point = 0;
+    s.save_settings(76, &settings)?;
+    drop(s);
+    assert_eq!(
+        store.unlock(owner)?.dashboard(76)?.counts(),
+        [3, 2, 0, 1, 0]
+    );
     Ok(())
 }
 

@@ -98,7 +98,8 @@ fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
             ],
         )?;
     }
-    let imported = s.daybook(10, ("", ""), "Receipt", "V/2")?;
+    let imported = s.daybook(10, ("", ""), "Receipt", "V/20")?;
+    assert_eq!(imported.rows.len(), 1);
     assert!(
         imported
             .rows

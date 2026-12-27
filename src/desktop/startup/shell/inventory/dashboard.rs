@@ -98,7 +98,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 && session.invoice(id, key).is_ok()
                 && s.navigate("/app/invoices", tx)
             {
-                s.open_history(Some(key.into()), tx);
+                s.view_saved_invoice(key, tx);
             } else {
                 s.dashboard_item(id, &key, tx)
             }

@@ -56,6 +56,8 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     s.submit_order(72, Some((&number, 1)), &mill, "", &revised)?;
     s.submit_order(72, Some((&number, 2)), &mill, "", &lines)?;
     assert_eq!(s.order(72, &number)?.lines.len(), 1);
+    assert_eq!(s.order_history(72, &number)?.removed[0].name, "Delivery");
+    assert!(s.order_history(73, &number).is_err());
     let other = s.submit_order(72, None, &mill, "", &revised)?;
     let cancelled = s.submit_order(72, None, &mill, "", &lines)?;
     s.cancel_order(72, &cancelled, 1)?;
@@ -137,6 +139,9 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     assert_eq!(s.order(72, &partial)?.status, "Cancelled");
     assert_eq!(s.history(72, &leaf)?.0, 9);
     assert_eq!(s.daybook(72, ("", ""), "Purchase", &partial)?.credit, 16000);
+    let history = s.order_history(72, &partial)?;
+    assert_eq!(history.deliveries[0].amount, 16000);
+    assert_eq!(history.deliveries[0].lines[0].qty, 2);
     Ok(())
 }
 
@@ -186,6 +191,19 @@ pub struct Order {
     pub deliveries: i64,
 }
 
+pub struct Delivery {
+    pub voucher: String,
+    pub day: String,
+    pub amount: i64,
+    pub lines: Vec<Line>,
+}
+
+#[derive(Default)]
+pub struct History {
+    pub deliveries: Vec<Delivery>,
+    pub removed: Vec<Line>,
+}
+
 fn load(db: &Connection, company: &str, number: &str) -> Result<Order> {
     let json:String=db.query_row("SELECT snapshot FROM purchase_versions WHERE company=? AND number=? ORDER BY revision DESC LIMIT 1",(company,number),|r|r.get(0))?;
     Ok(serde_json::from_str(&json)?)
@@ -233,6 +251,45 @@ impl Session {
     pub fn order(&self, id: u64, number: &str) -> Result<Order> {
         let a = self.authorize(id, Operation::Inventory)?;
         load(&a.books, &a.slots.company, number)
+    }
+
+    pub fn order_history(&self, id: u64, number: &str) -> Result<History> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        let args = (&a.slots.company, number);
+        let mut history = History::default();
+        let mut previous = Vec::<Line>::new();
+        let mut q = a.books.prepare(
+            "SELECT snapshot FROM purchase_versions WHERE company=? AND number=? ORDER BY revision",
+        )?;
+        for json in q.query_map(args, |r| r.get::<_, String>(0))? {
+            let order: Order = serde_json::from_str(&json?)?;
+            history.removed.extend(
+                previous
+                    .into_iter()
+                    .filter(|l| !order.lines.iter().any(|current| current.item == l.item)),
+            );
+            previous = order.lines;
+        }
+        let mut q=a.books.prepare("SELECT voucher,day,amount,request FROM deliveries WHERE company=? AND number=? ORDER BY rowid")?;
+        let mut rows = q.query(args)?;
+        while let Some(r) = rows.next()? {
+            let (_, _, mut lines): (String, i64, Vec<Line>) =
+                serde_json::from_str(&r.get::<_, String>(3)?)?;
+            for line in &mut lines {
+                let source = previous
+                    .iter()
+                    .find(|o| o.item == line.item)
+                    .ok_or("Order line missing")?;
+                line.name.clone_from(&source.name);
+            }
+            history.deliveries.push(Delivery {
+                voucher: r.get(0)?,
+                day: r.get(1)?,
+                amount: r.get(2)?,
+                lines,
+            });
+        }
+        Ok(history)
     }
 
     pub fn submit_order(

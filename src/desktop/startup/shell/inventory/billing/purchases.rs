@@ -252,7 +252,10 @@ pub(in crate::desktop::startup::shell) fn view(
             return el.child(caption("Orders unavailable"));
         };
         for o in orders {
-            let label = format!("{} · {} · {} · {}", o.number, o.party, o.status, o.due);
+            let mut label = format!("{} · {} · {}", o.number, o.party, o.status);
+            if !o.due.is_empty() {
+                label.push_str(&format!(" · {}", o.due));
+            }
             if (po.filter == 0 || o.status == filter)
                 && label
                     .to_lowercase()
@@ -338,6 +341,35 @@ pub(in crate::desktop::startup::shell) fn view(
                 s.shell.po.mode = Mode::Cancel;
                 tx.focus_when_shown("orders", true)
             }));
+        }
+        if let Ok(history) = session.order_history(id, &po.number) {
+            for delivery in history.deliveries {
+                el = el.child(
+                    caption(format!(
+                        "{} · {} · ₹{}",
+                        delivery.voucher,
+                        delivery.day,
+                        decimal(delivery.amount)
+                    ))
+                    .wrap(),
+                );
+                for l in delivery.lines {
+                    el = el.child(
+                        caption(format!("{} · {} × ₹{}", l.name, l.qty, decimal(l.cost))).wrap(),
+                    );
+                }
+            }
+            for l in history.removed {
+                el = el.child(
+                    caption(format!(
+                        "Removed · {} · {} × ₹{}",
+                        l.name,
+                        l.qty,
+                        decimal(l.cost)
+                    ))
+                    .wrap(),
+                );
+            }
         }
         return el;
     }

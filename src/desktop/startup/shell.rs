@@ -831,7 +831,13 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         };
         nav = nav.child(link);
     }
-    body = body.child(page.child(content)).child(nav);
+    // Keep the navigation links next in the tab order after the menu.
+    // The expanded compact rail overlays the page and must paint last.
+    body = if compact && expanded {
+        body.child(page.child(content)).child(nav)
+    } else {
+        body.child(nav).child(page.child(content))
+    };
     if let Some(root) = modal_root { body = root.child(body); }
     if let Some(layer) = overlay { body = body.child(layer); }
     body

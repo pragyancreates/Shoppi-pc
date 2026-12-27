@@ -10,8 +10,21 @@ pub(super) struct Browser {
 }
 
 impl Startup {
-    pub(in crate::desktop::startup::shell) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
+    pub(in crate::desktop::startup::shell) fn view_saved_invoice(
+        &mut self,
+        key: &str,
+        tx: &mut Tx,
+    ) {
+        self.show_history(Some(key.to_owned()), false, tx);
+    }
+
+    pub(super) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
         let pending = key.is_some();
+        self.show_history(key, pending, tx);
+    }
+
+    fn show_history(&mut self, key: Option<String>, pending: bool, tx: &mut Tx) {
+        let detail = key.is_some();
         self.shell.bill.history_query = TextEdit::new("");
         self.shell.bill.history = Some(Browser {
             page: 0,
@@ -22,7 +35,7 @@ impl Startup {
         });
         tx.scroll_to("workspace", 0., 0.);
         tx.focus_when_shown(
-            if pending {
+            if detail {
                 "back-history"
             } else {
                 "history-search"

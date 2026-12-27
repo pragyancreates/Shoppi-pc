@@ -77,6 +77,10 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
     Ok(())
 }
 
+pub(super) const PROFILES: &str = "CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS opening_debts(company TEXT,buyer TEXT,amount INTEGER NOT NULL CHECK(amount>=0),
+PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;";
+
 pub struct Customer {
     pub id: String,
     pub name: String,
@@ -102,7 +106,7 @@ fn rank(value: &str, term: &str) -> Option<u8> {
     term.chars().all(|q| chars.any(|c| c == q)).then_some(3)
 }
 
-fn normalize_date(input: &str) -> Option<String> {
+pub(super) fn normalize_date(input: &str) -> Option<String> {
     let text = input.trim();
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     let parts: Vec<_> = text.split(['-', '/', ' ']).collect();
@@ -157,7 +161,7 @@ impl Session {
         if name.trim().is_empty() {
             return Err("Enter customer name".into());
         }
-        a.books.execute_batch("CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;")?;
+        a.books.execute_batch(PROFILES)?;
         a.books.execute_batch(sales::SCHEMA)?;
         let (name, phone, village, company) =
             (name.trim(), phone.trim(), village.trim(), &a.slots.company);
@@ -185,10 +189,11 @@ impl Session {
         if !db.table_exists(None, "buyer_profiles")? {
             return Ok(vec![]);
         }
+        db.execute_batch(PROFILES)?;
         let term = term.trim().to_lowercase();
         let mut rows = vec![];
-        let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)
-            FROM buyer_profiles b LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
+        let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)+coalesce(d.amount,0)
+            FROM buyer_profiles b LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
             LEFT JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
             WHERE b.company=? GROUP BY b.company,b.id ORDER BY b.name COLLATE NOCASE,b.id")?;
         for row in query.query_map([&a.slots.company], |r| {

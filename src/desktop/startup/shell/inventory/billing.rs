@@ -1,4 +1,11 @@
 use super::*;
+use crate::store::{
+    inventory::{
+        checkout::DraftLine,
+        draft::{Buyer, Draft},
+    },
+    uuid,
+};
 
 #[test]
 fn service_notes_and_discounts_respect_line_limits() {
@@ -18,13 +25,6 @@ fn service_notes_and_discounts_respect_line_limits() {
     let saved = line(&item, "1", "", "").unwrap();
     assert_eq!(saved.product.model, "");
     assert_eq!(saved.discount, None);
-}
-
-struct DraftLine {
-    product: Item,
-    units: i64,
-    discount: Option<i64>,
-    note: String,
 }
 
 fn line(
@@ -53,13 +53,21 @@ fn line(
         units,
         discount: (!discount.trim().is_empty()).then_some(percent),
         note: note.into(),
+        serials: vec![],
     })
 }
 
 pub(in crate::desktop::startup::shell) struct Bill {
-    fields: [TextEdit; 7],
-    hint: Option<i64>,
-    buyer: Option<(String, String)>,
+    fields: [TextEdit; 11],
+    submission: Option<[u8; 16]>,
+    recovery: Option<Draft>,
+    last: Option<Draft>,
+    saved: bool,
+    counter: bool,
+    payment: String,
+    message: String,
+    failed: bool,
+    buyer: Option<Buyer>,
     profile: Option<String>,
     contact: [TextEdit; 3],
     created: Option<String>,
@@ -68,8 +76,15 @@ pub(in crate::desktop::startup::shell) struct Bill {
 impl Default for Bill {
     fn default() -> Self {
         Self {
-            fields: ["", "", "", "", "1", "", ""].map(TextEdit::new),
-            hint: None,
+            fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
+            submission: None,
+            recovery: None,
+            last: None,
+            saved: false,
+            counter: false,
+            payment: "Paid".into(),
+            message: String::new(),
+            failed: false,
             buyer: None,
             profile: None,
             contact: [""; 3].map(TextEdit::new),
@@ -89,16 +104,155 @@ impl Bill {
         self.created = Some(key);
     }
     pub(in crate::desktop::startup::shell) fn start(&mut self, session: &Session, id: u64) {
-        if self.hint.is_none()
-            && let Ok((date, next)) = session.draft_defaults(id)
+        if self.submission.is_none()
+            && self.recovery.is_none()
+            && let (Ok((date, _)), Ok(key)) = (session.draft_defaults(id), uuid())
         {
             self.fields[1] = TextEdit::new(&date);
-            self.hint = Some(next)
+            self.submission = Some(key);
+            self.last = Some(self.snapshot());
+        }
+    }
+
+    pub(in crate::desktop::startup::shell) fn recovering(&self) -> bool {
+        self.recovery.is_some()
+    }
+
+    fn snapshot(&self) -> Draft {
+        Draft {
+            submission: self.submission.unwrap_or_default(),
+            fields: self.fields.each_ref().map(|e| e.text.to_string()),
+            buyer: self.buyer.clone(),
+            created: self.created.clone(),
+            lines: self.lines.clone(),
+            counter: self.counter,
+            payment: self.payment.clone(),
+            profile: self.profile.clone(),
+            contact: self.contact.each_ref().map(|e| e.text.to_string()),
+        }
+    }
+
+    pub(in crate::desktop::startup::shell) fn flush(&mut self, session: &Session, id: u64) {
+        let Some(prev) = &self.last else { return };
+        if prev
+            .fields
+            .iter()
+            .zip(&self.fields)
+            .all(|(a, b)| a == b.text.as_str())
+            && prev
+                .contact
+                .iter()
+                .zip(&self.contact)
+                .all(|(a, b)| a == b.text.as_str())
+            && prev.buyer == self.buyer
+            && prev.created == self.created
+            && prev.profile == self.profile
+            && prev.payment == self.payment
+            && prev.counter == self.counter
+            && prev.lines == self.lines
+        {
+            self.failed = false;
+            return;
+        }
+        let draft = self.snapshot();
+        self.failed = session.autosave(id, &draft).is_err();
+        if !self.failed {
+            self.saved = true;
+            self.last = Some(draft);
         }
     }
 }
 
 impl Startup {
+    pub(in crate::desktop::startup) fn offer_recovery(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        match session.recover(self.companies[*i].id) {
+            Ok(Some(d)) => {
+                self.shell.bill.recovery = Some(d);
+                self.navigate("/app/invoices", tx);
+                tx.focus_when_shown("resume-draft", true);
+            }
+            Ok(None) => {}
+            Err(_) => self.feedback("Cannot read the saved invoice. Sign in again.", tx),
+        }
+    }
+
+    fn resume_bill(&mut self, tx: &mut Tx) {
+        let b = &mut self.shell.bill;
+        let Some(d) = b.recovery.take() else { return };
+        b.last = Some(d.clone());
+        b.saved = true;
+        b.fields = d.fields.map(|v| TextEdit::new(&v));
+        b.contact = d.contact.map(|v| TextEdit::new(&v));
+        b.submission = Some(d.submission);
+        b.profile = d.profile;
+        b.buyer = d.buyer;
+        b.created = d.created;
+        b.lines = d.lines;
+        b.payment = d.payment;
+        b.counter = d.counter;
+        if b.profile.is_some() {
+            tx.focus_when_shown("contact-0", true)
+        } else {
+            self.focus_product(tx)
+        }
+    }
+
+    fn discard_bill(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let b = &mut self.shell.bill;
+        if let Some(key) = b
+            .recovery
+            .as_ref()
+            .map(|d| d.submission)
+            .or(b.submission.filter(|_| b.saved))
+            && session.discard(self.companies[*i].id, key).is_err()
+        {
+            return self.feedback("Could not discard the invoice.", tx);
+        }
+        self.shell.bill = Bill::default();
+        self.navigate("/app/dashboard", tx);
+    }
+
+    fn post_bill(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let id = self.companies[*i].id;
+        let b = &mut self.shell.bill;
+        b.flush(session, id);
+        if b.failed {
+            return self.feedback("Save failed. Retry after checking storage.", tx);
+        }
+        match session.checkout(id, &b.snapshot()) {
+            Ok(r) => {
+                *b = Bill::default();
+                b.start(session, id);
+                b.message = format!(
+                    "Posted {} · ₹{} · Due ₹{}{}",
+                    r.number,
+                    decimal(r.totals.grand),
+                    decimal(r.due),
+                    if r.negative {
+                        " · Warning: negative stock"
+                    } else {
+                        ""
+                    }
+                );
+                tx.scroll_to("workspace", 0., 0.);
+                tx.focus_when_shown("bill-0", true);
+            }
+            Err(e) => {
+                b.message = e.to_string();
+                tx.scroll_to("workspace", 0., 0.);
+            }
+        }
+    }
+
     pub(super) fn focus_product(&self, tx: &mut Tx) {
         tx.focus_when_shown("bill-3", true);
         tx.scroll_center("bill-3");
@@ -139,7 +293,11 @@ impl Startup {
         };
         let invoice = self.shell.current.slug == "invoices";
         if invoice {
-            b.buyer = Some((key, name.text.to_string()))
+            b.fields[7] = TextEdit::new("");
+            b.buyer = Some(Buyer::Existing {
+                id: key,
+                label: name.text.to_string(),
+            })
         }
         b.fields[0] = TextEdit::new("");
         b.profile = None;
@@ -173,7 +331,23 @@ impl Startup {
             return self.feedback("Enter an exact name, model or unique barcode.", tx);
         };
         match line(&product, &f[4].text, &f[5].text, &f[6].text) {
-            Ok(row) => b.lines.push(row),
+            Ok(mut row) => {
+                if !f[10].text.trim().is_empty() {
+                    row.serials = f[10]
+                        .text
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .collect();
+                    if row.product.kind == "Service"
+                        || row.serials.len() as i64 > row.units
+                        || row.serials.iter().any(String::is_empty)
+                    {
+                        return self.feedback("Check serials against the product quantity.", tx);
+                    }
+                }
+                b.lines.push(row);
+                b.fields[10] = TextEdit::new("");
+            }
             Err(message) => return self.feedback(message, tx),
         }
         b.created = None;
@@ -193,6 +367,23 @@ pub(in crate::desktop::startup::shell) fn view(
 ) -> El {
     let b = &s.shell.bill;
     let invoice = s.shell.current.slug == "invoices";
+    if invoice && b.recovering() {
+        return el
+            .child(caption("Unfinished invoice").wrap())
+            .child(button(p, "resume-draft", "Resume", Startup::resume_bill))
+            .child(button(p, "discard", "Discard draft", Startup::discard_bill));
+    }
+    if invoice && !b.message.is_empty() {
+        el = el.child(
+            caption(b.message.clone())
+                .role("status")
+                .label(b.message.clone())
+                .wrap(),
+        )
+    }
+    if invoice && b.failed {
+        el = el.child(caption("Autosave failed. Check storage before leaving."))
+    }
     if s.shell.inventory.form.is_some() {
         return super::view(el, s, p, session, id);
     }
@@ -208,6 +399,24 @@ pub(in crate::desktop::startup::shell) fn view(
                     .on_edit(move |s: &mut Startup| &mut s.shell.bill.contact[n]),
             );
         }
+        if invoice {
+            el = el.child(button(p, "stage-buyer", "Create with invoice", |s, tx| {
+                let b = &mut s.shell.bill;
+                let name = b.contact[0].text.trim().to_string();
+                if name.is_empty() {
+                    return s.feedback("Enter a customer name.", tx);
+                }
+                b.buyer = Some(Buyer::New {
+                    name,
+                    phone: b.contact[1].text.to_string(),
+                    village: b.contact[2].text.to_string(),
+                });
+                b.fields[7] = TextEdit::new("");
+                b.profile = None;
+                b.fields[0] = TextEdit::new("");
+                s.focus_product(tx);
+            }));
+        }
         return el
             .child(button(
                 p,
@@ -220,7 +429,7 @@ pub(in crate::desktop::startup::shell) fn view(
             }));
     }
     if invoice {
-        let buyer = b.buyer.as_ref().map_or("Walk-in", |v| v.1.as_str());
+        let buyer = b.buyer.as_ref().map_or("Walk-in", Buyer::label);
         el = el.child(caption(format!("New Invoice · Draft · {buyer}")).wrap());
     }
     el = el
@@ -244,6 +453,7 @@ pub(in crate::desktop::startup::shell) fn view(
     if invoice {
         el = el.child(button(p, "walk-in", "Walk-in", |s, tx| {
             s.shell.bill.buyer = None;
+            s.shell.bill.fields[7] = TextEdit::new("");
             s.shell.bill.fields[0] = TextEdit::new("");
             tx.focus("bill-1", true);
         }));
@@ -277,7 +487,11 @@ pub(in crate::desktop::startup::shell) fn view(
                     move |s, tx| {
                         let b = &mut s.shell.bill;
                         if invoice {
-                            b.buyer = Some((row.id.clone(), info.clone()));
+                            b.buyer = Some(Buyer::Existing {
+                                id: row.id.clone(),
+                                label: info.clone(),
+                            });
+                            b.fields[7] = TextEdit::new("");
                             b.fields[0] = TextEdit::new("");
                             tx.focus_when_shown("bill-1", true);
                         } else {
@@ -309,6 +523,9 @@ pub(in crate::desktop::startup::shell) fn view(
         if !row.note.is_empty() {
             parts.push(row.note.clone());
         }
+        if !row.serials.is_empty() {
+            parts.push(format!("Serials: {}", row.serials.join(", ")));
+        }
         let label = parts.join(" · ");
         el = el
             .child(caption(label.clone()).label(label).wrap())
@@ -335,7 +552,7 @@ pub(in crate::desktop::startup::shell) fn view(
     .skip(1)
     {
         if n == 2
-            && let Some(hint) = b.hint
+            && let Ok(hint) = session.invoice_hint(id, &b.fields[1].text)
         {
             el = el.child(caption(format!("Next number {hint} · unconfirmed")).wrap())
         }
@@ -354,9 +571,58 @@ pub(in crate::desktop::startup::shell) fn view(
             el = el.child(button(p, "inline-item", "New item", Startup::new_record))
         }
     }
-    el.child(button(p, "add-line", "Add line", Startup::add_line))
-        .child(button(p, "discard", "Discard draft", |s, tx| {
-            s.shell.bill = Bill::default();
-            s.navigate("/app/dashboard", tx);
-        }))
+    el = el.child(button(p, "add-line", "Add line", Startup::add_line));
+    for (n, label) in [
+        (10, "Serial numbers for next line (comma separated)"),
+        (7, "Buyer state"),
+        (8, "Place of supply"),
+        (9, "Partial collection (₹)"),
+    ] {
+        el = el.child(caption(label)).child(
+            inventory_field(p, &b.fields[n], label.into())
+                .key(format!("bill-{n}"))
+                .w_full()
+                .on_edit(move |s: &mut Startup| &mut s.shell.bill.fields[n]),
+        );
+    }
+    el = el.child(button(
+        p,
+        "counter",
+        if b.counter {
+            "Counter sale on"
+        } else {
+            "Counter sale off"
+        },
+        |s, _| {
+            s.shell.bill.counter = !s.shell.bill.counter;
+        },
+    ));
+    for method in ["Paid", "Partial", "Unpaid"] {
+        el = el.child(button(p, method, method, move |s, _| {
+            s.shell.bill.payment = method.into()
+        }));
+    }
+    match session.preview(
+        id,
+        &b.lines,
+        &b.fields[7].text,
+        &b.fields[8].text,
+        b.counter,
+    ) {
+        Ok(t) => {
+            let label = format!(
+                "Taxable ₹{} · CGST ₹{} · SGST ₹{} · IGST ₹{} · Total ₹{} · {}",
+                decimal(t.taxable),
+                decimal(t.cgst),
+                decimal(t.sgst),
+                decimal(t.igst),
+                decimal(t.grand),
+                b.payment
+            );
+            el = el.child(caption(label.clone()).label(label).wrap())
+        }
+        Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
+    }
+    el.child(button(p, "post-sale", "Post invoice", Startup::post_bill))
+        .child(button(p, "discard", "Discard draft", Startup::discard_bill))
 }

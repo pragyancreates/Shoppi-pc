@@ -63,6 +63,9 @@ impl Slots {
         }
         if staged {
             tx.execute("UPDATE slots SET staged=0", [])?;
+            if tx.table_exists(None, "cashier_ids")? {
+                tx.execute("DELETE FROM cashier_ids WHERE name NOT IN (SELECT name FROM slots)", [])?;
+            }
         }
         tx.commit()?;
         Ok(())
@@ -185,6 +188,7 @@ pub enum Operation {
 pub struct Session(Option<Active>);
 
 struct Active {
+    account: [u8;16],
     timeout: u64,
     last_input: Option<Duration>,
     books: Connection,
@@ -487,8 +491,13 @@ impl Store {
         let tx = slots.db.unchecked_transaction()?;
         let (books, key, access) = slots.authenticate(self, login, false)?;
         let nonce = slots.nonce(login.0)?;
+        // Keep the cashier identity stable across password and book-key changes.
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS cashier_ids(name TEXT PRIMARY KEY, id BLOB NOT NULL UNIQUE) STRICT;")?;
+        tx.execute("INSERT OR IGNORE INTO cashier_ids VALUES(?,?)", (login.0, uuid()?.as_slice()))?;
+        let account = tx.query_row("SELECT id FROM cashier_ids WHERE name=?", [login.0], |r|r.get(0))?;
         tx.commit()?;
         Ok(Session(Some(Active {
+            account,
             timeout: read_timeout(&books)?,
             last_input: None,
             books,

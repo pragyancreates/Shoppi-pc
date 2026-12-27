@@ -706,6 +706,9 @@ pub(in crate::desktop::startup::shell) fn view(
             field
         };
         el = el.child(caption(label)).child(field);
+        if n == 10 {
+            el = capture::controls(el, p);
+        }
     }
     el = el.child(button(
         p,
@@ -745,11 +748,9 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
     }
-    let el = el
-        .child(button(p, "post-sale", "Post invoice", Startup::post_bill))
+    el.child(button(p, "post-sale", "Post invoice", Startup::post_bill))
         .child(button(p, "discard", "Discard draft", Startup::discard_bill))
         .child(button(p, "history", "Invoice history", |s, tx| {
             s.open_history(None, tx)
-        }));
-    capture::controls(el, p)
+        }))
 }

@@ -109,6 +109,38 @@ fn pairing_qr_preserves_the_local_https_fragment() {
     assert_eq!(LIFETIME, Duration::from_secs(300));
 }
 
+#[test]
+fn cancelled_and_expired_sessions_release_the_listener() {
+    let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let config = Arc::new(
+        ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![cert.cert.der().clone()],
+                rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der()).into(),
+            )
+            .unwrap(),
+    );
+    for duration in [Duration::ZERO, LIFETIME] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let pair = Pairing::listen(listener, config.clone(), 1, Instant::now() + duration).unwrap();
+        assert_eq!(pair.expired(), duration.is_zero());
+        if duration.is_zero() {
+            assert_eq!(
+                pair.incoming.recv_timeout(Duration::from_secs(3)),
+                Err(mpsc::RecvTimeoutError::Disconnected)
+            );
+        }
+        drop(pair);
+        let until = Instant::now() + Duration::from_secs(3);
+        while TcpListener::bind(addr).is_err() {
+            assert!(Instant::now() < until);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+}
+
 impl Pairing {
     fn start(limit: usize) -> Result<Self, Error> {
         let ip: Ipv4Addr = std::env::var("SHOPPI_SCAN_IP")?.parse()?;
@@ -128,11 +160,19 @@ impl Pairing {
                 .with_single_cert(certs, key)?,
         );
         let listener = TcpListener::bind((ip, 8443))?;
+        Self::listen(listener, config, limit, Instant::now() + LIFETIME)
+    }
+
+    fn listen(
+        listener: TcpListener,
+        config: Arc<ServerConfig>,
+        limit: usize,
+        expires: Instant,
+    ) -> Result<Self, Error> {
         listener.set_nonblocking(true)?;
         let token = format!("{:032x}", u128::from_be_bytes(uuid()?));
-        let (side, rgba) = qr_image(&format!("https://{ip}:8443/#{token}"))?;
+        let (side, rgba) = qr_image(&format!("https://{}/#{token}", listener.local_addr()?))?;
         let qr = rune::Pixels::from_rgba(side as u32, side as u32, rgba);
-        let expires = Instant::now() + LIFETIME;
         let (tx, incoming) = mpsc::channel();
         let (cancel, stop) = mpsc::channel();
         std::thread::spawn(move || {

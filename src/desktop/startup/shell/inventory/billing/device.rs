@@ -61,11 +61,22 @@ pub(super) fn photo() -> Capture<Vec<u8>> {
         Add-Type -AssemblyName System.Windows.Forms
         $dialog = New-Object System.Windows.Forms.OpenFileDialog
         $dialog.Title='Choose serial photo'
+        $dialog.FileName=$env:SHOPPI_INITIAL_PHOTO
         $dialog.Filter='Photos|*.png;*.jpg;*.jpeg'
         if ($dialog.ShowDialog() -ne 'OK') { exit 2 }
         [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
         [Console]::Write($dialog.FileName)
     "#,
+    )
+    .env(
+        "SHOPPI_INITIAL_PHOTO",
+        if cfg!(test) && std::env::var_os("SHOPPI_PICKER_TEST").is_some() {
+            std::env::temp_dir()
+                .join("shoppi-picker.png")
+                .into_os_string()
+        } else {
+            Default::default()
+        },
     )
     .output();
     #[cfg(not(windows))]
@@ -113,51 +124,35 @@ fn hosted_picker_accepts_local_photo_and_cancels_without_input() {
     let img = image::GrayImage::new(12, 12);
     img.save(&path).unwrap();
     for cancel in [false, true] {
+        #[cfg(not(windows))]
         let path = path.clone();
         let keys = std::thread::spawn(move || {
             #[cfg(windows)]
-            let status = powershell(
-                r#"
-                $ErrorActionPreference='Stop'
-                Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-                $root=[Windows.Automation.AutomationElement]::RootElement
-                $scope=[Windows.Automation.TreeScope]::Descendants
-                $name=[Windows.Automation.AutomationElement]::NameProperty
-                $title=[Windows.Automation.PropertyCondition]::new($name,'Choose serial photo')
-                $id=[Windows.Automation.AutomationElement]::AutomationIdProperty
-                $kind=[Windows.Automation.AutomationElement]::ControlTypeProperty
-                $edit=[Windows.Automation.PropertyCondition]::new($kind,[Windows.Automation.ControlType]::Edit)
-                $button=[Windows.Automation.PropertyCondition]::new($id,$(if($env:PICK_FILE){'1'}else{'2'}))
-                for($i=0;$i -lt 80;$i++){
-                    Start-Sleep -Milliseconds 200
-                    $window=$root.FindFirst([Windows.Automation.TreeScope]::Children,$title)
-                    if(!$window){continue}
-                    $action=$window.FindFirst($scope,$button)
-                    if(!$action){continue}
-                    if($env:PICK_FILE){
-                        $input=$window.FindAll($scope,$edit) | Where-Object {
-                            $_.Current.Name -like 'File name*' -or $_.Current.AutomationId -eq '1001'
-                        } | Select-Object -First 1
-                        if(!$input){continue}
-                        $input.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($env:PICK_FILE)
-                        Start-Sleep -Milliseconds 300
-                    }
-                    $action.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-                    exit 0
-                }
-                exit 1
-            "#,
-            )
-            .env(
-                "PICK_FILE",
-                if cancel {
-                    String::new()
-                } else {
-                    path.display().to_string()
-                },
-            )
-            .status()
-            .unwrap();
+            let status = Command::new("python")
+                .args([
+                    "-c",
+                    r#"
+import ctypes as c, time, sys
+ui=c.windll.user32
+ui.FindWindowW.restype=ui.GetDlgItem.restype=c.c_void_p
+for _ in range(100):
+    time.sleep(.2)
+    window=c.c_void_p(ui.FindWindowW('#32770','Choose serial photo'))
+    if not window or not ui.IsWindowVisible(window): continue
+    time.sleep(.6)
+    button=c.c_void_p(ui.GetDlgItem(window,int(sys.argv[1])))
+    if button:
+        ui.PostMessageW(button,0xF5,0,0) # BM_CLICK
+    else:
+        ui.PostMessageW(window,0x111,int(sys.argv[1]),0) # WM_COMMAND
+    time.sleep(.5)
+    if not ui.IsWindow(window): sys.exit(0)
+sys.exit('Native file dialog did not close')
+"#,
+                    if cancel { "2" } else { "1" },
+                ])
+                .status()
+                .unwrap();
             #[cfg(not(windows))]
             let status=Command::new("bash").args(["-ec",r#"
                 w=$(timeout 15 xdotool search --sync --onlyvisible --name 'Choose serial photo' | head -1)

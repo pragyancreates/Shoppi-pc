@@ -496,12 +496,12 @@ if group in ("all", "commands"):
     resumed = (output / "draft-resume-tree.json").read_text(encoding="utf-8")
     assert all(label in resumed for label in ("1. North Leaf", "Setup", "Taxable", "CGST", "Place of supply", "Post invoice"))
     assert "focused" in control_states("draft-resume", "Product, model or barcode")
-    review_paid = clerk + ["Enter"] + ["Tab"] * 14
+    review_paid = clerk + ["Enter"] + ["Tab"] * 17
     replay("review-paid", review_paid, "Total ₹11.00 · Paid", size="900x900")
     assert "focused" in control_states("review-paid", "Post invoice")
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
-    history = invoice + ["Tab"] * 21 + ["Enter"]
+    history = invoice + ["Tab"] * 24 + ["Enter"]
     replay("invoice-history", history, "North Leaf", size="900x900")
     assert "focused" in control_states("invoice-history", "Search invoices")
     detail = history + [enter("North Leaf"), "Tab", "Tab", "Tab", "Enter"]
@@ -539,8 +539,9 @@ if group in ("all", "commands"):
         assert "focused" in control_states("payment-preview", "Edit payment")
         replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
         replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")
-        replay("scan-options", invoice + ["Tab"] * 22, "Pair phone on Wi-Fi", size="900x900")
-        assert "focused" in control_states("scan-options", "Choose serial photo")
+        replay("scan-options", invoice + ["Tab"] * 14, "Pair phone on Wi-Fi", size="900x900")
+        assert "focused" in control_states("scan-options", "Pair phone on Wi-Fi")
+        control_node("scan-options", "Choose serial photo")
         assert "Capture serial with camera" in (output / "scan-options-tree.json").read_text(encoding="utf-8")
         os.environ[data_home] = str(fresh)
     with tempfile.TemporaryDirectory() as folder:

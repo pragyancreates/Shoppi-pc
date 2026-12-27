@@ -253,11 +253,11 @@ impl Startup {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
             let Some(lead_days) = optional_count(&value(6)) else {
                 tx.focus("record-6", true);
-                return self.feedback("Enter zero or more whole days, or leave blank.", tx);
+                return;
             };
             let Some(minimum_milliunits) = minimum_order(&value(8)) else {
                 tx.focus("record-8", true);
-                return self.feedback("Use a nonnegative quantity with up to three decimal places, or leave blank.", tx);
+                return;
             };
             session.save_profile(id, &form.id, &value(0), &value(1), &SupplierTerms {
                 phone: value(2), email: value(3), address: value(4), notes: value(5),
@@ -456,16 +456,6 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 .child(caption(pricing).wrap());
             el = tools::actions(el, state, p, &row, inactive);
             if inactive {
-                el = el.child(button(p, &format!("resume-{}", row.id),
-                    &format!("Reactivate supplier {}", row.name), move |s, tx| {
-                        let Page::Open(session, ..) = &s.page else { return };
-                        if session.reactivate_supplier(id, &row.id).is_ok() {
-                            s.close_record(tx);
-                            s.feedback("Supplier reactivated.", tx)
-                        } else {
-                            s.feedback("Unable to reactivate supplier.", tx)
-                        }
-                    }));
                 continue;
             }
             let key = row.id.clone();
@@ -592,7 +582,20 @@ fn editor(
         } else {
             label
         };
-        el = el.child(caption(label)).child(
+        el = el.child(caption(label));
+        if suppliers {
+            let invalid = match n {
+                6 if optional_count(&f.fields[n].text).is_none() =>
+                    Some("Enter zero or more whole days, or leave blank."),
+                8 if minimum_order(&f.fields[n].text).is_none() =>
+                    Some("Use a nonnegative quantity with up to three decimal places, or leave blank."),
+                _ => None,
+            };
+            if let Some(message) = invalid {
+                el = el.child(caption(message).wrap().role("status").label(message));
+            }
+        }
+        el = el.child(
             inventory_field(p, &f.fields[n], label.into())
                 .w_full()
                 .key(format!("record-{n}"))

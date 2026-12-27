@@ -457,6 +457,11 @@ if group in ("all", "commands"):
     assert control_node("supplier-reopen", "Lead time (days)")["value"] == "0"
     assert control_node("supplier-reopen", "Phone")["value"] == "00123"
     assert not control_node("supplier-reopen", "Minimum order quantity").get("value")
+    replay("supplier-deactivate", directory + ["Tab"] * 4 + ["Enter"], "Supplier deactivated.")
+    assert "Edit Mill" not in (output / "supplier-deactivate-tree.json").read_text(encoding="utf8")
+    inactive = directory + ["Tab", "Tab", "Enter"]
+    replay("supplier-inactive", inactive, "Reactivate supplier Mill")
+    replay("supplier-reactivate", inactive + ["Tab", "Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
     for tabs, target in [(8, "Sale price"), (17, "Save")]:
         stage = f"inventory-tab-{tabs}"

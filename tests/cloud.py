@@ -12,7 +12,7 @@ values = json.loads(subprocess.check_output(["npx", "--yes", "supabase", "status
 assert values["API_URL"] == base
 key = values["SERVICE_ROLE_KEY"]
 users = {}
-for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive", "south", "manager", "clerk"):
+for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive", "south", "manager", "clerk", "year"):
     req = urllib.request.Request(base + "/auth/v1/admin/users", json.dumps(dict(
         email=name+"@example.org", password="synthetic-only-987", email_confirm=True)).encode(),
         {"Content-Type":"application/json", "apikey":key, "Authorization":"Bearer "+key})
@@ -53,6 +53,10 @@ sql += Path("tests/cloud_company.sql").read_text()
 sql += Path("sql/company.sql").read_text()
 sql += Path("tests/cloud_publish.sql").read_text()
 sql += f"""
+insert into companies(id,name,status) values ('00000000-0000-4000-8000-000000000004','Year','active');
+insert into user_profiles(id,company_id,role,is_active,username) values
+ ('{users["year"]}','00000000-0000-4000-8000-000000000004','admin',true,'owner');
+insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000004','{users["year"]}',20000000,1,true);
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000001','{users["admin"]}',20000000,1,true);
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000002','{users["south"]}',20000000,1,true);
 notify pgrst,'reload schema';
@@ -67,7 +71,9 @@ with tempfile.TemporaryDirectory() as data:
     from reconcile import reconcile
 
     def exercise(phase):
-        subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
+        case = (["portable_year_restores_every_invoice_and_stock_entry"] if phase == "year-build"
+                else ["cloud::disposable_supabase","--","--exact"])
+        subprocess.run(["cargo","test","--locked",*case], check=True,
                        env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"],
                             "XDG_DATA_HOME":data, "SHOPPI_PHASE":phase})
 
@@ -85,13 +91,30 @@ with tempfile.TemporaryDirectory() as data:
         assert db.execute("select current_balance from parties where company_id=%s",
                           ("00000000-0000-4000-8000-000000000001",)).fetchone() == (200,)
 
+    exercise("year-build")
+    exercise("year-stage")
+    year = "00000000-0000-4000-8000-000000000004"
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        transfer, = db.execute("select transfer from pc_stage.transfers where company=%s", (year,)).fetchone()
+        report = reconcile(db, "target/debug/shoppi", transfer)
+        assert len(report["invoices"]) == 1096
+        before = db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
+    exercise("year-activate")
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        assert before == db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
+        assert db.execute("select count(*),sum(grand_total) from invoices where company_id=%s", (year,)).fetchone() == (1098,22037.5)
+        assert db.execute("select current_stock from stock_items where company_id=%s and name='Tracked'", (year,)).fetchone() == (105,)
+        assert db.execute("select current_balance from parties where company_id=%s and name='Opening'", (year,)).fetchone() == (100,)
+        assert db.execute("select count(*) from parties where company_id=%s and name='Mira'", (year,)).fetchone() == (2,)
+        assert db.execute("select count(*) from purchase_orders where company_id=%s", (year,)).fetchone() == (2,)
+
 # A separate privileged observer on this disposable runner reconstructs the
 # actual staged stream. Do not print any records, even from synthetic books.
 stream = subprocess.check_output([
     "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", "54322", "-U", "postgres",
     "-c", """select manifest::text || chr(10) ||
              convert_from(string_agg(payload, ''::bytea order by part), 'UTF8')
-             from pc_stage.transfers join pc_stage.parts using(transfer) group by manifest"""
+             from pc_stage.transfers join pc_stage.parts using(transfer) where company='00000000-0000-4000-8000-000000000001' group by manifest"""
 ], env={**os.environ, "PGPASSWORD":"postgres"})
 header, payload = stream[:-1].split(b"\n", 1)
 manifest = json.loads(header)

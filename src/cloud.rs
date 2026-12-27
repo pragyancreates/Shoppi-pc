@@ -274,6 +274,36 @@ fn disposable_supabase() {
     use crate::store::{Role, StaffChange, Store};
     let local = Store::local(50).unwrap();
     let owner = ("owner", "synthetic year");
+    #[cfg(feature = "rune")]
+    if let Ok(phase) = std::env::var("SHOPPI_PHASE")
+        && phase.starts_with("year-") {
+        let year = login("year@example.org").unwrap();
+        let reviewed = year.review(10, owner.0.into(), owner.1).unwrap();
+        let activate = phase == "year-activate";
+        assert_eq!(reviewed.review.as_ref().unwrap().verified, activate);
+        let account = reviewed.stage(owner.1, &std::sync::atomic::AtomicBool::new(false)).unwrap();
+        if activate {
+            let local = Store::local(10).unwrap();
+            assert!(local.unlock(owner).is_err());
+            assert_eq!(local.archive_invoices(owner).unwrap().len(), 1096);
+            let rows = request("/rest/v1/stock_items?select=id,current_stock&name=eq.Tracked",
+                               None, Some(&account.token)).unwrap();
+            assert_eq!(rows[0]["current_stock"].as_f64(), Some(107.));
+            let product = rows[0]["id"].as_str().unwrap();
+            let fields = ["INV/20251231/004","2025-12-31",product,"1","","10"];
+            let account = account.prepare(actions::Action::Sale, fields.map(String::from).to_vec())
+                .unwrap().submit().unwrap();
+            assert!(account.submission.is_none());
+            // Use the site's posting RPC directly for the next bill.
+            request("/rest/v1/rpc/create_sales_invoice_v2", Some(json!({
+                "header":{"invoice_no":"INV/20251231/005","invoice_date":"2025-12-31",
+                          "grand_total":10,"amount_paid":10,"taxable_subtotal":10,"cgst_total":0,"sgst_total":0},
+                "lines":[{"item_id":product,"quantity":1}],
+                "ref":"00000000-0000-4000-8000-000000000090","invoice":"00000000-0000-4000-8000-000000000091"
+            })), Some(&account.token)).unwrap();
+        }
+        return;
+    }
     if std::env::var("SHOPPI_PHASE").as_deref() == Ok("activate") {
         let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
         assert!(reviewed.review.as_ref().unwrap().verified);

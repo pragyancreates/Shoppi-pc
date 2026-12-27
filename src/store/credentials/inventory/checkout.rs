@@ -1075,6 +1075,10 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     assert!(snapshot.count() > 1);
     assert!(s.portable(11, "north", owner).is_err());
     s.safety_copy(10, owner, &backup, &snapshot)?;
+    if std::env::var("SHOPPI_PHASE").as_deref() == Ok("year-build")
+        && std::env::var_os("SHOPPI_DISPOSABLE").is_some() {
+        Store::restore(&Store::local_root()?, 10, owner, &backup)?;
+    }
     Store::restore(&target, 10, owner, &backup)?;
     let restored = Store::new(&target, 10)?.unlock(owner)?;
     let rebuilt = restored.portable(10, "north", owner)?;

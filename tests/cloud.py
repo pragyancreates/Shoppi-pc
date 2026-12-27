@@ -19,6 +19,8 @@ for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive",
         users[name] = json.load(response)["id"]
 
 sql = f"""
+create table platform_admins(user_id uuid primary key);
+alter table platform_admins enable row level security;
 create table companies(id uuid primary key, name text, status text,state_code text default '18');
 create table user_profiles(id uuid primary key, company_id uuid references companies, role text, is_active boolean default true, username text);
 insert into companies values ('00000000-0000-4000-8000-000000000001','North','active'), ('00000000-0000-4000-8000-000000000002','South','active'), ('00000000-0000-4000-8000-000000000003','Closed','suspended');

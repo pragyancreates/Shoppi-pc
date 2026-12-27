@@ -32,8 +32,17 @@ begin
     or (public.get_app_access_status()->>'maintenance_mode')::boolean is distinct from false
     or coalesce((to_jsonb(profile)->>'is_active')::boolean,true) is false
     or profile.role not in ('admin','inventor')
-    or (operation in ('email','reverse','settings','tally') and profile.role<>'admin')
+    or (operation in ('email','reverse','settings','tally','assign','remove') and profile.role<>'admin')
     then raise exception 'Company access denied'; end if;
+  -- Compete on the same unique key as a late request. Either its transaction
+  -- wins, or this tombstone prevents it committing after a negative answer.
+  if operation='resolve' then
+    insert into public.pc_submissions(company_id,submission,command,fingerprint,result)
+      values(destination,submission_id,operation,fingerprint_bytes,'false') on conflict do nothing;
+    select * into strict prior from public.pc_submissions
+      where company_id=destination and actor=auth.uid() and submission=submission_id;
+    return jsonb_build_object('saved',prior.command<>'resolve' and prior.result is not null);
+  end if;
   insert into public.pc_submissions(company_id,submission,command,fingerprint)
     values(destination,submission_id,operation,fingerprint_bytes) on conflict do nothing;
   if not found then
@@ -69,6 +78,8 @@ begin
       outcome := public.create_purchase_order_v2(body->'order',body->'lines',submission_id,submission_id);
     when 'receive' then
       outcome := public.receive_purchase_order_v2((body->>'order')::uuid,body->'lines',submission_id,null,submission_id);
+    when 'assign','remove' then
+      outcome := public.pc_staff(destination,operation,body);
     when 'email' then
       if not exists(select from public.user_profiles where id=(body->>'staff')::uuid and company_id=destination)
         then raise exception 'Unknown staff'; end if;

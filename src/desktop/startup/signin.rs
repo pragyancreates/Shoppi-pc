@@ -103,6 +103,9 @@ pub(super) fn view(s: &Startup, p: &theme::Palette, (w, h): (f32, f32), index: O
             }))
             .child(secondary(button(p, "create", "Create offline company", |s, tx| {
                 s.go(Page::Create, tx)
+            })))
+            .child(secondary(button(p, "cloud", "Sign in to cloud", |s, tx| {
+                s.go(Page::Cloud, tx)
             })));
     }
     let size = if w >= 1280. { 60. } else if wide { 48. } else { 36. };

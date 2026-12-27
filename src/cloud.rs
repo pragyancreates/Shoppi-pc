@@ -209,7 +209,9 @@ fn send(origin: &str, path: &str, body: Option<Value>, token: Option<&str>) -> R
     let mut child = command
         .args([
             "-q",
-            "-gfs",
+            "-gs",
+            "--write-out",
+            "%{http_code}",
             "--max-time",
             "15",
             "--max-filesize",
@@ -233,13 +235,25 @@ fn send(origin: &str, path: &str, body: Option<Value>, token: Option<&str>) -> R
         .write_all(config.as_bytes());
     let response = child.wait_with_output().map_err(|_| FAILED)?;
     written.map_err(|_| FAILED)?;
-    if response.status.code() == Some(22) {
-        return Err(DENIED);
-    }
     if !response.status.success() {
         return Err(FAILED);
     }
-    serde_json::from_slice(&response.stdout).map_err(|_| FAILED)
+    let (data, code) = response.stdout.split_last_chunk::<3>().ok_or(FAILED)?;
+    #[cfg(test)]
+    if origin == "http://127.0.0.1:54321" && code[0] != b'2' && path.starts_with("/rest/") {
+        if let Ok(error) = serde_json::from_slice::<Value>(data) {
+            eprintln!(
+                "Disposable REST error {} {}",
+                error["code"], error["message"]
+            );
+        }
+    }
+    match code {
+        b"408" | b"429" => Err(FAILED),
+        [b'4', _, _] => Err(DENIED),
+        [b'2', _, _] => serde_json::from_slice(data).map_err(|_| FAILED),
+        _ => Err(FAILED),
+    }
 }
 
 #[test]
@@ -260,7 +274,24 @@ fn disposable_supabase() {
     let owner = ("owner", "synthetic year");
     local.setup(owner).unwrap();
     let local = local.unlock(owner).unwrap();
+    local
+        .post(
+            50,
+            &crate::store::Sale {
+                submission: crate::store::uuid().unwrap(),
+                buyer: crate::store::uuid().unwrap(),
+                lines: vec![crate::store::Line {
+                    product: crate::store::uuid().unwrap(),
+                    units: 2,
+                    amount: 23600,
+                }],
+                collected: 3600,
+                note: "Synthetic".repeat(8000),
+            },
+        )
+        .unwrap();
     let snapshot = local.portable(50, &admin.id, owner).unwrap();
+    assert!(snapshot.count() > 1);
     let rpc = |body: Value, account: &Account| {
         send(
             "http://127.0.0.1:54321",
@@ -284,6 +315,12 @@ fn disposable_supabase() {
     let mut bad = snapshot.call("review");
     bad["manifest"]["staff"] = json!({});
     assert!(rpc(bad, &admin).is_err());
+    let mut full = snapshot.call("review");
+    full["manifest"]["bytes"] = json!(20000001);
+    assert!(rpc(full, &admin).is_err());
+    let mut wrong = snapshot.call("review");
+    wrong["manifest"]["destination"] = json!("00000000-0000-4000-8000-000000000002");
+    assert!(rpc(wrong, &admin).is_err());
     let mut begin = snapshot.call("begin");
     begin["manifest"]["users"] = review["users"].clone();
     assert_eq!(rpc(begin.clone(), &admin).unwrap()["next"], 0);
@@ -292,9 +329,16 @@ fn disposable_supabase() {
     part["data64"] = json!("YWJj");
     assert!(rpc(part.clone(), &admin).is_err());
     part["data64"] = json!(snapshot.part(0).unwrap());
-    assert_eq!(rpc(part.clone(), &admin).unwrap()["complete"], true);
+    assert_eq!(rpc(part.clone(), &admin).unwrap()["next"], 1);
+    assert_eq!(rpc(part, &admin).unwrap()["next"], 1);
+    assert_eq!(rpc(begin.clone(), &admin).unwrap()["next"], 1);
+    for index in 1..snapshot.count() {
+        let mut next = snapshot.call("part");
+        next["part_no"] = json!(index);
+        next["data64"] = json!(snapshot.part(index).unwrap());
+        assert_eq!(rpc(next, &admin).unwrap()["next"], index + 1);
+    }
     assert_eq!(rpc(begin, &admin).unwrap()["complete"], true);
-    assert_eq!(rpc(part, &admin).unwrap()["complete"], true);
     drop(local);
     std::fs::remove_dir_all(root).unwrap();
     assert_eq!(login("staff@example.org").unwrap().role, "inventor");
@@ -386,6 +430,19 @@ pub fn site(path: &str) -> Result<()> {
 }
 
 pub fn google(cancel: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Result<Account> {
+    let origin = origin()?;
+    if request("/auth/v1/settings", None, None)?["external"]["google"] != true {
+        return Err("Google sign-in is unavailable.");
+    }
+    authorize_google(&origin, &cancel, browser, &request)
+}
+
+fn authorize_google(
+    origin: &str,
+    cancel: &std::sync::atomic::AtomicBool,
+    browser: impl FnOnce(&str) -> Result<()>,
+    request: &Request,
+) -> Result<Account> {
     use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
     use sha2::{Digest, Sha256};
     use std::{
@@ -393,10 +450,7 @@ pub fn google(cancel: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Result<A
         net::TcpListener,
         time::{Duration, Instant},
     };
-    let origin = origin()?;
-    if request("/auth/v1/settings", None, None)?["external"]["google"] != true {
-        return Err("Google sign-in is unavailable.");
-    }
+
     let mut bytes = [0; 64];
     getrandom::getrandom(&mut bytes).map_err(|_| FAILED)?;
     let verifier = Zeroizing::new(B64.encode(&bytes[..32]));
@@ -452,7 +506,7 @@ pub fn google(cancel: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Result<A
                 Some(json!({"auth_code":code,"code_verifier":verifier.as_str()})),
                 None,
             )?;
-            return access(session, true, &request);
+            return access(session, true, request);
         }
     }
     Err("Google sign-in cancelled or timed out.")
@@ -662,4 +716,69 @@ fn google_link_cannot_bypass_maintenance_or_receive_platform_access() {
     assert!(verify(true, "admin").is_err());
     assert!(verify(false, "platform_admin").is_err());
     assert_eq!(verify(false, "inventor").unwrap().role, "inventor");
+}
+
+#[test]
+fn browser_redirect_exchanges_the_bound_code_once_and_cancel_stops_before_exchange() {
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+    use sha2::{Digest, Sha256};
+    use std::{
+        cell::RefCell,
+        io::Write,
+        net::TcpStream,
+        sync::atomic::{AtomicBool, Ordering},
+    };
+    let cancelled = AtomicBool::new(false);
+    let challenge = RefCell::new(String::new());
+    let launch = |url: &str| {
+        let (head, redirect) = url.split_once("&redirect_to=http%3A%2F%2F").unwrap();
+        assert!(head.contains("provider=google&prompt=select_account"));
+        *challenge.borrow_mut() = head.split_once("&code_challenge=").unwrap().1.to_owned();
+        let (host, nonce) = redirect.split_once("%2Fauth%2F").unwrap();
+        let host = host.replace("%3A", ":");
+        let mut socket = TcpStream::connect(&host).unwrap();
+        write!(
+            socket,
+            "GET /auth/{nonce}?code=one HTTP/1.1\r\nHost: {host}\r\n\r\n"
+        )
+        .unwrap();
+        Ok(())
+    };
+    let result = authorize_google(
+        "https://test.invalid",
+        &cancelled,
+        launch,
+        &|path, body, _| {
+            Ok(match path {
+                "/auth/v1/token?grant_type=pkce" => {
+                    let body = body.unwrap();
+                    assert_eq!(body["auth_code"], "one");
+                    let verifier = body["code_verifier"].as_str().unwrap();
+                    assert_eq!(
+                        URL_SAFE_NO_PAD.encode(Sha256::digest(verifier)),
+                        *challenge.borrow()
+                    );
+                    json!({"access_token":"temporary","user":{"id":"a","identities":[{"provider":"google","user_id":"a"}]}})
+                }
+                "/rest/v1/rpc/get_app_access_status" => json!({"maintenance_mode":false}),
+                _ => {
+                    json!([{"id":"a","role":"admin","company_id":"b","companies":{"id":"b","name":"North","status":"active"}}])
+                }
+            })
+        },
+    );
+    assert_eq!(result.unwrap().company, "North");
+    let cancel = |_: &str| {
+        cancelled.store(true, Ordering::Release);
+        Ok(())
+    };
+    assert!(
+        authorize_google(
+            "https://test.invalid",
+            &cancelled,
+            cancel,
+            &|_, _, _| panic!()
+        )
+        .is_err()
+    );
 }

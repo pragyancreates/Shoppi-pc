@@ -1059,7 +1059,7 @@ fn cumulative_tax_conserves_residual_paise_and_excludes_nil_lines() -> Result<()
 }
 
 #[cfg(all(test, feature = "encrypted"))]
-pub(super) fn historical_files(root: &Path) -> Result<(PathBuf, PathBuf, &'static str)> {
+pub(crate) fn historical_files(root: &Path) -> Result<(PathBuf, PathBuf, &'static str)> {
     let master = root.join("Master.xml");
     let day = root.join("Day.xml");
 

@@ -154,6 +154,7 @@ impl Startup {
     }
 
     fn check_idle(&mut self, input: bool, tx: &mut Tx) -> bool {
+        if self.cloud_idle(input, tx) { return true; }
         self.flush_bill();
         let Page::Open(session, index, _) = &mut self.page else { return false };
         let now = std::time::Duration::from_secs_f64(tx.clock());

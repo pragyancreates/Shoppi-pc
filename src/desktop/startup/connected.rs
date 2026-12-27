@@ -30,7 +30,7 @@ impl Startup {
         let password = Zeroizing::new(self.password.text.to_string());
         self.password = TextEdit::new("");
         self.connect(tx, move |_| {
-            cloud::password(&email, &password, cloud::request)
+            cloud::password(&email, &password, cloud::request).and_then(Account::recover)
         });
     }
 
@@ -53,9 +53,23 @@ impl Startup {
         tx.wake_at(tx.clock() + 0.1);
     }
 
-    pub(super) fn poll_connected(&mut self, tx: &mut Tx) -> bool {
-        if self.connected.account.is_some() && tx.clock() >= self.connected.expires {
+    pub(super) fn cloud_idle(&mut self, input: bool, tx: &mut Tx) -> bool {
+        if self.connected.expires == 0. {
+            return false;
+        }
+        if tx.clock() >= self.connected.expires {
             self.go(Page::Cloud, tx);
+            return true;
+        }
+        if input {
+            self.connected.expires = tx.clock() + 900.;
+        }
+        tx.wake_at(self.connected.expires);
+        false
+    }
+
+    pub(super) fn poll_connected(&mut self, tx: &mut Tx) -> bool {
+        if self.cloud_idle(false, tx) {
             return true;
         }
         let Some(channel) = &self.connected.pending else {
@@ -68,12 +82,16 @@ impl Startup {
             }
             Ok(Ok(account)) => {
                 self.connected.account = Some(account);
-                self.connected.expires = tx.clock() + 900.;
+                if self.connected.expires == 0. {
+                    self.connected.expires = tx.clock() + 900.;
+                }
                 tx.wake_at(self.connected.expires);
                 tx.focus_when_shown("sign-out", true);
             }
             result => {
-                self.connected.selected = None;
+                self.connected = Default::default();
+                self.admin = TextEdit::new("");
+                self.replacement = TextEdit::new("");
                 self.notice = result
                     .ok()
                     .and_then(Result::err)
@@ -214,26 +232,14 @@ impl Startup {
                 }));
         }
         if let Some(submission) = &account.submission {
-            for line in &account.page {
-                form = form.child(caption(line.clone()).w_full().wrap());
-            }
             form = form
                 .child(caption(submission.message.clone()).w_full().wrap())
-                .child(button(
-                    p,
-                    "confirm",
-                    if account.page.is_empty() {
-                        "Confirm and save"
-                    } else {
-                        "Retry same submission"
-                    },
-                    |s, tx| {
-                        if let Some(a) = s.connected.account.take() {
-                            s.connect(tx, move |_| a.submit());
-                        }
-                    },
-                ));
-            if account.page.is_empty() {
+                .child(button(p, "confirm", "Confirm and save", |s, tx| {
+                    if let Some(a) = s.connected.account.take() {
+                        s.connect(tx, move |_| a.submit());
+                    }
+                }));
+            {
                 form = form.child(button(p, "cancel", "Cancel", |s, tx| {
                     if let Some(a) = &mut s.connected.account {
                         a.submission = None;
@@ -399,7 +405,7 @@ impl Startup {
             "Continue with linked Google",
             |s, tx| {
                 s.password = TextEdit::new("");
-                s.connect(tx, cloud::google)
+                s.connect(tx, |cancel|cloud::google(cancel).and_then(Account::recover))
             },
         ))
         .child(caption("Separate browser sessions · Platform login requires a password. After 30 minutes idle, the browser locks and unsaved setup details may be lost.").w_full().wrap())

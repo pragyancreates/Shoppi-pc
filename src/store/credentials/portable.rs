@@ -30,6 +30,12 @@ impl Snapshot {
 
 fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)> {
     validate(db)?;
+    // Build only application-owned DDL in memory. A future column may contain
+    // device-only information and must be classified before leaving the PC.
+    let schema = Connection::open_in_memory()?;
+    schema.execute_batch(crate::store::BASE)?;
+    schema.execute_batch(sales::SCHEMA)?;
+    schema.execute_batch(include_str!("restore.sql"))?;
     let mut output = Zeroizing::new(Vec::new());
     let mut totals = BTreeMap::new();
     let mut names =
@@ -51,6 +57,13 @@ fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)
             return Err("Finish or discard the pending import".into());
         }
         let mut q = db.prepare(&format!("SELECT * FROM {name} ORDER BY rowid"))?;
+        if q.column_names()
+            != schema
+                .prepare(&format!("SELECT * FROM {name} LIMIT 0"))?
+                .column_names()
+        {
+            return Err("unclassified business fields".into());
+        }
         let cols = q.column_count();
         let scope = q
             .column_names()
@@ -141,4 +154,31 @@ impl Session {
         }
         Ok(())
     }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn portable_batches_exclude_device_values_and_fail_closed_on_unknown_fields() -> Result<()> {
+    let root = std::env::temp_dir().join(sales::text_id(super::uuid()?));
+    let store = Store::new(&root, 42)?;
+    let owner = ("owner", "synthetic-passphrase-never-export");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let db = &s.authorize(42, Operation::Settings)?.books;
+    let before = s.portable(42, "empty", owner)?;
+    s.autosave(
+        42,
+        &super::inventory::draft::Draft {
+            submission: super::uuid()?,
+            ..Default::default()
+        },
+    )?;
+    let after = s.portable(42, "empty", owner)?;
+    assert_eq!(before.transfer, after.transfer);
+    assert!(!std::str::from_utf8(&after.payload)?.contains(owner.1));
+    db.execute_batch("ALTER TABLE invoices ADD COLUMN provider_token TEXT")?;
+    assert!(s.portable(42, "empty", owner).is_err());
+    drop(s);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
 }

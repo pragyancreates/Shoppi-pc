@@ -196,6 +196,11 @@ keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
 if group in ("all", "setup"):
+    assert "focused" in control_states("cloud", "Registered email")
+    assert "focused" in control_states("cloud-small", "Cloud password")
+    control_node("cloud", "Continue with linked Google")
+    control_node("cloud", "Platform administrator login")
+    assert "Continue with linked Google" not in (output / "login-tree.json").read_text(encoding="utf-8")
     replay("recovery", setup, "Save or print your key first", size="420x680", scale=1.5)
     long_label = "Northern Valley Hardware and Agricultural Supplies Cooperative Society"
     replay("recovery-long", setup[:2] + [enter(long_label)] + setup[3:], long_label,

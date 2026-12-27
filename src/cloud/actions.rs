@@ -14,20 +14,31 @@ pub enum Action {
     Receive,
     Email,
     Tally,
+    Assign,
+    Remove,
 }
 use Action::*;
 
-pub const ACTIONS: [Action; 11] = [
+pub const ACTIONS: [Action; 13] = [
     Setup, Supplier, Catalog, Stock, Sale, Payment, Reverse, Purchase, Receive, Email, Tally,
+    Assign, Remove,
 ];
 
 impl Action {
     pub fn allowed(self, role: &str) -> bool {
-        role == "admin" || (role == "inventor" && !matches!(self, Setup | Reverse | Email | Tally))
+        role == "admin"
+            || (role == "inventor"
+                && !matches!(self, Setup | Reverse | Email | Tally | Assign | Remove))
     }
 
     pub fn form(self) -> (&'static str, &'static str, &'static [&'static str]) {
         match self {
+            Assign => (
+                "assign",
+                "Assign verified staff account",
+                &["Registered email", "Username", "Role (admin or inventor)"],
+            ),
+            Remove => ("remove", "Remove staff access", &["Staff ID"]),
             Setup => (
                 "settings",
                 "Set up company",
@@ -174,6 +185,8 @@ impl Account {
                 );
                 json!({"hash":digest,"groups":bundle})
             }
+            Assign => json!({"email":f[0],"username":f[1],"role":f[2]}),
+            Remove => json!({"staff":f[0]}),
             Setup => json!({"name":f[0],"state":f[1],"code":f[2]}),
             Supplier => json!({"name":f[0],"phone":f[1]}),
             Catalog => {
@@ -236,29 +249,90 @@ impl Account {
         Ok(self)
     }
 
+    fn marker(&self) -> Result<std::path::PathBuf> {
+        use sha2::{Digest, Sha256};
+        let root = crate::store::Store::local_root()
+            .map_err(|_| FAILED)?
+            .join("Shoppi")
+            .join("pending");
+        std::fs::create_dir_all(&root).map_err(|_| FAILED)?;
+        let scope = format!("{}:{}:{}", super::origin()?, self.id, self.user);
+        Ok(root.join(format!("{:x}", Sha256::digest(scope))))
+    }
+
+    pub fn recover(mut self) -> Result<Self> {
+        let marker = self.marker()?;
+        let id = match std::fs::read_to_string(&marker) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(self),
+            other => other.map_err(|_| FAILED)?,
+        };
+        if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(FAILED);
+        }
+        let result = request(
+            "/rest/v1/rpc/pc_submit",
+            Some(json!({"destination":self.id,
+            "submission_id":id,"operation":"resolve","body":{}})),
+            Some(&self.token),
+        )?;
+        let saved = result["saved"].as_bool().ok_or(FAILED)?;
+        std::fs::remove_file(marker).map_err(|_| FAILED)?;
+        self.page = vec![format!(
+            "Previous submission {id} · {}",
+            if saved {
+                "Saved. Do not repeat."
+            } else {
+                "Not saved. You can enter it again."
+            }
+        )];
+        Ok(self)
+    }
+
     pub fn submit(mut self) -> Result<Self> {
+        use std::{fs, io::Write};
         let Some(pending) = self.submission.take() else {
             return Err(INVALID);
         };
         let key = pending.body["submission_id"].as_str().ok_or(INVALID)?;
-        let result = self.refresh().and_then(|_| {
-            request(
-                "/rest/v1/rpc/pc_submit",
-                Some(pending.body.clone()),
-                Some(&self.token),
-            )
-        });
+        self.refresh()?;
+        let marker = self.marker()?;
+        let temp = marker.with_extension(key);
+        let publish = || -> std::io::Result<()> {
+            let mut file = fs::File::create_new(&temp)?;
+            file.write_all(key.as_bytes())?;
+            file.sync_all()?;
+            drop(file);
+            fs::hard_link(&temp, &marker)?;
+            #[cfg(unix)]
+            fs::File::open(
+                marker
+                    .parent()
+                    .ok_or_else(|| std::io::Error::other("Pending directory"))?,
+            )?
+            .sync_all()?;
+            Ok(())
+        };
+        let result = publish();
+        let _ = fs::remove_file(temp);
+        result.map_err(|_| "Sign in again to resolve the previous submission.")?;
+        let result = request(
+            "/rest/v1/rpc/pc_submit",
+            Some(pending.body.clone()),
+            Some(&self.token),
+        );
         match result {
-            Ok(_) => self.page = vec![format!("Saved · {}", pending.message)],
+            Ok(_) => {
+                fs::remove_file(marker).map_err(|_| FAILED)?;
+                self.page = vec![format!("Saved · {}", pending.message)]
+            }
             Err(DENIED) => {
+                fs::remove_file(marker).map_err(|_| FAILED)?;
                 return Err("Cloud request refused. Check access and the submitted values.");
             }
             Err(_) => {
-                self.page.clear();
-                self.page.push(format!(
-                    "Unconfirmed submission {key}. Recheck using the same reference."
-                ));
-                self.submission = Some(pending);
+                return Err(
+                    "Connection lost. Sign in to check the previous submission before entering it again.",
+                );
             }
         }
         Ok(self)
@@ -295,6 +369,37 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         assert!(account.submission.is_none());
         account
     }
+    let mut north = prepare(
+        north,
+        Assign,
+        &["missing@example.org", "newstaff", "inventor"],
+    );
+    let result = request(
+        "/rest/v1/rpc/pc_submit",
+        Some(north.submission.take().unwrap().body),
+        Some(&north.token),
+    )
+    .unwrap();
+    let assigned = result["id"].as_str().unwrap();
+    north = save(prepare(north, Email, &[assigned, "reassigned@example.org"]));
+    assert!(
+        rows(&north, "user_profiles")
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["id"] == assigned && p["email"] == "reassigned@example.org")
+    );
+    let protected = north.user.clone();
+    north = prepare(north, Remove, &[&protected]);
+    assert!(
+        request(
+            "/rest/v1/rpc/pc_submit",
+            Some(north.submission.take().unwrap().body),
+            Some(&north.token)
+        )
+        .is_err()
+    );
+    north = save(prepare(north, Remove, &[assigned]));
     south = save(prepare(south, Setup, &["South", "Assam", "18"]));
     let category = rows(&staff, "categories")[0]["id"]
         .as_str()
@@ -317,6 +422,10 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         Some(&staff.token),
     )
     .unwrap();
+    let id = pending["submission_id"].as_str().unwrap().to_owned();
+    std::fs::write(staff.marker().unwrap(), id).unwrap();
+    staff = staff.recover().unwrap();
+    assert!(staff.page[0].contains("Saved"));
     staff = save(staff);
     let invoices = rows(&staff, "invoices");
     assert_eq!(invoices.as_array().unwrap().len(), 1);
@@ -328,6 +437,16 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     );
     assert_eq!(rows(&north, "invoices"), json!([]));
     assert_eq!(rows(&north, "stock_items"), json!([]));
+    let mut late = prepare(staff, Stock, &[item, "1", "Before commit"]);
+    let attempt = late.submission.take().unwrap().body;
+    std::fs::write(
+        late.marker().unwrap(),
+        attempt["submission_id"].as_str().unwrap(),
+    )
+    .unwrap();
+    staff = late.recover().unwrap();
+    assert!(staff.page[0].contains("Not saved"));
+    assert!(request("/rest/v1/rpc/pc_submit", Some(attempt), Some(&staff.token)).is_err());
     let buyers = rows(&staff, "parties");
     let buyer = buyers[0]["id"].as_str().unwrap();
     staff = save(prepare(staff, Payment, &[buyer, "2025-01-02", "36"]));
@@ -378,4 +497,26 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         Some(5.)
     );
     assert_eq!(rows(&north, "parties"), json!([]));
+    #[cfg(feature = "encrypted")]
+    {
+        let root =
+            std::env::temp_dir().join(format!("history-{:x?}", crate::store::uuid().unwrap()));
+        std::fs::create_dir(&root).unwrap();
+        let (master, day, sale) = crate::store::inventory::tally::historical_files(&root).unwrap();
+        std::fs::write(&day, sale).unwrap();
+        let files = [master.to_str().unwrap(), day.to_str().unwrap(), "18", "-"];
+        let before = rows(&south, "stock_movements");
+        for _ in 0..2 {
+            south = save(prepare(south, Tally, &files));
+        }
+        let batches = rows(&south, "tally_import_batches");
+        assert_eq!(batches.as_array().unwrap().len(), 1);
+        let historical = &batches[0]["groups"]["invoices"][0];
+        assert_eq!(historical["grand_total"], "117.50");
+        assert_eq!(historical["round_off"], "-0.50");
+        assert_eq!(historical["line_items"][0]["item_ref"], "T");
+        assert_eq!(rows(&south, "stock_movements"), before);
+        assert_eq!(rows(&north, "tally_import_batches"), json!([]));
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

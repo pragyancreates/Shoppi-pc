@@ -94,3 +94,41 @@ end $$;
 revoke execute on function public.pc_transfer from public,anon;
 grant execute on function public.pc_transfer to authenticated;
 commit;
+-- Only attach an already verified, unassigned Supabase identity. Never move an
+-- existing company profile, assign the platform owner, or delete an auth user.
+begin;
+create function public.pc_staff(destination uuid, action text, details jsonb)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+  owner_id uuid;
+  person uuid;
+  account_name text := lower(trim(details->>'username'));
+  staff_role text := lower(trim(details->>'role'));
+begin
+  select d.owner_id into strict owner_id from pc_stage.destinations d
+    join public.companies c on c.id=d.company and c.status='active'
+    join public.user_profiles p on p.company_id=d.company and p.id=auth.uid() and p.role='admin'
+    where d.company=destination and coalesce((to_jsonb(p)->>'is_active')::boolean,true)
+    for update of d;
+  if (public.get_app_access_status()->>'maintenance_mode')::boolean is distinct from false then
+    raise exception 'Unavailable';
+  end if;
+  if action='assign' and staff_role in ('admin','inventor') and length(account_name)>0 then
+    select id into strict person from auth.users where lower(email)=lower(trim(details->>'email'))
+       and deleted_at is null and email_confirmed_at is not null
+       and (banned_until is null or banned_until<now()) for update;
+    if person in (owner_id,auth.uid()) or exists(select from public.platform_admins where user_id=person)
+       or exists(select from public.user_profiles where id=person)
+       or exists(select from public.user_profiles where company_id=destination and lower(username)=account_name)
+       then raise exception 'Protected account'; end if;
+    insert into public.user_profiles(id,company_id,username,email,role)
+       values(person,destination,account_name,lower(trim(details->>'email')),staff_role);
+  elsif action='remove' then
+    delete from public.user_profiles where company_id=destination and id=(details->>'staff')::uuid
+      and id not in (owner_id,auth.uid()) returning id into strict person;
+  else raise exception 'Unknown action'; end if;
+  return jsonb_build_object('id',person);
+end $$;
+revoke execute on function public.pc_staff from public,anon;
+grant execute on function public.pc_staff to authenticated;
+commit;

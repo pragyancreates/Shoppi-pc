@@ -902,5 +902,7 @@ if group in ("all", "commands"):
 if group in ("all", "workspace"):
     replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
     replay("staff-revoked", clerk, "Unable to sign in")
-assert all("Google" not in p.read_text(encoding="utf-8") for p in output.glob("*-tree.json"))
+for tree_path in output.glob("*-tree.json"):
+    cloud_login = tree_path.name in {"cloud-tree.json", "cloud-small-tree.json"}
+    assert ("Google" in tree_path.read_text(encoding="utf-8")) == cloud_login, tree_path.name
 fixture.cleanup()

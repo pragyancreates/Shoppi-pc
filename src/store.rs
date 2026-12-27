@@ -148,6 +148,8 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
 
 mod credentials;
 pub use credentials::portable::Snapshot;
+#[cfg(feature = "verifier")]
+pub use credentials::portable::verify_input;
 #[cfg(any(feature = "rune", test))]
 pub use credentials::onboarding::{Action, Setup, Step};
 #[cfg(feature = "rune")]

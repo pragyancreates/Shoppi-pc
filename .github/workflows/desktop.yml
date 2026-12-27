@@ -109,6 +109,7 @@ jobs:
         run: |
           npx --yes supabase init
           npx --yes supabase start -x studio,edge-runtime,logflare,vector,imgproxy,realtime,storage-api,postgres-meta,inbucket > /dev/null
+          python -m pip install "psycopg[binary]>=3.2,<4"
           python tests/cloud.py
 
       - name: Inspect virtual invoice and Daybook output
@@ -145,6 +146,30 @@ jobs:
               raise SystemExit("No desktop executable collected")
           PY
 
+      - name: Sign disposable Windows installers
+        if: matrix.profile == 'release' && runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/windows.ps1
+
+      - name: Build pinned x64 AppImages
+        if: matrix.profile == 'release' && runner.os == 'Linux'
+        run: bash packaging/linux.sh
+
+      - name: Install clean offline test package
+        if: matrix.profile == 'release'
+        run: |
+          python tests/package_cycle.py
+          echo "SHOPPI_PACKAGE_CYCLE=1" >> "$GITHUB_ENV"
+
+      - name: Retain test packages
+        if: matrix.profile == 'release'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: test-only-${{ runner.os }}-${{ github.sha }}
+          path: packages/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Verify native startup
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: |
@@ -156,7 +181,7 @@ jobs:
             sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core strace
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
-              env PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
+              env SHOPPI_PACKAGE_CYCLE="${SHOPPI_PACKAGE_CYCLE:-}" PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
               dbus-run-session -- xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'

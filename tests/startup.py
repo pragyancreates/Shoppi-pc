@@ -304,6 +304,16 @@ if group in ("all", "setup"):
     replay("wrong-company", other + north[2:], "Unable to sign in")
 if group in ("all", "commands"):
     replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
+if os.getenv("SHOPPI_PACKAGE_CYCLE"):
+    from package_cycle import install, remove
+    for stage, version in (("upgrade", "0.1.1"), ("rollback", "0.1.0"), ("reinstall", "0.1.1")):
+        if stage == "reinstall":
+            remove()
+        install(version)
+        replay(stage + "-north", north, "Signed in to local books: North")
+        replay(stage + "-south", other + login("south-pass")[2:] + ["Tab", "Enter"],
+               "Signed in to local books: South")
+        assert keyfile.is_file() and (root / "south.txt").is_file()
 team = north + ["Tab", "Tab", "Enter"]
 if group in ("all", "setup"):
     replay("staff-menu", team, "Staff username")
@@ -424,7 +434,10 @@ if group in ("all", "commands"):
     assert "focused" in control_states("create-ni", "Item name")
     assert "focused" in control_states("New-Supplier", "Supplier name")
     supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
-    replay("supplier-save", supplier + ["Tab", "Enter"], "Edit Mill")
+    terms = supplier + ["Tab", enter("00123"), "Tab", enter("m@example.org"), "Tab", enter("North"),
+                        "Tab", enter("Gate 2"), "Tab"]
+    replay("supplier-negative", terms + [enter("-1")] + ["Tab"] * 3 + ["Enter"], "Enter zero or more whole days")
+    replay("supplier-save", terms + [enter("0"), "Tab", enter("Net 30"), "Tab", "Tab", "Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
     for tabs, target in [(8, "Sale price"), (17, "Save")]:
         stage = f"inventory-tab-{tabs}"

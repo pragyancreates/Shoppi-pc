@@ -182,3 +182,135 @@ fn portable_batches_exclude_device_values_and_fail_closed_on_unknown_fields() ->
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn reject_changed_invoice_even_when_sender_rehashes_the_batches() -> Result<()> {
+    let root = std::env::temp_dir().join(sales::text_id(super::uuid()?));
+    let store = Store::new(&root, 42)?;
+    store.setup(sales::OWNER)?;
+    let session = store.unlock(sales::OWNER)?;
+    session.post(42, &sales::example())?;
+    let mut snapshot = session.portable(42, "north", sales::OWNER)?;
+    snapshot.verify_staging()?;
+    let index = snapshot.payload.windows(5).position(|w| w == b"23600").unwrap();
+    snapshot.payload[index] = b'3';
+    snapshot.manifest["parts"][0] = json!(format!("{:x}", Sha256::digest(&snapshot.payload[..CHUNK])));
+    assert!(snapshot.verify_staging().is_err());
+    drop(session);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(any(test, feature = "verifier"))]
+mod verify;
+
+#[cfg(feature = "verifier")]
+pub fn verify_input() -> Result<()> {
+    use std::io::{BufRead, Read};
+    let mut input = std::io::stdin().lock();
+    let mut line = String::new();
+    input.read_line(&mut line)?;
+    let mut manifest: Value = serde_json::from_str(&line)?;
+    manifest.as_object_mut().ok_or(DENIED)?.remove("users");
+    let digest = Sha256::digest(serde_json::to_vec(&manifest)?);
+    let transfer = sales::text_id(digest[..16].try_into()?);
+    let mut payload = Zeroizing::new(Vec::new());
+    input.read_to_end(&mut payload)?;
+    let snapshot = Snapshot { transfer, manifest, payload };
+    let mut report = snapshot.verify_staging()?;
+    report["transfer"] = json!(snapshot.transfer);
+    serde_json::to_writer(std::io::stdout().lock(), &report)?;
+    Ok(())
+}
+
+impl Session {
+    // Called only under a fresh Store's company lock, immediately before the RPC.
+    pub fn fence(&self, id: u64, snapshot: &Snapshot) -> Result<()> {
+        let a = self.authorize(id, Operation::Settings)?;
+        let tx = a.slots.db.unchecked_transaction()?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS cutover(
+            singleton INTEGER PRIMARY KEY CHECK(singleton=1), destination TEXT NOT NULL,
+            transfer TEXT NOT NULL, archived INTEGER NOT NULL) STRICT;")?;
+        tx.execute("INSERT INTO cutover VALUES(1,?,?,0)",
+            (snapshot.manifest["destination"].as_str().ok_or(DENIED)?, &snapshot.transfer))?;
+        a.books.pragma_update(None, "query_only", true)?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+impl Store {
+    pub fn pending_transfer(&self, login: Login, destination: &str) -> Result<Option<String>> {
+        let slots = self.open_slots(false, true)?;
+        if !slots.db.table_exists(None, "cutover")? {
+            return Ok(None);
+        }
+        use rusqlite::OptionalExtension;
+        let row = slots.db.query_row("SELECT destination,transfer FROM cutover", [], |r|
+            Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).optional()?;
+        let Some((target, transfer)) = row else { return Ok(None) };
+        if target != destination || slots.key(login, false)?.1 != Access::Owner {
+            return Err(DENIED.into());
+        }
+        Ok(Some(transfer))
+    }
+
+    pub fn finish_transfer(&self, transfer: &str, accepted: bool) -> Result<()> {
+        let slots = self.open_slots(false, true)?;
+        let sql = if accepted {
+            "UPDATE cutover SET archived=1 WHERE transfer=?"
+        } else {
+            "DELETE FROM cutover WHERE transfer=? AND archived=0"
+        };
+        if slots.db.execute(sql, [transfer])? != 1 {
+            return Err(DENIED.into());
+        }
+        Ok(())
+    }
+
+    pub fn archive_invoices(&self, login: Login) -> Result<Vec<(String,i64)>> {
+        let slots = self.open_slots(false, true)?;
+        if !slots.db.prepare("SELECT 1 FROM cutover WHERE archived=1")?.exists([])? {
+            return Err(DENIED.into());
+        }
+        let (books, _, access) = slots.authenticate(self, login, false)?;
+        if access != Access::Owner {
+            return Err(DENIED.into());
+        }
+        books.pragma_update(None, "query_only", true)?;
+        let mut query = books.prepare("SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY rowid")?;
+        Ok(query.query_map([slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn interrupted_cutover_blocks_only_its_company_until_resolved() -> Result<()> {
+    let root = std::env::temp_dir().join(sales::text_id(super::uuid()?));
+    let local = Store::new(&root, 10)?;
+    let other = Store::new(&root, 11)?;
+    local.setup(sales::OWNER)?;
+    other.setup(sales::OWNER)?;
+    let session = local.unlock(sales::OWNER)?;
+    session.post(10, &sales::example())?;
+    let snapshot = session.portable(10, "north", sales::OWNER)?;
+    session.fence(10, &snapshot)?;
+    drop(session);
+    let local = Store::new(&root, 10)?;
+    assert!(local.unlock(sales::OWNER).is_err());
+    assert!(local.pending_transfer(sales::OWNER, "south").is_err());
+    assert!(local.finish_transfer("other", false).is_err());
+    other.unlock(sales::OWNER)?.post(11, &sales::example())?;
+    local.finish_transfer(&snapshot.transfer, false)?;
+    let session = local.unlock(sales::OWNER)?;
+    session.fence(10, &snapshot)?;
+    drop(session);
+    local.finish_transfer(&snapshot.transfer, true)?;
+    assert!(local.finish_transfer(&snapshot.transfer, false).is_err());
+    assert!(local.unlock(sales::OWNER).is_err());
+    assert_eq!(local.archive_invoices(sales::OWNER)?[0].1, 23600);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}

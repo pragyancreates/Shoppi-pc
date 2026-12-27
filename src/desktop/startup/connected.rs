@@ -256,7 +256,11 @@ impl Startup {
                 for line in &review.summary {
                     form = form.child(caption(line.clone()).w_full().wrap());
                 }
-                form=form.child(caption("Confirm with your local owner password. Shoppi will lock this company during staging and save an encrypted backup. Activation is separate.").wrap().w_full());
+                form=form.child(caption(if review.verified {
+                    "Server verified. Activating makes the local archive read only. All future writes must use the cloud. Confirm with your local owner password."
+                } else {
+                    "Confirm with your local owner password. Shoppi will lock this company during staging and save an encrypted backup. Activation is separate."
+                }).wrap().w_full());
             } else {
                 form=form.child(caption("Review sends record counts, hashes and staff names for verification. Use the local owner's credentials.").wrap().w_full())
                     .child(caption("Local owner username"))
@@ -271,11 +275,11 @@ impl Startup {
                     .secure()
                     .on_edit(|s: &mut Startup| &mut s.password),
             );
-            return if account.review.is_some() {
+            return if let Some(review) = &account.review {
                 form.child(button(
                     p,
                     "confirm",
-                    "Back up and stage or resume transfer",
+                    if review.verified { "Activate cloud books" } else { "Back up and stage or resume transfer" },
                     Self::confirm_upgrade,
                 ))
             } else {

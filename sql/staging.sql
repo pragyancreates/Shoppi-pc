@@ -22,10 +22,24 @@ create table pc_stage.parts(
     primary key(transfer,part)
 );
 
+-- Written only by the trusted verifier. No client receives access to this schema.
+create table pc_stage.reviews(
+    transfer uuid primary key references pc_stage.transfers(transfer),
+    manifest jsonb not null, report jsonb not null,
+    outcome text check(outcome in ('active','rejected'))
+);
+-- A target-specific publisher must be installed separately after schema review.
+create function pc_stage.publish(company uuid, report jsonb)
+returns void language plpgsql set search_path='' as $$
+begin
+    raise exception 'Web publication contract unavailable';
+end $$;
+
 create function public.pc_transfer(destination uuid, transfer_id uuid, manifest jsonb,
                                    action text, part_no integer default null, data64 text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
+    checked pc_stage.reviews;
     target pc_stage.destinations;
     saved pc_stage.transfers;
     users jsonb;
@@ -37,6 +51,20 @@ declare
 begin
     select * into strict target from pc_stage.destinations d
         where d.company=destination and d.owner_id=auth.uid() and d.enabled for update;
+    if action in ('resolve','activate','status') then
+        select r.* into strict checked from pc_stage.reviews r
+          join pc_stage.transfers t using(transfer)
+          where t.company=destination and t.transfer=transfer_id and t.manifest=r.manifest for update of r;
+        if checked.outcome is not null then
+            return jsonb_build_object('transfer',transfer_id,'state',checked.outcome);
+        end if;
+        -- Serialize recovery with activation. A delayed request can never commit
+        -- after the PC has been told it is safe to resume local writes.
+        if action='resolve' then
+            update pc_stage.reviews set outcome='rejected' where transfer=transfer_id;
+            return jsonb_build_object('transfer',transfer_id,'state','rejected');
+        end if;
+    end if;
     if target.version<>1 or (manifest->>'version')::int is distinct from 1
        or (manifest->>'destination')::uuid is distinct from destination
        or (manifest->>'bytes')::bigint not between 1 and target.capacity
@@ -52,10 +80,18 @@ begin
         'stock_items','stock_movements','invoices','invoice_items','invoice_item_serial_numbers',
         'vouchers','receipt_allocations','purchase_orders','purchase_order_items','purchase_order_receipts',
         'purchase_order_receipt_items','tally_import_batches','tally_import_staging'] loop
+        if action='activate' then
+            execute format('lock table public.%I in share row exclusive mode',relation);
+        end if;
         execute format('select exists(select 1 from public.%I where company_id=$1)',relation)
             into occupied using destination;
         if occupied then raise exception 'Destination is not empty'; end if;
     end loop;
+    if action='activate' then
+        lock table public.user_profiles in share mode;
+        perform 1 from auth.users u join public.user_profiles p on p.id=u.id
+          where p.company_id=destination for share of u;
+    end if;
     select jsonb_object_agg(p.username, jsonb_build_object('id',p.id,'role',p.role,'owner',p.id=target.owner_id))
         into users from public.user_profiles p join auth.users u on u.id=p.id
         where p.company_id=destination and coalesce((to_jsonb(p)->>'is_active')::boolean,true)
@@ -68,8 +104,27 @@ begin
     select * into saved from pc_stage.transfers where company=destination;
     if found and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users)))
         then raise exception 'Different transfer already staged'; end if;
+    if action in ('activate','status') then
+        if checked.report->>'transfer' is distinct from transfer_id::text
+           or checked.report->'counts' is distinct from manifest->'counts'
+           or (select jsonb_agg(encode(sha256(payload),'hex') order by part)
+               from pc_stage.parts where transfer=transfer_id) is distinct from manifest->'parts'
+           then raise exception 'Transfer differs from reviewed stream'; end if;
+        if action='status' then
+            return jsonb_build_object('transfer',transfer_id,'state','verified','counts',checked.report->'counts');
+        end if;
+        begin
+            perform pc_stage.publish(destination,checked.report);
+            update pc_stage.reviews set outcome='active' where transfer=transfer_id;
+            return jsonb_build_object('transfer',transfer_id,'state','active');
+        exception when others then
+            update pc_stage.reviews set outcome='rejected' where transfer=transfer_id;
+            return jsonb_build_object('transfer',transfer_id,'state','rejected');
+        end;
+    end if;
     if action='review' then
-        return jsonb_build_object('users',users,'capacity',target.capacity,'destination',destination);
+        return jsonb_build_object('users',users,'capacity',target.capacity,'destination',destination,
+            'verified',exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome is null));
     end if;
     if action='begin' and manifest->'users' is distinct from users then
         raise exception 'Reviewed mapping changed';

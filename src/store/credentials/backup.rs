@@ -279,7 +279,7 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
     Ok(())
 }
 
-fn reconcile(db: &Connection) -> Result<()> {
+pub(super) fn reconcile(db: &Connection) -> Result<()> {
     if !db.table_exists(None, "posted_invoices")? {
         super::sales::reconcile_sales(db)?;
     } else if db.prepare("SELECT 1 FROM invoices i LEFT JOIN sales s ON s.invoice_id=i.id

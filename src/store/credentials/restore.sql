@@ -14,6 +14,12 @@ CREATE TABLE IF NOT EXISTS suppliers(
         id TEXT PRIMARY KEY, company TEXT NOT NULL, name TEXT NOT NULL,
         contact TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
         UNIQUE(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS supplier_terms(
+    company TEXT NOT NULL, supplier TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL,
+    address TEXT NOT NULL, notes TEXT NOT NULL, payment TEXT NOT NULL,
+    minimum INTEGER CHECK(minimum>=0),
+    PRIMARY KEY(company,supplier), FOREIGN KEY(company,supplier) REFERENCES suppliers(company,id)
+) STRICT;
 CREATE TABLE IF NOT EXISTS stock_items(
     company_id TEXT, id TEXT, name TEXT NOT NULL, source TEXT NOT NULL, brand TEXT NOT NULL,
     model TEXT NOT NULL, sku TEXT NOT NULL, barcode TEXT NOT NULL, supplier TEXT,

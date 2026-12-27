@@ -274,6 +274,23 @@ fn disposable_supabase() {
     use crate::store::{Role, StaffChange, Store};
     let local = Store::local(50).unwrap();
     let owner = ("owner", "synthetic year");
+    if std::env::var("SHOPPI_PHASE").as_deref() == Ok("activate") {
+        let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
+        assert!(reviewed.review.as_ref().unwrap().verified);
+        let session = local.unlock(owner).unwrap();
+        let snapshot = session.portable(50, &reviewed.id, owner).unwrap();
+        session.fence(50, &snapshot).unwrap();
+        // Lose the acknowledgement after commit and restart before resolution.
+        reviewed.rpc(snapshot.call("activate")).unwrap();
+        drop(session);
+        assert!(local.unlock(owner).is_err());
+        let resolved = login("admin@example.org").unwrap().review(50, owner.0.into(), owner.1).unwrap();
+        assert!(resolved.page[0].contains("read only"));
+        assert!(local.unlock(owner).is_err());
+        assert_eq!(local.archive_invoices(owner).unwrap()[0].1, 23600);
+        assert_eq!(resolved.rpc(snapshot.call("activate")).unwrap()["state"], "active");
+        return;
+    }
     local.setup(owner).unwrap();
     let local = local.unlock(owner).unwrap();
     for (name, role) in [("manager", Role::Admin), ("clerk", Role::Inventor)] {
@@ -534,6 +551,7 @@ fn authorize_google(
 }
 
 pub struct Review {
+    pub verified: bool,
     pub local: u64,
     pub owner: String,
     pub transfer: String,
@@ -628,6 +646,10 @@ impl Account {
         }
         self.refresh()?;
         let login = (owner.as_str(), password);
+        let store = crate::store::Store::local(local).map_err(|_| DENIED)?;
+        if let Some(transfer) = store.pending_transfer(login, &self.id).map_err(|_| DENIED)? {
+            return self.resolve_transfer(local, login, &transfer);
+        }
         let session = crate::store::Store::local(local)
             .and_then(|s| s.unlock(login))
             .map_err(|_| DENIED)?;
@@ -659,12 +681,42 @@ impl Account {
             summary.push(format!("{table} · {n}"));
         }
         self.review = Some(Review {
+            verified: response["verified"] == true,
             local,
             owner,
             summary,
             transfer: snapshot.transfer,
             mapping,
         });
+        Ok(self)
+    }
+
+    fn resolve_transfer(self, id: u64, login: (&str,&str), transfer: &str) -> Result<Self> {
+        let result = self.rpc(json!({"action":"resolve","destination":self.id,
+            "transfer_id":transfer,"manifest":{}}))
+            .map_err(|_| "Local writes locked. Review this upgrade online to resolve it.")?;
+        self.finish_transfer(id, login, transfer, result)
+    }
+
+    fn finish_transfer(mut self, id: u64, login: (&str,&str), transfer: &str, reply: Value) -> Result<Self> {
+        if reply["transfer"] != transfer {
+            return Err(DENIED);
+        }
+        let accepted = match reply["state"].as_str() {
+            Some("active") => true,
+            Some("rejected") => false,
+            _ => return Err(FAILED),
+        };
+        let store = crate::store::Store::local(id).map_err(|_| DENIED)?;
+        store.finish_transfer(transfer, accepted).map_err(|_| DENIED)?;
+        if accepted {
+            self.page = vec!["Cloud books active. Local archive · read only".into()];
+            for (invoice, amount) in store.archive_invoices(login).map_err(|_| DENIED)? {
+                self.page.push(format!("{invoice} · ₹{}.{:02}", amount / 100, amount % 100));
+            }
+        } else {
+            self.page = vec!["Transfer rejected. Continue with local books.".into()];
+        }
         Ok(self)
     }
 
@@ -691,6 +743,22 @@ impl Account {
         session
             .safety_copy(id, login, &path, &snapshot)
             .map_err(|_| "Could not verify the encrypted safety backup.")?;
+        if review.verified {
+            let status = self.rpc(snapshot.call("status"))?;
+            if status["state"] != "verified" || status["counts"] != snapshot.manifest["counts"]
+                || cancel.load(std::sync::atomic::Ordering::Acquire) {
+                return Err("Check the transfer again before activation.");
+            }
+            session.fence(id, &snapshot).map_err(|_| DENIED)?;
+            let result = self.rpc(snapshot.call("activate"));
+            drop(session);
+            if let Ok(reply) = result
+                && reply["transfer"] == snapshot.transfer
+                && matches!(reply["state"].as_str(), Some("active" | "rejected")) {
+                return self.finish_transfer(id, login, &snapshot.transfer, reply);
+            }
+            return self.resolve_transfer(id, login, &snapshot.transfer);
+        }
         let mut body = snapshot.call("begin");
         body["manifest"]["users"] = review.mapping;
         if cancel.load(std::sync::atomic::Ordering::Acquire) {
@@ -715,7 +783,7 @@ impl Account {
         }
         drop(session);
         self.page = vec![format!(
-            "Staged {}. No activation. Safety backup saved to {}",
+            "Staged {}. Review again after server verification. Local books remain authoritative. Backup saved to {}",
             snapshot.transfer,
             path.display()
         )];

@@ -1070,6 +1070,7 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     let backup = root.join("year.shoppi");
     let target = root.join("independent");
     let snapshot = s.portable(10, "north", owner)?;
+    snapshot.verify_staging()?;
     assert_eq!(snapshot.manifest["counts"]["posted_invoices"], 1096);
     assert!(snapshot.count() > 1);
     assert!(s.portable(11, "north", owner).is_err());

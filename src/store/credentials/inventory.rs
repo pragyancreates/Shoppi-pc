@@ -164,6 +164,18 @@ pub struct Supplier {
     pub id: String,
     pub name: String,
     pub contact: String,
+    pub terms: SupplierTerms,
+}
+
+#[derive(Clone, Default, Debug, PartialEq, Eq)]
+pub struct SupplierTerms {
+    pub phone: String,
+    pub email: String,
+    pub address: String,
+    pub notes: String,
+    pub payment: String,
+    pub lead_days: Option<i64>,
+    pub minimum: Option<i64>,
 }
 
 fn ensure_suppliers(db: &Connection) -> Result<()> {
@@ -203,20 +215,44 @@ impl Session {
         if !db.table_exists(None, "suppliers")? {
             return Ok(Vec::new());
         }
-        Ok(db.prepare("SELECT id,name,contact FROM suppliers WHERE company=?1 AND active=?2
+        let mut rows = db.prepare("SELECT id,name,contact FROM suppliers WHERE company=?1 AND active=?2
             AND instr(lower(name||' '||contact),lower(?3)) ORDER BY name COLLATE NOCASE,id LIMIT 11 OFFSET ?4")?
             .query_map((&active.slots.company,!inactive,term.trim(),offset), |r| Ok(Supplier {
-                id:r.get(0)?, name:r.get(1)?, contact:r.get(2)?,
-            }))?.collect::<rusqlite::Result<_>>()?)
+                id:r.get(0)?, name:r.get(1)?, contact:r.get(2)?, terms: SupplierTerms::default(),
+            }))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        if db.table_exists(None, "supplier_terms")? {
+            use rusqlite::OptionalExtension;
+            let mut query = db.prepare("SELECT phone,email,address,notes,payment,minimum
+                FROM supplier_terms WHERE company=? AND supplier=?")?;
+            for row in &mut rows {
+                row.terms = query.query_row((&active.slots.company, &row.id), |r| Ok(SupplierTerms {
+                    phone: r.get(0)?, email: r.get(1)?, address: r.get(2)?, notes: r.get(3)?,
+                    payment: r.get(4)?, lead_days: None, minimum: r.get(5)?,
+                })).optional()?.unwrap_or_default();
+            }
+        }
+        if db.table_exists(None, "lead_times")? {
+            use rusqlite::OptionalExtension;
+            let mut query = db.prepare("SELECT days FROM lead_times WHERE company=? AND supplier=?")?;
+            for row in &mut rows {
+                row.terms.lead_days = query.query_row((&active.slots.company, &row.id),
+                    |r| r.get(0)).optional()?.flatten();
+            }
+        }
+        Ok(rows)
     }
 
-    pub fn save_supplier(
-        &self,
-        company: u64,
-        id: &str,
-        name: &str,
-        contact: &str,
-    ) -> Result<String> {
+    pub fn save_supplier(&self, company: u64, id: &str, name: &str, contact: &str) -> Result<String> {
+        self.write_supplier(company, id, name, contact, None)
+    }
+
+    pub fn save_profile(&self, company: u64, id: &str, name: &str, contact: &str,
+                        terms: &SupplierTerms) -> Result<String> {
+        self.write_supplier(company, id, name, contact, Some(terms))
+    }
+
+    fn write_supplier(&self, company: u64, id: &str, name: &str, contact: &str,
+                      terms: Option<&SupplierTerms>) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         let name = name.trim();
         if name.is_empty() {
@@ -242,15 +278,39 @@ impl Session {
             }
             id.to_owned()
         };
+        if let Some(t) = terms {
+            tx.execute_batch(super::backup::known_table("supplier_terms").ok_or("Missing supplier schema")?)?;
+            tx.execute_batch(super::backup::known_table("lead_times").ok_or("Missing planning schema")?)?;
+            tx.execute("DELETE FROM lead_times WHERE company=? AND supplier=?", (owner, &key))?;
+            if let Some(days) = t.lead_days {
+                if days < 0 {
+                    return Err("Negative lead time".into());
+                }
+                tx.execute("INSERT INTO lead_times VALUES(?,?,?)", (owner, &key, days))?;
+            }
+            tx.execute("INSERT INTO supplier_terms VALUES(?,?,?,?,?,?,?,?)
+                ON CONFLICT(company,supplier) DO UPDATE SET phone=excluded.phone,email=excluded.email,
+                address=excluded.address,notes=excluded.notes,payment=excluded.payment,
+                minimum=excluded.minimum",
+                params![owner, key, t.phone, t.email, t.address, t.notes, t.payment, t.minimum])?;
+        }
         tx.commit()?;
         Ok(key)
     }
 
     pub fn deactivate_supplier(&self, company: u64, id: &str) -> Result<()> {
+        self.set_supplier_active(company, id, false)
+    }
+
+    pub fn reactivate_supplier(&self, company: u64, id: &str) -> Result<()> {
+        self.set_supplier_active(company, id, true)
+    }
+
+    fn set_supplier_active(&self, company: u64, id: &str, enabled: bool) -> Result<()> {
         let active = self.authorize(company, Operation::Inventory)?;
         if active.books.execute(
-            "UPDATE suppliers SET active=0 WHERE company=? AND id=? AND active",
-            (&active.slots.company, id),
+            "UPDATE suppliers SET active=?1 WHERE company=?2 AND id=?3 AND active<>?1",
+            (enabled, &active.slots.company, id),
         )? != 1
         {
             return Err("Unknown supplier".into());
@@ -678,5 +738,13 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     assert_eq!(rows[0].terms, SupplierTerms::default());
     s.reactivate_supplier(42, &first)?;
     assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
+    terms.lead_days = Some(-1);
+    assert!(s.save_profile(42, &first, "Wrong", "", &terms).is_err());
+    terms.lead_days = None;
+    terms.minimum = Some(0);
+    s.save_profile(42, &first, "Mill", "Mira", &terms)?;
+    assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
+    drop(s);
+    std::fs::remove_dir_all(root)?;
     Ok(())
 }

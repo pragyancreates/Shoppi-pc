@@ -51,6 +51,7 @@ for table in ("company_presets company_custom_presets categories parties stock_i
 sql += Path("sql/staging.sql").read_text()
 sql += Path("tests/cloud_company.sql").read_text()
 sql += Path("sql/company.sql").read_text()
+sql += Path("tests/cloud_publish.sql").read_text()
 sql += f"""
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000001','{users["admin"]}',20000000,1,true);
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000002','{users["south"]}',20000000,1,true);
@@ -60,9 +61,29 @@ subprocess.run(["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h","127.0.0.1","-p","54
                input=sql, text=True, check=True, env={**os.environ, "PGPASSWORD":"postgres"})
 time.sleep(2)
 with tempfile.TemporaryDirectory() as data:
-    subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
-                   env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"],
-                        "XDG_DATA_HOME":data})
+    import sys
+    import psycopg
+    sys.path.insert(0, str(Path("sql").resolve()))
+    from reconcile import reconcile
+
+    def exercise(phase):
+        subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
+                       env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"],
+                            "XDG_DATA_HOME":data, "SHOPPI_PHASE":phase})
+
+    exercise("stage")
+    subprocess.run(["cargo","build","--locked","--features","verifier"], check=True)
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        transfer, = db.execute("select transfer from pc_stage.transfers").fetchone()
+        report = reconcile(db, "target/debug/shoppi", transfer)
+        assert report["invoices"][0]["total"] == 23600
+    exercise("activate")
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        assert db.execute("select outcome from pc_stage.reviews").fetchone() == ("active",)
+        assert db.execute("select invoice_no,grand_total,balance_due from invoices where company_id=%s",
+                          ("00000000-0000-4000-8000-000000000001",)).fetchall() == [("S/1",236,200)]
+        assert db.execute("select current_balance from parties where company_id=%s",
+                          ("00000000-0000-4000-8000-000000000001",)).fetchone() == (200,)
 
 # A separate privileged observer on this disposable runner reconstructs the
 # actual staged stream. Do not print any records, even from synthetic books.

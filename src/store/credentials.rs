@@ -437,6 +437,14 @@ impl Store {
     }
 
     fn slots(&self, create: bool, exclusive: bool) -> Result<Slots> {
+        let slots = self.open_slots(create, exclusive)?;
+        if slots.db.table_exists(None, "cutover")? && slots.db.prepare("SELECT 1 FROM cutover")?.exists([])? {
+            return Err("Cloud cutover pending or complete. Check the transfer online.".into());
+        }
+        Ok(slots)
+    }
+
+    fn open_slots(&self, create: bool, exclusive: bool) -> Result<Slots> {
         let guard = self.company_lock(exclusive)?;
         let path = self.0.with_extension("slots");
         if create {

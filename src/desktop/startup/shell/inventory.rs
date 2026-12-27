@@ -1,6 +1,6 @@
 use super::super::onboarding::button;
 use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
-use crate::store::inventory::Item;
+use crate::store::inventory::{Item, SupplierTerms};
 
 pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
     crate::desktop::field(p, edit, label).border(2., p.muted_foreground)
@@ -18,6 +18,20 @@ const FILTERS: [&str; 6] = [
     "Needs Details",
     "Archived",
 ];
+const SUPPLIER_FIELDS: [&str; 9] = [
+    "Supplier name", "Contact person", "Phone", "Email", "Address", "Notes",
+    "Lead time (days)", "Payment terms", "Minimum order quantity",
+];
+
+fn optional_count(text: &str) -> Option<Option<i64>> {
+    let text = text.trim();
+    if text.is_empty() {
+        Some(None)
+    } else {
+        text.parse().ok().filter(|n| *n >= 0).map(Some)
+    }
+}
+
 const LABELS: [&str; 12] = [
     "Item name",
     "SKU",
@@ -169,7 +183,11 @@ impl Startup {
     }
 
     pub(in crate::desktop::startup) fn new_record(&mut self, tx: &mut Tx) {
-        self.shell.inventory.form = Some(Form::new(&Item::default()));
+        let mut form = Form::new(&Item::default());
+        if self.shell.current.slug == "suppliers" {
+            form.fields = SUPPLIER_FIELDS.iter().map(|_| TextEdit::new("")).collect();
+        }
+        self.shell.inventory.form = Some(form);
         tx.scroll_to("workspace", 0., 0.);
         tx.focus_when_shown("record-0", true);
     }
@@ -200,7 +218,19 @@ impl Startup {
             return self.feedback("Enter a name.", tx);
         }
         let result = if self.shell.current.slug == "suppliers" {
-            session.save_supplier(id, &form.id, &form.fields[0].text, &form.fields[1].text)
+            let value = |i: usize| form.fields[i].text.trim().to_owned();
+            let Some(lead_days) = optional_count(&value(6)) else {
+                tx.focus("record-6", true);
+                return self.feedback("Enter zero or more whole days, or leave blank.", tx);
+            };
+            let Some(minimum) = optional_count(&value(8)) else {
+                tx.focus("record-8", true);
+                return self.feedback("Enter zero or more whole units, or leave blank.", tx);
+            };
+            session.save_profile(id, &form.id, &value(0), &value(1), &SupplierTerms {
+                phone: value(2), email: value(3), address: value(4), notes: value(5),
+                lead_days, payment: value(7), minimum,
+            })
         } else {
             let Some(item) = form.item() else {
                 return self.feedback("Check prices, GST and whole opening units.", tx);
@@ -308,6 +338,16 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
             }
             el = el.child(caption(label).wrap());
             if inactive {
+                el = el.child(button(p, &format!("resume-{}", row.id),
+                    &format!("Reactivate supplier {}", row.name), move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else { return };
+                        if session.reactivate_supplier(id, &row.id).is_ok() {
+                            s.close_record(tx);
+                            s.feedback("Supplier reactivated.", tx)
+                        } else {
+                            s.feedback("Unable to reactivate supplier.", tx)
+                        }
+                    }));
                 continue;
             }
             let key = row.id.clone();
@@ -321,8 +361,11 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                         s.new_record(tx);
                         let f = s.inventory_form();
                         f.id = row.id.clone();
-                        f.fields[0] = TextEdit::new(&row.name);
-                        f.fields[1] = TextEdit::new(&row.contact);
+                        let t = &row.terms;
+                        let number = |n: Option<i64>| n.map(|v| v.to_string()).unwrap_or_default();
+                        f.fields = [&row.name, &row.contact, &t.phone, &t.email, &t.address,
+                            &t.notes, &number(t.lead_days), &t.payment, &number(t.minimum)]
+                            .into_iter().map(|v| TextEdit::new(v)).collect();
                     },
                 ))
                 .child(button(
@@ -377,6 +420,16 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 .child(caption(pricing).wrap());
             el = tools::actions(el, state, p, &row, inactive);
             if inactive {
+                el = el.child(button(p, &format!("resume-{}", row.id),
+                    &format!("Reactivate supplier {}", row.name), move |s, tx| {
+                        let Page::Open(session, ..) = &s.page else { return };
+                        if session.reactivate_supplier(id, &row.id).is_ok() {
+                            s.close_record(tx);
+                            s.feedback("Supplier reactivated.", tx)
+                        } else {
+                            s.feedback("Unable to reactivate supplier.", tx)
+                        }
+                    }));
                 continue;
             }
             let key = row.id.clone();
@@ -490,7 +543,7 @@ fn editor(
         return el;
     }
     let labels: &[&str] = if suppliers {
-        &["Supplier name", "Phone, email or address"]
+        &SUPPLIER_FIELDS
     } else {
         &LABELS
     };

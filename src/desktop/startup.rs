@@ -506,7 +506,7 @@ fn clean_launch_names_both_storage_choices() {
     );
     rt.frame(0.1);
     let tree = rt.accessibility_tree();
-    for label in ["Create offline company", "Cloud requirements"] {
+    for label in ["Create offline company", "Sign in to cloud"] {
         assert!(
             tree.nodes.iter().any(|(_, n)| n.label() == Some(label)),
             "{label}"
@@ -519,11 +519,16 @@ fn clean_launch_names_both_storage_choices() {
     for label in ["Admin username", "Admin password", "Continue to recovery"] {
         assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
     }
-    for (key, expected) in [("back", "Create offline company"), ("cloud", "Back to storage choices"),
-                            ("back", "Cloud requirements")] {
+    for (key, expected) in [("back", "Create offline company"), ("cloud", "Registered email"),
+                            ("back", "Sign in to cloud")] {
         rt.click(key);
         rt.frame(0.1);
         let tree = rt.accessibility_tree();
-        assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)));
+        assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
+        if key == "cloud" {
+            for label in ["Cloud password", "Sign in", "Continue with linked Google", "Back to storage choices"] {
+                assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+            }
+        }
     }
 }

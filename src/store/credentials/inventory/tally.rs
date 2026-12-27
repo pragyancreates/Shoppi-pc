@@ -30,19 +30,8 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts
     store.setup(owner)?;
     let clerk = ("clerk", "synthetic clerk");
     store.enroll(owner, clerk)?;
-    let master = root.join("Master.xml");
-    let day = root.join("Day.xml");
+    let (master, day, sale) = historical_files(&root)?;
     let more = root.join("More.xml");
-    std::fs::write(
-        &master,
-        r#"<ENVELOPE><STOCKITEM NAME="Tea"><GUID>T</GUID><HSNCODE>0902</HSNCODE><OPENINGBALANCE>5 pcs</OPENINGBALANCE></STOCKITEM><STOCKITEM NAME="Tea"><GUID>T</GUID><OPENINGRATE>25</OPENINGRATE></STOCKITEM><STOCKITEM NAME="Milk"><GUID>M</GUID><OPENINGBALANCE>0</OPENINGBALANCE></STOCKITEM><LEDGER NAME="North"><GUID>N</GUID><PARENT>Sundry Debtors</PARENT></LEDGER></ENVELOPE>"#,
-    )?;
-    let sale = r#"<ENVELOPE><VOUCHER VCHTYPE="Sales"><GUID>S</GUID><VOUCHERNUMBER>S/1</VOUCHERNUMBER><DATE>20240102</DATE><PARTYLEDGERNAME>North</PARTYLEDGERNAME>
-    <ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>Tea</STOCKITEMNAME><BILLEDQTY>2 pcs</BILLEDQTY><AMOUNT>100</AMOUNT><GSTRATE>18</GSTRATE>
-    <LEDGERENTRIES.LIST><LEDGERNAME>Tax</LEDGERNAME><AMOUNT>99</AMOUNT></LEDGERENTRIES.LIST></ALLINVENTORYENTRIES.LIST>
-    <LEDGERENTRIES.LIST><LEDGERNAME>North</LEDGERNAME><AMOUNT>-117.50</AMOUNT></LEDGERENTRIES.LIST>
-    <LEDGERENTRIES.LIST><LEDGERNAME>IGST</LEDGERNAME><AMOUNT>18</AMOUNT></LEDGERENTRIES.LIST>
-    <LEDGERENTRIES.LIST><LEDGERNAME>Round off</LEDGERNAME><AMOUNT>-0.50</AMOUNT></LEDGERENTRIES.LIST></VOUCHER></ENVELOPE>"#;
     std::fs::write(&day, sale)?;
     std::fs::write(
         &more,
@@ -705,7 +694,7 @@ impl Session {
         Ok(bundle)
     }
     #[cfg(test)]
-    fn review_xml(&self, id: u64, files: &[PathBuf]) -> Result<Bundle> {
+    pub(super) fn review_xml(&self, id: u64, files: &[PathBuf]) -> Result<Bundle> {
         self.finish_xml(id, self.begin_xml(id, files.to_vec())?)
     }
 }
@@ -1067,4 +1056,23 @@ fn cumulative_tax_conserves_residual_paise_and_excludes_nil_lines() -> Result<()
     assert_eq!(shares.iter().map(|r| r[0]).sum::<i64>(), 27);
     assert_eq!(shares.iter().map(|r| r[1]).sum::<i64>(), 28);
     Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+pub(super) fn historical_files(root: &Path) -> Result<(PathBuf, PathBuf, &'static str)> {
+    let master = root.join("Master.xml");
+    let day = root.join("Day.xml");
+
+    std::fs::write(
+        &master,
+        r#"<ENVELOPE><STOCKITEM NAME="Tea"><GUID>T</GUID><HSNCODE>0902</HSNCODE><OPENINGBALANCE>5 pcs</OPENINGBALANCE></STOCKITEM><STOCKITEM NAME="Tea"><GUID>T</GUID><OPENINGRATE>25</OPENINGRATE></STOCKITEM><STOCKITEM NAME="Milk"><GUID>M</GUID><OPENINGBALANCE>0</OPENINGBALANCE></STOCKITEM><LEDGER NAME="North"><GUID>N</GUID><PARENT>Sundry Debtors</PARENT></LEDGER></ENVELOPE>"#,
+    )?;
+    let sale = r#"<ENVELOPE><VOUCHER VCHTYPE="Sales"><GUID>S</GUID><VOUCHERNUMBER>S/1</VOUCHERNUMBER><DATE>20240102</DATE><PARTYLEDGERNAME>North</PARTYLEDGERNAME>
+    <ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>Tea</STOCKITEMNAME><BILLEDQTY>2 pcs</BILLEDQTY><AMOUNT>100</AMOUNT><GSTRATE>18</GSTRATE>
+    <LEDGERENTRIES.LIST><LEDGERNAME>Tax</LEDGERNAME><AMOUNT>99</AMOUNT></LEDGERENTRIES.LIST></ALLINVENTORYENTRIES.LIST>
+    <LEDGERENTRIES.LIST><LEDGERNAME>North</LEDGERNAME><AMOUNT>-117.50</AMOUNT></LEDGERENTRIES.LIST>
+    <LEDGERENTRIES.LIST><LEDGERNAME>IGST</LEDGERNAME><AMOUNT>18</AMOUNT></LEDGERENTRIES.LIST>
+    <LEDGERENTRIES.LIST><LEDGERNAME>Round off</LEDGERNAME><AMOUNT>-0.50</AMOUNT></LEDGERENTRIES.LIST></VOUCHER></ENVELOPE>"#;
+
+    Ok((master, day, sale))
 }

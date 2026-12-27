@@ -995,6 +995,12 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     shop.name = "North".into();
     shop.state = "18".into();
     s.save_settings(10, &shop)?;
+    let (master, day, sale) = super::tally::historical_files(&root)?;
+    std::fs::write(&day, sale)?;
+    let bundle = s.review_xml(10, &[master, day])?;
+    s.stage_import(10, &bundle)?;
+    assert!(s.portable(10, "north", owner).is_err());
+    s.commit_import(10, &bundle)?;
     for village in ["West", "East"] {
         s.save_customer(10, "", "Mira", "", village)?;
     }
@@ -1064,7 +1070,7 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     let backup = root.join("year.shoppi");
     let target = root.join("independent");
     let snapshot = s.portable(10, "north", owner)?;
-    assert_eq!(snapshot.manifest["counts"]["posted_invoices"], 1095);
+    assert_eq!(snapshot.manifest["counts"]["posted_invoices"], 1096);
     assert!(snapshot.count() > 1);
     assert!(s.portable(11, "north", owner).is_err());
     s.safety_copy(10, owner, &backup, &snapshot)?;
@@ -1073,7 +1079,10 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     let rebuilt = restored.portable(10, "north", owner)?;
     assert_eq!(snapshot.transfer, rebuilt.transfer);
     assert_eq!(snapshot.manifest, rebuilt.manifest);
-    assert_eq!(restored.invoice_count(10)?, 1095);
+    assert_eq!(restored.invoice_count(10)?, 1096);
+    let imported = restored.daybook(10, ("2024-01-02", "2024-01-02"), "Sales", "")?;
+    assert_eq!(imported.debit, 11750);
+    assert_eq!(restored.invoice(10, &imported.rows[0].key)?.header.due, 0);
     assert_eq!(restored.history(10, tracked)?.0, 107);
     assert_eq!(restored.order(10, &cancelled)?.status, "Cancelled");
     assert_eq!(

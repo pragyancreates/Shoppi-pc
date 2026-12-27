@@ -100,12 +100,12 @@ jobs:
           export SHOPPI_PICKER_TEST=1
           export SHOPPI_PROOF="$GITHUB_WORKSPACE/document-proof"
           command=(cargo test)
-          if [[ "${{ inputs.suite }}" == unit ]]; then command=(cargo nextest run); fi
+          if [[ "${{ inputs.suite }}" == unit ]]; then command=(cargo nextest run --no-fail-fast); fi
           if [[ "$RUNNER_OS" == Linux ]]; then command=(xvfb-run -a "${command[@]}"); fi
           "${command[@]}" --locked --workspace
 
       - name: Check disposable Supabase access
-        if: matrix.profile == 'test' && runner.os == 'Linux'
+        if: "!cancelled() && matrix.profile == 'test' && runner.os == 'Linux'"
         run: |
           npx --yes supabase init
           npx --yes supabase start -x studio,edge-runtime,logflare,vector,imgproxy,realtime,storage-api,postgres-meta,inbucket > /dev/null

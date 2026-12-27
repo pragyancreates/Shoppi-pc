@@ -648,3 +648,35 @@ pub mod orders;
 pub mod dashboard;
 pub mod planning;
 pub mod tally;
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("terms-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic password");
+    let store = super::Store::new(&root, 42)?;
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let first = s.save_supplier(42, "", "Mill", "Mira")?;
+    let second = s.save_supplier(42, "", "Mill", "Ari")?;
+    let mut terms = SupplierTerms {
+        phone: "00123".into(), email: "m@example.org".into(),
+        address: "North".into(), notes: "Gate 2".into(),
+        payment: "Net 30".into(), lead_days: Some(0), minimum: None,
+    };
+    assert!(s.save_profile(43, &first, "Mill", "Mira", &terms).is_err());
+    s.save_profile(42, &first, "Mill", "Mira", &terms)?;
+    terms.minimum = Some(-1);
+    assert!(s.save_profile(42, &first, "Wrong", "", &terms).is_err());
+    terms.minimum = None;
+    s.deactivate_supplier(42, &first)?;
+    drop(s);
+    let s = store.unlock(owner)?;
+    let rows = s.suppliers(42, "Mill", false, 0)?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].id, second);
+    assert_eq!(rows[0].terms, SupplierTerms::default());
+    s.reactivate_supplier(42, &first)?;
+    assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
+    Ok(())
+}

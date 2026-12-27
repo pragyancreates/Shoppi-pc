@@ -151,6 +151,9 @@ impl Session {
         }
         if result.lines.is_empty() {
             result.lines = normalized(&tx, company, key)?;
+            if tx.table_exists(None,"invoice_links")? && tx.prepare("SELECT 1 FROM invoice_links WHERE company=? AND invoice=? AND kind='import'")?.exists((company,key))? {
+                result.payment="Paid · Tally".into();
+            }
         }
         tx.commit()?;
         Ok(result)

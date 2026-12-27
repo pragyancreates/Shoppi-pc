@@ -46,3 +46,10 @@ for kind, expected in [("receipt", ["RCPT/70", "80.00", "Mira"]),
             assert sorted(labels, key=compact.index) == labels
             assert all(k in compact for k in expected), (kind, size, compact[-150:])
             pdf[0].get_pixmap(dpi=108).save(root / f"{kind}-{size}.png")
+
+for name, values in [("tally-sale", ["2024-01-02", "0902", "Tea", "117.50", "0.50", "Paid"]),
+                     ("tally-purchase", ["2024-01-01", "P/1", "25.00", "Imported"])]:
+    with pymupdf.open(root / f"{name}.pdf") as pdf:
+        compact = "".join("".join(p.get_text() for p in pdf).split())
+        assert all(value in compact for value in values), (name, compact)
+        pdf[0].get_pixmap(dpi=108).save(root / f"{name}.png")

@@ -112,6 +112,19 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     let _dialog = super::reserve_test_display();
     let root = std::path::PathBuf::from(root);
     std::fs::create_dir_all(&root)?;
+    #[cfg(feature = "encrypted")]
+    {
+        let (historical, purchase) = crate::store::inventory::tally::imported_fixture()?;
+        for (name, doc) in [
+            ("tally-sale", invoice(&historical, false)),
+            ("tally-purchase", receipt(&purchase)),
+        ] {
+            std::fs::write(
+                root.join(format!("{name}.pdf")),
+                paper::pdf(&doc.html(Paper::A4))?,
+            )?;
+        }
+    }
     let mut book = Book::default();
     for n in 0..80 {
         book.rows.push(Entry {
@@ -409,6 +422,15 @@ pub fn daybook(book: &Book) -> Document {
 }
 
 pub fn receipt(v: &Entry) -> Document {
+    if v.reference && v.kind != "Receipt" {
+        return Document {
+            title: format!("{} · {} · Imported reference only", v.kind, v.number),
+            header: vec![v.party.clone(), v.date.clone()],
+            columns: columns(&["Particulars", "Debit", "Credit"]),
+            rows: vec![vec![v.detail.clone(), decimal(v.debit), decimal(v.credit)]],
+            footer: vec!["Historical copy · Tally".into()],
+        };
+    }
     Document {
         title: if v.reference {
             format!("Receipt · {} · Imported reference only", v.number)

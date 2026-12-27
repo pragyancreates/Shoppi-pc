@@ -76,6 +76,24 @@ pub(in crate::desktop::startup::shell) fn view(
         ));
     }
     el = attention(el, p, &board, group, id);
+    if let Ok(rows) = session.stock_report(id, 30) {
+        for item in rows
+            .into_iter()
+            .filter(|r| !r.archived && r.kind == "Tracked")
+        {
+            let f = crate::store::inventory::planning::forecast(&item.moves, None, item.units);
+            if !f.alerts.is_empty() {
+                el = el.child(
+                    caption(format!(
+                        "Last 30 days · {} · {}",
+                        item.name,
+                        f.alerts.join(", ")
+                    ))
+                    .wrap(),
+                );
+            }
+        }
+    }
     el = el.child(caption("Recent activity").font(theme::TITLE));
     if board.activity.is_empty() {
         el = el.child(caption("No stock changes yet."))
@@ -169,7 +187,7 @@ fn attention(
         ));
         if item.group != 1 {
             let key = item.key.clone();
-            let qty = board.quantity;
+            let qty = item.quantity;
             el = el.child(button(
                 p,
                 &format!("restock-{key}"),

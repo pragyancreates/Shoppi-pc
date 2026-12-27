@@ -51,7 +51,7 @@ impl Source {
         let mut doc = match self {
             Self::Order(key) => documents::order(&session.order(id, key).ok()?),
             Self::Reference(key) => {
-                let book = session.daybook(id, ("", ""), "Receipt", "").ok()?;
+                let book = session.daybook(id, ("", ""), "", "").ok()?;
                 let row = book.rows.iter().find(|r| r.reference && r.key == *key)?;
                 documents::receipt(row)
             }

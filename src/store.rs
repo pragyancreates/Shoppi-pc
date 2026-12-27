@@ -474,6 +474,9 @@ impl Store {
         let mut source = fs::File::open(&self.0)?;
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Exclusive)?;
         let mode: String = tx.query_row("PRAGMA journal_mode", [], |r| r.get(0))?;
+        if tx.table_exists(None,"tally_batches")? && tx.prepare("SELECT 1 FROM tally_batches WHERE NOT committed")?.exists([])? {
+            return Err("Finish or abort Tally staging before upgrading".into());
+        }
         if mode != "delete" || version(&tx)? != 1 {
             return Err("expected stable rollback-journal store".into());
         }

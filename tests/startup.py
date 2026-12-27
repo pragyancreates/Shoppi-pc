@@ -708,13 +708,16 @@ if group in ("all", "help"):
         replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
         replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
                "Analytics" if role == "admin" else "Page unavailable or access denied.")
+    for slug, label in (("ai-insights", "Lead time in days"), ("tally-import", "Master XML")):
+        replay("admin-" + slug, north + [search, enter("/app/" + slug), "Enter"], label)
+        replay("clerk-" + slug, clerk + [search, enter("/app/" + slug), "Enter"], "Page unavailable or access denied.")
     replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")
     header = clerk + ["Tab", "Tab"]
     replay("refresh", header + ["Tab", "Tab", "Enter"], "Local books refreshed.")
     # The combined replay already posted one sale in commands. Help alone uses fresh books.
     expected_invoices = 1 if group == "all" else 0
     assert f"Invoices: {expected_invoices}" in (output / "refresh-tree.json").read_text(encoding="utf-8")
-    replay("notifications", header + ["Tab", "Enter"], "No local notifications.")
+    replay("notifications", header + ["Tab", "Enter"], "Mark all read")
     expanded = header + ["Tab"] * 4 + ["Enter"]
     replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
     replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")

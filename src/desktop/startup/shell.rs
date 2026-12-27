@@ -3,6 +3,8 @@ mod icons;
 use inventory::billing::reports;
 mod inventory;
 mod help;
+mod planning;
+mod migration;
 use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
 use super::control;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -210,6 +212,8 @@ struct Specifications {
 }
 
 pub(super) struct Shell {
+    migration:migration::State,
+    planning:planning::State,
     stock_group: Option<usize>,
     po: inventory::billing::purchases::Purchases,
     inventory: inventory::State,
@@ -245,6 +249,8 @@ impl Default for Shell {
             prefix: None,
             panel: None,
             request: None,
+            migration:Default::default(),
+            planning:Default::default(),
             stock_group: None,
             po: Default::default(),
             inventory: inventory::State::default(),
@@ -451,6 +457,8 @@ impl Startup {
             self.shell.bill.start(session, self.companies[*i].id);
         }
         self.shell.stock_group=None;
+        self.shell.planning=Default::default();
+        self.shell.migration=Default::default();
         self.shell.po = Default::default();
         self.shell.inventory = inventory::State::default();
         self.shell.request = None;
@@ -646,9 +654,14 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             s.navigate("/app/settings", tx);
         }), &icons::SETTINGS, "Settings"));
     }
-    let notifications = tool(control(p, "notifications", "Notifications", |s, tx| {
-        s.feedback("No local notifications.", tx);
+    let inbox=session.inbox(company.id);
+    let unread=inbox.as_ref().map_or(0,|i|i.events.iter().filter(|e|!e.read).count());
+    let mut notifications = tool(control(p, "notifications", &format!("Notifications · {unread} unread"), |s, tx| {
+        s.shell.planning.open ^= true;
+        tx.scroll_to("workspace",0.,0.);
+        if s.shell.planning.open {tx.focus_when_shown("read-all",true);}
     }), &icons::BELL, "Notifications");
+    if unread>0 {notifications=notifications.child(caption(unread.to_string()).fill(p.card).absolute(18.,0.));}
     let refresh = tool(control(p, "refresh", "Refresh", Startup::refresh), &icons::REFRESH, "Refresh");
     let mode = if dark { "Switch to light mode" } else { "Switch to dark mode" };
     let toggle = tool(control(p, "theme", mode, move |s, tx| {
@@ -698,7 +711,10 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
+    if shell.planning.open {content=planning::inbox(content,p,company.id,inbox.ok());}
     match shell.current.slug {
+        "tally-import"=>content=migration::view(content,p,session,company.id,&shell.migration),
+        "analytics"|"ai-insights"=>content=planning::view(content,p,session,company.id,&shell.planning,shell.current.slug=="ai-insights"),
         "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
         "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
         "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id,page_width-34.),

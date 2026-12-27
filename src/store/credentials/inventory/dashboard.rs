@@ -51,6 +51,7 @@ pub struct Stock {
     pub name: String,
     pub units: i64,
     pub group: usize,
+    pub quantity:i64,
 }
 pub struct Dashboard {
     pub stock: Vec<Stock>,
@@ -105,11 +106,12 @@ impl Session {
         };
         if db.table_exists(None, "opening_movements")? {
             db.execute_batch(MOVEMENTS)?;
-            board.stock=db.prepare("SELECT i.id,i.name,coalesce(b.units,i.opening) FROM stock_items i LEFT JOIN balances b
-              ON i.company_id=b.company AND i.id=b.item WHERE i.company_id=? AND NOT archived AND kind='Tracked' ORDER BY 3,2,i.id")?
+            db.execute_batch(planning::PLANS)?;
+            board.stock=db.prepare("SELECT i.id,i.name,coalesce(b.units,i.opening),p.point,p.qty FROM stock_items i LEFT JOIN balances b
+              ON i.company_id=b.company AND i.id=b.item LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id WHERE i.company_id=? AND NOT archived AND kind='Tracked' ORDER BY 3,2,i.id")?
                 .query_map([&a.slots.company],|r|{
                     let units=r.get(2)?;
-                    Ok(Stock{key:r.get(0)?,name:r.get(1)?,units,group:bucket(units,point)})
+                    Ok(Stock{key:r.get(0)?,name:r.get(1)?,units,group:bucket(units,r.get::<_,Option<i64>>(3)?.unwrap_or(point)),quantity:r.get::<_,Option<i64>>(4)?.unwrap_or(quantity)})
                 })?.collect::<rusqlite::Result<_>>()?;
             board.activity=db.prepare("SELECT i.id,i.name,m.reason,m.delta FROM adjustments m JOIN stock_items i
                 ON i.company_id=m.company AND i.id=m.item WHERE m.company=? AND NOT i.archived ORDER BY m.rowid DESC LIMIT 6")?

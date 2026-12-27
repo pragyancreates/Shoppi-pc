@@ -5,7 +5,19 @@ mod documents;
 mod history;
 mod paper;
 #[cfg(test)]
-static SYSTEM_DIALOG: std::sync::Mutex<()> = std::sync::Mutex::new(());
+// Nextest uses separate processes, but all dialog probes share one desktop.
+fn reserve_test_display() -> std::fs::File {
+    let path = std::env::temp_dir().join("shoppi-test-display.lock");
+    let guard = std::fs::File::options()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(path)
+        .unwrap();
+    guard.lock().unwrap();
+    guard
+}
 mod payment;
 mod phone;
 mod preview;

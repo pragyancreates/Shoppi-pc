@@ -86,14 +86,6 @@ pub(super) fn photo() -> Capture<Vec<u8>> {
             "--title=Choose serial photo",
             "--file-filter=Photos | *.png *.jpg *.jpeg *.PNG *.JPG *.JPEG",
         ])
-        .args(
-            (cfg!(test) && std::env::var_os("SHOPPI_PICKER_TEST").is_some()).then(|| {
-                format!(
-                    "--filename={}",
-                    std::env::temp_dir().join("shoppi-picker.png").display()
-                )
-            }),
-        )
         .output();
     let out = output.map_err(|_| PICKER)?;
     if !out.status.success() {
@@ -128,9 +120,7 @@ fn hosted_picker_accepts_local_photo_and_cancels_without_input() {
     if std::env::var_os("SHOPPI_PICKER_TEST").is_none() {
         return;
     }
-    let _dialog = super::SYSTEM_DIALOG
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
+    let _dialog = super::reserve_test_display();
     let path = std::env::temp_dir().join("shoppi-picker.png");
     let img = image::GrayImage::new(12, 12);
     img.save(&path).unwrap();
@@ -170,6 +160,11 @@ sys.exit('Native file dialog did not close')
                 xdotool windowfocus --sync "$w"
                 sleep 1
                 if [ -n "$PICK_FILE" ]; then
+                    xdotool key ctrl+l
+                    sleep .6
+                    xdotool key ctrl+a
+                    xdotool type --delay 65 "$PICK_FILE"
+                    sleep 1
                     xdotool key Return
                 else
                     xdotool key Escape

@@ -278,9 +278,7 @@ fn cancelling_system_print_twice_leaves_the_document_available() -> io::Result<(
     if std::env::var_os("SHOPPI_PROOF").is_none() {
         return Ok(());
     }
-    let _dialog = super::SYSTEM_DIALOG
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
+    let _dialog = super::reserve_test_display();
     let doc = Document {
         title: "Synthetic invoice INV-61".into(),
         ..Document::default()

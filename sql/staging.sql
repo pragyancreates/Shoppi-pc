@@ -36,12 +36,13 @@ begin
 end $$;
 
 create function public.pc_transfer(destination uuid, transfer_id uuid, manifest jsonb,
-                                   action text, part_no integer default null, data64 text default null)
+                                   action text, part_no integer default null, data64 text default null, replaces uuid default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
     checked pc_stage.reviews;
     target pc_stage.destinations;
     saved pc_stage.transfers;
+    replacing uuid;
     users jsonb;
     relation text;
     occupied boolean;
@@ -102,8 +103,13 @@ begin
         or (select jsonb_object_agg(key,value-'id') from jsonb_each(users)) is distinct from manifest->'staff'
         then raise exception 'Verify staff assignments'; end if;
     select * into saved from pc_stage.transfers where company=destination;
-    if found and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users)))
-        then raise exception 'Different transfer already staged'; end if;
+    if found and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users))) then
+        if saved.transfer=transfer_id or action not in ('review','begin')
+           or saved.manifest->>'source' is distinct from manifest->>'source'
+           or exists(select from pc_stage.reviews where transfer=saved.transfer and outcome='active')
+           then raise exception 'Different transfer already staged'; end if;
+        replacing := saved.transfer;
+    end if;
     if action in ('activate','status') then
         if checked.report->>'transfer' is distinct from transfer_id::text
            or checked.report->'counts' is distinct from manifest->'counts'
@@ -119,17 +125,24 @@ begin
             return jsonb_build_object('transfer',transfer_id,'state','active');
         exception when others then
             update pc_stage.reviews set outcome='rejected' where transfer=transfer_id;
-            return jsonb_build_object('transfer',transfer_id,'state','rejected');
+            return jsonb_build_object('transfer',transfer_id,'state','rejected','code',sqlstate);
         end;
     end if;
     if action='review' then
         return jsonb_build_object('users',users,'capacity',target.capacity,'destination',destination,
-            'verified',exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome is null));
+            'replace',replacing,'verified',exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome is null));
     end if;
     if action='begin' and manifest->'users' is distinct from users then
         raise exception 'Reviewed mapping changed';
     end if;
     if action='begin' then
+        -- Supersede only the exact unactivated snapshot reviewed by the owner.
+        if replacing is not null then
+            if replaces is distinct from replacing then raise exception 'Review changed source'; end if;
+            delete from pc_stage.reviews where transfer=replacing;
+            delete from pc_stage.parts where transfer=replacing;
+            delete from pc_stage.transfers where transfer=replacing;
+        end if;
         insert into pc_stage.transfers values(destination,transfer_id,manifest || jsonb_build_object('users',users))
             on conflict(company) do nothing;
     elsif action='part' and saved.transfer=transfer_id and part_no between 0 and chunks-1 then

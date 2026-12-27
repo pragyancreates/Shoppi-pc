@@ -306,10 +306,19 @@ if group in ("all", "commands"):
     replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
 if os.getenv("SHOPPI_PACKAGE_CYCLE"):
     from package_cycle import install, remove
+    package_data = root / "package-data"
+    package_data.mkdir()
+    def package_probe(action):
+        env = os.environ.copy()
+        env["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(package_data)
+        subprocess.run([binary, "--synthetic-book", "store-package-" + action],
+                       cwd=package_data, env=env, timeout=120, check=True)
+    package_probe("init")
     for stage, version in (("upgrade", "0.1.1"), ("rollback", "0.1.0"), ("reinstall", "0.1.1")):
         if stage == "reinstall":
             remove()
         install(version)
+        package_probe("verify")
         replay(stage + "-north", north, "Signed in to local books: North")
         replay(stage + "-south", other + login("south-pass")[2:] + ["Tab", "Enter"],
                "Signed in to local books: South")
@@ -436,8 +445,14 @@ if group in ("all", "commands"):
     supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
     terms = supplier + ["Tab", enter("00123"), "Tab", enter("m@example.org"), "Tab", enter("North"),
                         "Tab", enter("Gate 2"), "Tab"]
-    replay("supplier-negative", terms + [enter("-1")] + ["Tab"] * 3 + ["Enter"], "Enter zero or more whole days")
-    replay("supplier-save", terms + [enter("0"), "Tab", enter("Net 30"), "Tab", "Tab", "Enter"], "Edit Mill")
+    replay("supplier-negative", terms + [enter("-1")] + ["Tab"] * 4 + ["Enter"], "Enter zero or more whole days")
+    replay("supplier-save", terms + [enter("0"), "Tab", enter("Net 30"), "Tab", "Tab", "Tab", "Enter"], "Edit Mill")
+    assert control_node("supplier-negative", "Address")["value"] == "North"
+    directory = clerk + ["g", "s"]
+    replay("supplier-reopen", directory + ["Tab"] * 3 + ["Enter"], "Net 30")
+    assert control_node("supplier-reopen", "Lead time (days)")["value"] == "0"
+    assert control_node("supplier-reopen", "Phone")["value"] == "00123"
+    assert not control_node("supplier-reopen", "Minimum order quantity").get("value")
     goods = clerk + ["n", "i", enter("North Leaf")]
     for tabs, target in [(8, "Sale price"), (17, "Save")]:
         stage = f"inventory-tab-{tabs}"

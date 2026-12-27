@@ -83,6 +83,33 @@ with tempfile.TemporaryDirectory() as data:
         transfer, = db.execute("select transfer from pc_stage.transfers").fetchone()
         report = reconcile(db, "target/debug/shoppi", transfer)
         assert report["invoices"][0]["total"] == 23600
+        # Isolate each fault in its own rolled-back subtransaction. Exercise
+        # the same authenticated RPC; only the test observer injects faults.
+        rpc = """select public.pc_transfer(company, transfer, manifest-'users', %s)
+                 from pc_stage.transfers where transfer=%s"""
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users["admin"],))
+        for fault in [
+            "update user_profiles set role='admin' where username='clerk'",
+            "update pc_stage.parts set payload=decode('00','hex') where part=0",
+            "update pc_stage.reviews set report=jsonb_set(report,'{counts,invoices}','0')",
+        ]:
+            with db.transaction(force_rollback=True):
+                db.execute(fault)
+                try:
+                    with db.transaction():
+                        db.execute(rpc, ("activate",transfer)).fetchone()
+                except psycopg.errors.RaiseException:
+                    pass
+                else:
+                    raise AssertionError("Invalid transfer was not blocked")
+        with db.transaction(force_rollback=True):
+            assert db.execute(rpc, ("resolve",transfer)).fetchone()[0]["state"] == "rejected"
+            assert db.execute(rpc, ("activate",transfer)).fetchone()[0]["state"] == "rejected"
+        with db.transaction(force_rollback=True):
+            db.execute("alter table vouchers add constraint stop_publication check(false) not valid")
+            assert db.execute(rpc, ("activate",transfer)).fetchone()[0]["state"] == "rejected"
+            assert not db.execute("select id from invoices where company_id=%s",
+                                  ("00000000-0000-4000-8000-000000000001",)).fetchall()
     exercise("activate")
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
         assert db.execute("select outcome from pc_stage.reviews").fetchone() == ("active",)

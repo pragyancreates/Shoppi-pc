@@ -471,7 +471,10 @@ pub(super) fn run() {
         },
         view,
     );
-    spec.poll = Some(|s, _, tx| s.updates.poll(tx) | s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx));
+    spec.poll = Some(|s, _, tx| {
+        let updates_changed = s.updates.poll(tx);
+        s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx) || updates_changed
+    });
     theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, event, tx| {

@@ -190,7 +190,7 @@ jobs:
             sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core strace
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
-              env SHOPPI_PACKAGE_CYCLE="${SHOPPI_PACKAGE_CYCLE:-}" PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
+              env SHOPPI_OFFLINE=1 SHOPPI_PACKAGE_CYCLE="${SHOPPI_PACKAGE_CYCLE:-}" PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
               dbus-run-session -- xvfb-run -a "$(which python)" tests/startup.py
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
@@ -226,6 +226,12 @@ jobs:
         run: |
           cargo build --locked --profile "$BOOKS_PROFILE" --no-default-features --features rune/tooling
           python tests/books.py
+
+      - name: Open AppImage on native Wayland
+        if: matrix.profile == 'release' && runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y weston
+          dbus-run-session -- python tests/wayland.py
 
       - name: Save startup evidence
         if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'

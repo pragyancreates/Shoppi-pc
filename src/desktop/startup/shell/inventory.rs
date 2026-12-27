@@ -75,6 +75,7 @@ pub(super) struct Form {
     kind: String,
     needs: bool,
     supplier: String,
+    supplier_active: bool,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
     pub(in crate::desktop::startup::shell) picker: &'static str,
@@ -127,6 +128,7 @@ impl Form {
             },
             needs: i.needs,
             supplier: i.supplier.clone(),
+            supplier_active: true,
             preset: i.preset.clone(),
             specs: vec![],
             picker: "",
@@ -230,7 +232,7 @@ impl Startup {
             session.save_profile(id, &form.id, &value(0), &value(1), &SupplierTerms {
                 phone: value(2), email: value(3), address: value(4), notes: value(5),
                 lead_days, payment: value(7), minimum,
-            })
+            }, form.supplier_active)
         } else {
             let Some(item) = form.item() else {
                 return self.feedback("Check prices, GST and whole opening units.", tx);
@@ -261,7 +263,11 @@ impl Startup {
             self.feedback("Saved to local books.", tx);
         } else {
             tx.scroll_to("workspace", 0., 0.);
-            self.feedback("Save failed. Check barcode, code, amounts and preset.", tx);
+            self.feedback(if self.shell.current.slug == "suppliers" {
+                "Could not save this supplier. Check the details and try again."
+            } else {
+                "Save failed. Check barcode, code, amounts and preset."
+            }, tx);
         }
     }
 }
@@ -646,6 +652,11 @@ fn editor(
             },
             |s, _| s.inventory_form().needs ^= true,
         ));
+    }
+    if suppliers {
+        el = el.child(button(p, "supplier-active",
+            if f.supplier_active { "Supplier status: Active" } else { "Supplier status: Inactive" },
+            |s, _| s.inventory_form().supplier_active ^= true));
     }
     el.child(button(p, "save", "Save", Startup::save_record))
         .child(button(p, "cancel", "Cancel", Startup::close_record))

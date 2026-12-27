@@ -149,6 +149,9 @@ impl Startup {
                 return false;
             }
             Ok(Ok(account)) => {
+                if account.review.is_none() {
+                    self.connected.selected = None;
+                }
                 self.connected.account = Some(account);
                 if self.connected.expires == 0. {
                     self.connected.expires = tx.clock() + 900.;

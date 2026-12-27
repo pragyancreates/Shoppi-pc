@@ -4,6 +4,41 @@ mod tests {
     use ring::signature::{Ed25519KeyPair, KeyPair};
 
     #[test]
+    fn postponing_keeps_the_company_picker_available() {
+        let mut state = Startup::launch(Ok(vec![super::super::Company {
+            id: 10, label: "North".into(),
+        }]));
+        state.updates.offer = Some(Offer { version:"0.1.1".into(), size:10, digest:String::new() });
+        let mut rt = rune::Runtime::new(state, super::super::view, (1280., 960.), rune::Env::new(false, 1.));
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        for name in ["Install", "Later"] {
+            assert!(tree.nodes.iter().any(|(_, node)| node.label() == Some(name)));
+        }
+        rt.click("later-update");
+        rt.frame(0.1);
+        assert!(!rt.accessibility_tree().nodes.iter().any(|(_, n)| n.label() == Some("Install")));
+        rt.click("company-0");
+        rt.frame(0.1);
+        assert!(rt.accessibility_tree().nodes.iter().any(|(_, n)| n.label() == Some("Username")));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn appimage_replacement_preserves_the_previous_file() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fs::create_dir(&root).unwrap();
+        let image = root.join("Shoppi.AppImage");
+        fs::write(&image, b"old").unwrap();
+        replace_image(&image, b"new").unwrap();
+        assert_eq!(fs::read(&image).unwrap(), b"new");
+        let previous = fs::read_dir(&root).unwrap().map(|e| e.unwrap().path())
+            .find(|path| path != &image).unwrap();
+        assert_eq!(fs::read(previous).unwrap(), b"old");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn only_a_newer_signed_release_can_replace_the_package() {
         let key = Ed25519KeyPair::from_seed_unchecked(&[7; 32]).unwrap();
         let public = key.public_key().as_ref();

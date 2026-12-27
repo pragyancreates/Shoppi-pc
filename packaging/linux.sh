@@ -12,8 +12,9 @@ ln -s shoppi.svg AppDir/.DirIcon
 for version in 0.1.0 0.1.1; do
     echo "$version" > AppDir/version
     target="packages/Shoppi-$version.AppImage"
-    cp runtime "$target"
-    mksquashfs AppDir "$target" -offset "$(stat -c %s runtime)" -noappend -comp zstd -root-owned
+    # Build the filesystem separately. -noappend truncates an existing ELF.
+    mksquashfs AppDir "$RUNNER_TEMP/$version.squashfs" -noappend -comp zstd -root-owned
+    cat runtime "$RUNNER_TEMP/$version.squashfs" > "$target"
     chmod +x "$target"
     "$target" --appimage-version
 done

@@ -582,6 +582,7 @@ fn authorize_google(
 
 pub struct Review {
     pub verified: bool,
+    replacing: Option<String>,
     pub local: u64,
     pub owner: String,
     pub transfer: String,
@@ -710,7 +711,12 @@ impl Account {
         for (table, n) in snapshot.manifest["counts"].as_object().ok_or(FAILED)? {
             summary.push(format!("{table} · {n}"));
         }
+        let replacing = response["replace"].as_str().map(String::from);
+        if let Some(old) = &replacing {
+            summary.push(format!("Local records changed. Staging will replace unactivated transfer {old}."));
+        }
         self.review = Some(Review {
+            replacing,
             verified: response["verified"] == true,
             local,
             owner,
@@ -791,6 +797,9 @@ impl Account {
         }
         let mut body = snapshot.call("begin");
         body["manifest"]["users"] = review.mapping;
+        if let Some(old) = review.replacing {
+            body["replaces"] = json!(old);
+        }
         if cancel.load(std::sync::atomic::Ordering::Acquire) {
             return Err("Transfer interrupted.");
         }

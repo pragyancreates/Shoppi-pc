@@ -63,6 +63,11 @@ with subprocess.Popen([binary]) as app:
         if app.poll() is None:
             app.kill()
 
+# Keep the visible launch above on the normal desktop renderer. Headless
+# snapshots on hosted Windows otherwise hit intermittent D3D WARP crashes.
+if windows:
+    os.environ["RUNE_CPU_FIRST"] = "only"
+
 output = Path("startup")
 output.mkdir(exist_ok=True)
 png = output / "window.png"

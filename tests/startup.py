@@ -134,6 +134,7 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
 if group in ("all", "setup"):
     replay("offline", ["Tab", "Enter"], "Company name")
     replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")
+    replay("cloud-small", ["Tab", "Tab", "Enter", "Enter"], "Cloud password", size="420x680")
     subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, check=True, timeout=90)
     company = root / "Shoppi" / "companies" / "11"
     (company / "display-name.txt").write_text("Test Grocer", encoding="utf-8")

@@ -5,6 +5,7 @@ mod onboarding;
 mod shell;
 mod settings;
 mod signin;
+mod connected;
 const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
 
@@ -63,6 +64,7 @@ enum Page {
 }
 
 struct Startup {
+    connected: connected::State,
     dark: Option<bool>,
     shell: shell::Shell,
     companies: Vec<Company>,
@@ -89,6 +91,7 @@ impl Startup {
             Err(_) => Page::Unavailable,
         };
         Self {
+            connected: Default::default(),
             dark: Store::local_root().ok()
                 .and_then(|root| fs::read(root.join("Shoppi/theme")).ok())
                 .and_then(|value| match value.as_slice() {
@@ -124,7 +127,7 @@ impl Startup {
             Page::Create => "offline",
             Page::Offline => "company-name",
             Page::Recovery(..) => "destination",
-            Page::Cloud => "back",
+            Page::Cloud => "cloud-email",
             Page::Picker if matches!(self.page, Page::Create) => "create",
             Page::Picker => "company-0",
             Page::Login(_) => "username",
@@ -132,6 +135,7 @@ impl Startup {
             Page::ChangePassword(..) => "current-password",
             Page::Unavailable => "retry",
         };
+        self.connected = Default::default();
         self.page = page;
         self.shell = shell::Shell::default();
         self.setup = None;
@@ -463,7 +467,7 @@ pub(super) fn run() {
         },
         view,
     );
-    spec.poll = Some(|s, _, tx| s.check_idle(false, tx) || s.poll_shell(tx));
+    spec.poll = Some(|s, _, tx| s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx));
     theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, event, tx| {

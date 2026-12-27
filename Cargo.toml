@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+base64 = "0.22.1"
 csv = "1.4"
 quick-xml = "=0.41.0"
 serde = { version = "1", features = ["derive"] }

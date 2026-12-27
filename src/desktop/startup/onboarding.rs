@@ -86,16 +86,14 @@ pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El 
                 .child(inset(p, "Free offline storage · Encrypted books stay on this PC. No account, subscription or internet needed. Keep a separate backup."))
                 .child(button(p, "offline", "Create offline company", |s, tx| s.go(Page::Offline, tx)))
                 .child(caption("Optional cloud storage · Records are stored online with Supabase. Requires an internet connection and a cloud account."))
-                .child(button(p, "cloud", "Cloud requirements", |s, tx| s.go(Page::Cloud, tx)));
+                .child(button(p, "cloud", "Sign in to cloud", |s, tx| s.go(Page::Cloud, tx)));
             if !s.companies.is_empty() {
                 form = form.child(button(p, "picker", "Choose another company", |s, tx| s.go(Page::Picker, tx)));
             }
             ("Create a company", 0, form)
         }
-        Page::Cloud => ("Cloud requirements", 0, panel()
-            .child(caption("Connect to the internet and sign in with a Shoppi cloud account."))
-            .child(inset(p, "Company records go to Supabase. Local books are never uploaded automatically."))
-            .child(caption("Cloud setup is not yet available.")).child(back())),
+        Page::Cloud => return frame(body, p, w, "Cloud company", &[], 0,
+            notice(s.cloud_form(p).child(back()), s, p)),
         Page::Offline => ("Create offline company", 1, notice(panel(), s, p)
             .child(caption("Company name · This label will be visible before sign-in."))
             .child(field(&s.name, "Company name").key("company-name")

@@ -1,0 +1,40 @@
+"""Only for an isolated Supabase CLI stack on the hosted runner."""
+import json
+import os
+import subprocess
+import urllib.request
+
+base = "http://127.0.0.1:54321"
+values = json.loads(subprocess.check_output(["npx", "--yes", "supabase", "status", "-o", "json"]))
+assert values["API_URL"] == base
+key = values["SERVICE_ROLE_KEY"]
+users = {}
+for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive"):
+    req = urllib.request.Request(base + "/auth/v1/admin/users", json.dumps(dict(
+        email=name+"@example.org", password="synthetic-only-987", email_confirm=True)).encode(),
+        {"Content-Type":"application/json", "apikey":key, "Authorization":"Bearer "+key})
+    with urllib.request.urlopen(req) as response:
+        users[name] = json.load(response)["id"]
+
+sql = f"""
+create table companies(id text primary key, name text, status text);
+create table user_profiles(id uuid primary key, company_id text references companies, role text, is_active boolean default true);
+insert into companies values ('1','North','active'), ('2','South','active'), ('3','Closed','suspended');
+insert into user_profiles values
+('{users["admin"]}','1','admin',true), ('{users["staff"]}','2','inventor',true),
+('{users["suspended"]}','3','admin',true), ('{users["unassigned"]}',null,'admin',true),
+('{users["inactive"]}','1','admin',false);
+alter table companies enable row level security;
+alter table user_profiles enable row level security;
+grant select on companies,user_profiles to authenticated;
+create policy self on user_profiles for select to authenticated using(id=auth.uid());
+create policy member on companies for select to authenticated using(id in (select company_id from user_profiles));
+create function get_app_access_status() returns json language sql as $$ select json_build_object('maintenance_mode',false) $$;
+notify pgrst,'reload schema';
+"""
+subprocess.run(["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h","127.0.0.1","-p","54322","-U","postgres"],
+               input=sql, text=True, check=True, env={**os.environ, "PGPASSWORD":"postgres"})
+import time
+time.sleep(2)
+subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
+               env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"]})

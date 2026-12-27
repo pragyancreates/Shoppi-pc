@@ -20,6 +20,11 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
     let owner = ("owner", "synthetic owner");
     let clerk = ("clerk", "synthetic clerk");
     if let Some(path) = std::env::var_os("SHOPPI_RECEIPT_EXIT") {
+        if let Ok(key) = std::env::var("REVERSE_KEY") {
+            let s = Store::new(std::path::Path::new(&path), 10)?.unlock(owner)?;
+            s.reverse_with(10, &key, || std::process::exit(73))?;
+            return Err("Expected interruption".into());
+        }
         let s = Store::new(std::path::Path::new(&path), 10)?.unlock(clerk)?;
         let request = serde_json::from_str(&std::env::var("SHOPPI_PAYMENT")?)?;
         s.collect_with(10, &request, || {
@@ -126,6 +131,8 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
         );
     }
     let s = store.unlock(clerk)?;
+    let key = text_id(payment.submission);
+    assert!(s.reverse_payment(10, &key).is_err());
     assert_eq!(s.collect_payment(10, &payment)?, "RCPT/20261210/001");
     assert_eq!(
         s.last_payment(10, &buyer)?,
@@ -142,7 +149,22 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
     assert!(s.delete_invoice(10, &text_id(d.submission)).is_err());
     assert!(s.set_opening_debt(10, &buyer, 9999).is_err());
     s.set_opening_debt(10, &buyer, 10000)?;
-    for (method, seq) in [("Cash", "002"), ("Bank Transfer", "003")] {
+    assert!(s.reverse_payment(11, &key).is_err());
+    assert!(s.reverse_payment(10, "reference-only").is_err());
+    let exit = std::process::Command::new(std::env::current_exe()?)
+        .arg("receipts_settle_opening_then_oldest_sale_once")
+        .env("SHOPPI_RECEIPT_EXIT", &root)
+        .env("REVERSE_KEY", &key)
+        .status()?;
+    assert_eq!(exit.code(), Some(73));
+    assert_eq!(s.customers(10, "001")?[0].due, 15000);
+    s.reverse_payment(10, &key)?;
+    s.reverse_payment(10, &key)?;
+    let restored = &s.customers(10, "001")?[0];
+    assert_eq!((restored.opening_due, restored.due), (10000, 30000));
+    payment.submission = uuid()?;
+    s.collect_payment(10, &payment)?;
+    for (method, seq) in [("Cash", "003"), ("Bank Transfer", "004")] {
         payment.submission = uuid()?;
         payment.method = method.into();
         payment.plan = s.preview_payment(10, &buyer, 7500)?;

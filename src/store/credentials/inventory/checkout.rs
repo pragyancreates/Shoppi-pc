@@ -388,7 +388,11 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     settings.state = "18".into();
     s.save_settings(10, &settings)?;
     let buyer = s.save_customer(10, "", "Mira", "", "")?;
+    assert!(s.set_opening_debt(11, &buyer, 10000).is_err());
+    assert!(s.set_opening_debt(10, "missing", 10000).is_err());
+    s.set_opening_debt(10, &buyer, 8000)?;
     s.set_opening_debt(10, &buyer, 10000)?;
+    assert_eq!(s.customers(10, "Mira")?[0].opening, 10000);
     let mut item = Item {
         name: "Desk".into(),
         kind: "Tracked".into(),

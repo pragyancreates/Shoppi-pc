@@ -149,6 +149,7 @@ use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 
 pub(super) const ORDERS: &str = "
+CREATE TABLE IF NOT EXISTS order_dates(company TEXT, number TEXT,created TEXT NOT NULL,PRIMARY KEY(company,number)) STRICT;
 CREATE TABLE IF NOT EXISTS purchase_versions(
  company TEXT, number TEXT, revision INTEGER, snapshot TEXT NOT NULL,
  PRIMARY KEY(company,number,revision)) STRICT;
@@ -347,6 +348,9 @@ impl Session {
                 |r| r.get(0),
             )?;
             l.received = 0;
+        }
+        if revision==0{
+            tx.execute("INSERT INTO order_dates VALUES(?,?,date('now','localtime'))",(c,&o.number))?;
         }
         save(&tx, c, &mut o)?;
         tx.commit()?;

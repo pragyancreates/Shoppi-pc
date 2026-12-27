@@ -20,10 +20,11 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     s.adjust(77, &key, 3, "Count")?;
     assert!(s.inbox(78).is_err());
     let event = s.inbox(77)?.events.remove(0);
+    assert!(event.label.starts_with("Low Stock"));
     assert!(!event.read);
-    s.alert(77, Action::Toggle(4))?;
+    s.alert(77, Action::Toggle(1))?;
     assert!(s.inbox(77)?.events.is_empty());
-    s.alert(77, Action::Toggle(4))?;
+    s.alert(77, Action::Toggle(1))?;
     s.alert(77, Action::ReadAll)?;
     drop(s);
     let s = store.unlock(owner)?;
@@ -42,7 +43,7 @@ fn inbox_follows_activity_and_account() -> Result<()> {
 }
 
 pub struct Alert {
-    pub id: i64,
+    pub id: String,
     pub label: String,
     pub read: bool,
 }
@@ -51,64 +52,114 @@ pub struct Inbox {
     pub events: Vec<Alert>,
     pub muted: i64,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum Action {
-    Read(i64),
+    Read(String),
     ReadAll,
-    Dismiss(i64),
+    Dismiss(String),
     Toggle(i64),
 }
-
 const ALERTS: &str = "CREATE TABLE IF NOT EXISTS alert_state(
- account BLOB,event INTEGER,state INTEGER NOT NULL,PRIMARY KEY(account,event)) STRICT;";
+ account BLOB,event TEXT,state INTEGER NOT NULL,PRIMARY KEY(account,event)) STRICT;";
 
 impl Session {
     pub fn inbox(&self, id: u64) -> Result<Inbox> {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
-        let mut inbox = Inbox::default();
+        let mut states = std::collections::HashMap::<String, i64>::new();
         if db.table_exists(None, "alert_state")? {
-            inbox.muted = db.query_row(
-                "SELECT coalesce(max(state),0) FROM alert_state WHERE account=? AND event=0",
-                [&a.account],
-                |r| r.get(0),
-            )?;
+            states = db
+                .prepare("SELECT event,state FROM alert_state WHERE account=?")?
+                .query_map([&a.account], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?;
         }
-        if db.table_exists(None, "adjustments")? {
-            db.execute_batch(ALERTS)?;
-            inbox.events=db.prepare("SELECT m.rowid,i.name,m.reason,m.delta,coalesce(s.state,0),m.created
-                FROM adjustments m JOIN stock_items i ON i.company_id=m.company AND i.id=m.item
-                LEFT JOIN alert_state s ON s.event=m.rowid AND s.account=?1
-                WHERE m.company=?2 AND coalesce(s.state,0)<2 AND
-                (?3 & CASE WHEN m.reason LIKE 'Sale %' THEN 1 WHEN m.reason LIKE 'PO/%' THEN 2 ELSE 4 END)=0
-                ORDER BY m.rowid DESC")?.query_map(params![a.account,a.slots.company,inbox.muted],|r|{
-                    let (name,reason,delta,at):(String,String,i64,String)=(r.get(1)?,r.get(2)?,r.get(3)?,r.get(5)?);
-                    Ok(Alert{id:r.get(0)?,label:format!("{name} · {delta:+} · {reason} · {at} UTC"),read:r.get::<_,i64>(4)?==1})
-                })?.collect::<rusqlite::Result<_>>()?;
+        let muted = states.remove("preferences").unwrap_or_default();
+        let mut events = Vec::new();
+        let mut emit = |bit: i64, source: String, label: String| {
+            let id = format!("{bit}-{source}");
+            let state = states.get(&id).copied().unwrap_or_default();
+            if state != 2 && muted & bit == 0 {
+                events.push(Alert {
+                    id,
+                    label,
+                    read: state == 1,
+                })
+            }
+        };
+        if db.table_exists(None, "opening_movements")? {
+            db.execute_batch(MOVEMENTS)?;
+            db.execute_batch(PLANS)?;
+            let point = if db.table_exists(None, "company_settings")? {
+                db.query_row("SELECT point FROM company_settings WHERE id=1", [], |r| {
+                    r.get::<_, i64>(0)
+                })?
+            } else {
+                10
+            };
+            let mut q=db.prepare("WITH recent AS (SELECT item,max(rowid) AS stamp FROM adjustments WHERE company=?1 GROUP BY item)
+                SELECT i.id,i.name,coalesce(b.units,i.opening),coalesce(p.point,?2),coalesce(m.stamp,0)
+                FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
+                LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id LEFT JOIN recent m ON m.item=i.id
+                WHERE i.company_id=?1 AND NOT i.archived AND kind='Tracked' AND coalesce(b.units,i.opening)<=coalesce(p.point,?2)
+                ORDER BY 5 DESC,i.name")?;
+            let mut rows = q.query((&a.slots.company, point))?;
+            while let Some(r) = rows.next()? {
+                let (key, name, qty, point, stamp): (String, String, i64, i64, i64) =
+                    (r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?);
+                let source = format!("{key}-{stamp}");
+                if qty <= 0 {
+                    emit(2, source, format!("Out of Stock · {name} · {qty} on hand"))
+                } else {
+                    emit(
+                        1,
+                        source,
+                        format!("Low Stock · {name} · {qty} on hand · reorder at {point}"),
+                    )
+                }
+            }
         }
-        Ok(inbox)
+        let (today, soon): (String, String) = db.query_row(
+            "SELECT date('now','localtime'),date('now','localtime','+3 days')",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        for o in self.orders(id)? {
+            if o.status == "Submitted" && !o.due.is_empty() && o.due <= soon {
+                let (bit, kind) = if o.due < today {
+                    (8, "PO Overdue")
+                } else {
+                    (4, "PO Reminder")
+                };
+                emit(
+                    bit,
+                    format!("{}-{}", o.number, o.due),
+                    format!("{kind} · {} · {} · {}", o.number, o.party, o.due),
+                );
+            }
+        }
+        Ok(Inbox { events, muted })
     }
     pub fn alert(&self, id: u64, action: Action) -> Result<()> {
         let a = self.authorize(id, Operation::Inventory)?;
         let tx = a.books.unchecked_transaction()?;
         tx.execute_batch(ALERTS)?;
         let inbox = self.inbox(id)?;
-        let save = |key: i64, value: i64| {
+        let save = |key: &str, value: i64| {
             tx.execute(
                 "INSERT OR REPLACE INTO alert_state VALUES(?,?,?)",
                 params![a.account, key, value],
             )
         };
-        match action {
-            Action::Toggle(bit) if matches!(bit, 1 | 2 | 4) => {
-                save(0, inbox.muted ^ bit)?;
+        match &action {
+            Action::Toggle(bit) if matches!(bit, 1 | 2 | 4 | 8) => {
+                save("preferences", inbox.muted ^ bit)?;
             }
             Action::ReadAll => {
                 for event in inbox.events {
-                    save(event.id, 1)?;
+                    save(&event.id, 1)?;
                 }
             }
-            Action::Read(k) | Action::Dismiss(k) if inbox.events.iter().any(|e| e.id == k) => {
+            Action::Read(k) | Action::Dismiss(k) if inbox.events.iter().any(|e| &e.id == k) => {
                 save(
                     k,
                     if matches!(action, Action::Read(_)) {
@@ -157,6 +208,26 @@ fn report_includes_inactive_and_untracked_and_uses_strict_threshold() -> Result<
     assert_eq!(rows.iter().filter(|r| r.units < r.point).count(), 2);
     assert_eq!(rows.iter().map(|r| r.value()).sum::<i128>(), 1100);
     assert!(s.stock_report(79, 30).is_err());
+    let key = &rows.iter().find(|r| r.name == "Tea").unwrap().key;
+    s.adjust(78, key, -1, "Sale A")?;
+    s.adjust(78, key, 1, "Cycle count")?;
+    let a = s.authorize(78, Operation::Settings)?;
+    a.books.execute(
+        "UPDATE adjustments SET created=datetime('now','-50 days') WHERE reason='Cycle count'",
+        [],
+    )?;
+    let month = s.stock_report(78, 30)?;
+    let quarter = s.stock_report(78, 90)?;
+    assert_eq!(month.iter().map(|r| r.moves.len()).sum::<usize>(), 1);
+    assert_eq!(quarter.iter().map(|r| r.moves.len()).sum::<usize>(), 2);
+    let bytes = stock_csv(&quarter)?;
+    assert_eq!(
+        csv::Reader::from_reader(bytes.as_slice())
+            .records()
+            .collect::<std::result::Result<Vec<_>, _>>()?
+            .len(),
+        5
+    );
     Ok(())
 }
 
@@ -282,6 +353,35 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
     let metrics = s.spend(79)?;
     assert_eq!(metrics[0].amount, 240);
     assert_eq!(metrics[0].complete, 0);
+    let line = orders::Line::new(&key, 1, 135);
+    let number = s.submit_order(79, None, &vendor, "2099-01-01", std::slice::from_ref(&line))?;
+    s.receive(79, &number, 1, "full", &[line])?;
+    let metrics = s.spend(79)?;
+    let row = &metrics[0];
+    assert_eq!(
+        (
+            row.amount,
+            row.complete,
+            row.lead(),
+            row.accuracy(),
+            row.on_time()
+        ),
+        (375, 1, Some(1), Some(100), Some(100))
+    );
+    let bytes = supplier_csv(&metrics)?;
+    let mut reader = csv::Reader::from_reader(bytes.as_slice());
+    let records = reader
+        .records()
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    assert_eq!(records.len(), 3);
+    assert_eq!(
+        records
+            .iter()
+            .filter(|r| &r[0] == "Delivery")
+            .map(|r| r[6].parse::<i64>().unwrap())
+            .sum::<i64>(),
+        375
+    );
     Ok(())
 }
 
@@ -292,11 +392,26 @@ pub struct Spend {
     pub complete: usize,
     pub punctual: usize,
     pub dated: usize,
+    lead_days: u64,
+    lead_count: u64,
+    matched: usize,
+    lines: usize,
     pub deliveries: Vec<orders::Delivery>,
+}
+impl Spend {
+    pub fn lead(&self) -> Option<u64> {
+        (self.lead_count > 0).then(|| (self.lead_days + self.lead_count / 2) / self.lead_count)
+    }
+    pub fn accuracy(&self) -> Option<usize> {
+        (self.lines > 0).then(|| (100 * self.matched + self.lines / 2) / self.lines)
+    }
+    pub fn on_time(&self) -> Option<usize> {
+        (self.dated > 0).then(|| (100 * self.punctual + self.dated / 2) / self.dated)
+    }
 }
 impl Session {
     pub fn spend(&self, id: u64) -> Result<Vec<Spend>> {
-        self.authorize(id, Operation::Settings)?;
+        let a = self.authorize(id, Operation::Settings)?;
         let mut by_supplier = std::collections::BTreeMap::new();
         for order in self.orders(id)? {
             let history = self.order_history(id, &order.number)?;
@@ -309,6 +424,17 @@ impl Session {
             entry.name = order.party;
             if order.status == "Received" {
                 entry.complete += 1;
+                entry.lines += order.lines.len();
+                entry.matched += order.lines.iter().filter(|l| l.qty == l.received).count();
+                if let Some(last) = history.deliveries.last()
+                    && a.books.table_exists(None, "order_dates")?
+                {
+                    let days:Option<u64>=a.books.query_row("SELECT max(1,cast(julianday(?)-julianday(min(created)) as integer)) FROM order_dates WHERE company=? AND number=?",(&last.day,&a.slots.company,&order.number),|r|r.get(0))?;
+                    if let Some(days) = days {
+                        entry.lead_days += days;
+                        entry.lead_count += 1
+                    }
+                }
                 if !order.due.is_empty()
                     && let Some(last) = history.deliveries.last()
                 {
@@ -456,4 +582,125 @@ impl Session {
         tx.commit()?;
         Ok(())
     }
+}
+
+fn cell(s: &str) -> String {
+    if s.trim_start().starts_with(['=', '+', '-', '@']) {
+        format!("'{s}")
+    } else {
+        s.into()
+    }
+}
+
+pub fn supplier_csv(rows: &[Spend]) -> Result<Vec<u8>> {
+    let mut csv = csv::Writer::from_writer(Vec::new());
+    csv.write_record([
+        "Section",
+        "Supplier",
+        "Day",
+        "Voucher",
+        "Item",
+        "Units",
+        "Amount paise",
+        "Unit cost paise",
+        "Received orders",
+        "Lead days",
+        "On time %",
+        "Fulfilled %",
+    ])?;
+    for r in rows {
+        csv.serialize((
+            "Supplier",
+            cell(&r.name),
+            "",
+            "",
+            "",
+            "",
+            r.amount.to_string(),
+            "",
+            r.complete,
+            r.lead(),
+            r.on_time(),
+            r.accuracy(),
+        ))?;
+        for d in &r.deliveries {
+            for l in &d.lines {
+                csv.serialize((
+                    "Delivery",
+                    cell(&r.name),
+                    &d.day,
+                    cell(&d.voucher),
+                    cell(&l.name),
+                    l.qty,
+                    l.qty.checked_mul(l.cost).ok_or("Cost overflow")?,
+                    l.cost,
+                    "",
+                    "",
+                    "",
+                    "",
+                ))?;
+            }
+        }
+    }
+    Ok(csv.into_inner()?)
+}
+
+pub fn stock_csv(rows: &[Row]) -> Result<Vec<u8>> {
+    let mut csv = csv::Writer::from_writer(Vec::new());
+    csv.write_record([
+        "Section",
+        "Item ID",
+        "Name",
+        "SKU",
+        "Category",
+        "Supplier",
+        "Units",
+        "Cost paise",
+        "Value paise",
+        "Archived",
+        "Turnover",
+        "Point",
+        "Time UTC",
+        "Reason",
+        "Change",
+    ])?;
+    for r in rows {
+        csv.serialize((
+            "Stock",
+            &r.key,
+            cell(&r.name),
+            cell(&r.sku),
+            cell(&r.category),
+            cell(&r.supplier),
+            r.units,
+            r.cost,
+            r.value().to_string(),
+            r.archived,
+            r.turnover(),
+            r.point,
+            "",
+            "",
+            "",
+        ))?;
+        for m in &r.moves {
+            csv.serialize((
+                "Movement",
+                &r.key,
+                cell(&r.name),
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                &m.day,
+                cell(&m.reason),
+                m.units,
+            ))?;
+        }
+    }
+    Ok(csv.into_inner()?)
 }

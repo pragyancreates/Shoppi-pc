@@ -409,7 +409,7 @@ impl Startup {
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         let closing = self.shell.motion.closing.is_some();
-        let moving = self.shell.motion.tick(tx) | self.poll_capture(tx);
+        let moving = self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx);
         if closing && self.shell.motion.closing.is_none() {
             self.shell.search = TextEdit::new("");
         }
@@ -485,6 +485,15 @@ impl Startup {
         } else if matches!(destination.slug, "customers" | "invoices") {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else {"bill-0"}, true);
+        } else if matches!(destination.slug,"tally-import"|"analytics"|"ai-insights") {
+            let key=match destination.slug {
+                "analytics"=>"switch-report",
+                "ai-insights"=>"lead",
+                _ if session.has_stage(self.companies[*i].id).unwrap_or(false)=>"resume",
+                _=>"xml-0"
+            };
+            tx.scroll_to("workspace",0.,0.);
+            tx.focus_when_shown(key,true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
         } else {

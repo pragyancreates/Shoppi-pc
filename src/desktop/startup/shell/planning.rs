@@ -1,6 +1,6 @@
 use super::*;
 use crate::desktop::startup::output;
-use crate::store::inventory::planning::{Action, Change, Inbox, forecast};
+use crate::store::inventory::planning::{Action, Change, Inbox, forecast, stock_csv, supplier_csv};
 
 pub(super) struct State {
     pub open: bool,
@@ -32,10 +32,10 @@ pub(super) fn inbox(mut el: El, p: &theme::Palette, id: u64, inbox: Option<Inbox
     let Some(inbox) = inbox else {
         return el.child(caption("Notifications unavailable."));
     };
-    let action = |key: &str, label: &str, a| {
+    let action = |key: &str, label: &str, a: Action| {
         button(p, key, label, move |s, tx| {
             if let Page::Open(session, ..) = &s.page
-                && session.alert(id, a).is_err()
+                && session.alert(id, a.clone()).is_err()
             {
                 s.feedback("Cannot update alerts.", tx)
             }
@@ -44,11 +44,16 @@ pub(super) fn inbox(mut el: El, p: &theme::Palette, id: u64, inbox: Option<Inbox
     el = el
         .child(caption("Notifications").font(theme::TITLE))
         .child(action("read-all", "Mark all read", Action::ReadAll));
-    for (bit, label) in [(1, "Sales"), (2, "Deliveries"), (4, "Adjustments")] {
+    for (bit, label) in [
+        (1, "Low Stock Alerts"),
+        (2, "Zero Stock Alerts"),
+        (4, "PO Reminders"),
+        (8, "PO Overdue"),
+    ] {
         el = el.child(action(
             &format!("pref-{bit}"),
             &format!(
-                "{label} alerts · {}",
+                "{label} · {}",
                 if inbox.muted & bit == 0 { "On" } else { "Off" }
             ),
             Action::Toggle(bit),
@@ -63,7 +68,7 @@ pub(super) fn inbox(mut el: El, p: &theme::Palette, id: u64, inbox: Option<Inbox
             el = el.child(action(
                 &format!("read-{}", e.id),
                 "Mark read",
-                Action::Read(e.id),
+                Action::Read(e.id.clone()),
             ))
         }
         el = el.child(action(
@@ -86,13 +91,6 @@ fn chart(p: &theme::Palette, label: String, value: i128, max: i128) -> El {
             .fill(p.foreground),
     )
 }
-fn cell(s: &str) -> String {
-    if s.trim_start().starts_with(['=', '+', '-', '@']) {
-        format!("'{s}")
-    } else {
-        s.into()
-    }
-}
 pub(super) fn view(
     mut el: El,
     p: &theme::Palette,
@@ -101,7 +99,7 @@ pub(super) fn view(
     state: &State,
     insights: bool,
 ) -> El {
-    let mut csv = csv::WriterBuilder::new().flexible(true).from_writer(vec![]);
+    let mut bytes = None;
     if !insights {
         el = el
             .child(button(
@@ -130,34 +128,24 @@ pub(super) fn view(
             ))
             .wrap(),
         );
-        let _ = csv.write_record([
-            "Supplier",
-            "Received orders",
-            "On time",
-            "Dated",
-            "Spend paise",
-        ]);
+        bytes = supplier_csv(&rows).ok();
         for r in rows {
+            let percent = |n: Option<usize>| n.map_or("unknown".to_owned(), |v| format!("{v}%"));
             el = el.child(chart(
                 p,
                 format!(
-                    "{} · ₹{:.2} · {} received · on time {}/{}",
+                    "{} · ₹{:.2} · {} received · on time {} · fulfilled {} · lead {} days",
                     r.name,
                     r.amount as f64 / 100.,
                     r.complete,
-                    r.punctual,
-                    r.dated
+                    percent(r.on_time()),
+                    percent(r.accuracy()),
+                    r.lead().map_or("unknown".into(), |v| v.to_string())
                 ),
                 r.amount,
                 max,
             ));
-            let _ = csv.serialize((
-                cell(&r.name),
-                r.complete,
-                r.punctual,
-                r.dated,
-                r.amount.to_string(),
-            ));
+
             for d in r.deliveries {
                 for l in d.lines {
                     el = el.child(
@@ -170,15 +158,6 @@ pub(super) fn view(
                         ))
                         .wrap(),
                     );
-                    let _ = csv.serialize((
-                        "Delivery",
-                        cell(&r.name),
-                        &d.day,
-                        &d.voucher,
-                        cell(&l.name),
-                        l.qty,
-                        l.cost,
-                    ));
                 }
             }
         }
@@ -221,14 +200,20 @@ pub(super) fn view(
                     .unwrap_or(i64::MAX)
             });
         } else {
+            let mut ranges = row().gap(6.);
             for n in [30, 90, 365] {
-                el = el.child(button(
-                    p,
-                    &format!("range-{n}"),
-                    &format!("Last {n} days"),
-                    move |s, _| s.shell.planning.days = n,
-                ))
+                ranges = ranges.child(
+                    button(
+                        p,
+                        &format!("range-{n}"),
+                        &format!("{n} days"),
+                        move |s, _| s.shell.planning.days = n,
+                    )
+                    .w(98.)
+                    .fill(if n == state.days { p.muted } else { p.card }),
+                )
             }
+            el = el.child(ranges);
         }
         for category in [true, false] {
             let options: std::collections::BTreeSet<_> = rows
@@ -281,19 +266,27 @@ pub(super) fn view(
                 ))
                 .wrap(),
             );
-            let _ = csv.write_record([
-                "Stock",
-                "Name",
-                "SKU",
-                "Category",
-                "Supplier",
-                "Units",
-                "Cost paise",
-                "Value paise",
-                "Archived",
-                "Turnover",
-                "Point",
-            ]);
+            bytes = stock_csv(&rows).ok();
+            let mut trend = std::collections::BTreeMap::new();
+            for m in rows.iter().flat_map(|r| &r.moves) {
+                let pair = trend
+                    .entry(m.day.get(..10).unwrap_or(&m.day))
+                    .or_insert([0i128; 2]);
+                pair[usize::from(m.units < 0)] += i128::from(m.units).abs();
+            }
+            if !trend.is_empty() {
+                let peak = trend.values().map(|v| v[0] + v[1]).max().unwrap_or(0);
+                el = el.child(caption("Movement by day · UTC").font(theme::TITLE));
+                for (day, [added, removed]) in trend {
+                    el = el.child(chart(
+                        p,
+                        format!("{day} · +{added} in · −{removed} out"),
+                        added + removed,
+                        peak,
+                    ));
+                }
+            }
+            el = el.child(caption("Stock value and turnover").font(theme::TITLE));
         }
         for r in rows {
             if insights {
@@ -360,30 +353,10 @@ pub(super) fn view(
                     r.value(),
                     max,
                 ));
-                let _ = csv.serialize((
-                    "Stock",
-                    cell(&r.name),
-                    cell(&r.sku),
-                    cell(&r.category),
-                    cell(&r.supplier),
-                    r.units,
-                    r.cost,
-                    r.value().to_string(),
-                    r.archived,
-                    r.turnover(),
-                    r.point,
-                ));
+
                 for m in r.moves {
                     el = el
                         .child(caption(format!("{} · {:+} · {}", m.day, m.units, m.reason)).wrap());
-                    let _ = csv.serialize((
-                        "Movement",
-                        cell(&r.name),
-                        m.day,
-                        m.units,
-                        cell(&m.reason),
-                        &r.key,
-                    ));
                 }
             }
         }
@@ -391,8 +364,8 @@ pub(super) fn view(
     if insights {
         return el;
     }
-    let bytes = csv.into_inner().ok();
-    el.child(inventory::inventory_field(p,&state.path,"New absolute CSV path".into()).key("report-path").on_edit(|s:&mut Startup|&mut s.shell.planning.path))
+
+    el.child(caption("Export all rows · new local .csv path")).child(inventory::inventory_field(p,&state.path,"New absolute CSV path".into()).key("report-path").on_edit(|s:&mut Startup|&mut s.shell.planning.path))
       .child(button(p,"report-save","Export all matches to CSV",move|s,tx|{
           let path=std::path::Path::new(s.shell.planning.path.text.trim());
           let ok=matches!(&s.page,Page::Open(session,..) if session.shortcut(id,Settings).is_ok()) && path.extension().is_some_and(|v|v=="csv") && bytes.as_ref().is_some_and(|b|output::save_bytes(path,b).is_ok());

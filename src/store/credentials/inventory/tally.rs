@@ -1,5 +1,9 @@
 use super::*;
 use serde::{Deserialize, Serialize};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::BufReader,
@@ -58,6 +62,8 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     drop(staff);
     let s = store.unlock(owner)?;
     assert!(s.review_xml(81, &paths[..1]).is_err());
+    drop(s.begin_xml(81, paths.to_vec())?);
+    assert!(!s.has_stage(81)?);
     assert!(s.review_xml(82, &paths).is_err());
     std::fs::write(&paths[1], sale.replace("117.50", "118.50"))?;
     let invalid = s.review_xml(81, &paths)?;
@@ -92,6 +98,12 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     let invoice = s.invoice(81, key)?;
     assert_eq!(invoice.header.date, "2024-01-02");
     assert_eq!(invoice.header.due, 0);
+    assert_eq!(s.customers(81, "North")?[0].due, 0);
+    assert_eq!(invoice.received, 11750);
+    assert_eq!(invoice.tax, [10000, 0, 0, 1800]);
+    assert_eq!(invoice.payment, "Paid · Tally");
+    assert!(s.cancel_order(81, "P/1", 1).is_err());
+    assert!(s.has_stage(82).is_err());
     assert_eq!(invoice.lines[0].product.code, "0902");
     assert!(s.delete_invoice(81, key).is_err());
     let stock = s.dashboard(81)?;
@@ -187,7 +199,7 @@ impl<R: std::io::Read> std::io::Read for Utf16<R> {
         Ok(written)
     }
 }
-fn scan(path: &Path, master: bool, mut accept: impl FnMut(Node)) -> Result<()> {
+fn scan(path: &Path, master: bool, stop: &AtomicBool, mut accept: impl FnMut(Node)) -> Result<()> {
     use quick_xml::{Reader, events::Event};
     use std::io::BufRead;
     let mut file = BufReader::new(std::fs::File::open(path)?);
@@ -210,6 +222,9 @@ fn scan(path: &Path, master: bool, mut accept: impl FnMut(Node)) -> Result<()> {
     let (mut depth, mut roots, mut records) = (0usize, 0, 0);
     let mut buf = Vec::new();
     loop {
+        if stop.load(Ordering::Relaxed) {
+            return Err("Cancelled".into());
+        }
         match reader.read_event_into(&mut buf)? {
             Event::Start(tag) => {
                 let name = std::str::from_utf8(tag.local_name().as_ref())?.to_ascii_uppercase();
@@ -607,71 +622,126 @@ fn empty(db: &Connection) -> Result<()> {
     }
     Ok(())
 }
+pub struct Parsing {
+    stop: Arc<AtomicBool>,
+    worker: Option<std::thread::JoinHandle<Option<Bundle>>>,
+}
+impl Drop for Parsing {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed)
+    }
+}
+impl Parsing {
+    pub fn pending(&self) -> bool {
+        self.worker.as_ref().is_some_and(|j| !j.is_finished())
+    }
+}
+
 impl Session {
-    pub fn review_xml(&self, id: u64, files: &[PathBuf]) -> Result<Bundle> {
+    pub fn begin_xml(&self, id: u64, files: Vec<PathBuf>) -> Result<Parsing> {
         self.authorize(id, Operation::Tally)?;
-        if files.len() < 2 {
-            return Err("Choose Master and DayBook XML".into());
+        let stop = Arc::new(AtomicBool::new(false));
+        let signal = stop.clone();
+        let worker =
+            std::thread::Builder::new().spawn(move || parse_files(id, &files, &signal).ok())?;
+        Ok(Parsing {
+            stop,
+            worker: Some(worker),
+        })
+    }
+    pub fn finish_xml(&self, id: u64, mut parsing: Parsing) -> Result<Bundle> {
+        self.authorize(id, Operation::Tally)?;
+        let mut bundle = parsing
+            .worker
+            .take()
+            .and_then(|j| j.join().ok())
+            .flatten()
+            .ok_or("Check local XML files")?;
+        if bundle.company != id {
+            return Err("Wrong company".into());
         }
-        let mut seen = BTreeSet::new();
-        let mut bundle = Bundle {
-            company: id,
-            ..Default::default()
-        };
-        for (i, path) in files.iter().enumerate() {
-            if !path.is_absolute()
-                || path.to_string_lossy().replace('\\', "/").starts_with("//")
-                || !path
-                    .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("xml"))
-                || !path.is_file()
-                || !seen.insert(path.canonicalize()?)
-            {
-                return Err("Choose distinct local XML files".into());
-            }
-            scan(path, i == 0, |node| {
-                let result = if i == 0 {
-                    bundle.master(&node)
-                } else {
-                    bundle.voucher(&node)
-                };
-                if let Err(e) = result {
-                    bundle.errors.push(format!(
-                        "File {} · {} · {}",
-                        i + 1,
-                        node.field(&["VOUCHERNUMBER", "NAME"]),
-                        e
-                    ))
-                }
-            })
-            .map_err(|_| "Invalid XML or unexpected file type")?;
-        }
-        let mut guids = BTreeSet::new();
-        let mut numbers = BTreeSet::new();
-        for guid in bundle
-            .items
-            .values()
-            .map(|p| &p.guid)
-            .chain(bundle.parties.values().map(|p| &p.guid))
-            .chain(bundle.vouchers.iter().map(|v| &v.guid))
-        {
-            if !guids.insert(guid) {
-                bundle.errors.push("Duplicate source GUID".into())
-            }
-        }
+        let mut dates = BTreeSet::new();
         for v in &bundle.vouchers {
-            if self.validate_date(id, &v.day).is_err()
-                || !numbers.insert((&v.kind, v.number.to_uppercase()))
-            {
-                bundle
-                    .errors
-                    .push(format!("{} · invalid date or duplicate number", v.number))
+            if dates.insert(&v.day) && self.validate_date(id, &v.day).is_err() {
+                bundle.errors.push(format!("{} · invalid date", v.number))
             }
-        }
-        if bundle.vouchers.is_empty() {
-            bundle.errors.push("No importable vouchers".into())
         }
         Ok(bundle)
+    }
+    #[cfg(test)]
+    fn review_xml(&self, id: u64, files: &[PathBuf]) -> Result<Bundle> {
+        self.finish_xml(id, self.begin_xml(id, files.to_vec())?)
+    }
+}
+fn parse_files(id: u64, files: &[PathBuf], stop: &AtomicBool) -> Result<Bundle> {
+    if files.len() < 2 {
+        return Err("Choose Master and DayBook XML".into());
+    }
+    let mut seen = BTreeSet::new();
+    let mut bundle = Bundle {
+        company: id,
+        ..Default::default()
+    };
+    for (i, path) in files.iter().enumerate() {
+        if !path.is_absolute()
+            || path.to_string_lossy().replace('\\', "/").starts_with("//")
+            || !path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("xml"))
+            || !path.is_file()
+            || !seen.insert(path.canonicalize()?)
+        {
+            return Err("Choose distinct local XML files".into());
+        }
+        scan(path, i == 0, stop, |node| {
+            let result = if i == 0 {
+                bundle.master(&node)
+            } else {
+                bundle.voucher(&node)
+            };
+            if let Err(e) = result {
+                bundle.errors.push(format!(
+                    "File {} · {} · {}",
+                    i + 1,
+                    node.field(&["VOUCHERNUMBER", "NAME"]),
+                    e
+                ))
+            }
+        })
+        .map_err(|_| "Invalid XML or unexpected file type")?;
+    }
+    let mut guids = BTreeSet::new();
+    let mut numbers = BTreeSet::new();
+    for guid in bundle
+        .items
+        .values()
+        .map(|p| &p.guid)
+        .chain(bundle.parties.values().map(|p| &p.guid))
+        .chain(bundle.vouchers.iter().map(|v| &v.guid))
+    {
+        if !guids.insert(guid) {
+            bundle.errors.push("Duplicate source GUID".into())
+        }
+    }
+    for v in &bundle.vouchers {
+        if !numbers.insert((&v.kind, v.number.to_uppercase())) {
+            bundle
+                .errors
+                .push(format!("{} · invalid date or duplicate number", v.number))
+        }
+    }
+    if bundle.vouchers.is_empty() {
+        bundle.errors.push("No importable vouchers".into())
+    }
+    Ok(bundle)
+}
+impl Session {
+    pub fn has_stage(&self, id: u64) -> Result<bool> {
+        let a = self.authorize(id, Operation::Tally)?;
+        Ok(a.books.table_exists(None, "tally_batches")?
+            && a.books
+                .prepare("SELECT 1 FROM tally_batches WHERE company=? AND NOT committed")?
+                .exists([&a.slots.company])?)
     }
     pub fn staged(&self, id: u64) -> Result<Option<Bundle>> {
         use rusqlite::OptionalExtension;

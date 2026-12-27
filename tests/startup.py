@@ -338,6 +338,30 @@ if group in ("all", "workspace"):
         assert ("Tally XML Import" in workspace) == (stage == "active-company")
 
 search = {"type": "key", "name": "k", "cmd": True}
+if group in ("all", "help"):
+    # Independent books keep North empty for the rest of the replays.
+    home_var = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+    os.environ[home_var] = str(shutil.copytree(fresh, root / "migration"))
+    master = root / "items.xml"
+    day = root / "day.xml"
+    master.write_text('<ENVELOPE><STOCKITEM NAME="Tea"><GUID>T</GUID><HSNCODE>0902</HSNCODE>'
+                      '<OPENINGBALANCE>5 pcs</OPENINGBALANCE></STOCKITEM></ENVELOPE>', encoding="utf-8")
+    day.write_text('<ENVELOPE><VOUCHER VCHTYPE="Sales"><GUID>S</GUID><DATE>20240102</DATE>'
+                   '<VOUCHERNUMBER>S/1</VOUCHERNUMBER><AMOUNT>100</AMOUNT><ALLINVENTORYENTRIES.LIST>'
+                   '<STOCKITEMNAME>Tea</STOCKITEMNAME><BILLEDQTY>2 pcs</BILLEDQTY><AMOUNT>100</AMOUNT>'
+                   '</ALLINVENTORYENTRIES.LIST></VOUCHER></ENVELOPE>', encoding="utf-8")
+    tally = north + [search, enter("/app/tally-import"), "Enter"]
+    review = tally + [enter(str(master)), "Tab", enter(str(day)), "Tab", "Tab", "Enter"] + ["Left"] * 6
+    replay("tally-review", review, "Stage reviewed records")
+    assert "focused" in control_states("tally-review", "Return to files")
+    replay("tally-stage", review + ["Tab", "Enter"], "Abort staged import")
+    replay("tally-resume", tally, "Resume staged review")
+    replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported")
+    replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
+    replay("supplier-report", north + [search, enter("/app/analytics"), "Enter", "Enter"], "All deliveries")
+    replay("forecast", north + [search, enter("/app/ai-insights"), "Enter"], "low confidence")
+    os.environ[home_var] = str(fresh)
+
 # Match the hosted web component captures in logical pixels. Reuse the
 # existing 100% workspace replay; all variants use the same North owner.
 if group in ("all", "workspace"):

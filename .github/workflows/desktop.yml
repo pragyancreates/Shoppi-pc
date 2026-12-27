@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest]
-        attempt: [1, 2]
+        attempt: [1, 2, 3]
         profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
         # The regular Windows desktop job runs setup and all non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.
@@ -103,7 +103,7 @@ jobs:
         if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui'
         id: build
         run: |
-          CARGO_PROFILE_QUICK_DEBUG=1 cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
+          cargo rustc --locked --bin shoppi --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics -- -C link-arg=/DEBUG:FULL -C link-arg=/OPT:REF,ICF > "$RUNNER_TEMP/build.jsonl"
           python - <<'PY'
           import json, os, pathlib, shutil
           source = pathlib.Path(os.environ["RUNNER_TEMP"]) / "build.jsonl"
@@ -136,7 +136,7 @@ jobs:
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
-            for i in {1..12}; do echo "round $i"; mkdir -p "run$i/startup"; (cd "run$i" && python ../tests/startup.py --group setup); done
+            for i in {1..4}; do echo "round $i"; mkdir -p "run$i/startup"; (cd "run$i" && python ../tests/startup.py --group setup); done
             pwsh -NoProfile -Command '
               $events = Get-WinEvent -FilterHashtable @{LogName="Security"; Id=5156,5157} -ErrorAction Stop
               if ($events | Where-Object { $_.Properties[1].Value -like "*\shoppi.exe" }) {

@@ -11,6 +11,7 @@ pub const TYPES: [&str; 6] = [
 ];
 
 pub struct Entry {
+    pub reference: bool,
     pub key: String,
     pub date: String,
     pub kind: String,
@@ -46,19 +47,22 @@ const ACTIVITY: &str = "WITH entries AS (
  coalesce((SELECT description FROM billed_lines WHERE company=h.company AND invoice=h.invoice AND position=0),'Sales Entry'),
  coalesce(json_extract(nullif(cast(s.request as text),''),'$.payment'),''),
  v.amount,0,v.amount-s.collected-coalesce((SELECT sum(amount) FROM receipt_allocations
- WHERE company=h.company AND buyer=s.buyer AND invoice=h.invoice),0),NULL
+ WHERE company=h.company AND buyer=s.buyer AND invoice=h.invoice),0),NULL,0
  FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
  JOIN sales_vouchers v USING(company,invoice)
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer
  WHERE h.company=?1 AND (?2 IS NULL OR s.buyer=?2)
  UNION ALL
- SELECT r.id,v.business_date,'Receipt',v.number,b.name,v.note,v.method,0,v.amount,0,r.request
+ SELECT r.id,v.business_date,'Receipt',v.number,b.name,v.note,v.method,0,v.amount,0,r.request,0
  FROM customer_receipts r JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id
  JOIN buyer_profiles b ON b.company=r.company AND b.id=r.buyer
  LEFT JOIN receipt_reversals x ON x.company=r.company AND x.receipt=r.id
  WHERE r.company=?1 AND (?2 IS NULL OR r.buyer=?2) AND x.receipt IS NULL
  UNION ALL
- SELECT id,business_date,kind,number,party,particulars,method,debit,credit,0,NULL
+ SELECT token,day,'Purchase',voucher,supplier,number,'',0,amount,0,NULL,0
+ FROM deliveries WHERE company=?1 AND ?2 IS NULL
+ UNION ALL
+ SELECT id,business_date,kind,number,party,particulars,method,debit,credit,0,NULL,1
  FROM reference_vouchers WHERE company=?1 AND ?2 IS NULL
  ) SELECT * FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
  ORDER BY day DESC,number DESC,kind,id";
@@ -94,6 +98,15 @@ fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
             ],
         )?;
     }
+    let imported = s.daybook(10, ("", ""), "Receipt", "V/2")?;
+    assert!(
+        imported
+            .rows
+            .iter()
+            .all(|v| v.reference && v.parts.is_empty())
+    );
+    assert!(s.orders(10)?.is_empty());
+    assert!(s.cancel_order(10, "V/1", 1).is_err());
     assert!(s.reverse_payment(10, "2").is_err());
     assert!(s.export_daybook(11, ("", ""), "", "").is_err());
     let book = s.export_daybook(10, ("2026-01-31", "2026-02-01"), "", "particulars")?;
@@ -202,11 +215,13 @@ impl Session {
         prepare_invoices(&tx)?;
         tx.execute_batch(PROFILES)?;
         tx.execute_batch(REFERENCES)?;
+        tx.execute_batch(super::orders::ORDERS)?;
         let mut q = tx.prepare(ACTIVITY)?;
         let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
         let mut result = Book::default();
         while let Some(r) = rows.next()? {
             let mut entry = Entry {
+                reference: r.get(11)?,
                 key: r.get(0)?,
                 date: r.get(1)?,
                 kind: r.get(2)?,

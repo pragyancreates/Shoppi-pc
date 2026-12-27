@@ -195,6 +195,41 @@ impl Editor {
                         "save-payment",
                         "Record payment",
                         Startup::save_receipt,
+                    ))
+                    .child(button(
+                        p,
+                        "collect-print",
+                        "Save & Print receipt",
+                        |s, tx| {
+                            s.save_receipt(tx);
+                            if let Some(e) = &s.shell.bill.account
+                                && e.receipt.is_some()
+                            {
+                                s.preview_document(
+                                    preview::Source::SavedPayment(
+                                        e.buyer.clone(),
+                                        e.receipt.clone().unwrap_or_default(),
+                                    ),
+                                    tx,
+                                );
+                            }
+                        },
+                    ))
+                    .child(button(
+                        p,
+                        "collect-statement",
+                        "Save & Print statement",
+                        |s, tx| {
+                            s.save_receipt(tx);
+                            if let Some(e) = &s.shell.bill.account
+                                && e.receipt.is_some()
+                            {
+                                s.preview_document(
+                                    preview::Source::AfterPayment(e.buyer.clone()),
+                                    tx,
+                                );
+                            }
+                        },
                     ));
             }
         } else {

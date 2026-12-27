@@ -355,6 +355,13 @@ pub(in crate::desktop::startup::shell) fn view(
         .wrap(),
     );
     for v in book.rows.iter().skip(page * 25).take(25) {
+        if v.reference && v.kind == "Receipt" {
+            el = el.child(preview::open(
+                p,
+                preview::Source::Reference(v.key.clone()),
+                &format!("Reference copy · {}", v.number),
+            ));
+        }
         el = el.child(
             caption(format!(
                 "{} · {} {} · {} · {} · {}\nDebit ₹{}   Credit ₹{}",

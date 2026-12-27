@@ -210,6 +210,8 @@ struct Specifications {
 }
 
 pub(super) struct Shell {
+    stock_group: Option<usize>,
+    po: inventory::billing::purchases::Purchases,
     inventory: inventory::State,
     bill: inventory::billing::Bill,
     day: reports::Day,
@@ -243,6 +245,8 @@ impl Default for Shell {
             prefix: None,
             panel: None,
             request: None,
+            stock_group: None,
+            po: Default::default(),
             inventory: inventory::State::default(),
             bill: inventory::billing::Bill::default(),
             day: reports::Day::default(),
@@ -307,6 +311,7 @@ impl Startup {
                 tx.focus_when_shown("catalog-file", true);
             }
             self.shell.request = Some(command.clone());
+            if slug=="purchase-orders" { self.new_order(tx); }
             if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
                 self.new_record(tx);
             }
@@ -445,6 +450,8 @@ impl Startup {
         if destination.slug == "invoices" {
             self.shell.bill.start(session, self.companies[*i].id);
         }
+        self.shell.stock_group=None;
+        self.shell.po = Default::default();
         self.shell.inventory = inventory::State::default();
         self.shell.request = None;
         self.shell.specs = Specifications::default();
@@ -692,6 +699,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
+        "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
         "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
         "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id,page_width-34.),
         "suppliers" => content = inventory::view(content, s, p, session, company.id),
@@ -766,6 +774,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     move |s, tx| { s.navigate(&format!("/app/{}", route.slug), tx); })
                     .w(w.min(page_width - 32.)).hover(p.muted).press(p.border));
             }
+            content=inventory::dashboard::view(content,s,p,session,company.id,page_width-34.);
             if let Some(count) = shell.invoices {
                 let summary = format!("Invoices: {count}");
                 content = content.child(caption(summary.clone()).label(summary));

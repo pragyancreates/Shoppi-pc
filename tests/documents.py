@@ -30,3 +30,19 @@ for name, width, height in [("daybook", 210, 297), ("A4", 210, 297), ("A5", 148,
             if width < 100:
                 assert "300.00" in compact
         print(name, len(pdf), "pages, 80 ordered rows verified")
+
+for kind, expected in [("receipt", ["RCPT/70", "80.00", "Mira"]),
+                       ("statement", ["16000.00", "Mira", "Hill"]),
+                       ("order", ["PO/73", "32000.00", "Mill", "80.00"])]:
+    for size, width, height in [("A4",210,297),("A5",148,210),("55",55,200),("80",80,200)]:
+        with pymupdf.open(root / f"{kind}-{size}.pdf") as pdf:
+            assert len(pdf) >= 2
+            for page in pdf:
+                assert abs(page.rect.width * 25.4 / 72 - width) < 1
+                assert abs(page.rect.height * 25.4 / 72 - height) < 1
+            compact = "".join("".join(p.get_text() for p in pdf).split())
+            labels = [f"V{n:03}" for n in range(80)]
+            assert all(compact.count(k) == 1 for k in labels), (kind, size)
+            assert sorted(labels, key=compact.index) == labels
+            assert all(k in compact for k in expected), (kind, size, compact[-150:])
+            pdf[0].get_pixmap(dpi=108).save(root / f"{kind}-{size}.png")

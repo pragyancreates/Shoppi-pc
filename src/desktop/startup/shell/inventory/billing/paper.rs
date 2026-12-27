@@ -189,14 +189,14 @@ footer{{break-inside:avoid;border-top:2px solid #222;margin-top:.6em}}
 
 // A private, single-job browser profile keeps documents out of browsing history.
 // No server, remote fonts, automatic submission or fallback printer.
-struct Job(PathBuf);
+pub(super) struct Job(pub(super) PathBuf);
 impl Drop for Job {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
 impl Job {
-    fn new() -> io::Result<Self> {
+    pub(super) fn new() -> io::Result<Self> {
         let token = super::uuid().map_err(|_| io::Error::other("No job ID"))?;
         let dir = std::env::temp_dir().join(format!("shoppi-{:032x}", u128::from_be_bytes(token)));
         let mut builder = fs::DirBuilder::new();

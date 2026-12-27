@@ -115,6 +115,7 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     let mut book = Book::default();
     for n in 0..80 {
         book.rows.push(Entry {
+            reference: false,
             key: n.to_string(),
             date: "2026-12-09".into(),
             kind: "Sales".into(),
@@ -178,6 +179,66 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     }
     for (paper, name) in Paper::ALL.into_iter().zip(["A4", "A5", "55", "80"]) {
         let doc = invoice(&sale, paper.roll());
+        use crate::store::inventory::{
+            orders::{Line, Order},
+            receipts::Allocation,
+        };
+        let customer = Customer {
+            id: "001".into(),
+            name: "Mira".into(),
+            phone: "001".into(),
+            village: "Hill".into(),
+            count: 80,
+            total: 1888000,
+            due: 1600000,
+            opening: 10000,
+            opening_due: 0,
+        };
+        let mut paid = Entry {
+            reference: false,
+            key: "copy".into(),
+            date: "2026-12-10".into(),
+            kind: "Receipt".into(),
+            number: "RCPT/70".into(),
+            party: "Mira".into(),
+            detail: "Deposit".into(),
+            method: "Cash".into(),
+            debit: 0,
+            credit: 8000,
+            due: 0,
+            parts: vec![],
+        };
+        let mut po = Order {
+            number: "PO/73".into(),
+            supplier: "supplier".into(),
+            party: "Mill".into(),
+            due: "2026-12-31".into(),
+            revision: 1,
+            status: "Submitted".into(),
+            deliveries: 0,
+            lines: vec![],
+        };
+        for v in &book.rows {
+            paid.parts.push(Allocation {
+                invoice: Some(v.key.clone()),
+                label: v.number.clone(),
+                amount: 100,
+                left: 20000,
+            });
+            let mut line = Line::new(&v.key, 5, 8000);
+            line.name = v.number.clone();
+            po.lines.push(line);
+        }
+        for (prefix, copy) in [
+            ("receipt", receipt(&paid)),
+            ("statement", statement(&customer, &book.rows)),
+            ("order", order(&po)),
+        ] {
+            std::fs::write(
+                root.join(format!("{prefix}-{name}.pdf")),
+                paper::pdf(&copy.html(paper))?,
+            )?;
+        }
         std::fs::write(
             root.join(format!("{name}.pdf")),
             paper::pdf(&doc.html(paper))?,
@@ -333,7 +394,11 @@ pub fn daybook(book: &Book) -> Document {
 
 pub fn receipt(v: &Entry) -> Document {
     Document {
-        title: format!("Receipt · {}", v.number),
+        title: if v.reference {
+            format!("Receipt · {} · Imported reference only", v.number)
+        } else {
+            format!("Receipt · {}", v.number)
+        },
         header: vec![
             v.party.clone(),
             format!("{} · {} · {}", v.date, v.method, v.detail),
@@ -368,4 +433,34 @@ pub fn statement(c: &Customer, rows: &[Entry]) -> Document {
             .push(vec![v.number.clone(), v.date.clone(), decimal(v.due)]);
     }
     doc
+}
+
+pub fn order(o: &crate::store::inventory::orders::Order) -> Document {
+    let total = o.lines.iter().map(|l| l.qty * l.cost).sum();
+    Document {
+        title: format!("Purchase order · {}", o.number),
+        header: vec![
+            o.party.clone(),
+            o.status.clone(),
+            if o.due.is_empty() {
+                String::new()
+            } else {
+                format!("Expected {}", o.due)
+            },
+        ],
+        columns: columns(&["Item", "Qty", "Unit cost", "Amount"]),
+        rows: o
+            .lines
+            .iter()
+            .map(|l| {
+                vec![
+                    l.name.clone(),
+                    l.qty.to_string(),
+                    decimal(l.cost),
+                    decimal(l.qty * l.cost),
+                ]
+            })
+            .collect(),
+        footer: vec![format!("Total ₹{}", decimal(total))],
+    }
 }

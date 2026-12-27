@@ -10,7 +10,7 @@ pub(super) struct Browser {
 }
 
 impl Startup {
-    pub(super) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
+    pub(in crate::desktop::startup::shell) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
         let pending = key.is_some();
         self.shell.bill.history_query = TextEdit::new("");
         self.shell.bill.history = Some(Browser {

@@ -4,6 +4,7 @@ mod device;
 mod documents;
 mod history;
 mod paper;
+mod thermal;
 #[cfg(test)]
 // Nextest uses separate processes, but all dialog probes share one desktop.
 fn reserve_test_display() -> std::fs::File {
@@ -18,6 +19,7 @@ fn reserve_test_display() -> std::fs::File {
     guard.lock().unwrap();
     guard
 }
+pub(in crate::desktop::startup::shell) mod purchases;
 mod payment;
 mod phone;
 mod preview;
@@ -82,6 +84,7 @@ fn line(
 
 pub(in crate::desktop::startup::shell) struct Bill {
     preview: Option<preview::Preview>,
+    queue: TextEdit,
     path: TextEdit,
     directory: reports::Directory,
     account: Option<payment::Editor>,
@@ -111,6 +114,7 @@ impl Default for Bill {
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
             preview: None,
+            queue: TextEdit::new(""),
             path: TextEdit::new(""),
             directory: reports::Directory::default(),
             account: None,
@@ -360,6 +364,7 @@ impl Startup {
             }
             return true;
         }
+        if self.shell.current.slug=="purchase-orders" {return self.back_order(tx)}
         if self.shell.bill.profile.take().is_some() {
             tx.focus_when_shown("bill-0", true);
             return true;

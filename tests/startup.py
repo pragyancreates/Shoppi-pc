@@ -311,7 +311,7 @@ if group in ("all", "workspace"):
                 tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
                 assert "Signed in to local books: North" in tree_text
                 assert ("Manage staff" in tree_text) == (role == "admin")
-                assert "This workspace is not yet available." in tree_text
+                assert "New purchase order" in tree_text and "Search order or supplier" in tree_text
 
 
 def rail_state(stage):
@@ -451,6 +451,24 @@ if group in ("all", "commands"):
         draw.rectangle((int(x) * 3, 0, int(x) * 3 + 2, 179), fill="black")
     barcode = zxingcpp.read_barcode(raster)
     assert barcode and f"</svg>{barcode.text}</article>" in label
+    with tempfile.TemporaryDirectory() as folder:
+        home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+        os.environ[home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        purchase = clerk + ["n", "p", "Tab", "Enter", enter(barcode.text), "Enter"]
+        replay("order-scan", purchase, "Quantity for North Leaf", size="900x900")
+        assert "focused" in control_states("order-scan", "Search or scan item")
+        submit = purchase + [enter(barcode.text), "Enter"] + ["Tab"] * 5 + ["Enter"]
+        replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")
+        detail_po = clerk + ["n", "p", "Escape", "Tab", "Tab", "Tab", "Enter"]
+        replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
+        receive = detail_po + ["Tab", "Tab", "Enter"]
+        replay("order-receive", receive, "Record delivery", size="900x900")
+        replay("order-partial", receive + ["End", "Backspace", enter("1"), "Tab", "Tab", "Enter"],
+               "Received 1", size="900x900")
+        replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
+        replay("order-reopen", detail_po, "Received 2", size="420x680", theme="dark")
+        replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
+        os.environ[home] = str(fresh)
     invoice = clerk + ["n", "v"]
     customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
     replay("buyer-inline", customer + ["Tab", "Tab", "Enter"], "Product, model or barcode")
@@ -519,6 +537,9 @@ if group in ("all", "commands"):
     assert "focused" in control_states("invoice-preview", "Close preview")
     replay("invoice-roll", preview + ["Tab"] * 3 + ["Enter"], "Received ₹11.00", size="900x900")
     replay("invoice-roll-reopen", preview, "55 mm · selected", size="900x900")
+    queue = preview + ["Tab"] * 8 + [enter("Virtual Roll"), "Tab", "Enter"]
+    replay("thermal-configure", queue, "Printer saved on this PC.", size="900x900")
+    replay("thermal-reopen", preview, "Print directly · Virtual Roll · 55 mm", size="900x900")
     replay("invoice-print-cancel", preview + ["Escape"], "Saved invoice INV/", size="900x900")
     scan = invoice + ["Tab"] * 5 + [enter(barcode.text), "Enter"]
     replay("scan-label", scan, "1. North Leaf", size="900x900")
@@ -548,6 +569,11 @@ if group in ("all", "commands"):
         preview_payment = payment + ["Tab"] * 4 + ["Enter"]
         replay("payment-preview", preview_payment, "Opening debt · Apply ₹50.00", size="900x900")
         assert "focused" in control_states("payment-preview", "Edit payment")
+        with tempfile.TemporaryDirectory() as copy:
+            os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "data"))
+            replay("payment-save-print", preview_payment + ["Tab", "Tab", "Enter"], "Received ₹50.00", size="900x900")
+            replay("statement-after-payment", clerk + account, "Due ₹50.00", size="900x900")
+            os.environ[data_home] = str(Path(folder) / "data")
         replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
         replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")
         ledger = [search, enter("customers"), "Enter", enter("mra")] + ["Tab"] * 4 + ["Enter"]

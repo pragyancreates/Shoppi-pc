@@ -6,6 +6,7 @@ pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String
     crate::desktop::field(p, edit, label).border(2., p.muted_foreground)
 }
 pub(super) mod billing;
+pub(super) mod dashboard;
 mod tools;
 
 const FILTERS: [&str; 6] = [
@@ -177,6 +178,8 @@ impl Startup {
         self.shell.request = None;
         if self.shell.current.slug == "invoices" {
             self.focus_product(tx);
+        } else if self.shell.current.slug=="purchase-orders" {
+            tx.focus_when_shown("po-scan",true);
         } else {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("new-record", true);
@@ -218,7 +221,10 @@ impl Startup {
         };
         if let Ok(key) = result {
             if self.shell.current.slug == "invoices" {
-                self.shell.bill.created_item(key, &form.fields[0].text);
+                self.shell.bill.created_item(key.clone(), &form.fields[0].text);
+            }
+            if self.shell.current.slug=="purchase-orders" && let Ok(item)=session.catalog_item(id,&key){
+                self.shell.po.add(&item);
             }
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);

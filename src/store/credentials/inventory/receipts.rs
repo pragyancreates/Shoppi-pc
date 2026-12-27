@@ -176,6 +176,7 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
     assert_eq!((restored.opening_due, restored.due), (10000, 30000));
     payment.submission = uuid()?;
     s.collect_payment(10, &payment)?;
+    let copy=text_id(payment.submission);
     for (method, seq) in [("Cash", "003"), ("Bank Transfer", "004")] {
         payment.submission = uuid()?;
         payment.method = method.into();
@@ -186,6 +187,9 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
         );
     }
     assert_eq!(s.customers(10, "001")?[0].due, 0);
+    let ledger=s.ledger(10,&buyer)?;
+    let saved=ledger.iter().find(|r|r.key==copy).unwrap();
+    assert_eq!((saved.parts[0].amount,saved.parts[1].amount,saved.parts[1].left),(10000,5000,5000));
     Ok(())
 }
 

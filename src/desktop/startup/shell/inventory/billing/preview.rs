@@ -10,24 +10,33 @@ use std::path::{Path, PathBuf};
 
 #[derive(Clone)]
 pub(super) enum Source {
+    Order(String),
+    Reference(String),
     Invoice(String),
     Receipt(String, String),
     Statement(String),
+    AfterPayment(String),
+    SavedPayment(String, String),
     Daybook,
 }
 
 impl Source {
     fn surface(&self) -> Surface {
         match self {
+            Self::Order(_) => Surface::Order,
+            Self::Reference(_) => Surface::Receipt,
             Self::Invoice(_) => Surface::Invoice,
-            Self::Receipt(..) => Surface::Receipt,
-            Self::Statement(_) => Surface::Statement,
+            Self::SavedPayment(..) | Self::Receipt(..) => Surface::Receipt,
+            Self::AfterPayment(_) | Self::Statement(_) => Surface::Statement,
             Self::Daybook => Surface::Daybook,
         }
     }
     fn focus(&self) -> String {
         match self {
+            Self::Order(_) => "preview-order".into(),
+            Self::Reference(key) => format!("reference-{key}"),
             Self::Invoice(_) => "preview-invoice".into(),
+            Self::SavedPayment(..) | Self::AfterPayment(_) => "close-payment".into(),
             Self::Receipt(_, key) => format!("receipt-{key}"),
             Self::Statement(key) => format!("statement-{key}"),
             Self::Daybook => "preview-day".into(),
@@ -40,12 +49,25 @@ impl Source {
         let id = s.companies[*i].id;
         session.shortcut(id, Operation::Export).ok()?;
         let mut doc = match self {
+            Self::Order(key) => documents::order(&session.order(id, key).ok()?),
+            Self::Reference(key) => {
+                let book = session.daybook(id, ("", ""), "Receipt", "").ok()?;
+                let row = book.rows.iter().find(|r| r.reference && r.key == *key)?;
+                documents::receipt(row)
+            }
             Self::Invoice(key) => documents::invoice(&session.invoice(id, key).ok()?, paper.roll()),
             Self::Receipt(buyer, key) => {
                 let rows = session.ledger(id, buyer).ok()?;
                 documents::receipt(rows.iter().find(|r| r.kind == "Receipt" && r.key == *key)?)
             }
-            Self::Statement(key) => {
+            Self::SavedPayment(buyer, number) => {
+                let rows = session.ledger(id, buyer).ok()?;
+                documents::receipt(
+                    rows.iter()
+                        .find(|r| r.kind == "Receipt" && r.number == *number)?,
+                )
+            }
+            Self::AfterPayment(key) | Self::Statement(key) => {
                 let customers = session.customers(id, "").ok()?;
                 let customer = customers.iter().find(|c| c.id == *key)?;
                 documents::statement(customer, &session.ledger(id, key).ok()?)
@@ -86,6 +108,8 @@ impl Startup {
             paper,
             settings: false,
         });
+        self.shell.bill.queue =
+            TextEdit::new(&thermal::read(&dir).map(|v| v.0).unwrap_or_default());
         self.shell.bill.path = TextEdit::new("");
         tx.scroll_to("workspace", 0., 0.);
         tx.focus_when_shown("close-preview", true);
@@ -128,6 +152,24 @@ impl Startup {
         };
         let html = document.html(preview.paper);
         let message = match action {
+            Action::Direct => {
+                if matches!(preview.source, Source::Invoice(_))
+                    && directory().is_some_and(|d| {
+                        thermal::send(
+                            &d,
+                            self.shell.bill.queue.text.trim(),
+                            preview.paper,
+                            &html,
+                            thermal::spool,
+                        )
+                        .is_ok()
+                    })
+                {
+                    "Submitted. Check the selected queue before any retry."
+                } else {
+                    "Print unconfirmed. Check queue and width. Select a printer or retry only if missing."
+                }
+            }
             Action::Print => {
                 if paper::print(&html).is_ok() {
                     "Print dialog requested. Check printer status before retrying."
@@ -149,6 +191,7 @@ impl Startup {
 }
 
 enum Action {
+    Direct,
     Print,
     Pdf,
     Csv,
@@ -263,6 +306,46 @@ impl Preview {
             el = el.child(button(p, "save-csv", "Save CSV", |s, tx| {
                 s.deliver_document(tx, Action::Csv)
             }));
+        }
+        if surface == Surface::Invoice && self.paper.roll() {
+            let width = self.paper;
+            el = el
+                .child(caption("Thermal printer · exact system queue name").wrap())
+                .child(
+                    inventory_field(p, &s.shell.bill.queue, "Thermal printer name".into())
+                        .key("thermal-name")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| &mut s.shell.bill.queue),
+                )
+                .child(button(
+                    p,
+                    "set-queue",
+                    &format!("Remember printer · {}", width.name()),
+                    move |s, tx| {
+                        let ok = directory().is_some_and(|d| {
+                            thermal::configure(&d, &s.shell.bill.queue.text, width).is_ok()
+                        });
+                        s.feedback(
+                            if ok {
+                                "Printer saved on this PC."
+                            } else {
+                                "Enter a named printer."
+                            },
+                            tx,
+                        )
+                    },
+                ));
+            if let Some((queue, w)) = directory().and_then(|d| thermal::read(&d))
+                && w == width
+                && s.shell.bill.queue.text.trim() == queue
+            {
+                el = el.child(button(
+                    p,
+                    "direct-print",
+                    &format!("Print directly · {queue} · {}", width.name()),
+                    |s, tx| s.deliver_document(tx, Action::Direct),
+                ));
+            }
         }
         el.child(button(
             p,

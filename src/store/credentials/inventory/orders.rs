@@ -108,6 +108,11 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     let book = s.daybook(72, ("", ""), "Purchase", "")?;
     assert_eq!(book.rows.len(), 2);
     assert_eq!(book.credit, 40000);
+    let activity = s.supplier_history(72, &mill)?;
+    assert_eq!(activity.total, 40000);
+    assert_eq!(activity.deliveries.len(), 2);
+    assert!(activity.orders.iter().any(|o| o.status == "Cancelled"));
+    assert!(s.supplier_history(73, &mill).is_err());
     assert!(
         book.rows
             .iter()

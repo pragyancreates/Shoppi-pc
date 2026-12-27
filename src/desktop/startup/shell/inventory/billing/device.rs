@@ -100,6 +100,10 @@ pub(super) fn photo() -> Capture<Vec<u8>> {
     let path = std::str::from_utf8(&out.stdout)
         .map_err(|_| PICKER)?
         .trim_end_matches(['\r', '\n']);
+    #[cfg(test)]
+    if std::env::var_os("SHOPPI_PICKER_TEST").is_some() {
+        eprintln!("Hosted synthetic photo selection: {path:?}");
+    }
     if path.starts_with(r"\\") || path.starts_with("//") {
         return Err("Choose a local photo.");
     }
@@ -163,7 +167,11 @@ sys.exit('Native file dialog did not close')
                     xdotool key ctrl+l
                     sleep .6
                     xdotool key ctrl+a
-                    xdotool type --delay 65 "$PICK_FILE"
+                    printf %s "$PICK_FILE" | xclip -selection clipboard -quiet -in >/dev/null 2>&1 &
+                    clip=$!
+                    trap 'kill "$clip" 2>/dev/null || true' EXIT
+                    sleep .3
+                    xdotool key ctrl+v
                     sleep 1
                     xdotool key Return
                 else

@@ -95,7 +95,7 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update
-            sudo apt-get install -y zenity xdotool ffmpeg
+            sudo apt-get install -y zenity xdotool xclip ffmpeg
           fi
           export SHOPPI_PICKER_TEST=1
           export SHOPPI_PROOF="$GITHUB_WORKSPACE/document-proof"

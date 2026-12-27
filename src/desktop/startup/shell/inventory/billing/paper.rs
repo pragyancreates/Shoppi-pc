@@ -127,8 +127,9 @@ body{{font:{font}pt/1.35 Arial,sans-serif;margin:0;overflow-wrap:anywhere;color:
 h1{{text-align:center;font-size:1.25em}} p{{margin:.35em 0;white-space:pre-wrap}}
 table{{border-collapse:collapse;table-layout:fixed;width:100%;font-variant-numeric:tabular-nums}}
 tr,p{{break-inside:avoid}}th,td{{border:1px solid #333;padding:.3em;text-align:left;vertical-align:top;white-space:pre-wrap}}
-td:last-child{{text-align:right}}thead{{display:table-header-group}}
-footer{{border-top:2px solid #222;margin-top:.6em}}
+th,td{{box-sizing:border-box}}th{{font-size:.91em}}
+td:last-child,td:nth-last-child(2){{text-align:right}}thead{{display:table-header-group}}
+footer{{break-inside:avoid;border-top:2px solid #222;margin-top:.6em}}
 </style><h1>{}</h1>"#,
             escaped(&self.title)
         );
@@ -152,13 +153,22 @@ footer{{border-top:2px solid #222;margin-top:.6em}}
             }
         } else {
             out += "<table><thead><tr>";
-            for (i, col) in self.columns.iter().enumerate() {
-                let width = if i == 0 && self.columns.len() >= 5 {
-                    " style='width:24%'"
-                } else {
-                    ""
+            for col in &self.columns {
+                let width = match col.as_str() {
+                    "Party / Account" => 16,
+                    "Date" if self.columns.len() == 8 => 14,
+                    "Particulars" => 18,
+                    "HSN/SAC" | "Amount" => 13,
+                    "Description" => 24,
+                    "Qty" | "Disc." => 7,
+                    _ => 0,
                 };
-                out += &format!("<th{width}>{}</th>", escaped(col));
+                let style = if width > 0 && self.columns.len() == 8 {
+                    format!(" style='width:{width}%'")
+                } else {
+                    String::new()
+                };
+                out += &format!("<th{style}>{}</th>", escaped(col));
             }
             out += "</tr></thead><tbody>";
             for row in &self.rows {

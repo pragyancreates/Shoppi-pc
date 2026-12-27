@@ -6,6 +6,7 @@ pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String
     crate::desktop::field(p, edit, label).border(2., p.muted_foreground)
 }
 pub(super) mod billing;
+pub(in crate::desktop::startup) use billing::report_pdf;
 pub(super) mod dashboard;
 mod tools;
 

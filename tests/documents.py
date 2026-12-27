@@ -54,3 +54,9 @@ for name, values in [("tally-sale", ["2024-01-02", "0902", "Tea", "117.50", "0.5
         compact = "".join("".join(p.get_text() for p in pdf).split())
         assert all(value in compact for value in values), (name, compact)
         pdf[0].get_pixmap(dpi=108).save(root / f"{name}.png")
+
+with pymupdf.open(root / "cloud-page.pdf") as pdf:
+    assert len(pdf) == 1
+    text = "".join(pdf[0].get_text().split())
+    assert all(s in text for s in ("SyntheticSouth", "Page2", "Desk&shelf", "3"))
+    pdf[0].get_pixmap(dpi=108).save(root / "cloud-page.png")

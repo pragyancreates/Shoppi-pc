@@ -39,9 +39,23 @@ type Result<T> = std::result::Result<T, &'static str>;
 const DENIED: &str = "Cloud access denied. Check your account and company status.";
 const FAILED: &str = "Cloud unavailable. Check your connection or use local books.";
 
+#[cfg(feature = "rune")]
+pub mod actions;
+
+pub struct Report {
+    pub title: String,
+    pub columns: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
 pub struct Account {
+    pub report: Option<Report>,
+    #[cfg(feature = "rune")]
+    pub submission: Option<actions::Submission>,
+    state: String,
     pub review: Option<Review>,
     pub page: Vec<String>,
+    pub listing: Option<(&'static str, usize, bool)>,
     pub company: String,
     pub role: String,
     pub id: String,
@@ -92,7 +106,8 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
     if status["maintenance_mode"] != false {
         return Err(DENIED);
     }
-    let path = format!("/rest/v1/user_profiles?id=eq.{id}&select=*,companies(id,name,status)");
+    let path =
+        format!("/rest/v1/user_profiles?id=eq.{id}&select=*,companies(id,name,status,state_code)");
     let profiles = request(&path, None, Some(token))?;
     let [profile] = profiles.as_array().ok_or(DENIED)?.as_slice() else {
         return Err(DENIED);
@@ -113,8 +128,13 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         return Err(DENIED);
     }
     Ok(Account {
+        #[cfg(feature = "rune")]
+        submission: None,
+        state: company["state_code"].as_str().unwrap_or_default().into(),
         review: None,
         page: vec![],
+        listing: None,
+        report: None,
         company: company["name"].as_str().ok_or(DENIED)?.into(),
         role: role.into(),
         id: company_id.into(),
@@ -130,6 +150,10 @@ fn safe(s: &str) -> bool {
 }
 
 fn origin() -> Result<String> {
+    #[cfg(test)]
+    if std::env::var_os("SHOPPI_DISPOSABLE").is_some() {
+        return Ok("http://127.0.0.1:54321".into());
+    }
     let project =
         std::env::var("SHOPPI_SUPABASE_PROJECT").map_err(|_| "Cloud sign-in is not configured.")?;
     if !project.is_empty()
@@ -152,7 +176,14 @@ fn send(origin: &str, path: &str, body: Option<Value>, token: Option<&str>) -> R
         process::{Command, Stdio},
     };
     let key = std::env::var("SHOPPI_SUPABASE_KEY").map_err(|_| FAILED)?;
-    if !safe(&key) || !(key.starts_with("sb_publishable_") || key.starts_with("eyJ")) {
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+    let anon = key
+        .split('.')
+        .nth(1)
+        .and_then(|value| URL_SAFE_NO_PAD.decode(value).ok())
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .is_some_and(|claims| claims["role"] == "anon");
+    if !safe(&key) || !(key.starts_with("sb_publishable_") || anon) {
         return Err(FAILED);
     }
     // Disable curlrc and redirects. Pass the body and bearer through stdin only.
@@ -267,6 +298,12 @@ fn disposable_supabase() {
     drop(local);
     std::fs::remove_dir_all(root).unwrap();
     assert_eq!(login("staff@example.org").unwrap().role, "inventor");
+    #[cfg(feature = "rune")]
+    actions::rehearse(
+        login("staff@example.org").unwrap(),
+        login("south@example.org").unwrap(),
+        admin,
+    );
     for denied in ["suspended", "unknown", "unassigned", "missing", "inactive"] {
         assert!(login(&format!("{denied}@example.org")).is_err());
     }
@@ -444,14 +481,21 @@ impl Account {
         if current.user != self.user || current.id != self.id || current.role != self.role {
             return Err(DENIED);
         }
+        self.state = current.state;
         self.company = current.company;
+        self.listing = None;
+        self.report = None;
         self.page.clear();
         Ok(())
     }
 
-    pub fn browse(mut self, table: &str) -> Result<Self> {
+    pub fn browse(mut self, table: &'static str, offset: usize) -> Result<Self> {
         self.refresh()?;
         let fields = match table {
+            "categories" => "name,slug",
+            "purchase_order_items" => {
+                "purchase_order_id,item_name,quantity_ordered,quantity_received"
+            }
             "stock_items" => "name,sku,current_stock,status",
             "parties" => "name,party_type,current_balance",
             "invoices" => "invoice_no,invoice_date,grand_total,balance_due",
@@ -460,13 +504,28 @@ impl Account {
             "user_profiles" if self.role == "admin" => "username,role,email",
             _ => return Err(DENIED),
         };
+        let fields = format!("id,{fields}");
         let path = format!(
-            "/rest/v1/{table}?company_id=eq.{}&select=company_id,{fields}&order=id&limit=50",
+            "/rest/v1/{table}?company_id=eq.{}&select=company_id,{fields}&order=id&limit=51&offset={offset}",
             self.id
         );
         let rows = request(&path, None, Some(&self.token))?;
         self.page.push(fields.replace(',', " · ").replace('_', " "));
-        for row in rows.as_array().ok_or(FAILED)? {
+        let rows = rows.as_array().ok_or(FAILED)?;
+        self.listing = Some((table, offset, rows.len() > 50));
+        if rows.is_empty() {
+            self.page.push("No records".into());
+        }
+        let mut report = Report {
+            title: format!("{} · Page {}", table.replace('_', " "), offset / 50 + 1),
+            columns: fields
+                .split(',')
+                .skip(1)
+                .map(|s| s.replace('_', " "))
+                .collect(),
+            rows: vec![],
+        };
+        for row in rows.iter().take(50) {
             if row["company_id"] != self.id {
                 return Err(DENIED);
             }
@@ -479,7 +538,9 @@ impl Account {
                 })
                 .collect();
             self.page.push(values.join(" · "));
+            report.rows.push(values.into_iter().skip(1).collect());
         }
+        self.report = Some(report);
         Ok(self)
     }
 
@@ -581,4 +642,24 @@ impl crate::store::Snapshot {
     fn call(&self, action: &str) -> Value {
         json!({"destination":self.manifest["destination"],"transfer_id":self.transfer,"manifest":self.manifest,"action":action})
     }
+}
+
+#[test]
+fn google_link_cannot_bypass_maintenance_or_receive_platform_access() {
+    let verify = |maintenance: bool, role: &str| {
+        access(
+            json!({"access_token":"session","user":{"id":"u","identities":[{"provider":"google","user_id":"u"}]}}),
+            true,
+            &|path, _, _| {
+                Ok(if path.contains("get_app_access_status") {
+                    json!({"maintenance_mode":maintenance,"is_platform_admin":true})
+                } else {
+                    json!([{"id":"u","company_id":"s","role":role,"companies":{"id":"s","name":"Store","status":"active"}}])
+                })
+            },
+        )
+    };
+    assert!(verify(true, "admin").is_err());
+    assert!(verify(false, "platform_admin").is_err());
+    assert_eq!(verify(false, "inventor").unwrap().role, "inventor");
 }

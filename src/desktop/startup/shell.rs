@@ -2,6 +2,7 @@ use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption
 mod icons;
 use inventory::billing::reports;
 mod inventory;
+pub(super) use inventory::report_pdf;
 mod help;
 mod planning;
 mod migration;

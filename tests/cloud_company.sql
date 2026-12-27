@@ -1,0 +1,92 @@
+-- Synthetic subset of business-v1. The web migration chain is incomplete.
+-- No real project URLs, users, tokens or data belong in this fixture.
+alter table companies add column state text, add column onboarding_completed_at timestamptz;
+alter table user_profiles add column email text;
+alter table parties add column id uuid primary key, add column name text, add column phone text,
+  add column parent_group text, add column party_type text, add column current_balance numeric(15,2) default 0;
+alter table categories add column id uuid primary key, add column name text, add column slug text, add column is_active boolean default true;
+alter table stock_items add column id uuid primary key, add column name text, add column sku text,
+  add column category_id uuid, add column selling_price numeric(15,2), add column gst_rate numeric(5,2),
+  add column current_stock numeric default 0, add column status text default 'active',
+  add column is_stock_tracked boolean default true, add column unit text default 'Nos', add column hsn_sac text;
+alter table stock_movements add column id uuid primary key, add column item_id uuid, add column quantity_delta numeric;
+alter table invoices add column id uuid primary key, add column invoice_no text, add column invoice_date date,
+  add column grand_total numeric(15,2), add column balance_due numeric(15,2), add column taxable_subtotal numeric(15,2),
+  add column cgst_total numeric(15,2), add column sgst_total numeric(15,2), unique(company_id,invoice_no);
+alter table vouchers add column id uuid primary key, add column voucher_number text, add column voucher_date date,
+  add column party_id uuid, add column party_name text, add column total_amount numeric(15,2);
+alter table purchase_orders add column id uuid primary key, add column po_number text, add column supplier_name text,
+  add column total_cost numeric,add column status text;
+alter table purchase_order_items add column id uuid primary key,add column purchase_order_id uuid,
+  add column item_id uuid,add column item_name text,add column quantity_ordered numeric,add column quantity_received numeric default 0;
+
+create function public.get_auth_company_id() returns uuid language sql stable as $$
+  select company_id from public.user_profiles where id=auth.uid() and is_active
+$$;
+do $$
+declare t text;
+begin
+  foreach t in array array['parties','stock_items','stock_movements','categories','invoices','vouchers','purchase_orders','purchase_order_items'] loop
+    execute format('grant select,insert,update,delete on public.%I to authenticated',t);
+    execute format('create policy tenant on public.%I to authenticated using(company_id=public.get_auth_company_id()) with check(company_id=public.get_auth_company_id())',t);
+  end loop;
+end $$;
+grant update on companies to authenticated;
+create policy company_admin on companies for update to authenticated using(id=public.get_auth_company_id()
+    and exists(select from user_profiles where id=auth.uid() and role='admin'));
+insert into categories(company_id,id,name,slug) values('00000000-0000-4000-8000-000000000002',gen_random_uuid(),'General','general');
+insert into parties(company_id,id,name,party_type,current_balance) values('00000000-0000-4000-8000-000000000002',gen_random_uuid(),'Mira','customer',300);
+
+create function record_stock_movement_v2(item uuid,kind text,delta numeric,notes text,ref uuid,movement uuid)
+returns numeric language plpgsql as $$
+declare units numeric;
+begin
+  update public.stock_items set current_stock=current_stock+delta where id=item and current_stock+delta>=0 returning current_stock into strict units;
+  insert into public.stock_movements values(public.get_auth_company_id(),movement,item,delta);
+  return units;
+end $$;
+
+create function create_sales_invoice_v2(header jsonb, lines jsonb, ref uuid, invoice uuid) returns jsonb language plpgsql as $$
+declare line jsonb:=lines->0;
+begin
+  insert into public.invoices values(public.get_auth_company_id(),invoice,header->>'invoice_no',(header->>'invoice_date')::date,
+    (header->>'grand_total')::numeric,0,(header->>'taxable_subtotal')::numeric,(header->>'cgst_total')::numeric,(header->>'sgst_total')::numeric);
+  perform public.record_stock_movement_v2((line->>'item_id')::uuid,'shipped',-(line->>'quantity')::numeric,'Sale',ref,invoice);
+  return jsonb_build_object('invoice_id',invoice);
+end $$;
+
+create function create_receipt_voucher_v2(body jsonb,ref uuid,voucher uuid) returns jsonb language plpgsql as $$
+declare customer public.parties;
+begin
+  update public.parties set current_balance=current_balance-(body->>'amount')::numeric
+    where id=(body->>'party_id')::uuid returning * into strict customer;
+  insert into public.vouchers values(customer.company_id,voucher,'R1',(body->>'receipt_date')::date,customer.id,customer.name,(body->>'amount')::numeric);
+  return jsonb_build_object('voucher_id',voucher);
+end $$;
+
+create function delete_receipt_voucher(voucher uuid) returns jsonb language plpgsql as $$
+declare receipt public.vouchers;
+begin
+  if not exists(select from user_profiles where id=auth.uid() and role='admin') then raise exception 'admin only'; end if;
+  delete from public.vouchers where id=voucher returning * into strict receipt;
+  update public.parties set current_balance=current_balance+receipt.total_amount where id=receipt.party_id;
+  return jsonb_build_object('success',true);
+end $$;
+
+create function create_purchase_order_v2(header jsonb, lines jsonb, ref uuid, po uuid) returns jsonb language plpgsql as $$
+declare line jsonb:=lines->0; qty numeric:=(line->>'quantity_ordered')::numeric; supplier text; product public.stock_items;
+begin
+  select name into strict supplier from parties where id=(header->>'supplier_id')::uuid;
+  select * into strict product from stock_items where id=(line->>'item_id')::uuid;
+  insert into purchase_orders values(product.company_id,po,'PO1',supplier,qty*(line->>'unit_cost')::numeric,'submitted');
+  insert into purchase_order_items values(product.company_id,gen_random_uuid(),po,product.id,product.name,qty,0);
+  return jsonb_build_object('id',po);
+end $$;
+create function receive_purchase_order_v2(po uuid, lines jsonb, ref uuid,notes text, receipt uuid) returns jsonb language plpgsql as $$
+declare line jsonb:=lines->0; qty numeric:=(line->>'quantity')::numeric; product uuid;
+begin
+  update purchase_order_items set quantity_received=quantity_received+qty where purchase_order_id=po
+    and id=(line->>'purchase_order_item_id')::uuid and qty+quantity_received<=quantity_ordered returning item_id into strict product;
+  perform public.record_stock_movement_v2(product,'received',qty,notes,ref,receipt);
+  return jsonb_build_object('id',receipt);
+end $$;

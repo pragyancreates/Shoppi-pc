@@ -1076,3 +1076,78 @@ pub(super) fn historical_files(root: &Path) -> Result<(PathBuf, PathBuf, &'stati
 
     Ok((master, day, sale))
 }
+
+/// Project the same reviewed XML into the hosted import contract, never into sale RPCs.
+#[cfg(feature = "rune")]
+pub fn cloud_bundle(
+    master: &str,
+    day: &str,
+    state: &str,
+    gstin: &str,
+) -> Result<serde_json::Value> {
+    use serde_json::json;
+    let bundle = parse_files(0, &[master.into(), day.into()], &AtomicBool::new(false))?;
+    if !bundle.errors.is_empty() || state.len() != 2 || !state.bytes().all(|c| c.is_ascii_digit()) {
+        return Err("Invalid import".into());
+    }
+    let amount = |n: i64| {
+        format!(
+            "{}{}.{:02}",
+            if n < 0 { "-" } else { "" },
+            n.unsigned_abs() / 100,
+            n.unsigned_abs() % 100
+        )
+    };
+    let items: Vec<_> = bundle
+        .items
+        .iter()
+        .map(|(name, item)| {
+            json!({
+                "name":name,"source_name":name,"client_ref":item.guid,"tally_guid":item.guid,
+                "hsn_sac":item.hsn,"cost_price":amount(item.cost),"current_stock":item.opening,
+                "category_slug":"tally-import","is_stock_tracked":true,"needs_review":true
+            })
+        })
+        .collect();
+    let parties: Vec<_> = bundle
+        .parties
+        .iter()
+        .map(|(name, p)| {
+            json!({
+                "name":name,"client_ref":p.guid,"tally_guid":p.guid,"phone":p.phone,
+                "party_type":if p.supplier{"supplier"}else{"customer"},
+                "parent_group":if p.supplier{"Sundry Creditors"}else{"Sundry Debtors"}
+            })
+        })
+        .collect();
+    let mut invoices = vec![];
+    let mut vouchers = vec![];
+    for v in &bundle.vouchers {
+        let party = bundle.parties.get(&v.party).map(|p| &p.guid);
+        if v.kind != "Sales" {
+            vouchers.push(
+                json!({"client_ref":v.guid,"tally_guid":v.guid,"voucher_number":v.number,
+              "voucher_type":v.kind,"voucher_date":v.day,"party_name":v.party,"party_ref":party,
+              "total_amount":amount(v.total),"narration":v.detail}),
+            );
+            continue;
+        }
+        let mut lines = vec![];
+        for (line, [cg, sg, ig]) in v.lines.iter().zip(v.distribute()?) {
+            let item = bundle.items.get(&line.name).ok_or("Missing item")?;
+            let gross = line.base + cg + sg + ig;
+            lines.push(json!({"item_ref":item.guid,"description":line.name,"quantity":line.units,
+              "hsn_sac":line.hsn,"rate_inclusive":amount((gross+line.units/2)/line.units),"gst_rate":amount(line.rate),
+              "taxable_amount":amount(line.base),"cgst_amount":amount(cg),"sgst_amount":amount(sg),
+              "igst_amount":amount(ig),"line_total":amount(gross),"is_stock_tracked":true}));
+        }
+        invoices.push(json!({"client_ref":v.guid,"tally_guid":v.guid,"invoice_no":v.number,
+            "invoice_date":v.day,"party_ref":party,"buyer_name":v.party,"place_of_supply":v.supply,
+            "taxable_subtotal":amount(v.lines.iter().map(|l|l.base).sum()),"cgst_total":amount(v.tax[0]),
+            "sgst_total":amount(v.tax[1]),"igst_total":amount(v.tax[2]),"round_off":amount(v.adjust),
+            "grand_total":amount(v.total),"line_items":lines}));
+    }
+    Ok(json!({"company":[{"state_code":state,"gstin":gstin}],
+        "categories":[{"slug":"tally-import","name":"Tally import"}],"items":items,"parties":parties,
+        "invoices":invoices,"vouchers":vouchers}))
+}

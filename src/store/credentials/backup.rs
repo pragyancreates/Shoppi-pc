@@ -214,6 +214,8 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
     db.execute_batch(super::sales::SCHEMA)?;
     let mut names =
         source.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")?;
+    let mut tables = Vec::new();
+    // Deferred constraints still require every parent table at statement preparation.
     for name in names.query_map([], |row| row.get::<_, String>(0))? {
         let name = name?;
         match name.as_str() {
@@ -224,6 +226,9 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
                 db.execute_batch(ddl)?;
             }
         }
+        tables.push(name);
+    }
+    for name in tables {
         let mut query = source.prepare(&format!("SELECT * FROM {name} ORDER BY rowid"))?;
         let target = db.prepare(&format!("SELECT * FROM {name} LIMIT 0"))?;
         if query.column_names() != target.column_names() {
@@ -276,9 +281,8 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
 
 fn reconcile(db: &Connection) -> Result<()> {
     if !db.table_exists(None, "posted_invoices")? {
-        return super::sales::reconcile_sales(db);
-    }
-    if db.prepare("SELECT 1 FROM invoices i LEFT JOIN sales s ON s.invoice_id=i.id
+        super::sales::reconcile_sales(db)?;
+    } else if db.prepare("SELECT 1 FROM invoices i LEFT JOIN sales s ON s.invoice_id=i.id
         LEFT JOIN posted_invoices p ON p.invoice=i.id LEFT JOIN sales_vouchers v ON v.invoice=i.id
         WHERE v.amount IS NULL OR v.amount<>i.grand_total OR s.collected NOT BETWEEN 0 AND i.grand_total
         OR NOT EXISTS(SELECT 1 FROM billed_lines l WHERE l.invoice=i.id)
@@ -287,6 +291,14 @@ fn reconcile(db: &Connection) -> Result<()> {
         OR p.sgst<>(SELECT sum(sgst) FROM billed_lines l WHERE l.invoice=i.id)
         OR p.igst<>(SELECT sum(igst) FROM billed_lines l WHERE l.invoice=i.id)")?.exists([])? {
         return Err("invoice reconciliation failed".into());
+    }
+    if db.table_exists(None,"receipt_vouchers")? && db.prepare(
+        "SELECT 1 FROM receipt_vouchers v WHERE NOT EXISTS(
+           SELECT 1 FROM receipt_reversals r WHERE r.company=v.company AND r.receipt=v.receipt)
+           AND v.amount<>coalesce(
+           (SELECT sum(amount) FROM receipt_allocations a WHERE a.company=v.company AND a.receipt=v.receipt),0)"
+    )?.exists([])? {
+        return Err("receipt reconciliation failed".into());
     }
     if db.table_exists(None,"balances")? && db.prepare(
         "SELECT 1 FROM balances b JOIN stock_items i ON i.id=b.item

@@ -19,10 +19,10 @@ fn reserve_test_display() -> std::fs::File {
     guard.lock().unwrap();
     guard
 }
-pub(in crate::desktop::startup::shell) mod purchases;
 mod payment;
 mod phone;
 mod preview;
+pub(in crate::desktop::startup::shell) mod purchases;
 pub(in crate::desktop::startup::shell) mod reports;
 use crate::store::{
     inventory::{
@@ -364,7 +364,9 @@ impl Startup {
             }
             return true;
         }
-        if self.shell.current.slug=="purchase-orders" {return self.back_order(tx)}
+        if self.shell.current.slug == "purchase-orders" {
+            return self.back_order(tx);
+        }
         if self.shell.bill.profile.take().is_some() {
             tx.focus_when_shown("bill-0", true);
             return true;
@@ -826,4 +828,44 @@ pub(in crate::desktop::startup::shell) fn view(
     .child(button(p, "save-print", "Save & Print", |s, tx| {
         s.post_bill(tx, true)
     }))
+}
+
+pub(in crate::desktop::startup) fn report_pdf(
+    company: &str,
+    report: &crate::cloud::Report,
+    path: &std::path::Path,
+) -> std::io::Result<()> {
+    use std::io::Write;
+    if !path.is_absolute() || path.extension().and_then(|x| x.to_str()) != Some("pdf") {
+        return Err(std::io::Error::other("Choose a new PDF path"));
+    }
+    let document = paper::Document {
+        title: report.title.clone(),
+        header: vec![company.to_owned()],
+        columns: report.columns.clone(),
+        rows: report.rows.clone(),
+        footer: vec![format!("{} records on this page", report.rows.len())],
+    };
+    let bytes = paper::pdf(&document.html(paper::Paper::A4))?;
+    let mut file = std::fs::File::create_new(path)?;
+    file.write_all(&bytes)?;
+    file.sync_all()
+}
+
+#[test]
+fn cloud_report_prints_only_the_selected_page_to_a_new_pdf() -> std::io::Result<()> {
+    let Some(dir) = std::env::var_os("SHOPPI_PROOF") else {
+        return Ok(());
+    };
+    let dir = std::path::PathBuf::from(dir);
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join("cloud-page.pdf");
+    let report = crate::cloud::Report {
+        title: "Stock · Page 2".into(),
+        columns: vec!["Name".into(), "Units".into()],
+        rows: vec![vec!["Desk & shelf".into(), "3".into()]],
+    };
+    report_pdf("Synthetic South", &report, &path)?;
+    assert!(report_pdf("Synthetic South", &report, &path).is_err());
+    Ok(())
 }

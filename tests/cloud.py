@@ -11,7 +11,7 @@ values = json.loads(subprocess.check_output(["npx", "--yes", "supabase", "status
 assert values["API_URL"] == base
 key = values["SERVICE_ROLE_KEY"]
 users = {}
-for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive"):
+for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive", "south"):
     req = urllib.request.Request(base + "/auth/v1/admin/users", json.dumps(dict(
         email=name+"@example.org", password="synthetic-only-987", email_confirm=True)).encode(),
         {"Content-Type":"application/json", "apikey":key, "Authorization":"Bearer "+key})
@@ -19,13 +19,14 @@ for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive")
         users[name] = json.load(response)["id"]
 
 sql = f"""
-create table companies(id uuid primary key, name text, status text);
+create table companies(id uuid primary key, name text, status text,state_code text default '18');
 create table user_profiles(id uuid primary key, company_id uuid references companies, role text, is_active boolean default true, username text);
 insert into companies values ('00000000-0000-4000-8000-000000000001','North','active'), ('00000000-0000-4000-8000-000000000002','South','active'), ('00000000-0000-4000-8000-000000000003','Closed','suspended');
 insert into user_profiles values
 ('{users["admin"]}','00000000-0000-4000-8000-000000000001','admin',true), ('{users["staff"]}','00000000-0000-4000-8000-000000000002','inventor',true),
 ('{users["suspended"]}','00000000-0000-4000-8000-000000000003','admin',true), ('{users["unassigned"]}',null,'admin',true),
 ('{users["inactive"]}','00000000-0000-4000-8000-000000000002','admin',false);
+insert into user_profiles values ('{users["south"]}','00000000-0000-4000-8000-000000000002','admin',true,'south');
 update user_profiles set username='owner' where id='{users["admin"]}';
 update user_profiles set username='staff' where id='{users["staff"]}';
 alter table companies enable row level security;
@@ -42,6 +43,8 @@ for table in ("company_presets company_custom_presets categories parties stock_i
               "tally_import_staging").split():
     sql += f"create table public.{table}(company_id uuid); alter table public.{table} enable row level security;\n"
 sql += Path("sql/staging.sql").read_text()
+sql += Path("tests/cloud_company.sql").read_text()
+sql += Path("sql/company.sql").read_text()
 sql += f"""
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000001','{users["admin"]}',20000000,1,true);
 notify pgrst,'reload schema';

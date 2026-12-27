@@ -14,6 +14,8 @@ pub(super) struct State {
     account: Option<Account>,
     expires: f64,
     selected: Option<usize>,
+    action: Option<cloud::actions::Action>,
+    fields: Vec<TextEdit>,
 }
 
 impl Drop for State {
@@ -107,6 +109,22 @@ impl Startup {
         self.connect(tx, move |cancel| account.stage(&password, &cancel));
     }
 
+    fn prepare_action(&mut self, tx: &mut Tx) {
+        let Some(action) = self.connected.action.take() else {
+            return;
+        };
+        let Some(account) = self.connected.account.take() else {
+            return;
+        };
+        let fields = self
+            .connected
+            .fields
+            .drain(..)
+            .map(|v| v.text.trim().to_owned())
+            .collect();
+        self.connect(tx, move |_| account.prepare(action, fields));
+    }
+
     fn connected_home(&self, mut form: El, p: &theme::Palette, account: &Account) -> El {
         form = form
             .child(
@@ -176,8 +194,59 @@ impl Startup {
                 ))
             };
         }
+        if let Some(action) = self.connected.action {
+            let (_, title, labels) = action.form();
+            form = form.child(caption(title));
+            for (i, &label) in labels.iter().enumerate() {
+                form = form.child(caption(label)).child(
+                    super::super::field(p, &self.connected.fields[i], label.into())
+                        .w_full()
+                        .key(format!("cloud-field-{i}"))
+                        .on_edit(move |s: &mut Startup| &mut s.connected.fields[i]),
+                );
+            }
+            return form
+                .child(button(p, "start", "Review", Self::prepare_action))
+                .child(button(p, "cancel", "Cancel", |s, tx| {
+                    s.connected.action = None;
+                    s.connected.fields.clear();
+                    tx.focus_when_shown("sign-out", true);
+                }));
+        }
+        if let Some(submission) = &account.submission {
+            for line in &account.page {
+                form = form.child(caption(line.clone()).w_full().wrap());
+            }
+            form = form
+                .child(caption(submission.message.clone()).w_full().wrap())
+                .child(button(
+                    p,
+                    "confirm",
+                    if account.page.is_empty() {
+                        "Confirm and save"
+                    } else {
+                        "Retry same submission"
+                    },
+                    |s, tx| {
+                        if let Some(a) = s.connected.account.take() {
+                            s.connect(tx, move |_| a.submit());
+                        }
+                    },
+                ));
+            if account.page.is_empty() {
+                form = form.child(button(p, "cancel", "Cancel", |s, tx| {
+                    if let Some(a) = &mut s.connected.account {
+                        a.submission = None;
+                    }
+                    tx.focus_when_shown("sign-out", true);
+                }));
+            }
+            return form;
+        }
         for (key, label) in [
             ("stock_items", "Catalog"),
+            ("categories", "Categories"),
+            ("purchase_order_items", "Order lines"),
             ("parties", "Customers and suppliers"),
             ("invoices", "Invoices"),
             ("purchase_orders", "Purchase orders"),
@@ -189,14 +258,86 @@ impl Startup {
             }
             form = form.child(button(p, key, label, move |s, tx| {
                 if let Some(a) = s.connected.account.take() {
-                    s.connect(tx, move |_| a.browse(key));
+                    s.connect(tx, move |_| a.browse(key, 0));
                 }
             }));
         }
         for line in &account.page {
             form = form.child(caption(line.clone()).w_full().wrap());
         }
+        if let Some((table, offset, more)) = account.listing {
+            form = form
+                .child(caption("Save this page as PDF"))
+                .child(
+                    super::super::field(p, &self.replacement, "New PDF file path".into())
+                        .w_full()
+                        .key("cloud-pdf-path")
+                        .on_edit(|s: &mut Startup| &mut s.replacement),
+                )
+                .child(button(p, "cloud-pdf", "Save page as A4 PDF", |s, tx| {
+                    let Some(mut a) = s.connected.account.take() else {
+                        return;
+                    };
+                    let path = std::path::PathBuf::from(s.replacement.text.trim());
+                    s.connect(tx, move |_| {
+                        let report = a.report.take().ok_or("No records to save.")?;
+                        a.refresh()?;
+                        a.page = vec![if super::shell::report_pdf(&a.company, &report, &path)
+                            .is_ok()
+                        {
+                            "PDF saved.".into()
+                        } else {
+                            "Choose an unused absolute .pdf file path.".into()
+                        }];
+                        Ok(a)
+                    });
+                }));
+            for (key, label, target, show) in [
+                (
+                    "older",
+                    "Previous 50",
+                    offset.saturating_sub(50),
+                    offset > 0,
+                ),
+                ("newer", "Next 50", offset + 50, more),
+            ] {
+                if show {
+                    form = form.child(button(p, key, label, move |s, tx| {
+                        if let Some(a) = s.connected.account.take() {
+                            s.connect(tx, move |_| a.browse(table, target));
+                        }
+                    }));
+                }
+            }
+        }
+        for action in cloud::actions::ACTIONS {
+            if !action.allowed(&account.role) {
+                continue;
+            }
+            let (key, title, labels) = action.form();
+            form = form.child(button(p, &format!("cloud-{key}"), title, move |s, tx| {
+                s.connected.action = Some(action);
+                s.connected.fields = labels.iter().map(|_| TextEdit::new("")).collect();
+                tx.focus_when_shown("cloud-field-0", true);
+            }));
+        }
         if account.role == "admin" {
+            for (key, label, path) in [
+                (
+                    "cloud-users",
+                    "Users and linked identities in browser",
+                    "/app/settings?tab=users",
+                ),
+                (
+                    "cloud-whatsapp",
+                    "WhatsApp status in browser",
+                    "/app/settings?tab=whatsapp",
+                ),
+            ] {
+                form = form.child(button(p, key, label, move |s, _| {
+                    s.notice = cloud::site(path).err().unwrap_or_default()
+                }));
+            }
             for (i, c) in self.companies.iter().enumerate() {
                 form = form.child(button(
                     p,
@@ -261,7 +402,7 @@ impl Startup {
                 s.connect(tx, cloud::google)
             },
         ))
-        .child(caption("Separate browser sessions"))
+        .child(caption("Separate browser sessions · Platform login requires a password. After 30 minutes idle, the browser locks and unsaved setup details may be lost.").w_full().wrap())
         .child(button(
             p,
             "website",

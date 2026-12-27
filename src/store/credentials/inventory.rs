@@ -175,7 +175,7 @@ pub struct SupplierTerms {
     pub notes: String,
     pub payment: String,
     pub lead_days: Option<i64>,
-    pub minimum: Option<i64>,
+    pub minimum_milliunits: Option<i64>,
 }
 
 fn ensure_suppliers(db: &Connection) -> Result<()> {
@@ -222,12 +222,13 @@ impl Session {
             }))?.collect::<rusqlite::Result<Vec<_>>>()?;
         if db.table_exists(None, "supplier_terms")? {
             use rusqlite::OptionalExtension;
-            let mut query = db.prepare("SELECT phone,email,address,notes,payment,minimum
+            let mut query = db.prepare("SELECT coalesce(phone,''),coalesce(email,''),coalesce(address,''),
+                coalesce(notes,''),coalesce(payment,''),minimum_milliunits
                 FROM supplier_terms WHERE company=? AND supplier=?")?;
             for row in &mut rows {
                 row.terms = query.query_row((&active.slots.company, &row.id), |r| Ok(SupplierTerms {
                     phone: r.get(0)?, email: r.get(1)?, address: r.get(2)?, notes: r.get(3)?,
-                    payment: r.get(4)?, lead_days: None, minimum: r.get(5)?,
+                    payment: r.get(4)?, lead_days: None, minimum_milliunits: r.get(5)?,
                 })).optional()?.unwrap_or_default();
             }
         }
@@ -286,16 +287,16 @@ impl Session {
             tx.execute_batch(super::backup::known_table("lead_times").ok_or("Missing planning schema")?)?;
             tx.execute("DELETE FROM lead_times WHERE company=? AND supplier=?", (owner, &key))?;
             if let Some(days) = t.lead_days {
-                if days < 0 {
-                    return Err("Negative lead time".into());
+                if !(0..=i64::from(i32::MAX)).contains(&days) {
+                    return Err("Invalid lead time".into());
                 }
                 tx.execute("INSERT INTO lead_times VALUES(?,?,?)", (owner, &key, days))?;
             }
-            tx.execute("INSERT INTO supplier_terms VALUES(?,?,?,?,?,?,?,?)
+            tx.execute("INSERT INTO supplier_terms VALUES(?,?,nullif(?,''),nullif(?,''),nullif(?,''),nullif(?,''),nullif(?,''),?)
                 ON CONFLICT(company,supplier) DO UPDATE SET phone=excluded.phone,email=excluded.email,
                 address=excluded.address,notes=excluded.notes,payment=excluded.payment,
-                minimum=excluded.minimum",
-                params![owner, key, t.phone, t.email, t.address, t.notes, t.payment, t.minimum])?;
+                minimum_milliunits=excluded.minimum_milliunits",
+                params![owner, key, t.phone, t.email, t.address, t.notes, t.payment, t.minimum_milliunits])?;
         }
         tx.commit()?;
         Ok(key)
@@ -722,17 +723,31 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     let s = store.unlock(owner)?;
     let first = s.save_supplier(42, "", "Mill", "Mira")?;
     let second = s.save_supplier(42, "", "Mill", "Ari")?;
+    let neighbor = super::Store::new(&root, 43)?;
+    neighbor.setup(owner)?;
+    let other = neighbor.unlock(owner)?;
+    other.save_supplier(43, "", "Mill", "Mira")?;
+    let item = s.save_item(42, &Item {
+        name: "Leaf".into(), kind: "Tracked".into(), ..Item::default()
+    }, &[])?;
+    let lines = [orders::Line::new(&item, 5, 8000)];
+    let number = s.submit_order(42, None, &first, "", &lines)?;
+    let original = s.order(42, &number)?.party;
     let mut terms = SupplierTerms {
         phone: "00123".into(), email: "m@example.org".into(),
         address: "North".into(), notes: "Gate 2".into(),
-        payment: "Net 30".into(), lead_days: Some(0), minimum: None,
+        payment: "Net 30".into(), lead_days: Some(0), minimum_milliunits: None,
     };
     assert!(s.save_profile(43, &first, "Mill", "Mira", &terms, true).is_err());
     s.save_profile(42, &first, "Mill", "Mira", &terms, true)?;
-    terms.minimum = Some(-1);
+    terms.minimum_milliunits = Some(-1);
     assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
-    terms.minimum = None;
+    terms.minimum_milliunits = None;
     s.deactivate_supplier(42, &first)?;
+    assert!(s.submit_order(42, None, &first, "", &lines).is_err());
+    assert_eq!(s.order(42, &number)?.party, original);
+    assert_eq!(other.suppliers(43, "Mira", false, 0)?[0].terms, SupplierTerms::default());
+    drop(other);
     drop(s);
     let s = store.unlock(owner)?;
     let rows = s.suppliers(42, "Mill", false, 0)?;
@@ -747,8 +762,9 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     terms.lead_days = Some(-1);
     assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
     terms.lead_days = None;
-    terms.minimum = Some(0);
-    s.save_profile(42, &first, "Mill", "Mira", &terms, true)?;
+    terms.minimum_milliunits = Some(2075);
+    s.save_profile(42, &first, "New name", "Mira", &terms, true)?;
+    assert_eq!(s.order(42, &number)?.party, original);
     assert_eq!(s.suppliers(42, "Mira", false, 0)?[0].terms, terms);
     drop(s);
     std::fs::remove_dir_all(root)?;

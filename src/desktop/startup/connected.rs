@@ -152,6 +152,9 @@ impl Startup {
                 if account.review.is_none() {
                     self.connected.selected = None;
                 }
+                if !account.archive.is_empty() {
+                    self.replacement = TextEdit::new("");
+                }
                 self.connected.account = Some(account);
                 if self.connected.expires == 0. {
                     self.connected.expires = tx.clock() + 900.;
@@ -398,6 +401,24 @@ impl Startup {
         }
         for line in &account.page {
             form = form.child(caption(line.clone()).w_full().wrap());
+        }
+        if !account.archive.is_empty() {
+            let label = "Find archived invoice by number, date or item";
+            let term = self.replacement.text.trim().to_lowercase();
+            form = form.child(caption(label)).child(
+                super::super::field(p, &self.replacement, label.into()).w_full()
+                    .key("archive-search").on_edit(|s: &mut Startup| &mut s.replacement),
+            );
+            let mut found = account.archive.iter().filter(|line| line.to_lowercase().contains(&term)).peekable();
+            if found.peek().is_none() {
+                form = form.child(caption("No matching invoices."));
+            }
+            for detail in found.by_ref().take(10) {
+                form = form.child(caption(detail.clone()).w_full().wrap());
+            }
+            if found.next().is_some() {
+                form = form.child(caption("Showing the latest 10 matches. Refine your search to see older bills."));
+            }
         }
         if let Some((table, offset, more)) = account.listing {
             form = form

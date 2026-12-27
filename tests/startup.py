@@ -446,10 +446,13 @@ if group in ("all", "commands"):
     terms = supplier + ["Tab", enter("00123"), "Tab", enter("m@example.org"), "Tab", enter("North"),
                         "Tab", enter("Gate 2"), "Tab"]
     replay("supplier-negative", terms + [enter("-1")] + ["Tab"] * 4 + ["Enter"], "Enter zero or more whole days")
+    replay("supplier-minimum", terms + ["Tab", "Tab", enter("-0.5"), "Tab", "Tab", "Enter"],
+           "Use a nonnegative quantity", theme="dark", size="1024x768", scale=1.25)
+    assert control_node("supplier-minimum", "record-8", "key")["value"] == "-0.5"
     replay("supplier-save", terms + [enter("0"), "Tab", enter("Net 30"), "Tab", "Tab", "Tab", "Enter"], "Edit Mill")
     assert control_node("supplier-negative", "Address")["value"] == "North"
     directory = clerk + ["g", "s"]
-    replay("supplier-reopen", directory + ["Tab"] * 3 + ["Enter"], "Net 30")
+    replay("supplier-reopen", directory + ["Tab"] * 3 + ["Enter"], "Net 30", theme="light", size="1280x1150")
     assert control_node("supplier-reopen", "Lead time (days)")["value"] == "0"
     assert control_node("supplier-reopen", "Phone")["value"] == "00123"
     assert not control_node("supplier-reopen", "Minimum order quantity").get("value")

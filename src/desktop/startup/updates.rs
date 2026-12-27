@@ -48,7 +48,19 @@ mod tests {
             format!("{message} {}", STANDARD.encode(key.sign(message.as_bytes()))).into_bytes()
         };
         let notice = signed("0.1.1");
-        let offer = verify(&notice, public).unwrap();
+        let encoded = STANDARD.encode(public);
+        assert!(check(&encoded, |_, _| None).is_none());
+        let offer = check(&encoded, |url, limit| {
+            assert_eq!(url, format!("{FEED}/latest/download/{PLATFORM}.txt"));
+            assert_eq!(limit, 1024);
+            Some(notice.clone())
+        }).unwrap();
+        assert!(offer.download(|_, _| None).is_none());
+        assert!(offer.download(|url, limit| {
+            assert!(url.starts_with(&format!("{FEED}/download/v0.1.1/Shoppi-0.1.1.")));
+            assert_eq!(limit, body.len());
+            Some(body[..4].to_vec())
+        }).is_none());
         assert!(offer.accepts(body));
         assert!(!offer.accepts(b"complete"));
         assert!(!offer.accepts(b"modified test package"));
@@ -128,24 +140,32 @@ fn fetch(url: &str, limit: usize) -> Option<Vec<u8>> {
     (output.status.success() && output.stdout.len() <= limit).then_some(output.stdout)
 }
 
+type Download = Option<Vec<u8>>;
+
+fn check(key: &str, get: impl FnOnce(&str, usize) -> Download) -> Option<Offer> {
+    let public = STANDARD.decode(key).ok()?;
+    verify(&get(&format!("{FEED}/latest/download/{PLATFORM}.txt"), 1024)?, &public)
+}
+
 impl Offer {
     fn accepts(&self, bytes: &[u8]) -> bool {
         bytes.len() == self.size && format!("{:x}", Sha256::digest(bytes)) == self.digest
     }
 
-    fn install(&self) -> Option<&'static str> {
+    fn download(&self, get: impl FnOnce(&str, usize) -> Download) -> Download {
         let tag = &self.version;
         let ext = if cfg!(windows) { "exe" } else { "AppImage" };
         let url = format!("{FEED}/download/v{tag}/Shoppi-{tag}.{ext}");
-        let bytes = fetch(&url, self.size)?;
-        if !self.accepts(&bytes) {
-            return None;
-        }
+        get(&url, self.size).filter(|bytes| self.accepts(bytes))
+    }
+
+    fn install(&self) -> Option<&'static str> {
+        let bytes = self.download(fetch)?;
         #[cfg(windows)]
         {
             let dir = super::Store::local_root().ok()?.join("Shoppi/updates");
             fs::create_dir_all(&dir).ok()?;
-            let path = dir.join(format!("Shoppi-{tag}-{}.exe", unique()?));
+            let path = dir.join(format!("Shoppi-{}-{}.exe", self.version, unique()?));
             write_file(&path, &bytes)?;
             Command::new(path).spawn().ok()?;
             Some("Installer started. Close Shoppi when prompted.")
@@ -238,9 +258,7 @@ impl State {
             return true;
         }
         if !self.later && self.offer.is_none() && tx.clock() >= self.next {
-            self.start(move || Response::Checked(STANDARD.decode(key).ok().and_then(|public| {
-                verify(&fetch(&format!("{FEED}/latest/download/{PLATFORM}.txt"), 1024)?, &public)
-            })));
+            self.start(move || Response::Checked(check(key, fetch)));
             tx.wake_at(tx.clock() + 0.5);
         }
         false

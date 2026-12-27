@@ -153,8 +153,11 @@ jobs:
           PY
 
       - name: Sign disposable Windows installers
+        timeout-minutes: 4
         if: matrix.profile == 'release' && runner.os == 'Windows'
         shell: pwsh
+        env:
+          SIGNING_HOST: ${{ runner.environment }}
         run: ./packaging/windows.ps1
 
       - name: Build pinned x64 AppImages

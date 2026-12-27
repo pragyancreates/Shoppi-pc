@@ -56,6 +56,7 @@ pub struct Account {
     state: String,
     pub review: Option<Review>,
     pub page: Vec<String>,
+    pub archive: Vec<String>,
     pub listing: Option<(&'static str, usize, bool)>,
     pub company: String,
     pub role: String,
@@ -135,6 +136,7 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         state: company["state_code"].as_str().unwrap_or_default().into(),
         review: None,
         page: vec![],
+        archive: vec![],
         listing: None,
         report: None,
         company: company["name"].as_str().ok_or(DENIED)?.into(),
@@ -285,7 +287,8 @@ fn disposable_supabase() {
         if activate {
             let local = Store::local(10).unwrap();
             assert!(local.unlock(owner).is_err());
-            assert_eq!(local.archive_invoices(owner).unwrap().len(), 1096);
+            assert_eq!(account.archive.len(), 1096);
+            assert!(account.archive.iter().any(|text| text.contains("Tracked ×") && text.contains("GST ₹")));
             let rows = request("/rest/v1/stock_items?select=id,current_stock&name=eq.Tracked",
                                None, Some(&account.token)).unwrap();
             assert_eq!(rows[0]["current_stock"].as_f64(), Some(107.));
@@ -611,6 +614,7 @@ impl Account {
         self.row_ids.clear();
         self.report = None;
         self.page.clear();
+        self.archive.clear();
         Ok(())
     }
 
@@ -748,7 +752,7 @@ impl Account {
         if accepted {
             self.page = vec!["Cloud books active. Local archive · read only".into()];
             for (invoice, amount) in store.archive_invoices(login).map_err(|_| DENIED)? {
-                self.page.push(format!("{invoice} · ₹{}.{:02}", amount / 100, amount % 100));
+                self.archive.push(format!("{invoice}\nTotal ₹{}.{:02}", amount / 100, amount % 100));
             }
         } else {
             self.page = vec!["Transfer rejected. Continue with local books.".into()];

@@ -23,12 +23,42 @@ const SUPPLIER_FIELDS: [&str; 9] = [
     "Lead time (days)", "Payment terms", "Minimum order quantity",
 ];
 
+#[test]
+fn supplier_minimum_preserves_thousandths_and_blank() {
+    assert_eq!(minimum_order(""), Some(None));
+    assert_eq!(minimum_order("0"), Some(Some(0)));
+    assert_eq!(minimum_order("2.075"), Some(Some(2075)));
+    assert_eq!(show_minimum(Some(2500)), "2.5");
+    for invalid in ["-1", "-0.1", "2.0001", "1000000000000"] {
+        assert_eq!(minimum_order(invalid), None);
+    }
+}
+
+fn minimum_order(text: &str) -> Option<Option<i64>> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Some(None);
+    }
+    let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
+    if whole.is_empty() || fraction.len() > 3
+        || !whole.bytes().chain(fraction.bytes()).all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    format!("{whole}{fraction:0<3}").parse::<i64>().ok()
+        .filter(|n| *n <= 999_999_999_999_999).map(Some)
+}
+
+fn show_minimum(quantity: Option<i64>) -> String {
+    quantity.map(|n| format!("{}.{:03}", n / 1000, n % 1000)
+        .trim_end_matches('0').trim_end_matches('.').to_owned()).unwrap_or_default()
+}
+
 fn optional_count(text: &str) -> Option<Option<i64>> {
     let text = text.trim();
     if text.is_empty() {
         Some(None)
     } else {
-        text.parse().ok().filter(|n| *n >= 0).map(Some)
+        text.parse::<i32>().ok().filter(|n| *n >= 0).map(|n| Some(i64::from(n)))
     }
 }
 
@@ -225,13 +255,13 @@ impl Startup {
                 tx.focus("record-6", true);
                 return self.feedback("Enter zero or more whole days, or leave blank.", tx);
             };
-            let Some(minimum) = optional_count(&value(8)) else {
+            let Some(minimum_milliunits) = minimum_order(&value(8)) else {
                 tx.focus("record-8", true);
-                return self.feedback("Enter zero or more whole units, or leave blank.", tx);
+                return self.feedback("Use a nonnegative quantity with up to three decimal places, or leave blank.", tx);
             };
             session.save_profile(id, &form.id, &value(0), &value(1), &SupplierTerms {
                 phone: value(2), email: value(3), address: value(4), notes: value(5),
-                lead_days, payment: value(7), minimum,
+                lead_days, payment: value(7), minimum_milliunits,
             }, form.supplier_active)
         } else {
             let Some(item) = form.item() else {
@@ -370,7 +400,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                         let t = &row.terms;
                         let number = |n: Option<i64>| n.map(|v| v.to_string()).unwrap_or_default();
                         f.fields = [&row.name, &row.contact, &t.phone, &t.email, &t.address,
-                            &t.notes, &number(t.lead_days), &t.payment, &number(t.minimum)]
+                            &t.notes, &number(t.lead_days), &t.payment, &show_minimum(t.minimum_milliunits)]
                             .into_iter().map(|v| TextEdit::new(v)).collect();
                     },
                 ))

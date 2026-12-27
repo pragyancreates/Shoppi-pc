@@ -15,9 +15,9 @@ CREATE TABLE IF NOT EXISTS suppliers(
         contact TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
         UNIQUE(company,id)) STRICT;
 CREATE TABLE IF NOT EXISTS supplier_terms(
-    company TEXT NOT NULL, supplier TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL,
-    address TEXT NOT NULL, notes TEXT NOT NULL, payment TEXT NOT NULL,
-    minimum INTEGER CHECK(minimum>=0),
+    company TEXT NOT NULL, supplier TEXT NOT NULL, phone TEXT, email TEXT,
+    address TEXT, notes TEXT, payment TEXT,
+    minimum_milliunits INTEGER CHECK(minimum_milliunits BETWEEN 0 AND 999999999999999),
     PRIMARY KEY(company,supplier), FOREIGN KEY(company,supplier) REFERENCES suppliers(company,id)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS stock_items(

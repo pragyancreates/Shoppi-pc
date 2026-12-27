@@ -279,7 +279,21 @@ impl Store {
             return Err(DENIED.into());
         }
         books.pragma_update(None, "query_only", true)?;
-        let mut query = books.prepare("SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY rowid")?;
+        // Early sales have no posted header. Keep those visible by their internal ID.
+        let sql = if books.table_exists(None, "posted_invoices")?
+            && books.table_exists(None, "billed_lines")? {
+            "SELECT coalesce(h.number || ' · ' || h.business_date || ' · ' || h.cashier ||
+                ' · GST ₹' || printf('%d.%02d',(h.cgst+h.sgst+h.igst)/100,(h.cgst+h.sgst+h.igst)%100)
+                || coalesce((SELECT group_concat(char(10) || l.description || ' × ' || t.quantity ||
+                    ' · ₹' || printf('%d.%02d',l.total/100,l.total%100), '' ORDER BY l.position)
+                    FROM billed_lines l JOIN invoice_items t ON t.company_id=l.company AND t.id=l.line
+                    WHERE l.company=i.company_id AND l.invoice=i.id),''), i.id), i.grand_total
+             FROM invoices i LEFT JOIN posted_invoices h ON h.company=i.company_id AND h.invoice=i.id
+             WHERE i.company_id=? ORDER BY i.rowid DESC"
+        } else {
+            "SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY rowid DESC"
+        };
+        let mut query = books.prepare(sql)?;
         Ok(query.query_map([slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?)
     }

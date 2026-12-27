@@ -12,3 +12,4 @@ fn main() {
     #[cfg(not(feature = "rune"))]
     std::process::exit(2);
 }
+mod cloud;

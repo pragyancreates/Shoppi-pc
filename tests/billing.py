@@ -6,6 +6,10 @@ import subprocess
 
 from PIL import Image
 
+# Match startup.py's headless renderer on hosted Windows (ticket 50A).
+if os.name == "nt":
+    os.environ["RUNE_CPU_FIRST"] = "only"
+
 binary = Path(os.environ["RUNNER_TEMP"]) / "desktop-binaries" / ("shoppi.exe" if os.name == "nt" else "shoppi")
 output = Path("startup")
 shop = json.loads(Path("tests/shop.json").read_text())

@@ -13,6 +13,7 @@ pub(super) struct State {
     cancelled: Arc<AtomicBool>,
     account: Option<Account>,
     expires: f64,
+    selected: Option<usize>,
 }
 
 impl Drop for State {
@@ -70,6 +71,7 @@ impl Startup {
                 tx.focus_when_shown("sign-out", true);
             }
             result => {
+                self.connected.selected = None;
                 self.notice = result
                     .ok()
                     .and_then(Result::err)
@@ -81,17 +83,149 @@ impl Startup {
         true
     }
 
+    fn review_local(&mut self, tx: &mut Tx) {
+        let Some(i) = self.connected.selected else {
+            return;
+        };
+        let Some(account) = self.connected.account.take() else {
+            return;
+        };
+        let id = self.companies[i].id;
+        let password = Zeroizing::new(self.password.text.to_string());
+        let owner = self.admin.text.trim().to_owned();
+        self.password = TextEdit::new("");
+        self.connect(tx, move |_| account.review(id, owner, &password));
+    }
+
+    fn confirm_upgrade(&mut self, tx: &mut Tx) {
+        let Some(account) = self.connected.account.take() else {
+            return;
+        };
+        let password = Zeroizing::new(self.password.text.to_string());
+        self.password = TextEdit::new("");
+        self.connected.selected = None;
+        self.connect(tx, move |cancel| account.stage(&password, &cancel));
+    }
+
+    fn connected_home(&self, mut form: El, p: &theme::Palette, account: &Account) -> El {
+        form = form
+            .child(
+                caption(format!("{} · {}", account.company, account.role))
+                    .w_full()
+                    .wrap(),
+            )
+            .child(button(p, "sign-out", "Sign out", |s, tx| {
+                s.go(Page::Cloud, tx)
+            }));
+        if let Some(i) = self.connected.selected {
+            form = form
+                .child(
+                    caption(format!("Local source · {}", self.companies[i].label))
+                        .w_full()
+                        .wrap(),
+                )
+                .child(
+                    caption(format!(
+                        "Destination · {} ({})",
+                        account.company, account.id
+                    ))
+                    .w_full()
+                    .wrap(),
+                )
+                .child(button(p, "cancel-upgrade", "Cancel upgrade", |s, tx| {
+                    s.connected.selected = None;
+                    if let Some(a) = &mut s.connected.account {
+                        a.review = None;
+                    }
+                    s.password = TextEdit::new("");
+                    s.admin = TextEdit::new("");
+                    tx.focus_when_shown("sign-out", true);
+                }));
+            if let Some(review) = &account.review {
+                for line in &review.summary {
+                    form = form.child(caption(line.clone()).w_full().wrap());
+                }
+                form=form.child(caption("Confirm with your local owner password. Shoppi will lock this company during staging and save an encrypted backup. Activation is separate.").wrap().w_full());
+            } else {
+                form=form.child(caption("Review sends record counts, hashes and staff names for verification. Use the local owner's credentials.").wrap().w_full())
+                    .child(caption("Local owner username"))
+                    .child(super::super::field(p,&self.admin,"Local owner username".into()).key("local-owner").w_full()
+                        .on_edit(|s:&mut Startup|&mut s.admin)
+                        .on_submit(|_:&mut Startup,tx|tx.focus("local-password",true)));
+            }
+            form = form.child(caption("Local owner password")).child(
+                super::super::field(p, &self.password, "Local owner password".into())
+                    .key("local-password")
+                    .w_full()
+                    .secure()
+                    .on_edit(|s: &mut Startup| &mut s.password),
+            );
+            return if account.review.is_some() {
+                form.child(button(
+                    p,
+                    "confirm",
+                    "Back up and stage or resume transfer",
+                    Self::confirm_upgrade,
+                ))
+            } else {
+                form.child(button(
+                    p,
+                    "start",
+                    "Review destination and staff",
+                    Self::review_local,
+                ))
+            };
+        }
+        for (key, label) in [
+            ("stock_items", "Catalog"),
+            ("parties", "Customers and suppliers"),
+            ("invoices", "Invoices"),
+            ("purchase_orders", "Purchase orders"),
+            ("vouchers", "Daybook"),
+            ("user_profiles", "Staff"),
+        ] {
+            if key == "user_profiles" && account.role != "admin" {
+                continue;
+            }
+            form = form.child(button(p, key, label, move |s, tx| {
+                if let Some(a) = s.connected.account.take() {
+                    s.connect(tx, move |_| a.browse(key));
+                }
+            }));
+        }
+        for line in &account.page {
+            form = form.child(caption(line.clone()).w_full().wrap());
+        }
+        if account.role == "admin" {
+            for (i, c) in self.companies.iter().enumerate() {
+                form = form.child(button(
+                    p,
+                    &format!("upgrade-{i}"),
+                    &format!("Review upgrade from {}", c.label),
+                    move |s, tx| {
+                        s.connected.selected = Some(i);
+                        tx.focus_when_shown("local-owner", true);
+                    },
+                ));
+            }
+        }
+        form.child(button(
+            p,
+            "online",
+            "Open Shoppi website in a separate session",
+            |s, _| {
+                s.notice = cloud::site("/login").err().unwrap_or_default();
+            },
+        ))
+    }
+
     pub(super) fn cloud_form(&self, p: &theme::Palette) -> El {
         let form = col().w_full().gap(10.);
         if self.connected.pending.is_some() {
-            return form.child(caption("Signing in… Go back to cancel."));
+            return form.child(caption("Connecting… Go back to cancel."));
         }
         if let Some(account) = &self.connected.account {
-            return form
-                .child(caption(format!("{} · {}", account.company, account.role)))
-                .child(button(p, "sign-out", "Sign out", |s, tx| {
-                    s.go(Page::Cloud, tx)
-                }));
+            return self.connected_home(form, p, account);
         }
         form.child(
             caption(

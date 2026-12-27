@@ -40,6 +40,8 @@ const DENIED: &str = "Cloud access denied. Check your account and company status
 const FAILED: &str = "Cloud unavailable. Check your connection or use local books.";
 
 pub struct Account {
+    pub review: Option<Review>,
+    pub page: Vec<String>,
     pub company: String,
     pub role: String,
     pub id: String,
@@ -111,6 +113,8 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         return Err(DENIED);
     }
     Ok(Account {
+        review: None,
+        page: vec![],
         company: company["name"].as_str().ok_or(DENIED)?.into(),
         role: role.into(),
         id: company_id.into(),
@@ -212,12 +216,56 @@ fn disposable_supabase() {
     if std::env::var_os("SHOPPI_DISPOSABLE").is_none() {
         return;
     }
-    let login = |email| {
+    let login = |email: &str| {
         password(email, "synthetic-only-987", |p, b, t| {
             send("http://127.0.0.1:54321", p, b, t)
         })
     };
-    assert_eq!(login(" ADMIN@example.org ").unwrap().role, "admin");
+    let admin = login(" ADMIN@example.org ").unwrap();
+    assert_eq!(admin.role, "admin");
+    let root =
+        std::env::temp_dir().join(format!("disposable-{:x?}", crate::store::uuid().unwrap()));
+    let local = crate::store::Store::new(&root, 50).unwrap();
+    let owner = ("owner", "synthetic year");
+    local.setup(owner).unwrap();
+    let local = local.unlock(owner).unwrap();
+    let snapshot = local.portable(50, &admin.id, owner).unwrap();
+    let rpc = |body: Value, account: &Account| {
+        send(
+            "http://127.0.0.1:54321",
+            "/rest/v1/rpc/pc_transfer",
+            Some(body),
+            Some(&account.token),
+        )
+    };
+    let review = rpc(snapshot.call("review"), &admin).unwrap();
+    assert_eq!(review["users"]["owner"]["id"], admin.user);
+    assert!(
+        rpc(
+            snapshot.call("review"),
+            &login("staff@example.org").unwrap()
+        )
+        .is_err()
+    );
+    let mut bad = snapshot.call("review");
+    bad["manifest"]["version"] = json!(2);
+    assert!(rpc(bad, &admin).is_err());
+    let mut bad = snapshot.call("review");
+    bad["manifest"]["staff"] = json!({});
+    assert!(rpc(bad, &admin).is_err());
+    let mut begin = snapshot.call("begin");
+    begin["manifest"]["users"] = review["users"].clone();
+    assert_eq!(rpc(begin.clone(), &admin).unwrap()["next"], 0);
+    let mut part = snapshot.call("part");
+    part["part_no"] = json!(0);
+    part["data64"] = json!("YWJj");
+    assert!(rpc(part.clone(), &admin).is_err());
+    part["data64"] = json!(snapshot.part(0).unwrap());
+    assert_eq!(rpc(part.clone(), &admin).unwrap()["complete"], true);
+    assert_eq!(rpc(begin, &admin).unwrap()["complete"], true);
+    assert_eq!(rpc(part, &admin).unwrap()["complete"], true);
+    drop(local);
+    std::fs::remove_dir_all(root).unwrap();
     assert_eq!(login("staff@example.org").unwrap().role, "inventor");
     for denied in ["suspended", "unknown", "unassigned", "missing", "inactive"] {
         assert!(login(&format!("{denied}@example.org")).is_err());
@@ -371,4 +419,166 @@ pub fn google(cancel: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Result<A
         }
     }
     Err("Google sign-in cancelled or timed out.")
+}
+
+pub struct Review {
+    pub local: u64,
+    pub owner: String,
+    pub transfer: String,
+    pub summary: Vec<String>,
+    mapping: Value,
+}
+
+impl Account {
+    fn rpc(&self, body: Value) -> Result<Value> {
+        request("/rest/v1/rpc/pc_transfer", Some(body), Some(&self.token))
+    }
+
+    pub fn refresh(&mut self) -> Result<()> {
+        let user = request("/auth/v1/user", None, Some(&self.token))?;
+        let current = access(
+            json!({"access_token":self.token.as_str(),"user":user}),
+            false,
+            &request,
+        )?;
+        if current.user != self.user || current.id != self.id || current.role != self.role {
+            return Err(DENIED);
+        }
+        self.company = current.company;
+        self.page.clear();
+        Ok(())
+    }
+
+    pub fn browse(mut self, table: &str) -> Result<Self> {
+        self.refresh()?;
+        let fields = match table {
+            "stock_items" => "name,sku,current_stock,status",
+            "parties" => "name,party_type,current_balance",
+            "invoices" => "invoice_no,invoice_date,grand_total,balance_due",
+            "purchase_orders" => "po_number,supplier_name,total_cost,status",
+            "vouchers" => "voucher_date,voucher_number,party_name,total_amount",
+            "user_profiles" if self.role == "admin" => "username,role,email",
+            _ => return Err(DENIED),
+        };
+        let path = format!(
+            "/rest/v1/{table}?company_id=eq.{}&select=company_id,{fields}&order=id&limit=50",
+            self.id
+        );
+        let rows = request(&path, None, Some(&self.token))?;
+        self.page.push(fields.replace(',', " · ").replace('_', " "));
+        for row in rows.as_array().ok_or(FAILED)? {
+            if row["company_id"] != self.id {
+                return Err(DENIED);
+            }
+            let values: Vec<_> = fields
+                .split(',')
+                .map(|key| match &row[key] {
+                    Value::String(s) => s.clone(),
+                    Value::Null => "—".into(),
+                    v => v.to_string(),
+                })
+                .collect();
+            self.page.push(values.join(" · "));
+        }
+        Ok(self)
+    }
+
+    pub fn review(mut self, local: u64, owner: String, password: &str) -> Result<Self> {
+        if self.role != "admin" {
+            return Err(DENIED);
+        }
+        self.refresh()?;
+        let login = (owner.as_str(), password);
+        let session = crate::store::Store::local(local)
+            .and_then(|s| s.unlock(login))
+            .map_err(|_| DENIED)?;
+        let snapshot = session
+            .portable(local, &self.id, login)
+            .map_err(|_| "Check owner credentials, staff and unfinished imports.")?;
+        drop(session);
+        let response = self.rpc(snapshot.call("review"))?;
+        if response["destination"] != self.id {
+            return Err(DENIED);
+        }
+        let mapping = response["users"].clone();
+        let mut summary = vec![format!(
+            "{} bytes · {} bytes available",
+            snapshot.manifest["bytes"], response["capacity"]
+        )];
+        for (name, account) in mapping.as_object().ok_or(DENIED)? {
+            let kind = if account["owner"] == true {
+                "Owner · Admin"
+            } else {
+                account["role"].as_str().ok_or(DENIED)?
+            };
+            summary.push(format!(
+                "{name} · {kind} → {}",
+                account["id"].as_str().ok_or(DENIED)?
+            ));
+        }
+        for (table, n) in snapshot.manifest["counts"].as_object().ok_or(FAILED)? {
+            summary.push(format!("{table} · {n}"));
+        }
+        self.review = Some(Review {
+            local,
+            owner,
+            summary,
+            transfer: snapshot.transfer,
+            mapping,
+        });
+        Ok(self)
+    }
+
+    pub fn stage(mut self, password: &str, cancel: &std::sync::atomic::AtomicBool) -> Result<Self> {
+        let review = self.review.take().ok_or(DENIED)?;
+        let login = (review.owner.as_str(), password);
+        let id = review.local;
+        // A fresh Store owns the per-company file lock exclusively for the upload.
+        let session = crate::store::Store::local(id)
+            .and_then(|s| s.unlock(login))
+            .map_err(|_| DENIED)?;
+        let snapshot = session.portable(id, &self.id, login).map_err(|_| DENIED)?;
+        if snapshot.transfer != review.transfer {
+            return Err("Local records changed. Review again.");
+        }
+        let path = crate::store::Store::local_root()
+            .map_err(|_| FAILED)?
+            .join("Shoppi")
+            .join(format!("before-upgrade-{}.shoppi", snapshot.transfer));
+        session
+            .safety_copy(id, login, &path, &snapshot)
+            .map_err(|_| "Could not verify the encrypted safety backup.")?;
+        let mut body = snapshot.call("begin");
+        body["manifest"]["users"] = review.mapping;
+        let mut reply = self.rpc(body)?;
+        for _ in 0..snapshot.count() {
+            if reply["complete"] == true {
+                break;
+            }
+            if cancel.load(std::sync::atomic::Ordering::Acquire) {
+                return Err("Transfer interrupted.");
+            }
+            let index = reply["next"].as_u64().ok_or(FAILED)? as usize;
+            let mut body = snapshot.call("part");
+            body["part_no"] = json!(index);
+            body["data64"] = json!(snapshot.part(index).ok_or(FAILED)?);
+            reply = self.rpc(body)?;
+        }
+        if reply["complete"] != true {
+            return Err(FAILED);
+        }
+        drop(session);
+        self.page = vec![format!(
+            "Staged {}. No activation. Safety backup saved to {}",
+            snapshot.transfer,
+            path.display()
+        )];
+        Ok(self)
+    }
+}
+
+impl crate::store::Snapshot {
+    fn call(&self, action: &str) -> Value {
+        json!({"destination":self.manifest["destination"],"transfer_id":self.transfer,"manifest":self.manifest,"action":action})
+    }
 }

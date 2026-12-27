@@ -1,0 +1,96 @@
+-- Apply only in a disposable Supabase database until cutover is reviewed.
+-- Platform provisioning writes destinations. No store role can assign ownership.
+begin;
+create schema pc_stage;
+revoke all on schema pc_stage from public, anon, authenticated;
+create table pc_stage.destinations(
+    company uuid primary key references public.companies(id),
+    owner_id uuid not null references auth.users(id),
+    capacity bigint not null check(capacity>0),
+    version integer not null,
+    enabled boolean not null default false
+);
+create table pc_stage.transfers(
+    company uuid primary key references pc_stage.destinations,
+    transfer uuid unique not null,
+    manifest jsonb not null
+);
+create table pc_stage.parts(
+    transfer uuid references pc_stage.transfers(transfer),
+    part integer not null,
+    payload bytea not null,
+    primary key(transfer,part)
+);
+
+create function public.pc_transfer(destination uuid, transfer_id uuid, manifest jsonb,
+                                   action text, part_no integer default null, data64 text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+    target pc_stage.destinations;
+    saved pc_stage.transfers;
+    users jsonb;
+    relation text;
+    occupied boolean;
+    part_bytes bytea;
+    chunks integer;
+    remaining integer;
+begin
+    select * into strict target from pc_stage.destinations d
+        where d.company=destination and d.owner_id=auth.uid() and d.enabled for update;
+    if target.version<>1 or (manifest->>'version')::int is distinct from 1
+       or (manifest->>'destination')::uuid is distinct from destination
+       or (manifest->>'bytes')::bigint not between 1 and target.capacity
+       or manifest->>'bytes' is null or transfer_id is null
+       or (public.get_app_access_status()->>'maintenance_mode')::boolean is distinct from false
+       or not exists(select 1 from public.companies c join public.user_profiles p on p.company_id=c.id
+                     where c.id=destination and c.status='active' and p.id=auth.uid() and p.role='admin')
+       then raise exception 'Destination unavailable'; end if;
+    chunks := jsonb_array_length(manifest->'parts');
+    if chunks is distinct from ((manifest->>'bytes')::bigint+65535)/65536
+       then raise exception 'Invalid batch count'; end if;
+    foreach relation in array array['company_presets','company_custom_presets','categories','parties',
+        'stock_items','stock_movements','invoices','invoice_items','invoice_item_serial_numbers',
+        'vouchers','receipt_allocations','purchase_orders','purchase_order_items','purchase_order_receipts',
+        'purchase_order_receipt_items','tally_import_batches','tally_import_staging'] loop
+        execute format('select exists(select 1 from public.%I where company_id=$1)',relation)
+            into occupied using destination;
+        if occupied then raise exception 'Destination is not empty'; end if;
+    end loop;
+    select jsonb_object_agg(p.username, jsonb_build_object('id',p.id,'role',p.role,'owner',p.id=target.owner_id))
+        into users from public.user_profiles p join auth.users u on u.id=p.id
+        where p.company_id=destination and coalesce((to_jsonb(p)->>'is_active')::boolean,true)
+        and u.email_confirmed_at is not null
+        and (u.banned_until is null or u.banned_until<now()) and u.deleted_at is null;
+    if users is null or (select count(*) from public.user_profiles where company_id=destination)
+            <> (select count(*) from jsonb_object_keys(users))
+        or (select jsonb_object_agg(key,value-'id') from jsonb_each(users)) is distinct from manifest->'staff'
+        then raise exception 'Verify staff assignments'; end if;
+    select * into saved from pc_stage.transfers where company=destination;
+    if found and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users)))
+        then raise exception 'Different transfer already staged'; end if;
+    if action='review' then
+        return jsonb_build_object('users',users,'capacity',target.capacity,'destination',destination);
+    end if;
+    if action='begin' and manifest->'users' is distinct from users then
+        raise exception 'Reviewed mapping changed';
+    end if;
+    if action='begin' then
+        insert into pc_stage.transfers values(destination,transfer_id,manifest || jsonb_build_object('users',users))
+            on conflict(company) do nothing;
+    elsif action='part' and saved.transfer=transfer_id and part_no between 0 and chunks-1 then
+        part_bytes := decode(data64,'base64');
+        if octet_length(part_bytes)<>least(65536,(manifest->>'bytes')::bigint-part_no::bigint*65536)
+           or encode(sha256(part_bytes),'hex') is distinct from (manifest->'parts'->>part_no)
+           then raise exception 'Batch differs from manifest'; end if;
+        insert into pc_stage.parts values(transfer_id,part_no,part_bytes) on conflict do nothing;
+        if not exists(select 1 from pc_stage.parts where transfer=transfer_id and part=part_no and payload=part_bytes)
+           then raise exception 'Batch conflict'; end if;
+    else raise exception 'Invalid transfer operation';
+    end if;
+    select min(n) into remaining from generate_series(0,chunks-1) n
+        where not exists(select 1 from pc_stage.parts where transfer=transfer_id and part=n);
+    return jsonb_build_object('next',coalesce(remaining,chunks),'complete',remaining is null);
+end $$;
+revoke execute on function public.pc_transfer from public,anon;
+grant execute on function public.pc_transfer to authenticated;
+commit;

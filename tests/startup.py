@@ -510,13 +510,22 @@ if group in ("all", "commands"):
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
     assert "focused" in control_states("invoice-detail", "Back to history")
     scan = invoice + ["Tab"] * 5 + [enter(barcode.text), "Enter"]
-    replay("scan-label", scan, "1. ", size="900x900")
+    replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
-    serial = goods_line + ["Tab"] * 6 + [enter("USB-001"), "Enter"]
-    replay("scan-serial", serial, "Serials: USB-001", size="900x900")
+    serial = goods_line + ["Tab", "Tab", "End", "Backspace", enter("2")] + ["Tab"] * 4
+    serial += [enter("USB-001"), "Enter", enter("USB-002"), "Enter"]
+    replay("scan-serial", serial, "Serials: USB-001, USB-002", size="900x900")
     assert "focused" in control_states("scan-serial", "Product, model or barcode")
     replay("serial-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        admin_detail = north + detail[len(clerk):]
+        confirm = admin_detail + ["Tab", "Enter"]
+        replay("delete-sale", confirm, "Confirm deletion", size="900x900")
+        assert "focused" in control_states("delete-sale", "Cancel deletion")
+        replay("deleted-sale", confirm + ["Tab", "Enter"], "No invoices found.", size="900x900")
+        os.environ[data_home] = str(fresh)
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

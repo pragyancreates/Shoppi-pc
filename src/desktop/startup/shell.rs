@@ -426,6 +426,10 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
+        if self.shell.current.slug=="invoices" && self.shell.bill.pending_receipt() {
+            tx.focus_when_shown("back-history",true);
+            return false;
+        }
         if self.shell.current.slug=="invoices" && self.shell.bill.recovering() && destination.slug!="invoices" {
             tx.focus_when_shown("resume-draft",true);
             return false;

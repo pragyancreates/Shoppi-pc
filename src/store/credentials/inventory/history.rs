@@ -4,6 +4,7 @@ use rusqlite::{Connection, Row, params};
 pub const PAGE: usize = 50;
 
 pub struct Summary {
+    pub more: bool,
     pub key: String,
     pub number: String,
     pub date: String,
@@ -34,10 +35,11 @@ const SUMMARY: &str = "WITH summary AS (
  FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
  JOIN sales_vouchers v ON v.company=h.company AND v.invoice=h.invoice
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer WHERE h.company=?1)
- SELECT * FROM summary";
+ SELECT *, count(*) OVER () FROM summary";
 
 fn header(r: &Row<'_>) -> rusqlite::Result<Summary> {
     Ok(Summary {
+        more: false,
         key: r.get(0)?,
         number: r.get(1)?,
         date: r.get(2)?,
@@ -75,7 +77,11 @@ impl Session {
                 PAGE,
                 page.checked_mul(PAGE).ok_or("Invalid page")?
             ],
-            header,
+            |r| {
+                let mut row = header(r)?;
+                row.more = r.get::<_, usize>(14)?.div_ceil(PAGE) > page + 1;
+                Ok(row)
+            },
         )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -145,4 +151,92 @@ fn normalized(db: &Connection, company: &str, key: &str) -> Result<Vec<DraftLine
         });
     }
     Ok(lines)
+}
+
+// Receipt allocation and Tally import writers must add their link in the same
+// transaction. The foreign key also prevents removing a linked header.
+pub(super) const GUARDS:&str="
+CREATE TABLE IF NOT EXISTS invoice_links(
+ company TEXT, invoice TEXT, kind TEXT CHECK(kind IN ('allocation','import')), source TEXT,
+ PRIMARY KEY(company,invoice,kind,source),
+ FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice)) STRICT;
+CREATE TABLE IF NOT EXISTS deleted_invoices(
+ company TEXT, invoice TEXT, number TEXT NOT NULL COLLATE NOCASE, actor TEXT NOT NULL,
+ removed TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(company,invoice), UNIQUE(company,number)) STRICT;
+CREATE TRIGGER IF NOT EXISTS prevent_reposting BEFORE INSERT ON invoices
+ WHEN EXISTS(SELECT 1 FROM deleted_invoices WHERE company=new.company_id AND invoice=new.id)
+ BEGIN SELECT RAISE(ABORT,'Sale already deleted'); END;";
+
+impl Session {
+    pub fn delete_invoice(&self, id: u64, key: &str) -> Result<()> {
+        let a = self.authorize(id, Operation::DeleteInvoice)?;
+        let tx = rusqlite::Transaction::new_unchecked(
+            &a.books,
+            rusqlite::TransactionBehavior::Immediate,
+        )?;
+        tx.execute_batch(GUARDS)?;
+        let args = (&a.slots.company, key);
+        if tx
+            .prepare("SELECT 1 FROM invoice_links WHERE company=? AND invoice=?")?
+            .exists(args)?
+        {
+            return Err("Cannot delete an allocated or imported invoice".into());
+        }
+        if tx.execute(
+            "INSERT INTO deleted_invoices(company,invoice,number,actor)
+            SELECT company,invoice,number,?3 FROM posted_invoices WHERE company=?1 AND invoice=?2",
+            (&a.slots.company, key, &a.name),
+        )? != 1
+        {
+            return Err("Invoice unavailable".into());
+        }
+        {
+            // Reverse the original issues even if the catalog has since changed.
+            let mut q=tx.prepare("SELECT m.product,m.units FROM stock_issues m JOIN invoice_items i
+                ON i.company_id=m.company_id AND i.id=m.item_id WHERE i.company_id=? AND i.invoice_id=?")?;
+            let mut rows = q.query(args)?;
+            while let Some(r) = rows.next()? {
+                let product: String = r.get(0)?;
+                let units: i64 = r.get(1)?;
+                if units <= 0
+                    || tx.execute(
+                        "UPDATE balances SET units=units+? WHERE company=? AND item=?",
+                        (units, &a.slots.company, &product),
+                    )? != 1
+                {
+                    return Err("Missing stock balance".into());
+                }
+                tx.execute(
+                    "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",
+                    (
+                        &a.slots.company,
+                        product,
+                        units,
+                        format!("Reverse sale {key}"),
+                        &a.name,
+                    ),
+                )?;
+            }
+        }
+        for sql in [
+            "DELETE FROM billed_serials WHERE company=?1 AND line IN (SELECT line FROM billed_lines WHERE company=?1 AND invoice=?2)",
+            "DELETE FROM stock_issues WHERE company_id=?1 AND item_id IN (SELECT id FROM invoice_items WHERE company_id=?1 AND invoice_id=?2)",
+            "DELETE FROM billed_lines WHERE company=? AND invoice=?",
+            "DELETE FROM invoice_items WHERE company_id=? AND invoice_id=?",
+        ] {
+            tx.execute(sql, args)?;
+        }
+        for sql in [
+            "DELETE FROM sales_vouchers WHERE company=? AND invoice=?",
+            "DELETE FROM posted_invoices WHERE company=? AND invoice=?",
+            "DELETE FROM sales WHERE company_id=? AND invoice_id=?",
+            "DELETE FROM invoices WHERE company_id=? AND id=?",
+        ] {
+            if tx.execute(sql, args)? != 1 {
+                return Err("Incomplete sale. Deletion cancelled".into());
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
 }

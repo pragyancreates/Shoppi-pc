@@ -182,6 +182,7 @@ pub enum Operation {
     Tally,
     EditOpeningDebt,
     ReverseReceipt,
+    DeleteInvoice,
     Platform,
 }
 
@@ -367,7 +368,7 @@ impl Session {
         }
         match operation {
             Billing | Inventory | Export => Ok(active),
-            Users | Settings | Tally | EditOpeningDebt | ReverseReceipt => {
+            Users | Settings | Tally | EditOpeningDebt | ReverseReceipt | DeleteInvoice => {
                 active.admin.then_some(active).ok_or_else(|| DENIED.into())
             }
             Platform => Err(DENIED.into()),

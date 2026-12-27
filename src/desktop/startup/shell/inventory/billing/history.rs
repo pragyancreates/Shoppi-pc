@@ -1,20 +1,19 @@
 use super::*;
-use crate::store::inventory::history::{Invoice, PAGE};
+use crate::store::inventory::history::Invoice;
 
 pub(super) struct Browser {
-    query: TextEdit,
     page: usize,
     by_number: bool,
     key: Option<String>,
-    pending: bool,
+    pub(super) pending: bool,
     confirm: bool,
 }
 
 impl Startup {
     pub(super) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
         let pending = key.is_some();
+        self.shell.bill.history_query = TextEdit::new("");
         self.shell.bill.history = Some(Browser {
-            query: TextEdit::new(""),
             page: 0,
             by_number: false,
             key,
@@ -60,7 +59,14 @@ impl Startup {
 }
 
 impl Browser {
-    pub(super) fn view(&self, mut el: El, p: &theme::Palette, session: &Session, id: u64) -> El {
+    pub(super) fn view(
+        &self,
+        mut el: El,
+        p: &theme::Palette,
+        session: &Session,
+        id: u64,
+        query: &TextEdit,
+    ) -> El {
         if let Some(key) = &self.key {
             el = el.child(button(
                 p,
@@ -80,18 +86,14 @@ impl Browser {
             .child(caption("Invoice history"))
             .child(caption("Search invoices by number, date, buyer or first item").wrap())
             .child(
-                inventory_field(p, &self.query, "Search invoices".into())
+                inventory_field(p, query, "Search invoices".into())
                     .key("history-search")
                     .w_full()
                     .on_edit(|s: &mut Startup| {
-                        let h = s
-                            .shell
-                            .bill
-                            .history
-                            .as_mut()
-                            .expect("visible history editor");
-                        h.page = 0;
-                        &mut h.query
+                        if let Some(h) = &mut s.shell.bill.history {
+                            h.page = 0;
+                        }
+                        &mut s.shell.bill.history_query
                     }),
             )
             .child(button(
@@ -117,13 +119,13 @@ impl Browser {
                 Startup::close_history,
             ))
             .child(caption(format!("Page {}", self.page + 1)));
-        let Ok(rows) = session.invoices(id, &self.query.text, self.page, self.by_number) else {
+        let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
             return el.child(caption("Unable to read invoices."));
         };
         if rows.is_empty() {
             el = el.child(caption("No invoices found."));
         }
-        let more = rows.len() == PAGE;
+        let more = rows.first().is_some_and(|row| row.more);
         for row in rows {
             let label = format!(
                 "{} · {} · {} · {} · ₹{} · Due ₹{}",
@@ -167,9 +169,9 @@ impl Browser {
     fn detail(
         &self,
         mut el: El,
-        _p: &theme::Palette,
-        _session: &Session,
-        _id: u64,
+        p: &theme::Palette,
+        session: &Session,
+        id: u64,
         invoice: Invoice,
     ) -> El {
         let h = invoice.header;
@@ -223,6 +225,66 @@ impl Browser {
                 ))
                 .wrap(),
             );
-        el
+        if self.pending
+            || session
+                .shortcut(id, crate::store::Operation::DeleteInvoice)
+                .is_err()
+        {
+            return el;
+        }
+        if self.confirm {
+            el.child(
+                caption(format!(
+                    "Delete {} and reverse stock and accounting?",
+                    h.number
+                ))
+                .wrap(),
+            )
+            .child(button(
+                p,
+                "cancel-delete",
+                "Cancel deletion",
+                Startup::close_history,
+            ))
+            .child(button(
+                p,
+                "confirm-delete",
+                "Confirm deletion",
+                Startup::delete_sale,
+            ))
+        } else {
+            el.child(button(p, "delete-invoice", "Delete invoice", |s, tx| {
+                if let Some(h) = &mut s.shell.bill.history {
+                    h.confirm = true;
+                    tx.focus_when_shown("cancel-delete", true);
+                    tx.scroll_center("cancel-delete");
+                }
+            }))
+        }
+    }
+}
+
+impl Startup {
+    fn delete_sale(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let Some(h) = &mut self.shell.bill.history else {
+            return;
+        };
+        let Some(key) = h.key.as_deref().filter(|_| h.confirm && !h.pending) else {
+            return;
+        };
+        let id = self.companies[*i].id;
+        if session.delete_invoice(id, key).is_err() {
+            return self.feedback("Deletion failed. Check allocations and import status.", tx);
+        }
+        h.key = None;
+        h.confirm = false;
+        h.page = 0;
+        self.shell.invoices = session.invoice_count(id).ok();
+        tx.scroll_to("workspace", 0., 0.);
+        tx.focus_when_shown("history-search", true);
+        self.feedback("Invoice deleted. Stock and accounts updated.", tx);
     }
 }

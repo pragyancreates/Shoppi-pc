@@ -305,9 +305,13 @@ fn shop(db: &Connection) -> Result<(String, String)> {
 fn next_number(db: &Connection, company: &str, prefix: &str, date: &str) -> Result<String> {
     let base = format!("{prefix}/{}/", date.replace('-', ""));
     let mut maximum = 0_u64;
-    if db.table_exists(None, "posted_invoices")? {
-        let mut q =
-            db.prepare("SELECT number FROM posted_invoices WHERE company=? AND number LIKE ?")?;
+    for table in ["posted_invoices", "deleted_invoices"] {
+        if !db.table_exists(None, table)? {
+            continue;
+        }
+        let mut q = db.prepare(&format!(
+            "SELECT number FROM {table} WHERE company=? AND number LIKE ?"
+        ))?;
         for value in q.query_map((company, format!("{base}%")), |r| r.get::<_, String>(0))? {
             let value = value?;
             let suffix = &value[base.len()..];
@@ -526,6 +530,45 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert!(s.checkout(10, &d).is_err());
     assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
     assert_eq!(s.history(10, &item.id)?.1.len(), 4);
+    let deleted = text_id(d.submission);
+    assert!(s.delete_invoice(10, &deleted).is_err());
+    let admin = store.unlock(owner)?;
+    assert!(admin.delete_invoice(11, &deleted).is_err());
+    for kind in ["allocation", "import"] {
+        db.execute(
+            "INSERT INTO invoice_links VALUES('10',?,?,?)",
+            (&deleted, kind, "external"),
+        )?;
+        assert!(admin.delete_invoice(10, &deleted).is_err());
+        assert_eq!(admin.invoice(10, &deleted)?.header.due, 47200);
+        db.execute("DELETE FROM invoice_links WHERE invoice=?", [&deleted])?;
+    }
+    let owner_db = &admin.authorize(10, Operation::Billing)?.books;
+    owner_db.execute_batch("CREATE TEMP TRIGGER stop_delete BEFORE DELETE ON invoices BEGIN SELECT RAISE(ABORT,'interrupted'); END;")?;
+    assert!(admin.delete_invoice(10, &deleted).is_err());
+    assert_eq!(s.history(10, &item.id)?.0, -5);
+    assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
+    assert_eq!(
+        s.invoice(10, &deleted)?.lines[0].serials,
+        d.lines[0].serials
+    );
+    drop(admin);
+    let admin = store.unlock(owner)?;
+    admin.delete_invoice(10, &deleted)?;
+    assert!(admin.delete_invoice(10, &deleted).is_err());
+    assert_eq!(s.history(10, &item.id)?.0, -1);
+    assert_eq!(s.history(10, &item.id)?.1.len(), 5);
+    assert_eq!(s.customers(10, "Ren")?[0].due, 0);
+    assert_eq!(s.invoice_count(10)?, 2);
+    assert!(s.invoice(10, &deleted).is_err());
+    assert_eq!(
+        db.query_row("SELECT sum(amount) FROM sales_vouchers", [], |r| r
+            .get::<_, i64>(0))?,
+        70800
+    );
+    d.contact[0].clear();
+    assert!(s.checkout(10, &d).is_err());
+    assert!(s.autosave(10, &d).is_err());
     Ok(())
 }
 
@@ -748,6 +791,13 @@ impl Session {
         tx.execute_batch(sales::SCHEMA)?;
         tx.execute_batch(HEADERS)?;
         tx.execute_batch(DETAILS)?;
+        tx.execute_batch(super::history::GUARDS)?;
+        if tx
+            .prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?
+            .exists((company, &invoice))?
+        {
+            return Err("This sale was deleted".into());
+        }
         if let Some((saved,receipt)) = tx.query_row(
             "SELECT s.request,h.number,h.taxable,h.cgst,h.sgst,h.igst,v.amount,s.collected,h.negative
              FROM posted_invoices h JOIN sales s ON h.company=s.company_id AND h.invoice=s.invoice_id
@@ -792,7 +842,7 @@ impl Session {
                 ),
             };
         if tx
-            .prepare("SELECT 1 FROM posted_invoices WHERE company=? AND number=?")?
+            .prepare("SELECT 1 FROM posted_invoices WHERE company=?1 AND number=?2 UNION ALL SELECT 1 FROM deleted_invoices WHERE company=?1 AND number=?2")?
             .exists((company, &number))?
         {
             return Err("Invoice number already used".into());

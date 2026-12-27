@@ -60,6 +60,7 @@ fn line(
 
 pub(in crate::desktop::startup::shell) struct Bill {
     history: Option<history::Browser>,
+    history_query: TextEdit,
     fields: [TextEdit; 11],
     submission: Option<[u8; 16]>,
     recovery: Option<Draft>,
@@ -81,6 +82,7 @@ impl Default for Bill {
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
             history: None,
+            history_query: TextEdit::new(""),
             recovery: None,
             last: None,
             saved: false,
@@ -120,6 +122,10 @@ impl Bill {
 
     pub(in crate::desktop::startup::shell) fn recovering(&self) -> bool {
         self.recovery.is_some()
+    }
+
+    pub(in crate::desktop::startup::shell) fn pending_receipt(&self) -> bool {
+        self.history.as_ref().is_some_and(|h| h.pending)
     }
 
     fn snapshot(&self) -> Draft {
@@ -412,7 +418,7 @@ pub(in crate::desktop::startup::shell) fn view(
     let b = &s.shell.bill;
     let invoice = s.shell.current.slug == "invoices";
     if invoice && let Some(browser) = &b.history {
-        return browser.view(el, p, session, id);
+        return browser.view(el, p, session, id, &b.history_query);
     }
     if invoice && b.recovering() {
         return el

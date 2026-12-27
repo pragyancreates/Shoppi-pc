@@ -134,6 +134,10 @@ impl Session {
         tx.execute_batch(SCHEMA)?;
         let key = text_id(draft.submission);
         if draft.submission == [0; 16]
+            || (tx.table_exists(None, "deleted_invoices")?
+                && tx
+                    .prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?
+                    .exists((&a.slots.company, &key))?)
             || tx
                 .prepare("SELECT 1 FROM invoices WHERE company_id=? AND id=?")?
                 .exists((&a.slots.company, &key))?

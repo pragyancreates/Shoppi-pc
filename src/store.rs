@@ -254,7 +254,7 @@ fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
         store.enroll(admin, staff)?;
         let owner = store.unlock(admin)?;
         let mut inventor = store.unlock(staff)?;
-        for op in [Users, Settings, Tally, EditOpeningDebt, ReverseReceipt] {
+        for op in [Users, Settings, Tally, EditOpeningDebt, ReverseReceipt, DeleteInvoice] {
             owner.shortcut(company, op)?;
             assert!(inventor.shortcut(company, op).is_err());
             assert!(owner.shortcut(3 - company, op).is_err());

@@ -541,7 +541,12 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     d.lines[0].serials.clear();
     let credit = s.checkout(10, &d)?;
     assert!(credit.negative);
-    assert!(s.dashboard(10)?.stock.iter().any(|row|row.key==item.id && row.units == -1 && row.group==4));
+    assert!(
+        s.dashboard(10)?
+            .stock
+            .iter()
+            .any(|row| row.key == item.id && row.units == -1 && row.group == 4)
+    );
     assert_eq!((credit.totals.igst, credit.due), (7200, 47200));
     assert_eq!(s.history(10, &item.id)?.0, -1);
     d.submission = uuid()?;
@@ -972,4 +977,118 @@ impl Session {
             negative,
         })
     }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
+    use super::super::Store;
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let owner = ("owner", "synthetic year");
+    let store = Store::new(&root, 10)?;
+    let neighbor = Store::new(&root, 11)?;
+    store.setup(owner)?;
+    neighbor.setup(owner)?;
+    let other = neighbor.unlock(owner)?;
+    let s = store.unlock(owner)?;
+    let mut shop = s.settings(10)?;
+    shop.name = "North".into();
+    shop.state = "18".into();
+    s.save_settings(10, &shop)?;
+    for village in ["West", "East"] {
+        s.save_customer(10, "", "Mira", "", village)?;
+    }
+    let mut draft = Draft {
+        payment: "Paid".into(),
+        ..Draft::default()
+    };
+    for kind in ["Tracked", "Service"] {
+        let mut item = Item {
+            name: kind.into(),
+            kind: kind.into(),
+            price: 1000,
+            opening: if kind == "Tracked" { 1200 } else { 0 },
+            ..Default::default()
+        };
+        item.id = s.save_item(10, &item, &[])?;
+        draft.lines.push(DraftLine {
+            product: item,
+            units: 1,
+            discount: None,
+            note: String::new(),
+            serials: vec![],
+        });
+    }
+    let tracked = &draft.lines[0].product.id;
+    for (month, days) in [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        .into_iter()
+        .enumerate()
+    {
+        for day in 1..=days {
+            draft.fields[1] = format!("2025-{:02}-{day:02}", month + 1);
+            for _ in 0..3 {
+                draft.submission = uuid()?;
+                let receipt = s.checkout(10, &draft)?;
+                s.acknowledge(10, &receipt.invoice)?;
+            }
+        }
+    }
+    let mill = s.save_supplier(10, "", "Mill", "")?;
+    let lines = [super::orders::Line::new(tracked, 5, 8000)];
+    let partial = s.submit_order(10, None, &mill, "", &lines)?;
+    let cancelled = s.submit_order(10, None, &mill, "", &lines)?;
+    s.cancel_order(10, &cancelled, 1)?;
+    let batch = [super::orders::Line::new(tracked, 2, 8000)];
+    s.receive(10, &partial, 1, "year", &batch)?;
+    let old = s.save_item(
+        10,
+        &Item {
+            name: "Old".into(),
+            kind: "Tracked".into(),
+            ..Default::default()
+        },
+        &[],
+    )?;
+    s.archive_item(10, &old)?;
+    let buyer = s.save_customer(10, "", "Opening", "", "")?;
+    s.set_opening_debt(10, &buyer, 10000)?;
+    let payment = super::receipts::Payment {
+        submission: uuid()?,
+        date: "2025-12-31".into(),
+        method: "Cash".into(),
+        note: "Year".into(),
+        plan: s.preview_payment(10, &buyer, 5000)?,
+    };
+    s.collect_payment(10, &payment)?;
+    s.reverse_payment(10, &text_id(payment.submission))?;
+    let backup = root.join("year.shoppi");
+    let target = root.join("independent");
+    let snapshot = s.portable(10, "north", owner)?;
+    assert_eq!(snapshot.manifest["counts"]["posted_invoices"], 1095);
+    assert!(snapshot.count() > 1);
+    assert!(s.portable(11, "north", owner).is_err());
+    s.safety_copy(10, owner, &backup, &snapshot)?;
+    Store::restore(&target, 10, owner, &backup)?;
+    let restored = Store::new(&target, 10)?.unlock(owner)?;
+    let rebuilt = restored.portable(10, "north", owner)?;
+    assert_eq!(snapshot.transfer, rebuilt.transfer);
+    assert_eq!(snapshot.manifest, rebuilt.manifest);
+    assert_eq!(restored.invoice_count(10)?, 1095);
+    assert_eq!(restored.history(10, tracked)?.0, 107);
+    assert_eq!(restored.order(10, &cancelled)?.status, "Cancelled");
+    assert_eq!(
+        restored.order(10, &partial)?.status,
+        s.order(10, &partial)?.status
+    );
+    assert_eq!(restored.customers(10, "Opening")?[0].due, 10000);
+    let book = restored.daybook(10, ("2025-01-01", "2025-12-31"), "Sales", "")?;
+    assert_eq!((book.rows.len(), book.debit), (1095, 2190000));
+    assert_eq!(restored.history(10, tracked)?, s.history(10, tracked)?);
+    assert_eq!(restored.customers(10, "Mira")?.len(), 2);
+    assert_eq!(restored.invoice_hint(10, "2025-12-31")?, "INV/20251231/004");
+    assert_eq!(restored.export(10)?, s.export(10)?);
+    assert!(other.export(11)?.is_empty());
+    drop((restored, other, s));
+    std::fs::remove_dir_all(root)?;
+    Ok(())
 }

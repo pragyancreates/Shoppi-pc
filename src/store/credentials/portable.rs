@@ -1,0 +1,144 @@
+use super::{Access, DENIED, Login, Operation, Result, Session, Store, backup, sales};
+use crate::store::validate;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use rusqlite::{Connection, types::ValueRef};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{collections::BTreeMap, path::Path};
+use zeroize::Zeroizing;
+
+const CHUNK: usize = 65536;
+
+pub struct Snapshot {
+    pub transfer: String,
+    pub manifest: Value,
+    payload: Zeroizing<Vec<u8>>,
+}
+
+impl Snapshot {
+    pub fn part(&self, index: usize) -> Option<String> {
+        self.payload
+            .chunks(CHUNK)
+            .nth(index)
+            .map(|b| STANDARD.encode(b))
+    }
+
+    pub fn count(&self) -> usize {
+        self.payload.len().div_ceil(CHUNK)
+    }
+}
+
+fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)> {
+    validate(db)?;
+    let mut output = Zeroizing::new(Vec::new());
+    let mut totals = BTreeMap::new();
+    let mut names =
+        db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")?;
+    for name in names.query_map([], |r| r.get::<_, String>(0))? {
+        let name = name?;
+        match name.as_str() {
+            "alert_state" | "invoice_drafts" | "pending_receipts" | "inactivity"
+            | "backup_info" | "recovery_recipient" => continue,
+            "invoices" | "invoice_items" | "sales" | "stock_issues" => (),
+            _ if backup::known_table(&name).is_some() => (),
+            _ => return Err("unknown record group".into()),
+        }
+        if name == "tally_batches"
+            && db
+                .prepare("SELECT 1 FROM tally_batches WHERE committed=0")?
+                .exists([])?
+        {
+            return Err("Finish or discard the pending import".into());
+        }
+        let mut q = db.prepare(&format!("SELECT * FROM {name} ORDER BY rowid"))?;
+        let cols = q.column_count();
+        let scope = q
+            .column_names()
+            .iter()
+            .position(|s| matches!(*s, "company" | "company_id"));
+        serde_json::to_writer(
+            &mut *output,
+            &json!({"table":name,"fields":q.column_names()}),
+        )?;
+        output.push(b'\n');
+        let mut rows = q.query([])?;
+        let mut count = 0usize;
+        while let Some(r) = rows.next()? {
+            if let Some(i) = scope
+                && r.get::<_, String>(i)? != company
+            {
+                return Err(DENIED.into());
+            }
+            let mut values = Vec::with_capacity(cols);
+            for i in 0..cols {
+                values.push(match r.get_ref(i)? {
+                    ValueRef::Null => Value::Null,
+                    ValueRef::Integer(n) => json!({"i":n.to_string()}),
+                    ValueRef::Real(n) => json!({"f":format!("{:016x}",n.to_bits())}),
+                    ValueRef::Text(s) => json!(std::str::from_utf8(s)?),
+                    ValueRef::Blob(b) => json!({"b":STANDARD.encode(b)}),
+                });
+            }
+            serde_json::to_writer(&mut *output, &values)?;
+            output.push(b'\n');
+            count += 1;
+        }
+        totals.insert(name, count);
+    }
+    Ok((output, json!(totals)))
+}
+
+impl Session {
+    pub fn portable(&self, id: u64, destination: &str, login: Login) -> Result<Snapshot> {
+        let active = self.authorize(id, Operation::Settings)?;
+        if active.name != login.0 || active.slots.key(login, false)?.1 != Access::Owner {
+            return Err(DENIED.into());
+        }
+        let mut staff = BTreeMap::new();
+        staff.insert(login.0.to_owned(), json!({"role":"admin","owner":true}));
+        for (name, role, enabled) in self.staff(id)? {
+            if !enabled {
+                return Err("Resolve disabled accounts before transfer".into());
+            }
+            let role = match role {
+                super::Role::Admin => "admin",
+                super::Role::Inventor => "inventor",
+            };
+            staff.insert(name, json!({"role":role,"owner":false}));
+        }
+        let tx = active.books.unchecked_transaction()?;
+        let (payload, totals) = records(&tx, &id.to_string())?;
+        tx.commit()?;
+        let parts: Vec<_> = payload
+            .chunks(CHUNK)
+            .map(|p| format!("{:x}", Sha256::digest(p)))
+            .collect();
+        let manifest = json!({"version":1,"destination":destination,"source":id.to_string(),
+            "counts":totals,"staff":staff,"bytes":payload.len(),"parts":parts});
+        let digest = Sha256::digest(serde_json::to_vec(&manifest)?);
+        let transfer = sales::text_id(digest[..16].try_into()?);
+        Ok(Snapshot {
+            transfer,
+            manifest,
+            payload,
+        })
+    }
+
+    pub fn safety_copy(
+        &self,
+        id: u64,
+        login: Login,
+        path: &Path,
+        snapshot: &Snapshot,
+    ) -> Result<()> {
+        if !path.try_exists()? {
+            self.backup(id, login, path)?;
+        }
+        let backup = Store::verify_backup(path, id, login)?;
+        let (copy, _) = records(&backup, &id.to_string())?;
+        if copy.as_slice() != snapshot.payload.as_slice() {
+            return Err("Backup differs from review".into());
+        }
+        Ok(())
+    }
+}

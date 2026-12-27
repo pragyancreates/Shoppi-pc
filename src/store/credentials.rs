@@ -12,6 +12,7 @@ use zeroize::Zeroizing;
 type Login<'a> = (&'a str, &'a str);
 pub(super) mod sales;
 mod backup;
+pub mod portable;
 mod recovery;
 mod staff;
 #[cfg(any(feature = "rune", test))]

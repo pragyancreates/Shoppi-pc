@@ -109,6 +109,9 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     let Some(root) = std::env::var_os("SHOPPI_PROOF") else {
         return Ok(());
     };
+    let _dialog = super::SYSTEM_DIALOG
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
     let root = std::path::PathBuf::from(root);
     std::fs::create_dir_all(&root)?;
     let mut book = Book::default();

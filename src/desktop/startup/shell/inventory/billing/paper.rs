@@ -273,6 +273,34 @@ pub fn pdf(html: &str) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
+#[test]
+fn cancelling_system_print_twice_leaves_the_document_available() -> io::Result<()> {
+    if std::env::var_os("SHOPPI_PROOF").is_none() {
+        return Ok(());
+    }
+    let _dialog = super::SYSTEM_DIALOG
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let doc = Document {
+        title: "Synthetic invoice INV-61".into(),
+        ..Document::default()
+    };
+    let html = doc.html(Paper::A4);
+    for _ in 0..2 {
+        let job = Job::new()?;
+        let mut child = job.command(&html, true)?.spawn()?;
+        let result = Command::new("python")
+            .arg("tests/cancel_print.py")
+            .arg(child.id().to_string())
+            .status();
+        let _ = child.kill();
+        let _ = child.wait();
+        assert!(result?.success());
+    }
+    assert!(pdf(&html)?.starts_with(b"%PDF-"));
+    Ok(())
+}
+
 pub fn print(html: &str) -> io::Result<()> {
     let job = Job::new()?;
     let mut child = job.command(html, true)?.spawn()?;

@@ -4,6 +4,8 @@ mod device;
 mod documents;
 mod history;
 mod paper;
+#[cfg(test)]
+static SYSTEM_DIALOG: std::sync::Mutex<()> = std::sync::Mutex::new(());
 mod payment;
 mod phone;
 mod preview;
@@ -466,10 +468,11 @@ pub(in crate::desktop::startup::shell) fn view(
     p: &theme::Palette,
     session: &Session,
     id: u64,
+    width: f32,
 ) -> El {
     let b = &s.shell.bill;
     if let Some(preview) = &b.preview {
-        return preview.view(el, s, p);
+        return preview.view(el, s, p, width);
     }
     let invoice = s.shell.current.slug == "invoices";
     if !invoice && let Some(editor) = &b.account {

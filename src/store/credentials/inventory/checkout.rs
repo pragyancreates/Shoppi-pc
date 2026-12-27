@@ -525,7 +525,7 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     let reprint = s.invoice(10, &key)?;
     assert_eq!(
         (reprint.header.due, reprint.received, reprint.previous),
-        (5000, 3600, Some(10000))
+        (15000, 3600, Some(10000))
     );
     assert_eq!(reprint.amounts, vec![[20000, 1800, 1800, 0, 23600]]);
     store

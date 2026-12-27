@@ -179,7 +179,7 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
 }
 
 impl Preview {
-    pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette) -> El {
+    pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette, width: f32) -> El {
         el = el.child(button(
             p,
             "close-preview",
@@ -211,7 +211,27 @@ impl Preview {
         for value in &doc.header {
             el = el.child(caption(value.clone()).wrap());
         }
+        let table = width >= doc.columns.len() as f32 * 88. && !self.paper.roll();
+        let line_view = |cells: &[String]| {
+            let share = width / (cells.len() + 1) as f32;
+            let mut line = rune::row().w_full();
+            for (n, value) in cells.iter().enumerate() {
+                line = line.child(
+                    caption(value.clone())
+                        .w(if n == 0 { share * 2. } else { share })
+                        .wrap(),
+                );
+            }
+            line
+        };
+        if table {
+            el = el.child(line_view(&doc.columns).fill(p.muted).py(6.));
+        }
         for row in &doc.rows {
+            if table {
+                el = el.child(line_view(row));
+                continue;
+            }
             let line = doc
                 .columns
                 .iter()

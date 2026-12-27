@@ -60,7 +60,8 @@ fn pages(
     change: impl Fn(&mut Startup, &mut Tx, usize) + Clone + 'static,
 ) -> El {
     el = el.child(caption(format!(
-        "{name} · {len} results · Page {} of {}",
+        "{name} · {len} {} · Page {} of {}",
+        if len == 1 { "result" } else { "results" },
         page + 1,
         len.div_ceil(25).max(1)
     )));
@@ -261,9 +262,10 @@ pub(in crate::desktop::startup::shell) fn view(
     p: &theme::Palette,
     session: &Session,
     id: u64,
+    width: f32,
 ) -> El {
     if let Some(preview) = &s.shell.bill.preview {
-        return preview.view(el, s, p);
+        return preview.view(el, s, p, width);
     }
     let d = &s.shell.day;
     let field = |n: usize, label: &'static str, key: &'static str| {
@@ -291,7 +293,8 @@ pub(in crate::desktop::startup::shell) fn view(
         ][..],
     ] {
         let dates = options.len() == 4;
-        for group in options.chunks(2) {
+        let count = ((width / 125.) as usize).clamp(1, options.len());
+        for group in options.chunks(count) {
             let mut strip = row().w_full().gap(6.);
             for &value in group {
                 let selected = value == d.period
@@ -320,7 +323,7 @@ pub(in crate::desktop::startup::shell) fn view(
                             true,
                         );
                     })
-                    .w(132.),
+                    .w(((width + 6.) / count as f32 - 6.).min(220.)),
                 );
             }
             el = el.child(strip);

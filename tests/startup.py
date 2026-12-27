@@ -556,6 +556,13 @@ if group in ("all", "commands"):
         daybook = clerk + [search, enter("daybook"), "Enter", enter("Deposit")]
         replay("daybook-search", daybook, "Credit ₹50.00", size="900x900")
         assert "focused" in control_states("daybook-search", "Search Daybook")
+        for tabs, label in [(2, "This month"), (4, "All dates"), (8, "Receipt")]:
+            stage = "daybook-" + label.replace(" ", "-")
+            replay(stage, daybook + ["Tab"] * tabs + ["Enter"], "Credit ₹50.00", size="900x900")
+            control_node(stage, label + " ✓")
+        custom = daybook + ["Tab"] * 3 + ["Enter", enter("2020-01-01"), "Tab"]
+        replay("daybook-custom", custom + [enter("2099-12-31")], "Credit ₹50.00", size="900x900")
+        replay("daybook-invalid", custom + [enter("2019-01-01")], "Check both dates", size="900x900")
         export = daybook + ["Tab"] * 12 + ["Enter"]
         replay("daybook-preview", export, "Vouchers · 1", size="900x900")
         csv_path = Path(folder) / "filtered.csv"
@@ -567,6 +574,24 @@ if group in ("all", "commands"):
         with csv_path.open(encoding="utf-8", newline="") as stream:
             report = list(csv.reader(stream))
         assert len(report) == 2 and report[1][4:7] == ["Deposit", "0.00", "50.00"]
+        receipt = clerk + ledger + ["Tab", "Enter"]
+        replay("receipt-output", receipt, "A5 · selected", size="900x900")
+        statement = clerk + ledger + ["Tab", "Tab", "Enter"]
+        replay("statement-output", statement, "Total due ₹50.00", size="900x900")
+        for stage, keys, expected in [
+            ("ledger", clerk + ledger, "Opening debt · ₹50.00"),
+            ("daybook", daybook, "Credit ₹50.00"),
+            ("invoice", preview, "Amount in words"),
+            ("receipt", receipt, "Received ₹50.00"),
+            ("statement", statement, "Total due ₹50.00"),
+        ]:
+            for width, height in [(420, 680), (1920, 990)]:
+                for theme in ("light", "dark"):
+                    for scale in (1, 1.25, 1.5):
+                        name = f"accounts-{stage}-{theme}-{width}-{scale}"
+                        replay(name, keys, expected, size=f"{width}x{height}", theme=theme, scale=scale)
+                        with Image.open(output / f"{name}.png") as image:
+                            assert image.size == (round(width * scale), round(height * scale))
         replay("reverse-confirm", north + ledger + ["Tab", "Enter"], "Confirm reversal", size="900x900")
         assert "focused" in control_states("reverse-confirm", "Cancel reversal")
         replay("reverse-done", north + ledger + ["Tab", "Enter", "Tab", "Enter"], "Opening due ₹100.00", size="900x900")
@@ -579,7 +604,9 @@ if group in ("all", "commands"):
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
         admin_detail = north + detail[len(clerk):]
-        confirm = admin_detail + ["Tab", "Enter"]
+        replay("admin-print-focus", admin_detail + ["Tab"], "Preview, PDF & print", size="900x900")
+        assert "focused" in control_states("admin-print-focus", "Preview, PDF & print")
+        confirm = admin_detail + ["Tab", "Tab", "Enter"]
         replay("delete-sale", confirm, "Confirm deletion", size="900x900")
         assert "focused" in control_states("delete-sale", "Cancel deletion")
         replay("deleted-sale", confirm + ["Tab", "Enter"], "No invoices found.", size="900x900")

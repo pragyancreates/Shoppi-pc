@@ -151,12 +151,14 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
     s.set_opening_debt(10, &buyer, 10000)?;
     assert!(s.reverse_payment(11, &key).is_err());
     assert!(s.reverse_payment(10, "reference-only").is_err());
+    drop(s);
     let exit = std::process::Command::new(std::env::current_exe()?)
         .arg("receipts_settle_opening_then_oldest_sale_once")
         .env("SHOPPI_RECEIPT_EXIT", &root)
         .env("REVERSE_KEY", &key)
         .status()?;
     assert_eq!(exit.code(), Some(73));
+    let s = store.unlock(owner)?;
     let ledger = s.ledger(10, &buyer)?;
     assert_eq!(ledger.len(), 3);
     assert_eq!(ledger[0].parts.len(), 2);

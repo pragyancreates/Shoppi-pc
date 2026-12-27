@@ -11,6 +11,8 @@ for name, width, height in [("daybook", 210, 297), ("A4", 210, 297), ("A5", 148,
                             ("55", 55, 200), ("80", 80, 200)]:
     with pymupdf.open(root / f"{name}.pdf") as pdf:
         assert len(pdf) >= 2, name
+        for index in (0, len(pdf) - 1):
+            pdf[index].get_pixmap(dpi=108).save(root / f"{name}-{index}.png")
         text = ""
         for page in pdf:
             for actual, expected in zip((page.rect.width, page.rect.height), (width, height)):

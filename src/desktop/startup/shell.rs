@@ -692,8 +692,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
-        "daybook" => content = reports::view(content,s,p,session,company.id),
-        "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id),
+        "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
+        "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id,page_width-34.),
         "suppliers" => content = inventory::view(content, s, p, session, company.id),
         "catalog" if shell.inventory.form.is_some() => {
             content = inventory::view(content, s, p, session, company.id);

@@ -1,0 +1,238 @@
+use super::*;
+use crate::store::inventory::receipts::Payment;
+
+pub(super) struct Editor {
+    buyer: String,
+    heading: String,
+
+    method: &'static str,
+    preview: Option<Payment>,
+    receipt: Option<String>,
+}
+
+impl Startup {
+    fn preview_receipt(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let id = self.companies[*i].id;
+        let Some(e) = &mut self.shell.bill.account else {
+            return;
+        };
+        let Some(amount) = hundredths(&self.shell.bill.payment_fields[0].text) else {
+            return self.feedback("Enter a valid payment.", tx);
+        };
+        let date = self.shell.bill.payment_fields[1].text.to_string();
+        if session.validate_date(id, &date).is_err() {
+            return self.feedback("Enter a valid payment date.", tx);
+        }
+        let (Ok(plan), Ok(submission)) = (session.preview_payment(id, &e.buyer, amount), uuid())
+        else {
+            return self.feedback(
+                "Enter a positive payment within the outstanding balance.",
+                tx,
+            );
+        };
+        e.preview = Some(Payment {
+            submission,
+            date,
+            method: e.method.into(),
+            note: self.shell.bill.payment_fields[2].text.to_string(),
+            plan,
+        });
+        tx.focus_when_shown("revise-payment", true);
+    }
+
+    fn save_receipt(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let Some(e) = &mut self.shell.bill.account else {
+            return;
+        };
+        let Some(payment) = &e.preview else { return };
+        match session.collect_payment(self.companies[*i].id, payment) {
+            Ok(number) => {
+                e.receipt = Some(number);
+                tx.focus_when_shown("close-payment", true);
+            }
+            Err(_) => self.feedback(
+                "Cannot confirm payment. Check balances before changing the preview.",
+                tx,
+            ),
+        }
+    }
+
+    fn save_debt(&mut self, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
+        let Some(e) = &self.shell.bill.account else {
+            return;
+        };
+        let Some(amount) = hundredths(&self.shell.bill.payment_fields[3].text)
+            .filter(|_| !self.shell.bill.payment_fields[3].text.trim().is_empty())
+        else {
+            return self.feedback("Enter a valid opening debt.", tx);
+        };
+        if session
+            .set_opening_debt(self.companies[*i].id, &e.buyer, amount)
+            .is_err()
+        {
+            return self.feedback(
+                "Cannot reduce opening debt below payments already allocated.",
+                tx,
+            );
+        }
+        self.dismiss_editor(tx);
+        self.feedback("Opening debt saved.", tx);
+    }
+}
+
+pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i64) -> El {
+    button(
+        p,
+        &format!("payments-{key}"),
+        &format!("Receive payment · {heading}"),
+        move |s, tx| {
+            let Page::Open(session, i, ..) = &s.page else {
+                return;
+            };
+            let Ok((date, _)) = session.draft_defaults(s.companies[*i].id) else {
+                return s.feedback("Cannot open payments.", tx);
+            };
+            let heading = match session.last_payment(s.companies[*i].id, &key) {
+                Ok(Some((number, amount))) => {
+                    format!("{heading} · Last receipt {number} · ₹{}", decimal(amount))
+                }
+                Ok(None) => heading.clone(),
+                Err(_) => return s.feedback("Cannot verify previous payment.", tx),
+            };
+            s.shell.bill.payment_fields = [
+                TextEdit::new(""),
+                TextEdit::new(&date),
+                TextEdit::new(""),
+                TextEdit::new(&if opening == 0 {
+                    String::new()
+                } else {
+                    decimal(opening)
+                }),
+            ];
+            s.shell.bill.account = Some(Editor {
+                buyer: key.clone(),
+                heading,
+                method: "Cash",
+                preview: None,
+                receipt: None,
+            });
+            tx.focus_when_shown("pay-0", true);
+        },
+    )
+}
+
+fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 4], n: usize, label: &'static str) -> El {
+    el.child(caption(label)).child(
+        inventory_field(p, &fields[n], label.into())
+            .key(format!("pay-{n}"))
+            .w_full()
+            .on_edit(move |s: &mut Startup| &mut s.shell.bill.payment_fields[n]),
+    )
+}
+
+impl Editor {
+    pub(super) fn view(
+        &self,
+        mut el: El,
+        p: &theme::Palette,
+        admin: bool,
+        fields: &[TextEdit; 4],
+    ) -> El {
+        if self.receipt.is_none() {
+            el = el.child(caption(self.heading.clone()).wrap());
+        }
+        if let Some(payment) = &self.preview {
+            if let Some(number) = &self.receipt {
+                el = el.child(caption(format!("Saved {number}")).role("status"))
+            }
+            el = el.child(
+                caption(format!(
+                    "{} · {} · ₹{} · {}",
+                    payment.date,
+                    payment.method,
+                    decimal(payment.plan.amount),
+                    payment.note
+                ))
+                .wrap(),
+            );
+            for part in &payment.plan.parts {
+                el = el.child(
+                    caption(format!(
+                        "{} · Apply ₹{} · Left ₹{}",
+                        part.label,
+                        decimal(part.amount),
+                        decimal(part.left)
+                    ))
+                    .wrap(),
+                );
+            }
+            el = el.child(
+                caption(format!(
+                    "Remaining due ₹{}",
+                    decimal(payment.plan.remaining)
+                ))
+                .wrap(),
+            );
+            if self.receipt.is_none() {
+                el = el
+                    .child(button(p, "revise-payment", "Edit payment", |s, tx| {
+                        if let Some(e) = &mut s.shell.bill.account {
+                            e.preview = None;
+                        }
+                        tx.focus_when_shown("pay-0", true);
+                    }))
+                    .child(button(
+                        p,
+                        "save-payment",
+                        "Record payment",
+                        Startup::save_receipt,
+                    ));
+            }
+        } else {
+            for (n, label) in ["Payment amount (₹)", "Payment date", "Payment note"]
+                .into_iter()
+                .enumerate()
+            {
+                el = field(el, p, fields, n, label)
+            }
+            for method in ["Cash", "UPI", "Bank Transfer"] {
+                let label = if self.method == method {
+                    format!("{method} · selected")
+                } else {
+                    method.into()
+                };
+                el = el.child(button(p, method, &label, move |s, _| {
+                    if let Some(e) = &mut s.shell.bill.account {
+                        e.method = method;
+                    }
+                }));
+            }
+            el = el.child(button(
+                p,
+                "preview-payment",
+                "Preview payment",
+                Startup::preview_receipt,
+            ));
+            if admin {
+                el = field(el, p, fields, 3, "Original opening debt (₹)").child(button(
+                    p,
+                    "save-debt",
+                    "Save opening debt",
+                    Startup::save_debt,
+                ));
+            }
+        }
+        el.child(button(p, "close-payment", "Back to customers", |s, tx| {
+            s.dismiss_editor(tx);
+        }))
+    }
+}

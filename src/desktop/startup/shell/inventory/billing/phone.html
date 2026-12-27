@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoppi · Sold serials</title>
+<style>body{font:18px system-ui;max-width:30rem;margin:auto;padding:1rem;color:#16332e}button,textarea,input{display:block;font:inherit;box-sizing:border-box;width:100%;padding:.7rem;margin:.6rem 0;border-radius:.6rem;border:1px solid #197461}button{background:#146753;color:white}button:disabled{opacity:.5}p{line-height:1.4}</style>
+<h1>Sold serials</h1>
+<p>Only the serials you submit go to the paired PC over Wi-Fi. Photos stay on this phone. The session lasts five minutes. Cancel on the PC to end it.</p>
+<label>Scan a label<input type=file accept="image/*" capture="environment" id="photo"></label>
+<label>One serial per line<textarea id="codes" rows="5" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
+<button id="send">Send serials to PC</button>
+<p role="status" id="message">Check the list before sending.</p>
+<script>
+const key=location.hash.slice(1), codes=document.querySelector('#codes'), message=document.querySelector('#message'), photo=document.querySelector('#photo'), send=document.querySelector('#send');
+history.replaceState(null,'','/');
+photo.onchange=async()=>{
+  const file=photo.files[0]; photo.value='';
+  if(!file)return;
+  try{
+    const image=await createImageBitmap(file);
+    const results=await new BarcodeDetector().detect(image);
+    image.close();
+    if(results.length!==1)throw Error();
+    const value=results[0].rawValue.trim();
+    if(!value||/[\r\n,]/.test(value))throw Error();
+    codes.value+=(codes.value?'\n':'')+value;
+    message.textContent='Check the serial before sending.';
+  }catch{message.textContent='Cannot read one label in this browser. Enter it manually.'}
+};
+if(!('BarcodeDetector' in window))message.textContent='Camera decoding unavailable in this browser. Enter serials manually.';
+send.onclick=async()=>{
+  send.disabled=true;
+  try{
+    const r=await fetch('/serials',{method:'POST',headers:{Authorization:'Bearer '+key},body:codes.value,signal:AbortSignal.timeout(8000)});
+    if(!r.ok){message.textContent='Check pairing, quantity, length and duplicates.';send.disabled=false;return}
+    codes.value='';codes.disabled=photo.disabled=true;
+    message.textContent='Sent. Review the list on the PC.';
+  }catch{message.textContent='Check the PC. Reconnect to the same Wi-Fi and retry if still waiting.';send.disabled=false}
+};
+</script></html>

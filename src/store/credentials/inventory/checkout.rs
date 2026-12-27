@@ -283,7 +283,7 @@ fn concurrent_daily_numbers_follow_the_company_prefix_and_survive_restart() -> R
     Ok(())
 }
 
-const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
+pub(super) const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
     company TEXT, invoice TEXT, number TEXT NOT NULL COLLATE NOCASE, business_date TEXT NOT NULL,
     cashier TEXT NOT NULL, seller TEXT NOT NULL, supply TEXT NOT NULL, taxable INTEGER NOT NULL,
     cgst INTEGER NOT NULL, sgst INTEGER NOT NULL, igst INTEGER NOT NULL, negative INTEGER NOT NULL,
@@ -353,11 +353,18 @@ impl Session {
 
     pub fn set_opening_debt(&self, id: u64, buyer: &str, amount: i64) -> Result<()> {
         let a = self.authorize(id, Operation::EditOpeningDebt)?;
-        a.books.execute_batch(PROFILES)?;
-        a.books.execute(
-            "INSERT OR REPLACE INTO opening_debts VALUES(?,?,?)",
+        let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
+        tx.execute_batch(PROFILES)?;
+        if tx.execute(
+            "INSERT INTO opening_debts SELECT company,id,?3 FROM buyer_profiles
+             WHERE company=?1 AND id=?2 AND ?3 >= (SELECT coalesce(sum(amount),0)
+             FROM receipt_allocations WHERE company=?1 AND buyer=?2 AND invoice IS NULL)
+             ON CONFLICT(company,buyer) DO UPDATE SET amount=excluded.amount",
             (&a.slots.company, buyer, amount),
-        )?;
+        )? != 1 {
+            return Err("Unknown customer or debt below allocated payments".into());
+        }
+        tx.commit()?;
         Ok(())
     }
 }

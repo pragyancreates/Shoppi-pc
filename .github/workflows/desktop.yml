@@ -93,6 +93,11 @@ jobs:
       - name: Test workspace
         if: matrix.profile == 'test' && steps.workspace.outputs.ready == 'true'
         run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y zenity xdotool ffmpeg
+          fi
+          export SHOPPI_PICKER_TEST=1
           command=(cargo test)
           if [[ "${{ inputs.suite }}" == unit ]]; then command=(cargo nextest run); fi
           if [[ "$RUNNER_OS" == Linux ]]; then command=(xvfb-run -a "${command[@]}"); fi

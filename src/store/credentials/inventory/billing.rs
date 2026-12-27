@@ -92,7 +92,21 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
 
 pub(super) const PROFILES: &str = "CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;
 CREATE TABLE IF NOT EXISTS opening_debts(company TEXT,buyer TEXT,amount INTEGER NOT NULL CHECK(amount>=0),
-PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;";
+PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS customer_receipts(
+ company TEXT,id TEXT,buyer TEXT NOT NULL,actor TEXT NOT NULL,request BLOB NOT NULL,
+ created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(company,id), UNIQUE(company,id,buyer),
+ FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS receipt_vouchers(
+ company TEXT,receipt TEXT,business_date TEXT NOT NULL,sequence INTEGER NOT NULL,number TEXT NOT NULL,
+ method TEXT NOT NULL,note TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>0),
+ PRIMARY KEY(company,receipt),UNIQUE(company,number),UNIQUE(company,business_date,sequence),
+ FOREIGN KEY(company,receipt) REFERENCES customer_receipts(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS receipt_allocations(
+ company TEXT,receipt TEXT,buyer TEXT NOT NULL,position INTEGER,invoice TEXT,amount INTEGER NOT NULL CHECK(amount>0),
+ PRIMARY KEY(company,receipt,position),FOREIGN KEY(company,receipt,buyer) REFERENCES customer_receipts(company,id,buyer),
+ FOREIGN KEY(company,invoice) REFERENCES invoices(company_id,id)) STRICT;
+CREATE INDEX IF NOT EXISTS receipt_due ON receipt_allocations(company,buyer,invoice);";
 
 pub struct Customer {
     pub id: String,
@@ -102,6 +116,8 @@ pub struct Customer {
     pub count: i64,
     pub total: i64,
     pub due: i64,
+    pub opening: i64,
+    pub opening_due: i64,
 }
 
 fn rank(value: &str, term: &str) -> Option<u8> {
@@ -206,6 +222,8 @@ impl Session {
         let term = term.trim().to_lowercase();
         let mut rows = vec![];
         let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)+coalesce(d.amount,0)
+            -coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id),0),
+            coalesce(d.amount,0),coalesce(d.amount,0)-coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id AND invoice IS NULL),0)
             FROM buyer_profiles b LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
             LEFT JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
             WHERE b.company=? GROUP BY b.company,b.id ORDER BY b.name COLLATE NOCASE,b.id")?;
@@ -218,6 +236,8 @@ impl Session {
                 count: r.get(4)?,
                 total: r.get(5)?,
                 due: r.get(6)?,
+                opening: r.get(7)?,
+                opening_due: r.get(8)?,
             })
         })? {
             let p = row?;

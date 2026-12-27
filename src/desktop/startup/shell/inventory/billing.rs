@@ -1,5 +1,9 @@
 use super::*;
+mod capture;
+mod device;
 mod history;
+mod payment;
+mod phone;
 use crate::store::{
     inventory::{
         checkout::DraftLine,
@@ -59,6 +63,10 @@ fn line(
 }
 
 pub(in crate::desktop::startup::shell) struct Bill {
+    account: Option<payment::Editor>,
+    payment_fields: [TextEdit; 4],
+    capture: Option<capture::Pending>,
+    pairing: Option<phone::Pairing>,
     history: Option<history::Browser>,
     history_query: TextEdit,
     fields: [TextEdit; 11],
@@ -81,6 +89,10 @@ impl Default for Bill {
         Self {
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
+            account: None,
+            payment_fields: [""; 4].map(TextEdit::new),
+            capture: None,
+            pairing: None,
             history: None,
             history_query: TextEdit::new(""),
             recovery: None,
@@ -100,6 +112,10 @@ impl Default for Bill {
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.capture = None;
+        self.pairing = None;
+        self.account = None;
+        self.payment_fields = [""; 4].map(TextEdit::new);
         self.history = None;
         self.profile = None;
         self.contact = [""; 3].map(TextEdit::new);
@@ -283,6 +299,15 @@ impl Startup {
         tx.scroll_center("bill-3");
     }
     pub(in crate::desktop::startup::shell) fn dismiss_editor(&mut self, tx: &mut Tx) -> bool {
+        if self.shell.bill.account.take().is_some() {
+            self.shell.bill.payment_fields = [""; 4].map(TextEdit::new);
+            tx.focus_when_shown("bill-0", true);
+            return true;
+        }
+        if self.shell.bill.capture.take().is_some() || self.shell.bill.pairing.take().is_some() {
+            tx.focus_when_shown("bill-10", true);
+            return true;
+        }
         if self.shell.bill.history.is_some() {
             self.close_history(tx);
             return true;
@@ -420,6 +445,16 @@ pub(in crate::desktop::startup::shell) fn view(
 ) -> El {
     let b = &s.shell.bill;
     let invoice = s.shell.current.slug == "invoices";
+    if !invoice && let Some(editor) = &b.account {
+        return editor.view(
+            el,
+            p,
+            session
+                .shortcut(id, crate::store::Operation::EditOpeningDebt)
+                .is_ok(),
+            &b.payment_fields,
+        );
+    }
     if invoice && let Some(browser) = &b.history {
         return browser.view(el, p, session, id, &b.history_query);
     }
@@ -436,6 +471,16 @@ pub(in crate::desktop::startup::shell) fn view(
                 .label(b.message.clone())
                 .wrap(),
         )
+    }
+    if invoice && (b.capture.is_some() || b.pairing.is_some()) {
+        if let Some(pair) = &b.pairing {
+            el = pair.view(el, p);
+        } else {
+            el = el.child(caption("Waiting for local capture…").role("status"));
+        }
+        return el.child(button(p, "cancel-scan", "Cancel capture", |s, tx| {
+            s.dismiss_editor(tx);
+        }));
     }
     if invoice && b.failed {
         el = el.child(caption("Autosave failed. Check storage before leaving."))
@@ -526,12 +571,21 @@ pub(in crate::desktop::startup::shell) fn view(
                 row.village,
                 row.id.chars().take(8).collect::<String>()
             );
+            let payment_button = (!invoice).then(|| {
+                payment::open(
+                    p,
+                    row.id.clone(),
+                    format!("{info} · Due ₹{}", decimal(row.due)),
+                    row.opening,
+                )
+            });
             el = el
                 .child(
                     caption(format!(
-                        "{} purchases · ₹{} · Due ₹{}",
+                        "{} purchases · ₹{} · Opening due ₹{} · Due ₹{}",
                         row.count,
                         decimal(row.total),
+                        decimal(row.opening_due),
                         decimal(row.due)
                     ))
                     .wrap(),
@@ -561,6 +615,9 @@ pub(in crate::desktop::startup::shell) fn view(
                         }
                     },
                 ));
+            if let Some(button) = payment_button {
+                el = el.child(button);
+            }
         }
     }
     if !invoice {
@@ -688,9 +745,11 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
     }
-    el.child(button(p, "post-sale", "Post invoice", Startup::post_bill))
+    let el = el
+        .child(button(p, "post-sale", "Post invoice", Startup::post_bill))
         .child(button(p, "discard", "Discard draft", Startup::discard_bill))
         .child(button(p, "history", "Invoice history", |s, tx| {
             s.open_history(None, tx)
-        }))
+        }));
+    capture::controls(el, p)
 }

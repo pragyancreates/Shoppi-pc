@@ -526,6 +526,25 @@ if group in ("all", "commands"):
     replay("serial-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        account = [search, enter("customers"), "Enter", enter("mra")] + ["Tab"] * 3 + ["Enter"]
+        replay("opening-editor", north + account, "Save opening debt", size="900x900")
+        assert "focused" in control_states("opening-editor", "Payment amount (₹)")
+        replay("opening-saved", north + account + ["Tab"] * 7 + [enter("100"), "Tab", "Enter"],
+               "Opening due ₹100.00", size="900x900")
+        payment = clerk + account + [enter("50"), "Tab", "Tab", enter("Deposit")]
+        replay("inventor-payment", payment, "Preview payment", size="900x900")
+        assert "Save opening debt" not in (output / "inventor-payment-tree.json").read_text(encoding="utf-8")
+        preview_payment = payment + ["Tab"] * 4 + ["Enter"]
+        replay("payment-preview", preview_payment, "Opening debt · Apply ₹50.00", size="900x900")
+        assert "focused" in control_states("payment-preview", "Edit payment")
+        replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
+        replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")
+        replay("scan-options", invoice + ["Tab"] * 22, "Pair phone on Wi-Fi", size="900x900")
+        assert "focused" in control_states("scan-options", "Choose serial photo")
+        assert "Capture serial with camera" in (output / "scan-options-tree.json").read_text(encoding="utf-8")
+        os.environ[data_home] = str(fresh)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
         admin_detail = north + detail[len(clerk):]
         confirm = admin_detail + ["Tab", "Enter"]
         replay("delete-sale", confirm, "Confirm deletion", size="900x900")

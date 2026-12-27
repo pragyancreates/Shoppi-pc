@@ -28,7 +28,8 @@ const SUMMARY: &str = "WITH summary AS (
  coalesce(json_extract(nullif(cast(s.request as text),''),'$.buyer.New.name'),
           json_extract(nullif(cast(s.request as text),''),'$.buyer.Existing.label'),
           b.name,'Walk-in') AS customer,
- v.amount,v.amount-s.collected AS due,
+ v.amount,v.amount-s.collected-coalesce((SELECT sum(amount) FROM receipt_allocations
+ WHERE company=h.company AND buyer=s.buyer AND invoice=h.invoice),0) AS due,
  coalesce(json_extract(nullif(cast(s.request as text),''),'$.lines[0].product.name'),
     (SELECT description FROM billed_lines WHERE company=h.company AND invoice=h.invoice AND position=0),'') AS first,
  h.taxable,h.cgst,h.sgst,h.igst,h.supply,h.cashier,s.number AS sequence
@@ -62,6 +63,7 @@ impl Session {
         if !a.books.table_exists(None, "posted_invoices")? {
             return Ok(vec![]);
         }
+        a.books.execute_batch(super::billing::PROFILES)?;
         let order = if by_number {
             "number COLLATE NOCASE"
         } else {
@@ -90,6 +92,7 @@ impl Session {
         let a = self.authorize(id, Operation::Billing)?;
         let tx = a.books.unchecked_transaction()?;
         let company = &a.slots.company;
+        tx.execute_batch(super::billing::PROFILES)?;
         let mut result = tx.query_row(
             &format!("{SUMMARY} WHERE invoice=?2"),
             (company, key),

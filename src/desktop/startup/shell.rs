@@ -395,7 +395,7 @@ impl Startup {
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         let closing = self.shell.motion.closing.is_some();
-        let moving = self.shell.motion.tick(tx);
+        let moving = self.shell.motion.tick(tx) | self.poll_capture(tx);
         if closing && self.shell.motion.closing.is_none() {
             self.shell.search = TextEdit::new("");
         }
@@ -435,6 +435,7 @@ impl Startup {
             return false;
         }
         if (self.shell.current.slug=="customers") != (destination.slug=="customers") {
+            self.shell.bill.leave_editor();
             std::mem::swap(&mut self.shell.bill,&mut self.shell.customer_editor);
         }
         self.shell.bill.leave_editor();

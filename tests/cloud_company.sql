@@ -35,7 +35,7 @@ grant update on companies to authenticated;
 create policy company_admin on companies for update to authenticated using(id=public.get_auth_company_id()
     and exists(select from user_profiles where id=auth.uid() and role='admin'));
 insert into categories(company_id,id,name,slug) values('00000000-0000-4000-8000-000000000002',gen_random_uuid(),'General','general');
-insert into parties(company_id,id,name,party_type,current_balance) values('00000000-0000-4000-8000-000000000002',gen_random_uuid(),'Mira','customer',300);
+insert into parties(company_id,id,name,party_type,current_balance) values('00000000-0000-4000-8000-000000000002',gen_random_uuid(),'Mira','customer',100);
 
 create function record_stock_movement_v2(item uuid,kind text,delta numeric,notes text,ref uuid,movement uuid)
 returns numeric language plpgsql set search_path=public,pg_temp as $$
@@ -47,10 +47,15 @@ begin
 end $$;
 
 create function create_sales_invoice_v2(header jsonb, lines jsonb, ref uuid, invoice uuid) returns jsonb language plpgsql set search_path=public,pg_temp as $$
-declare line jsonb:=lines->0;
+declare line jsonb:=lines->0; due numeric:=(header->>'grand_total')::numeric-(header->>'amount_paid')::numeric;
 begin
+  if due<0 then raise exception 'Excess payment'; end if;
+  if due>0 then
+    update parties set current_balance=current_balance+due where id=(header->>'party_id')::uuid and party_type='customer';
+    if not found then raise exception 'Unknown buyer'; end if;
+  end if;
   insert into public.invoices values(public.get_auth_company_id(),invoice,header->>'invoice_no',(header->>'invoice_date')::date,
-    (header->>'grand_total')::numeric,0,(header->>'taxable_subtotal')::numeric,(header->>'cgst_total')::numeric,(header->>'sgst_total')::numeric);
+    (header->>'grand_total')::numeric,due,(header->>'taxable_subtotal')::numeric,(header->>'cgst_total')::numeric,(header->>'sgst_total')::numeric);
   perform public.record_stock_movement_v2((line->>'item_id')::uuid,'shipped',-(line->>'quantity')::numeric,'Sale',ref,invoice);
   return jsonb_build_object('invoice_id',invoice);
 end $$;

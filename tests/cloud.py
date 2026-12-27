@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import time
+import tempfile
 import os
 import subprocess
 import urllib.request
@@ -11,7 +12,7 @@ values = json.loads(subprocess.check_output(["npx", "--yes", "supabase", "status
 assert values["API_URL"] == base
 key = values["SERVICE_ROLE_KEY"]
 users = {}
-for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive", "south"):
+for name in ("admin", "staff", "suspended", "unassigned", "missing", "inactive", "south", "manager", "clerk"):
     req = urllib.request.Request(base + "/auth/v1/admin/users", json.dumps(dict(
         email=name+"@example.org", password="synthetic-only-987", email_confirm=True)).encode(),
         {"Content-Type":"application/json", "apikey":key, "Authorization":"Bearer "+key})
@@ -31,6 +32,9 @@ insert into user_profiles values
 insert into user_profiles values ('{users["south"]}','00000000-0000-4000-8000-000000000002','admin',true,'south');
 update user_profiles set username='owner' where id='{users["admin"]}';
 update user_profiles set username='staff' where id='{users["staff"]}';
+insert into user_profiles values
+('{users["manager"]}','00000000-0000-4000-8000-000000000001','admin',true,'manager'),
+('{users["clerk"]}','00000000-0000-4000-8000-000000000001','inventor',true,'clerk');
 alter table companies enable row level security;
 alter table user_profiles enable row level security;
 grant select on companies,user_profiles to authenticated;
@@ -49,10 +53,43 @@ sql += Path("tests/cloud_company.sql").read_text()
 sql += Path("sql/company.sql").read_text()
 sql += f"""
 insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000001','{users["admin"]}',20000000,1,true);
+insert into pc_stage.destinations values ('00000000-0000-4000-8000-000000000002','{users["south"]}',20000000,1,true);
 notify pgrst,'reload schema';
 """
 subprocess.run(["psql", "-X", "-v", "ON_ERROR_STOP=1", "-h","127.0.0.1","-p","54322","-U","postgres"],
                input=sql, text=True, check=True, env={**os.environ, "PGPASSWORD":"postgres"})
 time.sleep(2)
-subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
-               env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"]})
+with tempfile.TemporaryDirectory() as data:
+    subprocess.run(["cargo","test","--locked","cloud::disposable_supabase","--","--exact"], check=True,
+                   env={**os.environ,"SHOPPI_DISPOSABLE":"1","SHOPPI_SUPABASE_KEY":values["ANON_KEY"],
+                        "XDG_DATA_HOME":data})
+
+# A separate privileged observer on this disposable runner reconstructs the
+# actual staged stream. Do not print any records, even from synthetic books.
+stream = subprocess.check_output([
+    "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", "54322", "-U", "postgres",
+    "-c", """select manifest::text || chr(10) ||
+             convert_from(string_agg(payload, ''::bytea order by part), 'UTF8')
+             from pc_stage.transfers join pc_stage.parts using(transfer) group by manifest"""
+], env={**os.environ, "PGPASSWORD":"postgres"})
+header, payload = stream[:-1].split(b"\n", 1)
+manifest = json.loads(header)
+assert len(payload) == manifest["bytes"]
+assert b"synthetic year" not in payload and b"synthetic password" not in payload
+records = {}
+for line in payload.splitlines():
+    row = json.loads(line)
+    if isinstance(row, dict):
+        table, fields = row["table"], row["fields"]
+        assert table not in records
+        records[table] = []
+    else:
+        records[table].append(dict(zip(fields, row, strict=True)))
+assert {table: len(rows) for table, rows in records.items()} == manifest["counts"]
+invoice, = records["invoices"]
+assert invoice["grand_total"] == {"i": "23600"}
+for table in ("invoice_items", "sales"):
+    assert records[table] and all(row["invoice_id"] == invoice["id"] for row in records[table])
+item, = records["invoice_items"]
+issue, = records["stock_issues"]
+assert issue["item_id"] == item["id"] and issue["units"] == {"i": "2"}

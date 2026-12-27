@@ -174,12 +174,12 @@ def enter(value):
     return {"paste": value}
 
 
-def control_node(stage, name):
+def control_node(stage, name, attribute="name"):
     tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
     pending = [tree["accessibility"]]
     while pending:
         node = pending.pop()
-        if node.get("name") == name:
+        if node.get(attribute) == name:
             return node
         pending.extend(node.get("children", []))
     raise AssertionError((stage, name))
@@ -197,7 +197,11 @@ setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
 if group in ("all", "setup"):
     assert "focused" in control_states("cloud", "Registered email")
-    assert "focused" in control_states("cloud-small", "Cloud password")
+    # Rune redacts the label of an El::secure input in exported trees.
+    control_node("cloud-small", "Cloud password")
+    secret = control_node("cloud-small", "cloud-password", "key")
+    assert secret["role"] == "password-input" and "focused" in secret["states"]
+    assert "value" not in secret
     control_node("cloud", "Continue with linked Google")
     control_node("cloud", "Platform administrator login")
     assert "Continue with linked Google" not in (output / "login-tree.json").read_text(encoding="utf-8")

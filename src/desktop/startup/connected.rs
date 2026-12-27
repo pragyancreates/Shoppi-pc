@@ -16,11 +16,79 @@ pub(super) struct State {
     selected: Option<usize>,
     action: Option<cloud::actions::Action>,
     fields: Vec<TextEdit>,
+    choosing: Option<usize>,
 }
 
 impl Drop for State {
     fn drop(&mut self) {
         self.cancelled.store(true, Ordering::Release);
+    }
+}
+
+#[test]
+fn cloud_controls_follow_the_current_role_and_sign_out_clears_the_form() {
+    use serde_json::json;
+    for role in ["admin", "inventor"] {
+        let mut state = Startup::launch(Ok(vec![super::Company {
+            id: 11,
+            label: "Local fixture".into(),
+        }]));
+        state.page = Page::Cloud;
+        state.connected.account = Some(
+            cloud::password("staff@example.org", "fixture", |path, _, _| {
+                Ok(match path {
+                    "/auth/v1/token?grant_type=password" => {
+                        json!({"access_token":"test","user":{"id":"a"}})
+                    }
+                    "/rest/v1/rpc/get_app_access_status" => json!({"maintenance_mode":false}),
+                    _ => json!([{"id":"a","company_id":"b","role":role,
+                    "companies":{"id":"b","name":"Synthetic","status":"active"}}]),
+                })
+            })
+            .unwrap(),
+        );
+        let mut rt =
+            rune::Runtime::new(state, super::view, (900., 1800.), rune::Env::new(false, 1.));
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        let named = |label: &str| tree.nodes.iter().any(|(_, n)| n.label() == Some(label));
+        for action in cloud::actions::ACTIONS {
+            assert_eq!(
+                named(action.form().1),
+                action.allowed(role),
+                "{}",
+                action.form().1
+            );
+        }
+        assert_eq!(named("Review upgrade from Local fixture"), role == "admin");
+        assert_eq!(named("WhatsApp status in browser"), role == "admin");
+        rt.click("cloud-sale");
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(id, n)| *id == tree.focus && n.label() == Some("Invoice number"))
+        );
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(_, n)| n.label() == Some("Choose item"))
+        );
+        rt.click("sign-out");
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(id, n)| *id == tree.focus && n.label() == Some("Registered email"))
+        );
+        assert!(
+            !tree
+                .nodes
+                .iter()
+                .any(|(_, n)| n.label() == Some("Invoice number"))
+        );
     }
 }
 
@@ -86,7 +154,14 @@ impl Startup {
                     self.connected.expires = tx.clock() + 900.;
                 }
                 tx.wake_at(self.connected.expires);
-                tx.focus_when_shown("sign-out", true);
+                tx.focus_when_shown(
+                    if self.connected.choosing.is_some() {
+                        "back-to-form"
+                    } else {
+                        "sign-out"
+                    },
+                    true,
+                );
             }
             result => {
                 self.connected = Default::default();
@@ -212,6 +287,34 @@ impl Startup {
                 ))
             };
         }
+        if let Some(index) = self.connected.choosing {
+            form = form.child(button(p, "back-to-form", "Back to form", move |s, tx| {
+                s.connected.choosing = None;
+                tx.focus_when_shown(format!("cloud-field-{index}"), true);
+            }));
+            if let (Some(report), Some((table, offset, more))) = (&account.report, account.listing)
+            {
+                form = form.child(caption(report.columns.join(" · ")).w_full().wrap());
+                if report.rows.is_empty() {
+                    form = form.child(caption("No records"));
+                }
+                for (i, (id, row)) in account.row_ids.iter().zip(&report.rows).enumerate() {
+                    let id = id.clone();
+                    let order = (table == "purchase_order_items").then(|| row[0].clone());
+                    let label = format!("{} · {}", row.join(" · "), &id[..id.len().min(8)]);
+                    form = form.child(button(p, &format!("pick-{i}"), &label, move |s, tx| {
+                        if let Some(order) = &order {
+                            s.connected.fields[0] = TextEdit::new(order);
+                        }
+                        s.connected.fields[index] = TextEdit::new(&id);
+                        s.connected.choosing = None;
+                        tx.focus_when_shown(format!("cloud-field-{index}"), true);
+                    }));
+                }
+                form = Self::cloud_pages(form, p, table, offset, more);
+            }
+            return form;
+        }
         if let Some(action) = self.connected.action {
             let (_, title, labels) = action.form();
             form = form.child(caption(title));
@@ -222,6 +325,24 @@ impl Startup {
                         .key(format!("cloud-field-{i}"))
                         .on_edit(move |s: &mut Startup| &mut s.connected.fields[i]),
                 );
+                let label = label.split(" (").next().unwrap_or(label);
+                let table = match label {
+                    "Category ID" => "categories",
+                    "Item ID" => "stock_items",
+                    "Supplier ID" | "Customer ID" => "parties",
+                    "Order ID" => "purchase_orders",
+                    "Order line ID" => "purchase_order_items",
+                    "Receipt voucher ID" => "vouchers",
+                    "Staff ID" => "user_profiles",
+                    _ => continue,
+                };
+                let title = format!("Choose {}", label.trim_end_matches(" ID").to_lowercase());
+                form = form.child(button(p, &format!("choose-{i}"), &title, move |s, tx| {
+                    if let Some(a) = s.connected.account.take() {
+                        s.connected.choosing = Some(i);
+                        s.connect(tx, move |_| a.browse(table, 0));
+                    }
+                }));
             }
             return form
                 .child(button(p, "start", "Review", Self::prepare_action))
@@ -298,23 +419,7 @@ impl Startup {
                         Ok(a)
                     });
                 }));
-            for (key, label, target, show) in [
-                (
-                    "older",
-                    "Previous 50",
-                    offset.saturating_sub(50),
-                    offset > 0,
-                ),
-                ("newer", "Next 50", offset + 50, more),
-            ] {
-                if show {
-                    form = form.child(button(p, key, label, move |s, tx| {
-                        if let Some(a) = s.connected.account.take() {
-                            s.connect(tx, move |_| a.browse(table, target));
-                        }
-                    }));
-                }
-            }
+            form = Self::cloud_pages(form, p, table, offset, more);
         }
         for action in cloud::actions::ACTIONS {
             if !action.allowed(&account.role) {
@@ -364,6 +469,33 @@ impl Startup {
                 s.notice = cloud::site("/login").err().unwrap_or_default();
             },
         ))
+    }
+
+    fn cloud_pages(
+        mut form: El,
+        p: &theme::Palette,
+        table: &'static str,
+        offset: usize,
+        more: bool,
+    ) -> El {
+        for (key, label, target, show) in [
+            (
+                "older",
+                "Previous 50",
+                offset.saturating_sub(50),
+                offset > 0,
+            ),
+            ("newer", "Next 50", offset + 50, more),
+        ] {
+            if show {
+                form = form.child(button(p, key, label, move |s, tx| {
+                    if let Some(a) = s.connected.account.take() {
+                        s.connect(tx, move |_| a.browse(table, target));
+                    }
+                }));
+            }
+        }
+        form
     }
 
     pub(super) fn cloud_form(&self, p: &theme::Palette) -> El {

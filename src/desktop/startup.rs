@@ -527,6 +527,8 @@ fn clean_launch_names_both_storage_choices() {
         let tree = rt.accessibility_tree();
         assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
         if key == "cloud" {
+            assert!(tree.nodes.iter().any(|(_, n)| n.author_id() == Some("cloud-password")
+                && n.label() == Some("Cloud password")));
             for label in ["Cloud password", "Sign in", "Continue with linked Google", "Back to storage choices"] {
                 assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
             }

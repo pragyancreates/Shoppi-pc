@@ -49,6 +49,7 @@ pub struct Report {
 }
 
 pub struct Account {
+    pub row_ids: Vec<String>,
     pub report: Option<Report>,
     #[cfg(feature = "rune")]
     pub submission: Option<actions::Submission>,
@@ -128,6 +129,7 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         return Err(DENIED);
     }
     Ok(Account {
+        row_ids: vec![],
         #[cfg(feature = "rune")]
         submission: None,
         state: company["state_code"].as_str().unwrap_or_default().into(),
@@ -256,6 +258,7 @@ fn send(origin: &str, path: &str, body: Option<Value>, token: Option<&str>) -> R
     }
 }
 
+#[cfg(all(test, feature = "rune", feature = "encrypted"))]
 #[test]
 fn disposable_supabase() {
     if std::env::var_os("SHOPPI_DISPOSABLE").is_none() {
@@ -268,12 +271,16 @@ fn disposable_supabase() {
     };
     let admin = login(" ADMIN@example.org ").unwrap();
     assert_eq!(admin.role, "admin");
-    let root =
-        std::env::temp_dir().join(format!("disposable-{:x?}", crate::store::uuid().unwrap()));
-    let local = crate::store::Store::new(&root, 50).unwrap();
+    use crate::store::{Role, StaffChange, Store};
+    let local = Store::local(50).unwrap();
     let owner = ("owner", "synthetic year");
     local.setup(owner).unwrap();
     let local = local.unlock(owner).unwrap();
+    for (name, role) in [("manager", Role::Admin), ("clerk", Role::Inventor)] {
+        local
+            .manage(50, StaffChange::Create((name, "synthetic password"), role))
+            .unwrap();
+    }
     local
         .post(
             50,
@@ -302,6 +309,11 @@ fn disposable_supabase() {
     };
     let review = rpc(snapshot.call("review"), &admin).unwrap();
     assert_eq!(review["users"]["owner"]["id"], admin.user);
+    assert_eq!(review["users"]["manager"]["role"], "admin");
+    assert_eq!(review["users"]["clerk"]["role"], "inventor");
+    let south = login("south@example.org").unwrap();
+    let populated = local.portable(50, &south.id, owner).unwrap();
+    assert!(rpc(populated.call("review"), &south).is_err());
     assert!(
         rpc(
             snapshot.call("review"),
@@ -332,22 +344,31 @@ fn disposable_supabase() {
     assert_eq!(rpc(part.clone(), &admin).unwrap()["next"], 1);
     assert_eq!(rpc(part, &admin).unwrap()["next"], 1);
     assert_eq!(rpc(begin.clone(), &admin).unwrap()["next"], 1);
-    for index in 1..snapshot.count() {
-        let mut next = snapshot.call("part");
-        next["part_no"] = json!(index);
-        next["data64"] = json!(snapshot.part(index).unwrap());
-        assert_eq!(rpc(next, &admin).unwrap()["next"], index + 1);
-    }
-    assert_eq!(rpc(begin, &admin).unwrap()["complete"], true);
     drop(local);
-    std::fs::remove_dir_all(root).unwrap();
+    let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
+    assert_eq!(
+        reviewed.review.as_ref().unwrap().transfer,
+        snapshot.transfer
+    );
+    let cancelled = std::sync::atomic::AtomicBool::new(true);
+    assert!(reviewed.stage(owner.1, &cancelled).is_err());
+    drop(Store::local(50).unwrap().unlock(owner).unwrap());
+    let admin = login("admin@example.org")
+        .unwrap()
+        .review(50, owner.0.into(), owner.1)
+        .unwrap();
+    let admin = admin
+        .stage(owner.1, &std::sync::atomic::AtomicBool::new(false))
+        .unwrap();
+    assert_eq!(rpc(begin, &admin).unwrap()["complete"], true);
+    let backup = Store::local_root()
+        .unwrap()
+        .join("Shoppi")
+        .join(format!("before-upgrade-{}.shoppi", snapshot.transfer));
+    assert_eq!(Store::read_backup(&backup, 50, owner).unwrap().len(), 1);
     assert_eq!(login("staff@example.org").unwrap().role, "inventor");
     #[cfg(feature = "rune")]
-    actions::rehearse(
-        login("staff@example.org").unwrap(),
-        login("south@example.org").unwrap(),
-        admin,
-    );
+    actions::rehearse(login("staff@example.org").unwrap(), south, admin);
     for denied in ["suspended", "unknown", "unassigned", "missing", "inactive"] {
         assert!(login(&format!("{denied}@example.org")).is_err());
     }
@@ -538,6 +559,7 @@ impl Account {
         self.state = current.state;
         self.company = current.company;
         self.listing = None;
+        self.row_ids.clear();
         self.report = None;
         self.page.clear();
         Ok(())
@@ -583,6 +605,8 @@ impl Account {
             if row["company_id"] != self.id {
                 return Err(DENIED);
             }
+            self.row_ids
+                .push(row["id"].as_str().filter(|s| safe(s)).ok_or(FAILED)?.into());
             let values: Vec<_> = fields
                 .split(',')
                 .map(|key| match &row[key] {
@@ -646,6 +670,10 @@ impl Account {
 
     pub fn stage(mut self, password: &str, cancel: &std::sync::atomic::AtomicBool) -> Result<Self> {
         let review = self.review.take().ok_or(DENIED)?;
+        if cancel.load(std::sync::atomic::Ordering::Acquire) {
+            return Err("Transfer interrupted.");
+        }
+        self.refresh()?;
         let login = (review.owner.as_str(), password);
         let id = review.local;
         // A fresh Store owns the per-company file lock exclusively for the upload.
@@ -665,6 +693,9 @@ impl Account {
             .map_err(|_| "Could not verify the encrypted safety backup.")?;
         let mut body = snapshot.call("begin");
         body["manifest"]["users"] = review.mapping;
+        if cancel.load(std::sync::atomic::Ordering::Acquire) {
+            return Err("Transfer interrupted.");
+        }
         let mut reply = self.rpc(body)?;
         for _ in 0..snapshot.count() {
             if reply["complete"] == true {

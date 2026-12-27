@@ -63,8 +63,15 @@ impl Action {
             ),
             Sale => (
                 "sale",
-                "New paid counter sale",
-                &["Invoice number", "Date (YYYY-MM-DD)", "Item ID", "Quantity"],
+                "New sale",
+                &[
+                    "Invoice number",
+                    "Date (YYYY-MM-DD)",
+                    "Item ID",
+                    "Quantity",
+                    "Customer ID (blank for cash)",
+                    "Amount paid (blank for full payment)",
+                ],
             ),
             Payment => (
                 "receipt",
@@ -157,7 +164,8 @@ impl Account {
             return Err(DENIED);
         }
         let (operation, title, labels) = action.form();
-        if fields.len() != labels.len() || fields.iter().any(|f| f.is_empty()) {
+        let required = if action == Sale { 4 } else { labels.len() };
+        if fields.len() != labels.len() || fields.iter().take(required).any(|f| f.is_empty()) {
             return Err(INVALID);
         }
         let f = &fields;
@@ -231,10 +239,37 @@ impl Account {
                 };
                 let t = quote(&[line], &self.state, "", "", true).map_err(|_| INVALID)?;
                 let total = t.taxable + t.cgst + t.sgst;
-                message = format!("{message} · {} · ₹{} paid", item["name"], money(t.grand));
-                json!({"invoice":{"invoice_no":f[0],"invoice_date":f[1],"buyer_name":"Cash Customer",
+                let paid = if f[5].is_empty() {
+                    t.grand
+                } else {
+                    paise(&f[5])?
+                };
+                if paid > t.grand || (paid < t.grand && f[4].is_empty()) {
+                    return Err("Choose a customer for credit and check the amount paid.");
+                }
+                let buyer = if f[4].is_empty() {
+                    json!({"name":"Cash Customer"})
+                } else {
+                    let buyer = self.row("parties", &f[4], "id,name,party_type")?;
+                    if buyer["party_type"] != "customer" {
+                        return Err(INVALID);
+                    }
+                    buyer
+                };
+                message = format!(
+                    "{} · {} · {} × {} · {} · ₹{} total · ₹{} paid · ₹{} due",
+                    f[0],
+                    f[1],
+                    f[3],
+                    item["name"],
+                    buyer["name"],
+                    money(t.grand),
+                    money(paid),
+                    money(t.grand - paid)
+                );
+                json!({"invoice":{"invoice_no":f[0],"invoice_date":f[1],"buyer_name":buyer["name"],"party_id":buyer["id"],
                     "taxable_subtotal":money(t.taxable),"cgst_total":money(t.cgst),"sgst_total":money(t.sgst),
-                    "igst_total":"0","round_off":money(t.grand-total),"grand_total":money(t.grand),"amount_paid":money(t.grand)},
+                    "igst_total":"0","round_off":money(t.grand-total),"grand_total":money(t.grand),"amount_paid":money(paid)},
                     "lines":[{"item_id":f[2],"description":item["name"],"hsn_sac":item["hsn_sac"],"unit":item["unit"],
                     "quantity":units,"rate_inclusive":money(price),"gst_rate":money(gst),"is_stock_tracked":item["is_stock_tracked"],
                     "taxable_amount":money(t.taxable),"cgst_amount":money(t.cgst),"sgst_amount":money(t.sgst),"igst_amount":"0","line_total":money(total)}]})
@@ -413,7 +448,9 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     let stock = rows(&staff, "stock_items");
     let item = stock[0]["id"].as_str().unwrap();
     staff = save(prepare(staff, Stock, &[item, "5", "Opening"]));
-    staff = prepare(staff, Sale, &["S/1", "2025-01-01", item, "2"]);
+    let buyers = rows(&staff, "parties");
+    let buyer = buyers[0]["id"].as_str().unwrap();
+    staff = prepare(staff, Sale, &["S/1", "2025-01-01", item, "2", buyer, "36"]);
     let pending = &staff.submission.as_ref().unwrap().body;
     // Discard the first response after commit, then recover through the same submission.
     request(
@@ -430,7 +467,21 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     let invoices = rows(&staff, "invoices");
     assert_eq!(invoices.as_array().unwrap().len(), 1);
     assert_eq!(invoices[0]["grand_total"].as_f64(), Some(236.));
+    assert_eq!(invoices[0]["balance_due"].as_f64(), Some(200.));
+    assert_eq!(
+        rows(&staff, "parties")[0]["current_balance"].as_f64(),
+        Some(300.)
+    );
     assert_eq!(invoices[0]["taxable_subtotal"].as_f64(), Some(200.));
+    staff = staff.browse("invoices", 0).unwrap();
+    assert!(
+        staff
+            .page
+            .iter()
+            .any(|line| line.contains("S/1") && line.contains("236"))
+    );
+    assert_eq!(staff.report.as_ref().unwrap().rows.len(), 1);
+    assert_eq!(staff.row_ids[0], invoices[0]["id"].as_str().unwrap());
     assert_eq!(
         rows(&staff, "stock_items")[0]["current_stock"].as_f64(),
         Some(3.)
@@ -447,8 +498,6 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     staff = late.recover().unwrap();
     assert!(staff.page[0].contains("Not saved"));
     assert!(request("/rest/v1/rpc/pc_submit", Some(attempt), Some(&staff.token)).is_err());
-    let buyers = rows(&staff, "parties");
-    let buyer = buyers[0]["id"].as_str().unwrap();
     staff = save(prepare(staff, Payment, &[buyer, "2025-01-02", "36"]));
     assert_eq!(
         rows(&staff, "parties")[0]["current_balance"].as_f64(),

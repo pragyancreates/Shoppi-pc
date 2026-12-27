@@ -270,7 +270,7 @@ impl Row {
             .iter()
             .filter(|m| m.reason.starts_with("Sale "))
             .map(|m| -(m.units as f64))
-            .sum::<f64>()
+            .fold(0.0, |sum, units| sum + units)
             / self.units.max(1) as f64
     }
 }

@@ -1,3 +1,4 @@
+use super::workspace_action as button;
 use super::*;
 use crate::desktop::startup::output;
 use crate::store::inventory::planning::{Action, Change, Inbox, forecast, stock_csv, supplier_csv};
@@ -209,7 +210,7 @@ pub(super) fn view(
                         &format!("{n} days"),
                         move |s, _| s.shell.planning.days = n,
                     )
-                    .w(98.)
+                    .w(90.)
                     .fill(if n == state.days { p.muted } else { p.card }),
                 )
             }
@@ -270,7 +271,7 @@ pub(super) fn view(
         if !insights {
             el = el.child(
                 caption(format!(
-                    "{} SKUs · {} below reorder · ₹{:.2} · {} days",
+                    "SKUs {} · {} below reorder · ₹{:.2} · {} days",
                     rows.len(),
                     rows.iter().filter(|r| r.units < r.point).count(),
                     rows.iter().map(|r| r.value()).sum::<i128>() as f64 / 100.,
@@ -308,8 +309,18 @@ pub(super) fn view(
                     continue;
                 }
                 let show = |n: Option<i64>| n.map_or("unknown".into(), |v| v.to_string());
-                el=el.child(caption(format!("{} · {} · {} left · {} days to stockout · {} confidence · {:.2}/day ± {:.2} · {}",
-                    r.name,if urgent{"Urgent"}else{"Forecast"},r.units,show(f.remaining),f.confidence,f.mean,f.deviation,f.alerts.join(", "))).wrap());
+                let alerts = if f.alerts.is_empty() {
+                    String::new()
+                } else {
+                    format!(" · {}", f.alerts.join(", "))
+                };
+                let remaining = f
+                    .remaining
+                    .map_or("Stockout date unknown".to_owned(), |days| {
+                        format!("{days} days to stockout")
+                    });
+                el=el.child(caption(format!("{} · {} · {} left · {remaining} · {} confidence · {:.2}/day ± {:.2}{alerts}",
+                    r.name,if urgent{"Urgent"}else{"Forecast"},r.units,f.confidence,f.mean,f.deviation)).wrap());
                 let change = |action: Change, label: &str, slug: &str| {
                     let key = r.key.clone();
                     button(p, &format!("{slug}-{key}"), label, move |s, tx| {

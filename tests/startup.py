@@ -358,6 +358,7 @@ if group in ("all", "help"):
     replay("tally-resume", tally, "Resume staged review")
     replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported")
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
+    assert "-0.00" not in (output / "stock-report-tree.json").read_text(encoding="utf-8")
     replay("supplier-report", north + [search, enter("/app/analytics"), "Enter", "Enter"], "All deliveries")
     replay("forecast", north + [search, enter("/app/ai-insights"), "Enter"], "low confidence")
     alerts = clerk + ["Tab"] * 3 + ["Enter"]
@@ -373,6 +374,11 @@ if group in ("all", "help"):
                                         ("tally-import", "Master XML")):
                     replay(f"{route}-{suffix}", north + [search, enter("/app/" + route), "Enter"],
                            expected, size=size, scale=scale, theme=theme)
+                    if size == "420x680" and scale == 1:
+                        name = {"analytics": "Show suppliers", "ai-insights": "Urgent only",
+                                "tally-import": "Add DayBook"}[route]
+                        x, _, width, _ = control_node(f"{route}-{suffix}", name)["bounds"]
+                        assert x + width <= 404, (route, x, width)
                 replay(f"notifications-{suffix}", alerts, "Low Stock Alerts · Off",
                        size=size, scale=scale, theme=theme)
     os.environ[home_var] = str(fresh)

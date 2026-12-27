@@ -407,7 +407,7 @@ impl Bundle {
     }
     pub fn summary(&self) -> String {
         format!(
-            "{} items · {} parties · {} vouchers · {} skipped · {} blockers",
+            "Items {} · Parties {} · Vouchers {} · Skipped {} · Blockers {}",
             self.items.len(),
             self.parties.len(),
             self.vouchers.len(),
@@ -416,27 +416,19 @@ impl Bundle {
         )
     }
     pub fn details(&self) -> impl Iterator<Item = String> + '_ {
-        self.items
-            .iter()
-            .map(|(name, p)| {
-                format!(
-                    "{name} · HSN {} · opening {} · {}",
-                    p.hsn, p.opening, p.guid
-                )
-            })
-            .chain(self.parties.iter().map(|(name,p)|format!("{} · {name} · {}",if p.supplier{"Supplier"}else{"Customer"},p.guid)))
-            .chain(self.vouchers.iter().map(|v| {
-                format!(
-                    "{} · {} {} · {} · ₹{:.2} · {} · {} · CGST / SGST / IGST in paise {:?} · adjustment {:+} paise · {}",
-                    v.day,
-                    v.kind,
-                    v.number,
-                    v.party,
-                    v.total as f64 / 100.,
-                    v.detail,
-                    v.guid,v.tax,v.adjust,v.lines.iter().map(|l|format!("{} × {} · HSN {} · {:.2}% GST",l.name,l.units,l.hsn,l.rate as f64/100.)).collect::<Vec<_>>().join(", ")
-                )
-            }))
+        let products = self.items.iter().map(|(name, p)| {
+            format!(
+                "{name} · HSN {} · opening {} · {}",
+                p.hsn, p.opening, p.guid
+            )
+        });
+        let parties = self.parties.iter().map(|(name, p)| {
+            let role = if p.supplier { "Supplier" } else { "Customer" };
+            format!("{role} · {name} · {}", p.guid)
+        });
+        products
+            .chain(parties)
+            .chain(self.vouchers.iter().map(Voucher::review))
     }
     fn master(&mut self, node: &Node) -> Result<()> {
         let name = node.field(&["NAME", "LEDGERNAME"]);
@@ -987,6 +979,34 @@ impl Bundle {
     }
 }
 impl Voucher {
+    fn review(&self) -> String {
+        let mut parts = vec![
+            self.day.clone(),
+            format!("{} {}", self.kind, self.number),
+            self.party.clone(),
+            format!("₹{:.2}", self.total as f64 / 100.),
+            self.detail.clone(),
+            self.guid.clone(),
+        ];
+        if self.tax != [0; 3] {
+            let [c, s, i] = self.tax.map(|n| n as f64 / 100.);
+            parts.push(format!("CGST ₹{c:.2} · SGST ₹{s:.2} · IGST ₹{i:.2}"));
+        }
+        if self.adjust != 0 {
+            parts.push(format!("Adjustment ₹{:+.2}", self.adjust as f64 / 100.))
+        }
+        for line in &self.lines {
+            parts.push(format!(
+                "{} × {} · HSN {} · {:.2}% GST",
+                line.name,
+                line.units,
+                line.hsn,
+                line.rate as f64 / 100.
+            ));
+        }
+        parts.retain(|s| !s.is_empty());
+        parts.join(" · ")
+    }
     // Allocate each source tax head cumulatively so residual paise are conserved.
     fn distribute(&self) -> Result<Vec<[i64; 3]>> {
         let rated = self.lines.iter().any(|l| l.rate > 0);

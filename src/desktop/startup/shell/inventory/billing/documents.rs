@@ -444,7 +444,11 @@ pub fn receipt(v: &Entry) -> Document {
         },
         header: vec![
             v.party.clone(),
-            format!("{} · {} · {}", v.date, v.method, v.detail),
+            [v.date.as_str(), v.method.as_str(), v.detail.as_str()]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · "),
         ],
         columns: columns(&["Applied to", "Amount", "Left after receipt"]),
         rows: v

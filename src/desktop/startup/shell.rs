@@ -10,6 +10,14 @@ use super::control;
 use std::time::{SystemTime, UNIX_EPOCH};
 use rune::Key;
 
+// Keep a 420-pixel workspace usable alongside the collapsed navigation rail.
+fn workspace_action(p:&theme::Palette,key:&str,label:&str,action:impl Fn(&mut Startup,&mut Tx)+Clone+'static)->El{
+    control(p,key,label,action)
+        .border(1.,p.border).radius(theme::RADIUS-2.).px(12.).py(10.)
+        .w(284.).fill(p.card)
+        .child(caption(label.to_owned()).color(p.card_foreground).wrap())
+}
+
 const GROUPS: [&str; 5] = [
     "Overview", "Billing & Accounts", "Inventory", "Procurement & Suppliers", "Migration & Admin",
 ];

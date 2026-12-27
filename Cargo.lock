@@ -1897,6 +1897,7 @@ dependencies = [
  "quick-xml",
  "rand_core",
  "rcgen",
+ "ring",
  "rune",
  "rusqlite",
  "rustls",

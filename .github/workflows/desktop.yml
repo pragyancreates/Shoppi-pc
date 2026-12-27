@@ -125,6 +125,12 @@ jobs:
           name: documents-${{ runner.os }}-${{ github.sha }}
           path: document-proof/
 
+      - name: Generate temporary update identity
+        if: matrix.profile == 'release'
+        run: |
+          python -m pip install 'cryptography>=42'
+          python packaging/sign_update.py generate
+
       - name: Build and collect desktop binaries
         if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui'
         id: build
@@ -158,6 +164,7 @@ jobs:
       - name: Install clean offline test package
         if: matrix.profile == 'release'
         run: |
+          python packaging/sign_update.py sign
           python tests/package_cycle.py
           echo "SHOPPI_PACKAGE_CYCLE=1" >> "$GITHUB_ENV"
 
@@ -171,6 +178,8 @@ jobs:
           retention-days: 7
 
       - name: Verify native startup
+        env:
+          SHOPPI_OFFLINE: "1"
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         run: |
           python -m pip install Pillow zxing-cpp

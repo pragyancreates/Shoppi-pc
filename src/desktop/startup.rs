@@ -6,6 +6,7 @@ mod shell;
 mod settings;
 mod signin;
 mod connected;
+mod updates;
 const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
 
@@ -64,6 +65,7 @@ enum Page {
 }
 
 struct Startup {
+    updates: updates::State,
     connected: connected::State,
     dark: Option<bool>,
     shell: shell::Shell,
@@ -91,6 +93,7 @@ impl Startup {
             Err(_) => Page::Unavailable,
         };
         Self {
+            updates: Default::default(),
             connected: Default::default(),
             dark: Store::local_root().ok()
                 .and_then(|root| fs::read(root.join("Shoppi/theme")).ok())
@@ -468,7 +471,7 @@ pub(super) fn run() {
         },
         view,
     );
-    spec.poll = Some(|s, _, tx| s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx));
+    spec.poll = Some(|s, _, tx| s.updates.poll(tx) | s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx));
     theme::fonts(&mut spec);
     rune::App::new(spec)
         .on_key_capture(|s, event, tx| {

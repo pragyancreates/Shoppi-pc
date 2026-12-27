@@ -108,6 +108,9 @@ pub(super) fn view(s: &Startup, p: &theme::Palette, (w, h): (f32, f32), index: O
                 s.go(Page::Cloud, tx)
             })));
     }
+    if index.is_none() {
+        form = s.updates.view(form, p);
+    }
     let size = if w >= 1280. { 60. } else if wide { 48. } else { 36. };
     let display = TextStyle { size, ..theme::DISPLAY }.lh(size * 1.03).tracking(-size * 0.035);
     let top = if wide { (h * 0.5 - 240.).max(48.) } else { (h * 0.36).clamp(196., 260.) };

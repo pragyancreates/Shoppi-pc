@@ -90,7 +90,7 @@ pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El 
             if !s.companies.is_empty() {
                 form = form.child(button(p, "picker", "Choose another company", |s, tx| s.go(Page::Picker, tx)));
             }
-            ("Create a company", 0, form)
+            ("Create a company", 0, s.updates.view(form, p))
         }
         Page::Cloud => return frame(body, p, w, "Cloud company", &[], 0,
             notice(s.cloud_form(p).child(back()), s, p)),

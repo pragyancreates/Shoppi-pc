@@ -43,5 +43,19 @@ def remove():
 
 
 if __name__ == "__main__":
+    import base64
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    key = Ed25519PublicKey.from_public_bytes(base64.b64decode(os.environ["SHOPPI_UPDATE_KEY"]))
+    notice, = Path("packages").glob("*-x64.txt")
+    message, signature = notice.read_bytes().rsplit(b" ", 1)
+    key.verify(base64.b64decode(signature), message)
+    package, = Path("packages").glob("Shoppi-0.1.1.*")
+    assert message.split()[3].decode() == hashlib.sha256(package.read_bytes()).hexdigest()
+    if not windows:
+        with tempfile.TemporaryDirectory(dir=root) as work:
+            subprocess.run([package.resolve(), "--appimage-extract-and-run", "--synthetic-book", "create"],
+                           cwd=work, check=True)
+            subprocess.run([package.resolve(), "--appimage-extract-and-run", "--synthetic-book", "read"],
+                           cwd=work, check=True)
     binary.rename(original)
     install("0.1.0")

@@ -283,7 +283,7 @@ fn concurrent_daily_numbers_follow_the_company_prefix_and_survive_restart() -> R
     Ok(())
 }
 
-pub(super) const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
+const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
     company TEXT, invoice TEXT, number TEXT NOT NULL COLLATE NOCASE, business_date TEXT NOT NULL,
     cashier TEXT NOT NULL, seller TEXT NOT NULL, supply TEXT NOT NULL, taxable INTEGER NOT NULL,
     cgst INTEGER NOT NULL, sgst INTEGER NOT NULL, igst INTEGER NOT NULL, negative INTEGER NOT NULL,
@@ -361,7 +361,8 @@ impl Session {
              FROM receipt_allocations WHERE company=?1 AND buyer=?2 AND invoice IS NULL)
              ON CONFLICT(company,buyer) DO UPDATE SET amount=excluded.amount",
             (&a.slots.company, buyer, amount),
-        )? != 1 {
+        )? != 1
+        {
             return Err("Unknown customer or debt below allocated payments".into());
         }
         tx.commit()?;
@@ -609,6 +610,13 @@ CREATE TABLE IF NOT EXISTS sales_vouchers(
  company TEXT,invoice TEXT,amount INTEGER NOT NULL,PRIMARY KEY(company,invoice),
  FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice)) STRICT;";
 
+pub(super) fn prepare_invoices(db: &Connection) -> Result<()> {
+    for schema in [sales::SCHEMA, HEADERS, DETAILS, super::history::GUARDS] {
+        db.execute_batch(schema)?;
+    }
+    Ok(())
+}
+
 fn prepare_stock(db: &Connection) -> Result<()> {
     db.execute_batch(super::MOVEMENTS)?;
     // Previous books allowed only non-negative balances. Preserve movement order
@@ -799,10 +807,7 @@ impl Session {
         let invoice = text_id(d.submission);
         let snapshot = serde_json::to_vec(d)?;
         let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
-        tx.execute_batch(sales::SCHEMA)?;
-        tx.execute_batch(HEADERS)?;
-        tx.execute_batch(DETAILS)?;
-        tx.execute_batch(super::history::GUARDS)?;
+        prepare_invoices(&tx)?;
         if tx
             .prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?
             .exists((company, &invoice))?

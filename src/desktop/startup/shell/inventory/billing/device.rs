@@ -118,18 +118,32 @@ fn hosted_picker_accepts_local_photo_and_cancels_without_input() {
             #[cfg(windows)]
             let status = powershell(
                 r#"
-                $shell=New-Object -ComObject WScript.Shell
+                $ErrorActionPreference='Stop'
+                Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+                $root=[Windows.Automation.AutomationElement]::RootElement
+                $scope=[Windows.Automation.TreeScope]::Descendants
+                $name=[Windows.Automation.AutomationElement]::NameProperty
+                $title=[Windows.Automation.PropertyCondition]::new($name,'Choose serial photo')
+                $id=[Windows.Automation.AutomationElement]::AutomationIdProperty
+                $kind=[Windows.Automation.AutomationElement]::ControlTypeProperty
+                $edit=[Windows.Automation.PropertyCondition]::new($kind,[Windows.Automation.ControlType]::Edit)
+                $button=[Windows.Automation.PropertyCondition]::new($id,$(if($env:PICK_FILE){'1'}else{'2'}))
                 for($i=0;$i -lt 80;$i++){
-                    if($shell.AppActivate('Choose serial photo')){
-                        Start-Sleep -Milliseconds 500
-                        if($env:PICK_FILE){
-                            $shell.SendKeys($env:PICK_FILE)
-                            Start-Sleep -Milliseconds 300
-                            $shell.SendKeys('{ENTER}')
-                        }else{$shell.SendKeys('{ESC}')}
-                        exit 0
-                    }
                     Start-Sleep -Milliseconds 200
+                    $window=$root.FindFirst([Windows.Automation.TreeScope]::Children,$title)
+                    if(!$window){continue}
+                    $action=$window.FindFirst($scope,$button)
+                    if(!$action){continue}
+                    if($env:PICK_FILE){
+                        $input=$window.FindAll($scope,$edit) | Where-Object {
+                            $_.Current.Name -like 'File name*' -or $_.Current.AutomationId -eq '1001'
+                        } | Select-Object -First 1
+                        if(!$input){continue}
+                        $input.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($env:PICK_FILE)
+                        Start-Sleep -Milliseconds 300
+                    }
+                    $action.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+                    exit 0
                 }
                 exit 1
             "#,
@@ -165,10 +179,10 @@ fn hosted_picker_accepts_local_photo_and_cancels_without_input() {
         std::thread::spawn(move || {
             let _ = sender.send(photo());
         });
+        keys.join().unwrap();
         let result = receiver
             .recv_timeout(std::time::Duration::from_secs(30))
             .unwrap();
-        keys.join().unwrap();
         if cancel {
             assert_eq!(result, Err(CANCEL))
         } else {

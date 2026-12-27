@@ -32,7 +32,7 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
     let worker = std::thread::spawn(move || {
         let config = Arc::new(config);
         let mut saved = None;
-        for _ in 0..5 {
+        for _ in 0..6 {
             let (socket, _) = listener.accept().unwrap();
             serve(
                 socket,
@@ -53,6 +53,7 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
     );
     for (token, body, ok) in [
         ("wrong", "A", false),
+        ("secret", "A\nB\nC", false),
         ("secret", "A\na", false),
         ("secret", "A\nB", true),
         ("secret", "A\nB", true),
@@ -63,9 +64,10 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
         let mut stream = StreamOwned::new(conn, TcpStream::connect(addr).unwrap());
         write!(stream,"POST /serials HTTP/1.1\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
         stream.flush().unwrap();
-        let mut prefix = [0; 12];
-        stream.read_exact(&mut prefix).unwrap();
-        assert_eq!(&prefix == b"HTTP/1.1 200", ok);
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        assert_eq!(response.starts_with("HTTP/1.1 200"), ok);
+        assert!(response.ends_with("\r\n\r\n"));
     }
     worker.join().unwrap();
     assert_eq!(rx.recv().unwrap(), ["A", "B"]);
@@ -78,6 +80,33 @@ pub(super) struct Pairing {
     incoming: mpsc::Receiver<Vec<String>>,
     serials: Vec<String>,
     _cancel: mpsc::Sender<()>,
+}
+
+fn qr_image(url: &str) -> Result<(usize, Vec<u8>), Error> {
+    let code = qrcode::QrCode::new(url)?;
+    let width = code.width();
+    let side = (width + 8) * 6;
+    let mut rgba = Vec::with_capacity(side * side * 4);
+    for y in 0..side {
+        for x in 0..side {
+            let black = (24..side - 24).contains(&x)
+                && (24..side - 24).contains(&y)
+                && code[(x / 6 - 4, y / 6 - 4)] == qrcode::Color::Dark;
+            let c = if black { 0 } else { 255 };
+            rgba.extend([c, c, c, 255]);
+        }
+    }
+    Ok((side, rgba))
+}
+
+#[test]
+fn pairing_qr_preserves_the_local_https_fragment() {
+    let url = "https://192.168.1.25:8443/#synthetic-only";
+    let (side, rgba) = qr_image(url).unwrap();
+    let luma = rgba.iter().step_by(4).copied().collect();
+    let result = rxing::helpers::detect_in_luma(luma, side as u32, side as u32, None).unwrap();
+    assert_eq!(result.getText(), url);
+    assert_eq!(LIFETIME, Duration::from_secs(300));
 }
 
 impl Pairing {
@@ -101,19 +130,7 @@ impl Pairing {
         let listener = TcpListener::bind((ip, 8443))?;
         listener.set_nonblocking(true)?;
         let token = format!("{:032x}", u128::from_be_bytes(uuid()?));
-        let code = qrcode::QrCode::new(format!("https://{ip}:8443/#{token}"))?;
-        let width = code.width();
-        let side = (width + 8) * 6;
-        let mut rgba = Vec::with_capacity(side * side * 4);
-        for y in 0..side {
-            for x in 0..side {
-                let black = (24..side - 24).contains(&x)
-                    && (24..side - 24).contains(&y)
-                    && code[(x / 6 - 4, y / 6 - 4)] == qrcode::Color::Dark;
-                let c = if black { 0 } else { 255 };
-                rgba.extend([c, c, c, 255]);
-            }
-        }
+        let (side, rgba) = qr_image(&format!("https://{ip}:8443/#{token}"))?;
         let qr = rune::Pixels::from_rgba(side as u32, side as u32, rgba);
         let expires = Instant::now() + LIFETIME;
         let (tx, incoming) = mpsc::channel();
@@ -321,6 +338,7 @@ fn serve(
         "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{page}",
         page.len()
     )?;
+    stream.conn.send_close_notify();
     stream.flush()?;
     Ok(())
 }

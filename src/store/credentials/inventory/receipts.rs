@@ -1,9 +1,8 @@
-use super::super::sales::{self, text_id};
+use super::super::sales::text_id;
 use super::{
     Operation, Result, Session,
     billing::{PROFILES, normalize_date},
-    checkout::HEADERS,
-    history::GUARDS,
+    checkout::prepare_invoices,
 };
 use rusqlite::{OptionalExtension, Transaction, TransactionBehavior, params};
 
@@ -41,6 +40,18 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
     let buyer = s.save_customer(10, "", "Mira", "001", "")?;
     s.save_customer(10, "", "Mira", "002", "")?;
     s.set_opening_debt(10, &buyer, 10000)?;
+    let early = s.save_customer(10, "", "Before first invoice", "003", "")?;
+    s.set_opening_debt(10, &early, 10000)?;
+    let opening_only = Payment {
+        submission: uuid()?,
+        date: "2026-12-08".into(),
+        method: "Cash".into(),
+        note: String::new(),
+        plan: s.preview_payment(10, &early, 10000)?,
+    };
+    assert_eq!(s.collect_payment(10, &opening_only)?, "RCPT/20261208/001");
+    assert!(s.invoices(10, "", 0, false)?.is_empty());
+
     let mut product = Item {
         name: "Lamp".into(),
         kind: "Tracked".into(),
@@ -170,9 +181,8 @@ pub struct Payment {
 }
 
 fn prepare(tx: &Transaction<'_>) -> Result<()> {
-    for schema in [sales::SCHEMA, PROFILES, HEADERS, GUARDS] {
-        tx.execute_batch(schema)?;
-    }
+    prepare_invoices(tx)?;
+    tx.execute_batch(PROFILES)?;
     Ok(())
 }
 

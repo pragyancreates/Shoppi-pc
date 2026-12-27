@@ -550,8 +550,25 @@ if group in ("all", "commands"):
         replay("order-scan", purchase, "Quantity for North Leaf", size="900x900")
         assert "focused" in control_states("order-scan", "Search or scan item")
         submit = purchase + [enter(barcode.text), "Enter"] + ["Tab"] * 5 + ["Enter"]
+        changed = purchase + [{"type": "tap", "key": "po-date"}, enter("2027-02-01"),
+                              {"type": "tap", "key": "change-party"}, enter("Second mill"),
+                              {"type": "tap", "key": "po-new-supplier"}]
+        replay("order-inline-cancel", changed + ["Escape"], "Find supplier", size="900x1100")
+        assert "focused" in control_states("order-inline-cancel", "Find supplier")
+        replay("order-inline-save", changed + ["Tab"] * 9 + ["Enter"], "Quantity for North Leaf", size="900x1100")
+        assert control_node("order-inline-save", "po-date", "key")["value"] == "2027-02-01"
+        assert "focused" in control_states("order-inline-save", "Search or scan item")
+        new_item = purchase + ["Tab", "Enter"]
+        replay("order-inline-item", new_item + [enter("Green tea")] + ["Tab"] * 17 + ["Enter"],
+               "Quantity for Green tea", size="900x1200")
+        assert "Quantity for North Leaf" in (output / "order-inline-item-tree.json").read_text(encoding="utf8")
         replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")
-        detail_po = clerk + ["n", "p", "Escape", "Tab", "Tab", "Tab", "Enter"]
+        detail_po = clerk + ["n", "p", "Escape"] + ["Tab"] * 5 + ["Enter"]
+        filtered = clerk + ["n", "p", "Escape", "Tab", enter("PO/1"), "Tab", "Enter", "Tab", "Enter"]
+        replay("order-filter-return", filtered + ["Tab", "Tab", "Enter", "Enter"], "Supplier · Mill", size="900x1100")
+        assert control_node("order-filter-return", "po-search", "key")["value"] == "PO/1"
+        replay("order-empty", filtered + ["Enter"], "No matching orders.", size="900x1100")
+        replay("order-clear", filtered + ["Enter", "Tab", "Enter"], "PO/1 · Mill", size="900x1100")
         replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
         edit = detail_po + ["Tab"] * 3 + ["Enter", {"type": "tap", "key": "po-date"},
                                           enter("2020-01-01"), "Tab", "Tab", "Tab", "End",
@@ -559,11 +576,14 @@ if group in ("all", "commands"):
         replay("order-edit", edit + [enter("80"), "Tab", "Tab", "Enter"], "5 × ₹80.00", size="900x900")
         replay("dashboard-overdue", clerk + [{"type": "tap", "key": "late-PO/1"}], "Expected 2020-01-01", size="1440x990")
         receive = detail_po + ["Tab", "Tab", "Enter"]
+        replay("admin-order", north + detail_po[len(clerk):], "Receive delivery", size="900x1100")
         replay("order-receive", receive, "Record delivery", size="900x900")
         replay("order-partial", receive + ["End", "Backspace", enter("2"), "Tab", "Tab", "Enter"],
                "₹160.00", size="900x900")
         replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
         replay("order-reopen", detail_po, "Received 5", size="420x680", theme="dark")
+        replay("supplier-deliveries", directory + ["Tab"] * 5 + ["Enter"], "Purchases ₹400.00", size="900x1100")
+        assert "PO/1/R2" in (output / "supplier-deliveries-tree.json").read_text(encoding="utf8")
         replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
         replay("dashboard-order", clerk + [{"type": "tap", "key": "activity-0"}], "Received 5", size="1440x990")
         replay("dashboard-stock", clerk + [{"type": "tap", "key": "metric-1"}],
@@ -580,6 +600,10 @@ if group in ("all", "commands"):
     assert "Mira" not in (output / "draft-offer-tree.json").read_text(encoding="utf-8")
     replay("draft-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     replay("buyer-search", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira")
+    profile = clerk + [search, enter("customers"), "Enter", enter("mra"), "Tab", "Tab", "Enter"]
+    replay("profile-invalid", profile + ["Tab"] * 3 + [enter("bad")] + ["Tab"] * 5 + ["Enter"],
+           "Enter an email", size="900x1200")
+    assert control_node("profile-invalid", "Village or city")["value"] == "Hill"
     goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
     nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 13 + ["Enter"]
     replay("nested-lookup", nested + ["Escape"], "Unfinished")
@@ -666,7 +690,7 @@ if group in ("all", "commands"):
         account = [search, enter("customers"), "Enter", enter("mra")] + ["Tab"] * 3 + ["Enter"]
         replay("opening-editor", north + account, "Save opening debt", size="900x900")
         assert "focused" in control_states("opening-editor", "Payment amount (₹)")
-        replay("opening-saved", north + account + ["Tab"] * 7 + [enter("100"), "Tab", "Enter"],
+        replay("opening-saved", north + account + ["Tab"] * 7 + [enter("100"), "Tab", "Tab", enter("Prior year"), "Tab", "Enter"],
                "Opening due ₹100.00", size="900x900")
         payment = clerk + account + [enter("50"), "Tab", "Tab", enter("Deposit")]
         replay("inventor-payment", payment, "Preview payment", size="900x900")

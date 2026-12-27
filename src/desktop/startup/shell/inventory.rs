@@ -83,6 +83,8 @@ pub(super) struct State {
     offset: usize,
     filter: usize,
     reverse: bool,
+    history: Option<(String, String)>,
+    selected: Option<usize>,
     pub(super) form: Option<Form>,
 }
 
@@ -94,6 +96,8 @@ impl Default for State {
             offset: 0,
             filter: 0,
             reverse: false,
+            history: None,
+            selected: None,
             form: None,
         }
     }
@@ -106,6 +110,7 @@ pub(super) struct Form {
     needs: bool,
     supplier: String,
     supplier_active: bool,
+    inline_supplier: bool,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
     pub(in crate::desktop::startup::shell) picker: &'static str,
@@ -159,6 +164,7 @@ impl Form {
             needs: i.needs,
             supplier: i.supplier.clone(),
             supplier_active: true,
+            inline_supplier: false,
             preset: i.preset.clone(),
             specs: vec![],
             picker: "",
@@ -230,7 +236,7 @@ impl Startup {
         if self.shell.current.slug == "invoices" {
             self.focus_product(tx);
         } else if self.shell.current.slug=="purchase-orders" {
-            tx.focus_when_shown("po-scan",true);
+            tx.focus_when_shown(self.shell.po.entry_focus(),true);
         } else {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("new-record", true);
@@ -249,7 +255,7 @@ impl Startup {
             tx.focus("record-0", true);
             return self.feedback("Enter a name.", tx);
         }
-        let result = if self.shell.current.slug == "suppliers" {
+        let result = if self.shell.current.slug == "suppliers" || form.inline_supplier {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
             let Some(lead_days) = optional_count(&value(6)) else {
                 tx.focus("record-6", true);
@@ -286,14 +292,16 @@ impl Startup {
             if self.shell.current.slug == "invoices" {
                 self.shell.bill.created_item(key.clone(), &form.fields[0].text);
             }
-            if self.shell.current.slug=="purchase-orders" && let Ok(item)=session.catalog_item(id,&key){
+            if form.inline_supplier {
+                self.shell.po.choose_supplier(&key, form.fields[0].text.trim());
+            } else if self.shell.current.slug=="purchase-orders" && let Ok(item)=session.catalog_item(id,&key){
                 self.shell.po.add(&item);
             }
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
         } else {
             tx.scroll_to("workspace", 0., 0.);
-            self.feedback(if self.shell.current.slug == "suppliers" {
+            self.feedback(if self.shell.current.slug == "suppliers" || form.inline_supplier {
                 "Could not save this supplier. Check the details and try again."
             } else {
                 "Save failed. Check barcode, code, amounts and preset."
@@ -306,10 +314,13 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
     let state = &s.shell.inventory;
     let suppliers = s.shell.current.slug == "suppliers";
     if let Some(f) = &state.form {
-        return editor(el, f, p, session, id, suppliers);
+        return editor(el, f, p, session, id, suppliers || f.inline_supplier);
     }
     let filter = FILTERS[state.filter];
     let inactive = filter == "Archived";
+    if suppliers && let Some((key, name)) = &state.history {
+        return supplier_detail(el, s, p, session, id, key, name);
+    }
     let search_label = if suppliers {
         "Search suppliers"
     } else {
@@ -373,6 +384,14 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                 label.push_str(&format!(" · {}", row.contact));
             }
             el = el.child(caption(label).wrap());
+            let supplier = row.id.clone();
+            let name = row.name.clone();
+            let history = button(p, &format!("history-{supplier}"), &format!("History for {name}"), move |s, tx| {
+                s.shell.inventory.history = Some((supplier.clone(), name.clone()));
+                s.shell.inventory.selected = None;
+                tx.scroll_to("workspace", 0., 0.);
+                tx.focus_when_shown("back-suppliers", true);
+            });
             if inactive {
                 el = el.child(button(p, &format!("resume-{}", row.id),
                     &format!("Reactivate supplier {}", row.name), move |s, tx| {
@@ -383,7 +402,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                         } else {
                             s.feedback("Unable to reactivate supplier.", tx)
                         }
-                    }));
+                    })).child(history);
                 continue;
             }
             let key = row.id.clone();
@@ -419,7 +438,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                             s.feedback("Unable to deactivate supplier.", tx)
                         }
                     },
-                ));
+                )).child(history);
         }
     } else {
         el = el.child(button(
@@ -686,7 +705,7 @@ fn editor(
             |s, _| s.inventory_form().needs ^= true,
         ));
     }
-    if suppliers {
+    if suppliers && !f.inline_supplier {
         el = el.child(button(p, "supplier-active",
             if f.supplier_active { "Supplier status: Active" } else { "Supplier status: Inactive" },
             |s, _| s.inventory_form().supplier_active ^= true));
@@ -734,4 +753,53 @@ fn offline_lookup_separates_services_and_preserves_zeroes() {
     );
     assert_eq!(code_choices("9987", true)[0].0, "9987");
     assert!(code_choices("9987", false).is_empty());
+}
+
+fn supplier_detail(mut el: El, s: &Startup, p: &theme::Palette, session: &Session,
+                   id: u64, key: &str, name: &str) -> El {
+    let focus = format!("history-{key}");
+    el = el.child(button(p, "back-suppliers", "Back to suppliers", move |s, tx| {
+        s.shell.inventory.history = None;
+        tx.focus_when_shown(focus.clone(), true);
+    })).child(caption(format!("Supplier · {name}")).wrap());
+    let Ok(h) = session.supplier_history(id, key) else {
+        return el.child(caption("Cannot load supplier history."));
+    };
+    el = el.child(caption(format!("Purchases ₹{}", decimal(h.total))));
+    let mut records = Vec::new();
+    for (item, title) in h.items {
+        let detail = session.catalog_item(id, &item).map(|i| format!(
+            "{} · SKU {} · {} · Cost ₹{}", i.kind, i.sku, i.model, decimal(i.cost)))
+            .unwrap_or_else(|_| format!("Archived item · {item}"));
+        records.push((format!("Item · {title}"), detail));
+    }
+    for o in h.orders {
+        let mut details = vec![format!("{} · Expected {}", o.party, if o.due.is_empty() { "—" } else { &o.due })];
+        for l in o.lines {
+            details.push(format!("{} · {} × ₹{} · Received {}", l.name, l.qty, decimal(l.cost), l.received));
+        }
+        records.push((format!("{} · {}", o.number, o.status), details.join(" · ")));
+    }
+    for delivery in h.deliveries {
+        records.push((format!("Delivery {} · {} · ₹{}", delivery.voucher, delivery.day, decimal(delivery.amount)),
+            delivery.lines.iter().map(|l| format!("{} · {} × ₹{}", l.name, l.qty, decimal(l.cost)))
+                .collect::<Vec<_>>().join(" · ")));
+    }
+    for v in h.imports {
+        records.push((format!("Imported · Read only · {} · {} · ₹{}", v.number, v.date, decimal(v.amount)), v.note));
+    }
+    if records.is_empty() {
+        return el.child(caption("No linked items or purchases."));
+    }
+    for (n, (label, detail)) in records.into_iter().enumerate() {
+        let selected = s.shell.inventory.selected == Some(n);
+        el = el.child(button(p, &format!("linked-{n}"), &label, move |s, tx| {
+            s.shell.inventory.selected = (!selected).then_some(n);
+            tx.focus_when_shown(format!("linked-{n}"), true);
+        }));
+        if selected {
+            el = el.child(caption(detail).wrap());
+        }
+    }
+    el
 }

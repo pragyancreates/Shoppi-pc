@@ -30,14 +30,16 @@ enum Mode {
 pub(in crate::desktop::startup::shell) struct Purchases {
     mode: Mode,
     search: TextEdit,
-    filter: usize,
+    list: OrderFilters,
     number: String,
     revision: i64,
     supplier: String,
+    previous_supplier: Option<String>,
     party: String,
     due: TextEdit,
     rows: Vec<Row>,
     token: String,
+    receiving_company: Option<u64>,
 }
 
 impl Default for Purchases {
@@ -45,19 +47,46 @@ impl Default for Purchases {
         Self {
             mode: Mode::List,
             search: TextEdit::new(""),
-            filter: 0,
+            list: OrderFilters::default(),
             number: String::new(),
             revision: 0,
             supplier: String::new(),
+            previous_supplier: None,
             party: String::new(),
             due: TextEdit::new(""),
             rows: vec![],
             token: String::new(),
+            receiving_company: None,
         }
     }
 }
 
+#[derive(Default)]
+struct OrderFilters {
+    search: String,
+    status: usize,
+    supplier: Option<(String, String)>,
+}
+
 impl Purchases {
+    pub(in crate::desktop::startup::shell) fn entry_focus(&self) -> &'static str {
+        if self.supplier.is_empty() { "po-supplier" } else { "po-scan" }
+    }
+
+    pub(in crate::desktop::startup::shell) fn choose_supplier(&mut self, key: &str, name: &str) {
+        self.previous_supplier = None;
+        self.supplier = key.into();
+        self.party = name.into();
+        self.search = TextEdit::new("");
+    }
+
+    fn take_filters(&mut self) -> OrderFilters {
+        if self.mode == Mode::List {
+            self.list.search = self.search.text.to_string();
+        }
+        std::mem::take(&mut self.list)
+    }
+
     pub(in crate::desktop::startup::shell) fn restock(&mut self, item: &Item, qty: i64) {
         self.rows
             .push(Row::new(&item.id, &item.name, qty, item.cost));
@@ -99,6 +128,7 @@ impl Startup {
     pub(in crate::desktop::startup::shell) fn new_order(&mut self, tx: &mut Tx) {
         self.shell.po = Purchases {
             mode: Mode::Edit,
+            list: self.shell.po.take_filters(),
             ..Default::default()
         };
         tx.scroll_to("workspace", 0., 0.);
@@ -107,6 +137,7 @@ impl Startup {
     pub(in crate::desktop::startup::shell) fn show_order(&mut self, n: &str, tx: &mut Tx) {
         self.shell.po = Purchases {
             mode: Mode::Detail,
+            list: self.shell.po.take_filters(),
             number: n.into(),
             ..Default::default()
         };
@@ -114,31 +145,46 @@ impl Startup {
         tx.focus_when_shown("orders", true);
     }
     pub(in crate::desktop::startup::shell) fn back_order(&mut self, tx: &mut Tx) -> bool {
-        let po = &self.shell.po;
+        let po = &mut self.shell.po;
+        if let Some(previous) = po.previous_supplier.take() {
+            po.supplier = previous;
+            po.search = TextEdit::new("");
+            tx.focus_when_shown("po-scan", true);
+            return true;
+        }
         if po.mode == Mode::List {
             return false;
         }
         if po.mode == Mode::Detail || po.number.is_empty() {
-            self.shell.po = Purchases::default();
+            let list = self.shell.po.take_filters();
+            self.shell.po = Purchases { search: TextEdit::new(&list.search), list, ..Default::default() };
             tx.focus_when_shown("new-order", true);
         } else {
-            self.show_order(&po.number.clone(), tx);
+            let number = po.number.clone();
+            self.show_order(&number, tx);
         }
         tx.scroll_to("workspace", 0., 0.);
         true
     }
 
     fn change_order(&mut self, o: &Order, receive: bool, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else { return };
+        let id = self.companies[*i].id;
+        if session.shortcut(id, crate::store::Operation::Inventory).is_err() {
+            return self.feedback("Reopen the company to continue.", tx);
+        }
         let Ok(token) = uuid() else {
             return self.feedback("Could not start order.", tx);
         };
         self.shell.po = Purchases {
+            list: self.shell.po.take_filters(),
             mode: if receive { Mode::Receive } else { Mode::Edit },
             number: o.number.clone(),
             revision: o.revision,
             supplier: o.supplier.clone(),
             party: o.party.clone(),
             due: TextEdit::new(&o.due),
+            receiving_company: receive.then_some(id),
             token: format!("{:032x}", u128::from_be_bytes(token)),
             rows: o
                 .lines
@@ -181,6 +227,9 @@ impl Startup {
             return self.feedback("Check whole quantities and unit costs.", tx);
         };
         let result = if po.mode == Mode::Receive {
+            if po.receiving_company != Some(id) {
+                return self.feedback("Reopen this order in its original company.", tx);
+            }
             session
                 .receive(id, &po.number, po.revision, &po.token, &lines)
                 .map(|_| po.number.clone())
@@ -203,6 +252,10 @@ pub(in crate::desktop::startup::shell) fn view(
     id: u64,
     width: f32,
 ) -> El {
+    if session.shortcut(id, crate::store::Operation::Inventory).is_err()
+        || s.shell.po.receiving_company.is_some_and(|company| company != id) {
+        return el.child(caption("Purchase access unavailable. Reopen the company."));
+    }
     if let Some(v) = &s.shell.bill.preview {
         return v.view(el, s, p, width);
     }
@@ -212,7 +265,7 @@ pub(in crate::desktop::startup::shell) fn view(
     let po = &s.shell.po;
     if po.mode == Mode::List {
         let filters = ["All", "Submitted", "Received", "Cancelled", "Imported"];
-        let filter = filters[po.filter];
+        let filter = filters[po.list.status];
         el = el
             .child(button(
                 p,
@@ -230,11 +283,38 @@ pub(in crate::desktop::startup::shell) fn view(
                 p,
                 "po-filter",
                 &format!("Status · {filter}"),
-                move |s, _| s.shell.po.filter = (s.shell.po.filter + 1) % filters.len(),
+                move |s, _| s.shell.po.list.status = (s.shell.po.list.status + 1) % filters.len(),
             ));
+        let Ok(orders) = session.orders(id) else {
+            return el.child(caption("Orders unavailable"));
+        };
+        let Ok(suppliers) = session.order_suppliers(id) else {
+            return el.child(caption("Suppliers unavailable"));
+        };
+        let mut choices = suppliers.into_iter();
+        if let Some((key, _)) = &po.list.supplier {
+            choices.find(|(id, _)| id == key);
+        }
+        let next = choices.next();
+        let current = po.list.supplier.as_ref().map_or("All", |(_, name)| name.as_str());
+        el = el.child(button(p, "filter-party", &format!("Supplier · {current}"), move |s, _| {
+            s.shell.po.list.supplier.clone_from(&next);
+        })).child(button(p, "clear-orders", "Clear filters", |s, tx| {
+            s.shell.po = Purchases::default();
+            tx.focus("po-search", true);
+        }));
+        let mut found = false;
         if filter == "Imported" {
+            let history = po.list.supplier.as_ref().map(|(key, _)| session.supplier_history(id, key)).transpose();
+            let Ok(history) = history else {
+                return el.child(caption("Supplier history unavailable"));
+            };
             if let Ok(book) = session.daybook(id, ("", ""), "Purchase", &po.search.text) {
                 for v in book.rows.iter().filter(|v| v.reference) {
+                    if let Some(h) = &history && !h.imports.iter().any(|r| r.id == v.key) {
+                        continue;
+                    }
+                    found = true;
                     el = el.child(
                         caption(format!(
                             "{} · {} · ₹{} · Read only",
@@ -246,21 +326,20 @@ pub(in crate::desktop::startup::shell) fn view(
                     );
                 }
             }
-            return el;
+            return if found { el } else { el.child(caption("No matching orders.")) };
         }
-        let Ok(orders) = session.orders(id) else {
-            return el.child(caption("Orders unavailable"));
-        };
         for o in orders {
             let mut label = format!("{} · {} · {}", o.number, o.party, o.status);
             if !o.due.is_empty() {
                 label.push_str(&format!(" · {}", o.due));
             }
-            if (po.filter == 0 || o.status == filter)
+            if (po.list.status == 0 || o.status == filter)
+                && po.list.supplier.as_ref().is_none_or(|(key, _)| key == &o.supplier)
                 && label
                     .to_lowercase()
                     .contains(&po.search.text.trim().to_lowercase())
             {
+                found = true;
                 el = el.child(button(
                     p,
                     &format!("open-{}", o.number),
@@ -269,7 +348,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 ));
             }
         }
-        return el;
+        return if found { el } else { el.child(caption("No matching orders.")) };
     }
     el = el.child(button(
         p,
@@ -294,14 +373,19 @@ pub(in crate::desktop::startup::shell) fn view(
         for l in &o.lines {
             el = el.child(
                 caption(format!(
-                    "{} · {} × ₹{} · Received {}",
+                    "{} · {} × ₹{} per {} · ₹{} · Received {}",
                     l.name,
                     l.qty,
                     decimal(l.cost),
+                    if l.unit.is_empty() { "unit" } else { &l.unit },
+                    decimal(l.qty * l.cost),
                     l.received
                 ))
                 .wrap(),
             );
+        }
+        if let Ok(total) = crate::store::inventory::orders::total(&o.lines) {
+            el = el.child(caption(format!("Order total ₹{}", decimal(total))));
         }
         if po.mode == Mode::Cancel {
             return el
@@ -387,16 +471,20 @@ pub(in crate::desktop::startup::shell) fn view(
                     &r.id.clone(),
                     &format!("{} · {}", r.name, r.contact),
                     move |s, tx| {
-                        let state = &mut s.shell.po;
-                        state.party = r.name.clone();
-                        state.supplier = r.id.clone();
-                        state.search = TextEdit::new("");
+                        s.shell.po.choose_supplier(&r.id, &r.name);
                         tx.focus_when_shown("po-scan", true);
                     },
                 ));
             }
         }
-        return el;
+        return el.child(button(p, "po-new-supplier", "New supplier", |s, tx| {
+            s.new_record(tx);
+            if let Some(f) = &mut s.shell.inventory.form {
+                f.inline_supplier = true;
+                f.fields = super::super::SUPPLIER_FIELDS.iter().map(|_| TextEdit::new("")).collect();
+                f.fields[0] = TextEdit::new(&s.shell.po.search.text);
+            }
+        }));
     }
     el = el.child(caption(po.party.clone()).wrap());
     let receive = po.mode == Mode::Receive;
@@ -406,7 +494,7 @@ pub(in crate::desktop::startup::shell) fn view(
     } else {
         el = el
             .child(button(p, "change-party", "Change supplier", |s, tx| {
-                s.shell.po.supplier.clear();
+                s.shell.po.previous_supplier = Some(std::mem::take(&mut s.shell.po.supplier));
                 s.shell.po.search = TextEdit::new("");
                 tx.focus_when_shown("po-supplier", true);
             }))
@@ -473,6 +561,10 @@ pub(in crate::desktop::startup::shell) fn view(
                     .w_full()
                     .on_edit(move |s: &mut Startup| &mut s.shell.po.rows[n].cost),
             );
+        if let Some(amount) = row.qty.text.trim().parse::<i64>().ok().filter(|q| *q >= 0)
+            .and_then(|q| q.checked_mul(hundredths(&row.cost.text)?)) {
+            el = el.child(caption(format!("Line total ₹{}", decimal(amount))));
+        }
         if !receive {
             el = el.child(button(
                 p,
@@ -484,6 +576,10 @@ pub(in crate::desktop::startup::shell) fn view(
                 },
             ));
         }
+    }
+    if let Some(total) = po.lines().and_then(|lines| crate::store::inventory::orders::total(&lines).ok()) {
+        let label = if receive { "Delivery" } else { "Order" };
+        el = el.child(caption(format!("{label} total ₹{}", decimal(total))));
     }
     el.child(button(
         p,

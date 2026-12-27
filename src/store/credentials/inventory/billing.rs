@@ -37,6 +37,22 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
     let p = &session.customers(id, "north")?[0];
     assert_eq!((p.count, p.total, p.due), (1, 23600, 20000));
     assert_eq!(session.customers(id, "south")?[0].due, 0);
+    let mut details = Contact {
+        email: "mira@example.org".into(), address: "12 High Road".into(),
+        state: "Assam".into(), postal: "781001".into(), gstin: "18ABCDE1234F1Z5".into(),
+    };
+    session.save_customer_profile(id, &first, "Mira", "001", "Hill", &details)?;
+    drop(session);
+    let session = Store::new(&root, id)?.unlock(owner)?;
+    let found = &session.customers(id, "18abc")?[0];
+    assert_eq!(found.contact, details);
+    assert_eq!(found.id, first);
+    assert_eq!(session.customers(id, "Hill")?[0].due, 20000);
+    details.email = "bad".into();
+    assert!(session.save_customer_profile(id, &first, "Mira", "", "", &details).is_err());
+    session.save_customer_profile(id, &first, "Mira", "", "", &Contact::default())?;
+    assert!(session.customers(id, "18abc")?.is_empty());
+    assert_eq!(session.customers(id, "003")?[0].id, second);
     let key = session.save_item(
         id,
         &Item {
@@ -93,6 +109,10 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
 pub(super) const PROFILES: &str = "CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;
 CREATE TABLE IF NOT EXISTS opening_debts(company TEXT,buyer TEXT,amount INTEGER NOT NULL CHECK(amount>=0),
 PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS buyer_contacts(company TEXT,buyer TEXT,email TEXT NOT NULL,address TEXT NOT NULL,state TEXT NOT NULL,postal TEXT NOT NULL,gstin TEXT NOT NULL,
+ PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS opening_details(company TEXT,buyer TEXT,as_of TEXT NOT NULL,note TEXT NOT NULL,
+ PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES opening_debts(company,buyer)) STRICT;
 CREATE TABLE IF NOT EXISTS customer_receipts(
  company TEXT,id TEXT,buyer TEXT NOT NULL,actor TEXT NOT NULL,request BLOB NOT NULL,
  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(company,id), UNIQUE(company,id,buyer),
@@ -111,7 +131,46 @@ CREATE TABLE IF NOT EXISTS receipt_reversals(
  PRIMARY KEY(company,receipt), FOREIGN KEY(company,receipt) REFERENCES customer_receipts(company,id)) STRICT;
 CREATE INDEX IF NOT EXISTS receipt_due ON receipt_allocations(company,buyer,invoice);";
 
+#[derive(Default, Debug, PartialEq)]
+pub struct Contact {
+    pub email: String,
+    pub address: String,
+    pub state: String,
+    pub postal: String,
+    pub gstin: String,
+}
+
+impl Contact {
+    pub fn validate(&self, phone: &str) -> std::result::Result<(), &'static str> {
+        if !phone.is_empty() && (!phone.bytes().any(|c| c.is_ascii_digit())
+            || !phone.bytes().all(|c| c.is_ascii_digit() || b"+ ()-".contains(&c))) {
+            return Err("Enter a phone number using digits and optional dialing punctuation.");
+        }
+        if !self.email.is_empty() && (self.email.contains(char::is_whitespace)
+            || !self.email.split_once('@').is_some_and(|(user, host)| !user.is_empty()
+                && !host.contains('@') && host.contains('.') && host.split('.').all(|s| !s.is_empty()))) {
+            return Err("Enter an email such as name@example.org.");
+        }
+        if !self.postal.is_empty() && (self.postal.len() != 6 || !self.postal.bytes().all(|c| c.is_ascii_digit())) {
+            return Err("Enter a six-digit postal code.");
+        }
+        if !self.gstin.is_empty() && (self.gstin.len() != 15 || !self.gstin.bytes().enumerate().all(|(n,c)| match n {
+            0..=1 | 7..=10 => c.is_ascii_digit(),
+            2..=6 | 11 => c.is_ascii_alphabetic(),
+            13 => c == b'Z',
+            _ => c.is_ascii_alphanumeric(),
+        })) {
+            return Err("Check the 15-character GSTIN, for example 18ABCDE1234F1Z5.");
+        }
+        Ok(())
+    }
+}
+
+#[derive(Default)]
 pub struct Customer {
+    pub contact: Contact,
+    pub as_of: String,
+    pub note: String,
     pub id: String,
     pub name: String,
     pub phone: String,
@@ -189,7 +248,13 @@ impl Session {
         phone: &str,
         village: &str,
     ) -> Result<String> {
+        self.save_customer_profile(id, key, name, phone, village, &Contact::default())
+    }
+
+    pub fn save_customer_profile(&self, id: u64, key: &str, name: &str, phone: &str,
+                                 village: &str, contact: &Contact) -> Result<String> {
         let a = self.authorize(id, Operation::Billing)?;
+        contact.validate(phone.trim())?;
         if name.trim().is_empty() {
             return Err("Enter customer name".into());
         }
@@ -197,22 +262,27 @@ impl Session {
         a.books.execute_batch(sales::SCHEMA)?;
         let (name, phone, village, company) =
             (name.trim(), phone.trim(), village.trim(), &a.slots.company);
-        if key.is_empty() {
+        let tx = a.books.unchecked_transaction()?;
+        let key = if key.is_empty() {
             let key = text_id(uuid()?);
-            a.books.execute(
+            tx.execute(
                 "INSERT INTO buyer_profiles(name,phone,village,company,id) VALUES(?,?,?,?,?)",
                 (name, phone, village, company, &key),
             )?;
-            return Ok(key);
-        }
-        if a.books.execute(
-            "UPDATE buyer_profiles SET name=?,phone=?,village=? WHERE company=? AND id=?",
-            (name, phone, village, company, key),
-        )? != 1
-        {
-            return Err("Unknown customer".into());
-        }
-        Ok(key.into())
+            key
+        } else {
+            if tx.execute(
+                "UPDATE buyer_profiles SET name=?,phone=?,village=? WHERE company=? AND id=?",
+                (name, phone, village, company, key),
+            )? != 1 {
+                return Err("Unknown customer".into());
+            }
+            key.to_owned()
+        };
+        tx.execute("INSERT OR REPLACE INTO buyer_contacts VALUES(?,?,?,?,?,?,?)",
+            (company, &key, &contact.email, &contact.address, &contact.state, &contact.postal, &contact.gstin))?;
+        tx.commit()?;
+        Ok(key)
     }
 
     pub fn customers(&self, id: u64, term: &str) -> Result<Vec<Customer>> {
@@ -227,7 +297,10 @@ impl Session {
         let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)+coalesce(d.amount,0)
             -coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id),0),
             coalesce(d.amount,0),coalesce(d.amount,0)-coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id AND invoice IS NULL),0)
-            FROM buyer_profiles b LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
+            ,coalesce(c.email,''),coalesce(c.address,''),coalesce(c.state,''),coalesce(c.postal,''),coalesce(c.gstin,''),
+            coalesce(o.as_of,''),coalesce(o.note,'')
+            FROM buyer_profiles b LEFT JOIN buyer_contacts c ON c.company=b.company AND c.buyer=b.id
+            LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
             LEFT JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
             WHERE b.company=? GROUP BY b.company,b.id ORDER BY b.name COLLATE NOCASE,b.id")?;
         for row in query.query_map([&a.slots.company], |r| {
@@ -241,10 +314,13 @@ impl Session {
                 due: r.get(6)?,
                 opening: r.get(7)?,
                 opening_due: r.get(8)?,
+                contact: Contact { email:r.get(9)?, address:r.get(10)?, state:r.get(11)?, postal:r.get(12)?, gstin:r.get(13)? },
+                as_of: r.get(14)?,
+                note: r.get(15)?,
             })
         })? {
             let p = row?;
-            if let Some(score) = [&p.name, &p.phone, &p.village]
+            if let Some(score) = [&p.name, &p.phone, &p.village, &p.contact.gstin]
                 .into_iter()
                 .filter_map(|v| rank(v, &term))
                 .min()

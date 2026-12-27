@@ -207,6 +207,7 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
             due: 1600000,
             opening: 10000,
             opening_due: 0,
+            ..Customer::default()
         };
         let mut paid = Entry {
             reference: false,
@@ -465,13 +466,13 @@ pub fn statement(c: &Customer, rows: &[Entry]) -> Document {
         title: "Outstanding statement".into(),
         header: vec![format!("{} · {} · {}", c.name, c.phone, c.village)],
         columns: columns(&["Invoice", "Date", "Due"]),
-        footer: vec![format!("Total due ₹{}", decimal(c.due))],
+        footer: vec![format!("Total due {}", super::balance(c.due))],
         ..Document::default()
     };
     if c.opening_due > 0 {
         doc.rows.push(vec![
             "Opening debt".into(),
-            String::new(),
+            c.as_of.clone(),
             decimal(c.opening_due),
         ]);
     }
@@ -502,7 +503,7 @@ pub fn order(o: &crate::store::inventory::orders::Order) -> Document {
             .map(|l| {
                 vec![
                     l.name.clone(),
-                    l.qty.to_string(),
+                    format!("{} {}", l.qty, l.unit),
                     decimal(l.cost),
                     decimal(l.qty * l.cost),
                 ]

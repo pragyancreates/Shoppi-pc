@@ -107,6 +107,11 @@ pub(super) fn ledger(
     if !open {
         return el;
     }
+    if c.opening != 0 || !c.as_of.is_empty() {
+        el = el.child(caption(format!("Opening debt · ₹{} · {} · {}",
+            decimal(c.opening), c.as_of, c.note)).wrap());
+    }
+    el = el.child(caption(format!("Balance {}", balance(c.due))));
     let Ok(rows) = session.ledger(id, &c.id) else {
         return el.child(caption("Ledger unavailable."));
     };

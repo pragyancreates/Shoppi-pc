@@ -75,8 +75,14 @@ impl Startup {
         else {
             return self.feedback("Enter a valid opening debt.", tx);
         };
+        let fields = &self.shell.bill.payment_fields;
+        let id = self.companies[*i].id;
+        if session.validate_date(id, &fields[4].text).is_err() {
+            tx.focus("pay-4", true);
+            return self.feedback("Enter a real opening date in YYYY-MM-DD.", tx);
+        }
         if session
-            .set_opening_debt(self.companies[*i].id, &e.buyer, amount)
+            .save_opening(id, &e.buyer, amount, &fields[4].text, &fields[5].text)
             .is_err()
         {
             return self.feedback(
@@ -89,7 +95,7 @@ impl Startup {
     }
 }
 
-pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i64) -> El {
+pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i64, as_of: String, note: String) -> El {
     button(
         p,
         &format!("payments-{key}"),
@@ -117,6 +123,8 @@ pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i6
                 } else {
                     decimal(opening)
                 }),
+                TextEdit::new(if as_of.is_empty() { &date } else { &as_of }),
+                TextEdit::new(&note),
             ];
             s.shell.bill.account = Some(Editor {
                 buyer: key.clone(),
@@ -130,7 +138,7 @@ pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i6
     )
 }
 
-fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 4], n: usize, label: &'static str) -> El {
+fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 6], n: usize, label: &'static str) -> El {
     el.child(caption(label)).child(
         inventory_field(p, &fields[n], label.into())
             .key(format!("pay-{n}"))
@@ -145,7 +153,7 @@ impl Editor {
         mut el: El,
         p: &theme::Palette,
         admin: bool,
-        fields: &[TextEdit; 4],
+        fields: &[TextEdit; 6],
     ) -> El {
         if self.receipt.is_none() {
             el = el.child(caption(self.heading.clone()).wrap());
@@ -258,7 +266,9 @@ impl Editor {
                 Startup::preview_receipt,
             ));
             if admin {
-                el = field(el, p, fields, 3, "Original opening debt (₹)").child(button(
+                el = field(el, p, fields, 3, "Original opening debt (₹)");
+                el = field(el, p, fields, 4, "Opening as of (YYYY-MM-DD)");
+                el = field(el, p, fields, 5, "Opening note (optional)").child(button(
                     p,
                     "save-debt",
                     "Save opening debt",

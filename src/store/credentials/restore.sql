@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS reference_vouchers(
 CREATE TABLE IF NOT EXISTS buyer_profiles(company TEXT,id TEXT,name TEXT NOT NULL,phone TEXT NOT NULL,village TEXT NOT NULL,PRIMARY KEY(company,id)) STRICT;
 CREATE TABLE IF NOT EXISTS opening_debts(company TEXT,buyer TEXT,amount INTEGER NOT NULL CHECK(amount>=0),
 PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS buyer_contacts(company TEXT,buyer TEXT,email TEXT NOT NULL,address TEXT NOT NULL,state TEXT NOT NULL,postal TEXT NOT NULL,gstin TEXT NOT NULL,
+ PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES buyer_profiles(company,id)) STRICT;
+CREATE TABLE IF NOT EXISTS opening_details(company TEXT,buyer TEXT,as_of TEXT NOT NULL,note TEXT NOT NULL,
+ PRIMARY KEY(company,buyer), FOREIGN KEY(company,buyer) REFERENCES opening_debts(company,buyer)) STRICT;
 CREATE TABLE IF NOT EXISTS customer_receipts(
  company TEXT,id TEXT,buyer TEXT NOT NULL,actor TEXT NOT NULL,request BLOB NOT NULL,
  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(company,id), UNIQUE(company,id,buyer),

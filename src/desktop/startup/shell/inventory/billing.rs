@@ -19,6 +19,19 @@ fn reserve_test_display() -> std::fs::File {
     guard.lock().unwrap();
     guard
 }
+#[test]
+fn balances_distinguish_debt_credit_and_zero() {
+    assert_eq!(balance(10000), "₹100.00 Dr");
+    assert_eq!(balance(-50), "₹0.50 Cr");
+    assert_eq!(balance(0), "₹0.00 · Settled");
+}
+
+fn balance(amount: i64) -> String {
+    let value = amount.unsigned_abs();
+    let side = if amount > 0 { "Dr" } else if amount < 0 { "Cr" } else { "· Settled" };
+    format!("₹{}.{:02} {side}", value / 100, value % 100)
+}
+
 mod payment;
 mod phone;
 mod preview;
@@ -88,7 +101,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     path: TextEdit,
     directory: reports::Directory,
     account: Option<payment::Editor>,
-    payment_fields: [TextEdit; 4],
+    payment_fields: [TextEdit; 6],
     capture: Option<capture::Pending>,
     pairing: Option<phone::Pairing>,
     history: Option<history::Browser>,
@@ -105,6 +118,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     buyer: Option<Buyer>,
     profile: Option<String>,
     contact: [TextEdit; 3],
+    details: [TextEdit; 5],
     created: Option<String>,
     lines: Vec<DraftLine>,
 }
@@ -118,7 +132,7 @@ impl Default for Bill {
             path: TextEdit::new(""),
             directory: reports::Directory::default(),
             account: None,
-            payment_fields: [""; 4].map(TextEdit::new),
+            payment_fields: [""; 6].map(TextEdit::new),
             capture: None,
             pairing: None,
             history: None,
@@ -133,6 +147,7 @@ impl Default for Bill {
             buyer: None,
             profile: None,
             contact: [""; 3].map(TextEdit::new),
+            details: [""; 5].map(TextEdit::new),
             created: None,
             lines: vec![],
         }
@@ -146,10 +161,11 @@ impl Bill {
         self.path = TextEdit::new("");
         self.directory = reports::Directory::default();
         self.account = None;
-        self.payment_fields = [""; 4].map(TextEdit::new);
+        self.payment_fields = [""; 6].map(TextEdit::new);
         self.history = None;
         self.profile = None;
         self.contact = [""; 3].map(TextEdit::new);
+        self.details = [""; 5].map(TextEdit::new);
     }
 
     pub(super) fn created_item(&mut self, key: String, name: &str) {
@@ -342,7 +358,7 @@ impl Startup {
             return true;
         }
         if self.shell.bill.account.take().is_some() {
-            self.shell.bill.payment_fields = [""; 4].map(TextEdit::new);
+            self.shell.bill.payment_fields = [""; 6].map(TextEdit::new);
             tx.focus_when_shown("bill-0", true);
             return true;
         }
@@ -364,6 +380,10 @@ impl Startup {
             }
             return true;
         }
+        if self.shell.current.slug == "suppliers" && let Some((key, _)) = self.shell.inventory.history.take() {
+            tx.focus_when_shown(format!("history-{key}"), true);
+            return true;
+        }
         if self.shell.current.slug == "purchase-orders" {
             return self.back_order(tx);
         }
@@ -381,12 +401,25 @@ impl Startup {
         let b = &mut self.shell.bill;
         let Some(key) = &b.profile else { return };
         let [name, phone, village] = &b.contact;
-        let Ok(key) = session.save_customer(
+        let [email, address, state, postal, gstin] = &b.details;
+        let contact = crate::store::inventory::Contact {
+            email: email.text.trim().into(), address: address.text.trim().into(),
+            state: state.text.trim().into(), postal: postal.text.trim().into(),
+            gstin: gstin.text.trim().to_ascii_uppercase(),
+        };
+        if name.text.trim().is_empty() {
+            return self.feedback("Enter a customer name.", tx);
+        }
+        if let Err(reason) = contact.validate(phone.text.trim()) {
+            return self.feedback(reason, tx);
+        }
+        let Ok(key) = session.save_customer_profile(
             self.companies[*i].id,
             key,
             &name.text,
             &phone.text,
             &village.text,
+            &contact,
         ) else {
             return self.feedback("Check customer details.", tx);
         };
@@ -538,7 +571,7 @@ pub(in crate::desktop::startup::shell) fn view(
         return super::view(el, s, p, session, id);
     }
     if b.profile.is_some() {
-        for (n, label) in ["Customer name", "Phone", "Village"]
+        for (n, label) in ["Customer name", "Phone", "Village or city"]
             .into_iter()
             .enumerate()
         {
@@ -548,6 +581,13 @@ pub(in crate::desktop::startup::shell) fn view(
                     .w_full()
                     .on_edit(move |s: &mut Startup| &mut s.shell.bill.contact[n]),
             );
+        }
+        if !invoice {
+            for (n, label) in ["Email", "Address", "State", "Postal code", "GSTIN"].into_iter().enumerate() {
+                el = el.child(caption(label)).child(
+                    inventory_field(p, &b.details[n], label.into()).key(format!("details-{n}"))
+                        .w_full().on_edit(move |s: &mut Startup| &mut s.shell.bill.details[n]));
+            }
         }
         if invoice {
             el = el.child(button(p, "stage-buyer", "Create with invoice", |s, tx| {
@@ -583,7 +623,7 @@ pub(in crate::desktop::startup::shell) fn view(
         el = el.child(caption(format!("New Invoice · Draft · {buyer}")).wrap());
     }
     el = el
-        .child(caption("Find by name, phone or village"))
+        .child(caption("Find by name, phone, village, city or GSTIN"))
         .child(
             inventory_field(p, &b.fields[0], "Find customer".into())
                 .key("bill-0")
@@ -595,6 +635,7 @@ pub(in crate::desktop::startup::shell) fn view(
         )
         .child(button(p, "new-customer", "New customer", |s, tx| {
             let b = &mut s.shell.bill;
+            b.details = [""; 5].map(TextEdit::new);
             b.contact = [
                 TextEdit::new(&b.fields[0].text),
                 TextEdit::new(""),
@@ -629,28 +670,29 @@ pub(in crate::desktop::startup::shell) fn view(
         {
             let ledger = (!invoice).then(|| reports::ledger(p, session, id, &row, dir));
             let info = format!(
-                "{} · {} · {} · {}",
+                "{} · {} · {} · {} · {}",
                 row.name,
                 row.phone,
                 row.village,
+                row.contact.gstin,
                 row.id.chars().take(8).collect::<String>()
             );
             let payment_button = (!invoice).then(|| {
                 payment::open(
                     p,
                     row.id.clone(),
-                    format!("{info} · Due ₹{}", decimal(row.due)),
-                    row.opening,
+                    format!("{info} · Due {}", balance(row.due)),
+                    row.opening, row.as_of.clone(), row.note.clone(),
                 )
             });
             el = el
                 .child(
                     caption(format!(
-                        "{} purchases · ₹{} · Opening due ₹{} · Due ₹{}",
+                        "{} purchases · ₹{} · Opening due ₹{} · Balance {}",
                         row.count,
                         decimal(row.total),
                         decimal(row.opening_due),
-                        decimal(row.due)
+                        balance(row.due)
                     ))
                     .wrap(),
                 )
@@ -670,6 +712,9 @@ pub(in crate::desktop::startup::shell) fn view(
                             tx.focus_when_shown("bill-1", true);
                         } else {
                             b.profile = Some(row.id.clone());
+                            let c = &row.contact;
+                            b.details = [&c.email, &c.address, &c.state, &c.postal, &c.gstin]
+                                .map(|v| TextEdit::new(v));
                             b.contact = [
                                 TextEdit::new(&row.name),
                                 TextEdit::new(&row.phone),

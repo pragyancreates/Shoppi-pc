@@ -352,6 +352,16 @@ impl Session {
     }
 
     pub fn set_opening_debt(&self, id: u64, buyer: &str, amount: i64) -> Result<()> {
+        self.write_opening(id, buyer, amount, None)
+    }
+
+    pub fn save_opening(&self, id: u64, buyer: &str, amount: i64, date: &str, note: &str) -> Result<()> {
+        self.validate_date(id, date)?;
+        let day = super::billing::normalize_date(date).ok_or("Invalid date")?;
+        self.write_opening(id, buyer, amount, Some((&day, note.trim())))
+    }
+
+    fn write_opening(&self, id: u64, buyer: &str, amount: i64, details: Option<(&str, &str)>) -> Result<()> {
         let a = self.authorize(id, Operation::EditOpeningDebt)?;
         let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
         tx.execute_batch(PROFILES)?;
@@ -364,6 +374,10 @@ impl Session {
         )? != 1
         {
             return Err("Unknown customer or debt below allocated payments".into());
+        }
+        if let Some((day, note)) = details {
+            tx.execute("INSERT OR REPLACE INTO opening_details VALUES(?,?,?,?)",
+                (&a.slots.company, buyer, day, note))?;
         }
         tx.commit()?;
         Ok(())
@@ -1057,7 +1071,7 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     )?;
     s.archive_item(10, &old)?;
     let buyer = s.save_customer(10, "", "Opening", "", "")?;
-    s.set_opening_debt(10, &buyer, 10000)?;
+    s.save_opening(10, &buyer, 10000, "2024-12-31", "Prior year")?;
     let payment = super::receipts::Payment {
         submission: uuid()?,
         date: "2025-12-31".into(),
@@ -1095,6 +1109,7 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
         s.order(10, &partial)?.status
     );
     assert_eq!(restored.customers(10, "Opening")?[0].due, 10000);
+    assert_eq!(restored.customers(10, "Opening")?[0].note, "Prior year");
     let book = restored.daybook(10, ("2025-01-01", "2025-12-31"), "Sales", "")?;
     assert_eq!((book.rows.len(), book.debit), (1095, 2190000));
     assert_eq!(restored.history(10, tracked)?, s.history(10, tracked)?);

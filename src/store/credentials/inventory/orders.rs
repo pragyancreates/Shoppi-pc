@@ -17,10 +17,12 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     store.setup(owner)?;
     let s = store.unlock(owner)?;
     let mill = s.save_supplier(72, "", "Mill", "")?;
+    assert!(s.supplier_history(72, &mill)?.orders.is_empty());
     let leaf = s.save_item(
         72,
         &Item {
             name: "Leaf".into(),
+            supplier: mill.clone(),
             kind: "Tracked".into(),
             ..Item::default()
         },
@@ -108,8 +110,13 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     let book = s.daybook(72, ("", ""), "Purchase", "")?;
     assert_eq!(book.rows.len(), 2);
     assert_eq!(book.credit, 40000);
+    s.deactivate_supplier(72, &mill)?;
+    drop(s);
+    let s = store.unlock(owner)?;
     let activity = s.supplier_history(72, &mill)?;
+    assert_eq!(activity.items[0].0, leaf);
     assert_eq!(activity.total, 40000);
+    s.reactivate_supplier(72, &mill)?;
     assert_eq!(activity.deliveries.len(), 2);
     assert!(activity.orders.iter().any(|o| o.status == "Cancelled"));
     assert!(s.supplier_history(73, &mill).is_err());
@@ -136,17 +143,83 @@ fn submitted_order_survives_restart_without_moving_stock() -> Result<()> {
     assert!(s.history(72, &service).is_err());
     s.cancel_order(72, &other, 2)?;
     assert_eq!(s.order(72, &other)?.lines[1].received, 1);
-    let partial = s.submit_order(72, None, &mill, "", &lines)?;
+    let partial = s.submit_order(72, None, &mill, "2026-12-31", &lines)?;
+    product.name = "Renamed".into();
+    product.cost = 7000;
+    s.save_item(72, &product, &[])?;
+    s.save_supplier(72, &mill, "New mill", "")?;
     s.receive(72, &partial, 1, "fourth", &first)?;
     s.cancel_order(72, &partial, 2)?;
     drop(s);
     let s = store.unlock(owner)?;
-    assert_eq!(s.order(72, &partial)?.status, "Cancelled");
+    let snapshot = s.order(72, &partial)?;
+    assert_eq!(snapshot.status, "Cancelled");
+    assert_eq!(snapshot.party, "Mill");
+    assert_eq!(snapshot.due, "2026-12-31");
+    assert_eq!(snapshot.lines[0].name, "Leaf");
+    assert_eq!(snapshot.lines[0].unit, "unit");
+    assert_eq!(total(&snapshot.lines)?, 40000);
     assert_eq!(s.history(72, &leaf)?.0, 9);
     assert_eq!(s.daybook(72, ("", ""), "Purchase", &partial)?.credit, 16000);
     let history = s.order_history(72, &partial)?;
     assert_eq!(history.deliveries[0].amount, 16000);
     assert_eq!(history.deliveries[0].lines[0].qty, 2);
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn only_active_company_operators_can_receive_an_open_order() -> Result<()> {
+    use super::super::{Role, StaffChange, Store};
+    let root = std::env::temp_dir().join(new_id()?);
+    let owner = ("owner", "synthetic owner");
+    let clerk = ("clerk", "synthetic clerk");
+    let store = Store::new(&root, 105)?;
+    store.setup(owner)?;
+    let admin = store.unlock(owner)?;
+    admin.manage(105, StaffChange::Create(clerk, Role::Inventor))?;
+    let supplier = admin.save_supplier(105, "", "Mill", "")?;
+    let other = Store::new(&root, 106)?;
+    other.setup(owner)?;
+    let neighbor = other.unlock(owner)?;
+    let same_name = neighbor.save_supplier(106, "", "Mill", "")?;
+    assert!(admin.supplier_history(105, &same_name).is_err());
+    let item = admin.save_item(105, &Item {
+        name: "Tea".into(), kind: "Tracked".into(), cost: 5000, ..Item::default()
+    }, &[])?;
+    let number = admin.submit_order(105, None, &supplier, "", &[Line::new(&item, 5, 8000)])?;
+    let batch = [Line::new(&item, 2, 8000)];
+    let mut staff = store.unlock(clerk)?;
+    assert_eq!(staff.orders(105)?.len(), 1);
+    let order = staff.order(105, &number)?;
+    assert!(staff.receive(106, &number, 1, "foreign", &batch).is_err());
+    staff.logout();
+    assert!(staff.receive(105, &number, 1, "signed-out", &batch).is_err());
+    let staff = store.unlock(clerk)?;
+    admin.manage(105, StaffChange::Disable(clerk.0))?;
+    assert!(staff.orders(105).is_err());
+    assert!(staff.order(105, &number).is_err());
+    assert!(staff.receive(105, &number, order.revision, "disabled", &batch).is_err());
+    drop(staff);
+    drop(admin);
+    let admin = store.unlock(owner)?;
+    let unchanged = admin.order(105, &number)?;
+    assert_eq!(unchanged.revision, 1);
+    assert_eq!(unchanged.status, "Submitted");
+    assert_eq!(unchanged.lines[0].received, 0);
+    assert_eq!(admin.catalog_item(105, &item)?.cost, 5000);
+    assert_eq!(admin.history(105, &item)?, (0, vec![]));
+    assert!(admin.order_history(105, &number)?.deliveries.is_empty());
+    assert!(admin.daybook(105, ("", ""), "Purchase", "")?.rows.is_empty());
+    admin.manage(105, StaffChange::Edit(clerk.0, clerk, Role::Inventor))?;
+    let staff = store.unlock(clerk)?;
+    for _ in 0..2 {
+        assert_eq!(staff.receive(105, &number, 1, "accepted", &batch)?, number);
+    }
+    assert_eq!(neighbor.supplier_history(106, &same_name)?.total, 0);
+    assert_eq!(admin.history(105, &item)?.0, 2);
+    assert_eq!(admin.order(105, &number)?.deliveries, 1);
+    assert_eq!(admin.daybook(105, ("", ""), "Purchase", "")?.credit, 16000);
     Ok(())
 }
 
@@ -168,6 +241,8 @@ CREATE TABLE IF NOT EXISTS deliveries(
 pub struct Line {
     pub item: String,
     pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub unit: String,
     pub qty: i64,
     pub cost: i64,
     pub received: i64,
@@ -178,6 +253,7 @@ impl Line {
         Self {
             item: item.into(),
             name: String::new(),
+            unit: String::new(),
             qty,
             cost,
             received: 0,
@@ -224,7 +300,7 @@ fn save(db: &Connection, company: &str, o: &mut Order) -> Result<()> {
     Ok(())
 }
 
-fn total(lines: &[Line]) -> Result<i64> {
+pub fn total(lines: &[Line]) -> Result<i64> {
     let mut seen = std::collections::HashSet::new();
     if lines.is_empty() {
         return Err("Add at least one item".into());
@@ -241,7 +317,68 @@ fn total(lines: &[Line]) -> Result<i64> {
     Ok(sum)
 }
 
+pub struct ImportedPurchase {
+    pub id: String,
+    pub number: String,
+    pub date: String,
+    pub note: String,
+    pub amount: i64,
+}
+
+pub struct SupplierHistory {
+    pub items: Vec<(String, String)>,
+    pub orders: Vec<Order>,
+    pub deliveries: Vec<Delivery>,
+    pub imports: Vec<ImportedPurchase>,
+    pub total: i64,
+}
+
 impl Session {
+    pub fn order_suppliers(&self, id: u64) -> Result<Vec<(String,String)>> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        if !a.books.table_exists(None, "suppliers")? {
+            return Ok(vec![]);
+        }
+        Ok(a.books.prepare("SELECT id,name FROM suppliers WHERE company=? ORDER BY name COLLATE NOCASE,id")?
+            .query_map([&a.slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn supplier_history(&self, id: u64, supplier: &str) -> Result<SupplierHistory> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        let db = &a.books;
+        let c = &a.slots.company;
+        let name: String = db.query_row("SELECT name FROM suppliers WHERE company=? AND id=?",
+            (c, supplier), |r| r.get(0))?;
+        let mut items = vec![];
+        if db.table_exists(None, "stock_items")? {
+            items = db.prepare("SELECT id,name FROM stock_items WHERE company_id=? AND supplier=? ORDER BY name,id")?
+                .query_map((c, supplier), |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?;
+        }
+        let orders: Vec<_> = self.orders(id)?.into_iter().filter(|o| o.supplier == supplier).collect();
+        let mut deliveries = vec![];
+        for order in &orders {
+            if order.deliveries > 0 {
+                deliveries.extend(self.order_history(id, &order.number)?.deliveries);
+            }
+        }
+        // Older reference vouchers carry only a name. Include inactive names in the ambiguity check.
+        let mut imports = vec![];
+        if db.table_exists(None, "reference_vouchers")? {
+            imports = db.prepare("SELECT id,number,business_date,particulars,max(debit,credit)
+                FROM reference_vouchers WHERE company=?1 AND kind='Purchase' AND party=?2 COLLATE NOCASE
+                AND (SELECT count(*) FROM suppliers WHERE company=?1 AND name=?2 COLLATE NOCASE)=1
+                ORDER BY business_date DESC,id")?
+                .query_map((c, name), |r| Ok(ImportedPurchase {
+                    id: r.get(0)?, number: r.get(1)?, date: r.get(2)?, note: r.get(3)?, amount: r.get(4)?,
+                }))?.collect::<rusqlite::Result<_>>()?;
+        }
+        let total = deliveries.iter().map(|d| d.amount).chain(imports.iter().map(|v| v.amount))
+            .try_fold(0i64, i64::checked_add).ok_or("Purchase total overflow")?;
+        Ok(SupplierHistory { items, orders, deliveries, imports, total })
+    }
+
     pub fn orders(&self, id: u64) -> Result<Vec<Order>> {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
@@ -287,6 +424,7 @@ impl Session {
                     .find(|o| o.item == line.item)
                     .ok_or("Order line missing")?;
                 line.name.clone_from(&source.name);
+                line.unit.clone_from(&source.unit);
             }
             history.deliveries.push(Delivery {
                 voucher: r.get(0)?,
@@ -352,6 +490,8 @@ impl Session {
                 (c, &l.item),
                 |r| r.get(0),
             )?;
+            // Local stock is recorded in whole units, including untracked items.
+            l.unit = "unit".into();
             l.received = 0;
         }
         if revision==0{
@@ -391,6 +531,11 @@ impl Session {
         if token.trim().is_empty() {
             return Err("Missing delivery ID".into());
         }
+        // Serialize with staff changes through the books commit. Recheck after waiting.
+        let _access = rusqlite::Transaction::new_unchecked(
+            &a.slots.db, rusqlite::TransactionBehavior::Immediate,
+        )?;
+        self.authorize(id, Operation::Inventory)?;
         let amount = total(lines)?;
         let request = serde_json::to_string(&(number, revision, lines))?;
         let tx = rusqlite::Transaction::new_unchecked(

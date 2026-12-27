@@ -107,6 +107,12 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts
     assert_eq!(invoice.tax, [10000, 0, 0, 1800]);
     assert_eq!(invoice.payment, "Paid · Tally");
     assert!(s.cancel_order(81, "P/1", 1).is_err());
+    let mill = s.save_supplier(81, "", "Mill", "")?;
+    let history = s.supplier_history(81, &mill)?;
+    assert_eq!(history.total, 2500);
+    assert_eq!(history.imports[0].number, "P/1");
+    s.save_supplier(81, "", "MILL", "")?;
+    assert!(s.supplier_history(81, &mill)?.imports.is_empty());
     assert!(s.has_stage(82).is_err());
     assert_eq!(invoice.lines[0].product.code, "0902");
     assert!(s.delete_invoice(81, key).is_err());

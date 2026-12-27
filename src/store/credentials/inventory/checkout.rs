@@ -417,6 +417,9 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert!(s.checkout(10, &d).is_err());
     assert!(s.customers(10, "Ren")?.is_empty());
     d.lines[0].serials.pop();
+    d.lines[0].serials = vec!["茶".repeat(121)];
+    assert!(s.checkout(10, &d).is_err(), "reject overlong sold serial");
+    d.lines[0].serials = vec!["茶".repeat(120)];
     assert_eq!(s.checkout(10, &d)?.number, "DESK-3");
     assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
     assert_eq!(s.history(10, &item.id)?.1.len(), 4);

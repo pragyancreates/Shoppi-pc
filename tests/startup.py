@@ -320,7 +320,8 @@ if os.getenv("SHOPPI_PACKAGE_CYCLE"):
         install(version)
         package_probe("verify")
         replay(stage + "-north", north, "Signed in to local books: North")
-        replay(stage + "-south", other + login("south-pass")[2:] + ["Tab", "Enter"],
+        # South completed first-login onboarding before the package cycle.
+        replay(stage + "-south", other + login("south-pass")[2:],
                "Signed in to local books: South")
         assert keyfile.is_file() and (root / "south.txt").is_file()
 team = north + ["Tab", "Tab", "Enter"]

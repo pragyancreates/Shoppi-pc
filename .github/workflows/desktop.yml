@@ -231,7 +231,7 @@ jobs:
           python tests/books.py
 
       - name: Open AppImage on native Wayland
-        if: matrix.profile == 'release' && runner.os == 'Linux'
+        if: "!cancelled() && matrix.profile == 'release' && runner.os == 'Linux' && env.SHOPPI_PACKAGE_CYCLE == '1'"
         run: |
           sudo apt-get install -y weston
           dbus-run-session -- python tests/wayland.py

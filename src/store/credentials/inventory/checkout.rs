@@ -429,7 +429,7 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     });
     assert!(s.checkout(10, &d).is_err());
     d.buyer = Some(Buyer::Existing {
-        id: buyer,
+        id: buyer.clone(),
         label: "Mira".into(),
     });
     assert!(s.checkout(11, &d).is_err());
@@ -507,9 +507,30 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
         }
     );
     assert_eq!(receipt.due, 20000);
+    let book = s.daybook(10, ("2026-12-09", "2026-12-09"), "Sales", "mira")?;
+    assert_eq!((book.rows.len(), book.debit, book.credit), (1, 23600, 0));
+    assert!(s.daybook(11, ("", ""), "", "").is_err());
+    assert!(s.daybook(10, ("2026-12-10", "2026-12-09"), "", "").is_err());
     assert_eq!(s.customers(10, "Mira")?[0].due, 30000);
     assert_eq!(s.history(10, &item.id)?.0, 3);
     assert_eq!(s.invoice_count(10)?, 1);
+    let collection = super::receipts::Payment {
+        submission: uuid()?,
+        date: "2026-12-10".into(),
+        method: "Cash".into(),
+        note: "Later".into(),
+        plan: s.preview_payment(10, &buyer, 15000)?,
+    };
+    s.collect_payment(10, &collection)?;
+    let reprint = s.invoice(10, &key)?;
+    assert_eq!(
+        (reprint.header.due, reprint.received, reprint.previous),
+        (5000, 3600, Some(10000))
+    );
+    assert_eq!(reprint.amounts, vec![[20000, 1800, 1800, 0, 23600]]);
+    store
+        .unlock(owner)?
+        .reverse_payment(10, &text_id(collection.submission))?;
     assert!(s.autosave(10, &d).is_err());
     d.payment = "Unpaid".into();
     d.fields[9].clear();
@@ -593,6 +614,9 @@ pub struct Receipt {
 }
 
 const DETAILS:&str = "
+CREATE TABLE IF NOT EXISTS invoice_context(
+ company TEXT,invoice TEXT,previous INTEGER,seller TEXT NOT NULL,PRIMARY KEY(company,invoice),
+ FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice) ON DELETE CASCADE) STRICT;
 CREATE TABLE IF NOT EXISTS pending_receipts(
  company TEXT, account BLOB, invoice TEXT NOT NULL, PRIMARY KEY(company,account),
  FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice) ON DELETE CASCADE) STRICT;
@@ -890,6 +914,25 @@ impl Session {
         tx.execute(
             "INSERT INTO sales_vouchers VALUES(?,?,?)",
             (company, &invoice, totals.grand),
+        )?;
+        // Freeze the opening balance and surviving activity in posting order.
+        // Business dates may be backdated, and later receipts must not rewrite a bill.
+        let previous: Option<i64> = tx.query_row(
+            "SELECT coalesce(d.amount,0)+coalesce((SELECT sum(i.grand_total-s.collected)
+              FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
+              WHERE s.company_id=b.company AND s.buyer=b.id AND s.invoice_id<>?3),0)
+              -coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id),0)
+             FROM buyer_profiles b LEFT JOIN opening_debts d ON d.company=b.company AND d.buyer=b.id
+             WHERE b.company=?1 AND b.id=?2", (company,&buyer,&invoice),|r|r.get(0)).optional()?;
+        let seller: String = if tx.table_exists(None, "company_settings")? {
+            tx.query_row("SELECT trim(name||' '||address||' '||address_line2||' '||city||' '||pincode||' '||phone||
+                CASE WHEN gstin='' THEN '' ELSE ' GSTIN '||gstin END) FROM company_settings WHERE id=1",[],|r|r.get(0))?
+        } else {
+            String::new()
+        };
+        tx.execute(
+            "INSERT INTO invoice_context VALUES(?,?,?,?)",
+            params![company, invoice, previous, seller],
         )?;
         prepare_stock(&tx)?;
         let mut negative = false;

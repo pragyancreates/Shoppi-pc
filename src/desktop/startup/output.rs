@@ -14,6 +14,10 @@ pub(super) fn sheet(label: &str, key: &[u8; 32]) -> Zeroizing<String> {
 }
 
 pub(super) fn save(path: &Path, sheet: &str) -> io::Result<()> {
+    save_bytes(path,sheet.as_bytes())
+}
+
+pub(super) fn save_bytes(path:&Path,bytes:&[u8])->io::Result<()> {
     let invalid = || io::Error::from(io::ErrorKind::InvalidInput);
     if !path.is_absolute() || path.to_string_lossy().starts_with(r"\\") {
         return Err(invalid());
@@ -30,7 +34,7 @@ pub(super) fn save(path: &Path, sheet: &str) -> io::Result<()> {
         options.mode(0o600);
     }
     let mut file = options.write(true).create_new(true).open(path)?;
-    file.write_all(sheet.as_bytes())?;
+    file.write_all(bytes)?;
     file.sync_all()
 }
 

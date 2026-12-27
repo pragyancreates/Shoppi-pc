@@ -1,0 +1,247 @@
+use super::{
+    Operation, Result, Session,
+    billing::{PROFILES, normalize_date},
+    checkout::prepare_invoices,
+    receipts::{Allocation, Payment},
+};
+use rusqlite::params;
+
+pub const TYPES: [&str; 6] = [
+    "Sales", "Purchase", "Receipt", "Payment", "Contra", "Journal",
+];
+
+pub struct Entry {
+    pub key: String,
+    pub date: String,
+    pub kind: String,
+    pub number: String,
+    pub party: String,
+    pub detail: String,
+    pub method: String,
+    pub debit: i64,
+    pub credit: i64,
+    pub due: i64,
+    pub parts: Vec<Allocation>,
+}
+
+#[derive(Default)]
+pub struct Book {
+    pub rows: Vec<Entry>,
+    pub debit: i64,
+    pub credit: i64,
+}
+
+// Reference entries carry explicit sides, including journals with both sides.
+// They never create live allocations or a reversible receipt identity.
+pub(super) const REFERENCES: &str = "CREATE TABLE IF NOT EXISTS reference_vouchers(
+ company TEXT,id TEXT,business_date TEXT NOT NULL,kind TEXT NOT NULL
+ CHECK(kind IN ('Sales','Purchase','Receipt','Payment','Contra','Journal')),
+ number TEXT NOT NULL,party TEXT NOT NULL,particulars TEXT NOT NULL,method TEXT NOT NULL,
+ debit INTEGER NOT NULL CHECK(debit>=0),credit INTEGER NOT NULL CHECK(credit>=0),
+ PRIMARY KEY(company,id)) STRICT;";
+
+const ACTIVITY: &str = "WITH entries AS (
+ SELECT h.invoice AS id,h.business_date AS day,'Sales' AS kind,h.number AS number,
+ coalesce(b.name,'Walk-in') AS party,
+ coalesce((SELECT description FROM billed_lines WHERE company=h.company AND invoice=h.invoice AND position=0),'Sales Entry'),
+ coalesce(json_extract(nullif(cast(s.request as text),''),'$.payment'),''),
+ v.amount,0,v.amount-s.collected-coalesce((SELECT sum(amount) FROM receipt_allocations
+ WHERE company=h.company AND buyer=s.buyer AND invoice=h.invoice),0),NULL
+ FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
+ JOIN sales_vouchers v USING(company,invoice)
+ LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer
+ WHERE h.company=?1 AND (?2 IS NULL OR s.buyer=?2)
+ UNION ALL
+ SELECT r.id,v.business_date,'Receipt',v.number,b.name,v.note,v.method,0,v.amount,0,r.request
+ FROM customer_receipts r JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id
+ JOIN buyer_profiles b ON b.company=r.company AND b.id=r.buyer
+ LEFT JOIN receipt_reversals x ON x.company=r.company AND x.receipt=r.id
+ WHERE r.company=?1 AND (?2 IS NULL OR r.buyer=?2) AND x.receipt IS NULL
+ UNION ALL
+ SELECT id,business_date,kind,number,party,particulars,method,debit,credit,0,NULL
+ FROM reference_vouchers WHERE company=?1 AND ?2 IS NULL
+ ) SELECT * FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
+ ORDER BY day DESC,number DESC,kind,id";
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
+    use super::super::{Store, sales::text_id, uuid};
+    let root = std::env::temp_dir().join(text_id(uuid()?));
+    let store = Store::new(&root, 10)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let db = &s.authorize(10, Operation::Billing)?.books;
+    db.execute_batch(REFERENCES)?;
+    for n in 0..60 {
+        let kind = TYPES[n % 6];
+        let (debit, credit) = if matches!(kind, "Sales" | "Payment") {
+            (101, 0)
+        } else {
+            (0, 202)
+        };
+        db.execute(
+            "INSERT INTO reference_vouchers VALUES('10',?,?,?,?,?,'Particulars','',?,?)",
+            params![
+                n.to_string(),
+                if n < 30 { "2026-01-31" } else { "2026-02-01" },
+                kind,
+                format!("V/{n}"),
+                "मीरा, North",
+                debit,
+                credit
+            ],
+        )?;
+    }
+    assert!(s.reverse_payment(10, "2").is_err());
+    assert!(s.export_daybook(11, ("", ""), "", "").is_err());
+    let book = s.export_daybook(10, ("2026-01-31", "2026-02-01"), "", "particulars")?;
+    assert_eq!((book.rows.len(), book.debit, book.credit), (60, 2020, 8080));
+    let bytes = book.csv()?;
+    let rows = csv::Reader::from_reader(bytes.as_slice())
+        .records()
+        .collect::<csv::Result<Vec<_>>>()?;
+    assert_eq!(rows.len(), 60);
+    assert_eq!(&rows[59][3], "मीरा, North");
+    assert_eq!(&rows[59][5], "1.01");
+    for kind in TYPES {
+        assert_eq!(
+            s.daybook(10, ("2026-02-01", "2026-02-01"), kind, "मीरा")?
+                .rows
+                .len(),
+            5
+        );
+    }
+    assert_eq!(s.daybook(10, ("", ""), "", "V/59")?.rows.len(), 1);
+    Ok(())
+}
+
+impl Book {
+    pub fn csv(&self) -> Result<Vec<u8>> {
+        let mut writer = csv::Writer::from_writer(Vec::new());
+        writer.write_record([
+            "Date",
+            "Voucher Type",
+            "Voucher No",
+            "Party / Account",
+            "Particulars",
+            "Debit (INR)",
+            "Credit (INR)",
+            "Payment Mode",
+        ])?;
+        let money = |v: i64| format!("{}.{:02}", v / 100, v % 100);
+        for v in &self.rows {
+            let fields = [
+                &v.date,
+                &v.kind,
+                &v.number,
+                &v.party,
+                &v.detail,
+                &money(v.debit),
+                &money(v.credit),
+                &v.method,
+            ];
+            writer.write_record(fields.map(|s| {
+                if s.trim_start().starts_with(['=', '+', '-', '@']) {
+                    format!("'{s}")
+                } else {
+                    s.clone()
+                }
+            }))?;
+        }
+        Ok(writer.into_inner()?)
+    }
+}
+
+impl Session {
+    pub fn export_daybook(
+        &self,
+        id: u64,
+        dates: (&str, &str),
+        kind: &str,
+        search: &str,
+    ) -> Result<Book> {
+        self.authorize(id, Operation::Export)?;
+        self.daybook(id, dates, kind, search)
+    }
+
+    pub fn ledger(&self, id: u64, buyer: &str) -> Result<Vec<Entry>> {
+        if buyer.is_empty() {
+            return Err("Select a customer".into());
+        }
+        Ok(self.activity(id, Some(buyer), ("", ""), "", "")?.rows)
+    }
+
+    pub fn daybook(&self, id: u64, dates: (&str, &str), kind: &str, search: &str) -> Result<Book> {
+        self.activity(id, None, dates, kind, search)
+    }
+
+    fn activity(
+        &self,
+        id: u64,
+        buyer: Option<&str>,
+        dates: (&str, &str),
+        kind: &str,
+        search: &str,
+    ) -> Result<Book> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let range = |d: &str| -> Result<String> {
+            if d.is_empty() {
+                return Ok(String::new());
+            }
+            self.validate_date(id, d)?;
+            normalize_date(d).ok_or_else(|| "Invalid date".into())
+        };
+        let (from, to) = (range(dates.0)?, range(dates.1)?);
+        if (!to.is_empty() && from > to) || (!kind.is_empty() && !TYPES.contains(&kind)) {
+            return Err("Invalid range or type".into());
+        }
+        let term = search.trim().to_lowercase();
+        let tx = a.books.unchecked_transaction()?;
+        prepare_invoices(&tx)?;
+        tx.execute_batch(PROFILES)?;
+        tx.execute_batch(REFERENCES)?;
+        let mut q = tx.prepare(ACTIVITY)?;
+        let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
+        let mut result = Book::default();
+        while let Some(r) = rows.next()? {
+            let mut entry = Entry {
+                key: r.get(0)?,
+                date: r.get(1)?,
+                kind: r.get(2)?,
+                number: r.get(3)?,
+                party: r.get(4)?,
+                detail: r.get(5)?,
+                method: r.get(6)?,
+                debit: r.get(7)?,
+                credit: r.get(8)?,
+                due: r.get(9)?,
+                parts: vec![],
+            };
+            if !term.is_empty()
+                && ![&entry.number, &entry.party, &entry.detail]
+                    .iter()
+                    .any(|s| s.to_lowercase().contains(&term))
+            {
+                continue;
+            }
+            if buyer.is_some()
+                && let Some(bytes) = r.get::<_, Option<Vec<u8>>>(10)?
+            {
+                entry.parts = serde_json::from_slice::<Payment>(&bytes)?.plan.parts;
+            }
+            result.debit = result
+                .debit
+                .checked_add(entry.debit)
+                .ok_or("Debit overflow")?;
+            result.credit = result
+                .credit
+                .checked_add(entry.credit)
+                .ok_or("Credit overflow")?;
+            result.rows.push(entry);
+        }
+        // Roll back any schema initialization on previously empty books.
+        Ok(result)
+    }
+}

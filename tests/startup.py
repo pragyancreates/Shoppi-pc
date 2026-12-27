@@ -499,6 +499,11 @@ if group in ("all", "commands"):
     review_paid = clerk + ["Enter"] + ["Tab"] * 17
     replay("review-paid", review_paid, "Total ₹11.00 · Paid", size="900x900")
     assert "focused" in control_states("review-paid", "Post invoice")
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        replay("post-print", review_paid + ["Tab"] * 3 + ["Enter"], "Received ₹11.00", size="900x900")
+        replay("post-print-history", clerk + ["n", "v"] + ["Tab"] * 24 + ["Enter"], "North Leaf")
+        os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
     history = invoice + ["Tab"] * 24 + ["Enter"]
@@ -509,6 +514,12 @@ if group in ("all", "commands"):
     saved = (output / "invoice-detail-tree.json").read_text(encoding="utf-8")
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
     assert "focused" in control_states("invoice-detail", "Back to history")
+    preview = detail + ["Tab", "Enter"]
+    replay("invoice-preview", preview, "Amount in words", size="900x900")
+    assert "focused" in control_states("invoice-preview", "Close preview")
+    replay("invoice-roll", preview + ["Tab"] * 3 + ["Enter"], "Received ₹11.00", size="900x900")
+    replay("invoice-roll-reopen", preview, "55 mm · selected", size="900x900")
+    replay("invoice-print-cancel", preview + ["Escape"], "Saved invoice INV/", size="900x900")
     scan = invoice + ["Tab"] * 5 + [enter(barcode.text), "Enter"]
     replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
@@ -539,6 +550,27 @@ if group in ("all", "commands"):
         assert "focused" in control_states("payment-preview", "Edit payment")
         replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
         replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")
+        ledger = [search, enter("customers"), "Enter", enter("mra")] + ["Tab"] * 4 + ["Enter"]
+        replay("ledger-clerk", clerk + ledger, "Opening debt · ₹50.00", size="900x900")
+        assert "Reverse RCPT" not in (output / "ledger-clerk-tree.json").read_text(encoding="utf-8")
+        daybook = clerk + [search, enter("daybook"), "Enter", enter("Deposit")]
+        replay("daybook-search", daybook, "Credit ₹50.00", size="900x900")
+        assert "focused" in control_states("daybook-search", "Search Daybook")
+        export = daybook + ["Tab"] * 12 + ["Enter"]
+        replay("daybook-preview", export, "Vouchers · 1", size="900x900")
+        csv_path = Path(folder) / "filtered.csv"
+        replay("daybook-cancel", export + ["Escape"], "Credit ₹50.00", size="900x900")
+        assert not csv_path.exists()
+        replay("daybook-csv", export + ["Tab", "Tab", enter(str(csv_path)), "Tab", "Tab", "Enter"],
+               "Daybook CSV saved.", size="900x900")
+        import csv
+        with csv_path.open(encoding="utf-8", newline="") as stream:
+            report = list(csv.reader(stream))
+        assert len(report) == 2 and report[1][4:7] == ["Deposit", "0.00", "50.00"]
+        replay("reverse-confirm", north + ledger + ["Tab", "Enter"], "Confirm reversal", size="900x900")
+        assert "focused" in control_states("reverse-confirm", "Cancel reversal")
+        replay("reverse-done", north + ledger + ["Tab", "Enter", "Tab", "Enter"], "Opening due ₹100.00", size="900x900")
+        replay("reverse-reopen", clerk + account, "Due ₹100.00", size="900x900")
         replay("scan-options", invoice + ["Tab"] * 14, "Pair phone on Wi-Fi", size="900x900")
         assert "focused" in control_states("scan-options", "Pair phone on Wi-Fi")
         control_node("scan-options", "Choose serial photo")

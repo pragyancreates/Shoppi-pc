@@ -106,6 +106,9 @@ CREATE TABLE IF NOT EXISTS receipt_allocations(
  company TEXT,receipt TEXT,buyer TEXT NOT NULL,position INTEGER,invoice TEXT,amount INTEGER NOT NULL CHECK(amount>0),
  PRIMARY KEY(company,receipt,position),FOREIGN KEY(company,receipt,buyer) REFERENCES customer_receipts(company,id,buyer),
  FOREIGN KEY(company,invoice) REFERENCES invoices(company_id,id)) STRICT;
+CREATE TABLE IF NOT EXISTS receipt_reversals(
+ company TEXT, receipt TEXT, actor TEXT NOT NULL, reversed TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(company,receipt), FOREIGN KEY(company,receipt) REFERENCES customer_receipts(company,id)) STRICT;
 CREATE INDEX IF NOT EXISTS receipt_due ON receipt_allocations(company,buyer,invoice);";
 
 pub struct Customer {

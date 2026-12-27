@@ -1,9 +1,13 @@
 use super::*;
 mod capture;
 mod device;
+mod documents;
 mod history;
+mod paper;
 mod payment;
 mod phone;
+mod preview;
+pub(in crate::desktop::startup::shell) mod reports;
 use crate::store::{
     inventory::{
         checkout::DraftLine,
@@ -63,6 +67,9 @@ fn line(
 }
 
 pub(in crate::desktop::startup::shell) struct Bill {
+    preview: Option<preview::Preview>,
+    path: TextEdit,
+    directory: reports::Directory,
     account: Option<payment::Editor>,
     payment_fields: [TextEdit; 4],
     capture: Option<capture::Pending>,
@@ -89,6 +96,9 @@ impl Default for Bill {
         Self {
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
+            preview: None,
+            path: TextEdit::new(""),
+            directory: reports::Directory::default(),
             account: None,
             payment_fields: [""; 4].map(TextEdit::new),
             capture: None,
@@ -114,6 +124,9 @@ impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
         self.capture = None;
         self.pairing = None;
+        self.preview = None;
+        self.path = TextEdit::new("");
+        self.directory = reports::Directory::default();
         self.account = None;
         self.payment_fields = [""; 4].map(TextEdit::new);
         self.history = None;
@@ -254,7 +267,7 @@ impl Startup {
         self.navigate("/app/dashboard", tx);
     }
 
-    fn post_bill(&mut self, tx: &mut Tx) {
+    fn post_bill(&mut self, tx: &mut Tx, print: bool) {
         let Page::Open(session, i, ..) = &self.page else {
             return;
         };
@@ -286,6 +299,13 @@ impl Startup {
                 }
                 tx.scroll_to("workspace", 0., 0.);
                 tx.focus_when_shown("bill-0", true);
+                if print {
+                    self.open_history(Some(r.invoice.clone()), tx);
+                    if acknowledged && let Some(browser) = &mut self.shell.bill.history {
+                        browser.pending = false;
+                    }
+                    self.preview_document(preview::Source::Invoice(r.invoice), tx);
+                }
             }
             Err(e) => {
                 b.message = e.to_string();
@@ -299,6 +319,10 @@ impl Startup {
         tx.scroll_center("bill-3");
     }
     pub(in crate::desktop::startup::shell) fn dismiss_editor(&mut self, tx: &mut Tx) -> bool {
+        if self.shell.bill.preview.is_some() {
+            self.close_preview(tx);
+            return true;
+        }
         if self.shell.bill.account.take().is_some() {
             self.shell.bill.payment_fields = [""; 4].map(TextEdit::new);
             tx.focus_when_shown("bill-0", true);
@@ -444,6 +468,9 @@ pub(in crate::desktop::startup::shell) fn view(
     id: u64,
 ) -> El {
     let b = &s.shell.bill;
+    if let Some(preview) = &b.preview {
+        return preview.view(el, s, p);
+    }
     let invoice = s.shell.current.slug == "invoices";
     if !invoice && let Some(editor) = &b.account {
         return editor.view(
@@ -539,7 +566,10 @@ pub(in crate::desktop::startup::shell) fn view(
             inventory_field(p, &b.fields[0], "Find customer".into())
                 .key("bill-0")
                 .w_full()
-                .on_edit(|s: &mut Startup| &mut s.shell.bill.fields[0]),
+                .on_edit(|s: &mut Startup| {
+                    s.shell.bill.directory.reset();
+                    &mut s.shell.bill.fields[0]
+                }),
         )
         .child(button(p, "new-customer", "New customer", |s, tx| {
             let b = &mut s.shell.bill;
@@ -563,7 +593,19 @@ pub(in crate::desktop::startup::shell) fn view(
         let Ok(rows) = session.customers(id, &b.fields[0].text) else {
             return el.child(caption("Cannot load customers."));
         };
-        for row in rows {
+        let mut rows = rows;
+        let dir = &b.directory;
+        if !invoice && dir.outstanding {
+            rows.retain(|r| r.due > 0);
+        }
+        let len = rows.len();
+        let page = dir.page.min(len.saturating_sub(1) / 25);
+        for row in rows
+            .into_iter()
+            .skip(page * 25)
+            .take(if invoice { len } else { 25 })
+        {
+            let ledger = (!invoice).then(|| reports::ledger(p, session, id, &row, dir));
             let info = format!(
                 "{} · {} · {} · {}",
                 row.name,
@@ -618,6 +660,12 @@ pub(in crate::desktop::startup::shell) fn view(
             if let Some(button) = payment_button {
                 el = el.child(button);
             }
+            if let Some(ledger) = ledger {
+                el = el.child(ledger);
+            }
+        }
+        if !invoice {
+            el = dir.controls(el, p, page, len);
         }
     }
     if !invoice {
@@ -748,9 +796,14 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
     }
-    el.child(button(p, "post-sale", "Post invoice", Startup::post_bill))
-        .child(button(p, "discard", "Discard draft", Startup::discard_bill))
-        .child(button(p, "history", "Invoice history", |s, tx| {
-            s.open_history(None, tx)
-        }))
+    el.child(button(p, "post-sale", "Post invoice", |s, tx| {
+        s.post_bill(tx, false)
+    }))
+    .child(button(p, "discard", "Discard draft", Startup::discard_bill))
+    .child(button(p, "history", "Invoice history", |s, tx| {
+        s.open_history(None, tx)
+    }))
+    .child(button(p, "save-print", "Save & Print", |s, tx| {
+        s.post_bill(tx, true)
+    }))
 }

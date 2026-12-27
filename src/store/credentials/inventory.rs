@@ -261,7 +261,9 @@ impl Session {
 
 // Prices are paise and GST is in basis points. Codes retain leading zeros.
 mod billing;
+pub use billing::Customer;
 pub mod receipts;
+pub mod accounts;
 pub mod checkout;
 pub mod draft;
 pub mod history;

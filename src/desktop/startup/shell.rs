@@ -1,5 +1,6 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
 mod icons;
+use inventory::billing::reports;
 mod inventory;
 mod help;
 use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
@@ -211,6 +212,7 @@ struct Specifications {
 pub(super) struct Shell {
     inventory: inventory::State,
     bill: inventory::billing::Bill,
+    day: reports::Day,
     customer_editor: inventory::billing::Bill,
     specs: Specifications,
     motion: Motion,
@@ -243,6 +245,7 @@ impl Default for Shell {
             request: None,
             inventory: inventory::State::default(),
             bill: inventory::billing::Bill::default(),
+            day: reports::Day::default(),
             customer_editor: inventory::billing::Bill::default(),
             specs: Specifications::default(),
             current: DASHBOARD,
@@ -461,6 +464,9 @@ impl Startup {
         } else if matches!(destination.slug, "suppliers" | "catalog") {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("new-record", true);
+        } else if destination.slug == "daybook" {
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown("day-search", true);
         } else if matches!(destination.slug, "customers" | "invoices") {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else {"bill-0"}, true);
@@ -686,6 +692,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     match shell.current.slug {
+        "daybook" => content = reports::view(content,s,p,session,company.id),
         "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id),
         "suppliers" => content = inventory::view(content, s, p, session, company.id),
         "catalog" if shell.inventory.form.is_some() => {

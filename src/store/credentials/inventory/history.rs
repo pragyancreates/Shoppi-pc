@@ -21,6 +21,10 @@ pub struct Invoice {
     pub supply: String,
     pub cashier: String,
     pub payment: String,
+    pub received: i64,
+    pub previous: Option<i64>,
+    pub seller: String,
+    pub amounts: Vec<[i64; 5]>,
 }
 
 const SUMMARY: &str = "WITH summary AS (
@@ -104,14 +108,42 @@ impl Session {
                     supply: r.get(11)?,
                     cashier: r.get(12)?,
                     payment: String::new(),
+                    received: 0,
+                    previous: None,
+                    seller: String::new(),
+                    amounts: vec![],
                 })
             },
         )?;
-        let bytes: Vec<u8> = tx.query_row(
-            "SELECT request FROM sales WHERE company_id=? AND invoice_id=?",
+        let (bytes, received): (Vec<u8>, i64) = tx.query_row(
+            "SELECT request,collected FROM sales WHERE company_id=? AND invoice_id=?",
             (company, key),
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
+        result.received = received;
+        if tx.table_exists(None, "invoice_context")? {
+            use rusqlite::OptionalExtension;
+            if let Some((previous, seller)) = tx
+                .query_row(
+                    "SELECT previous,seller FROM invoice_context WHERE company=? AND invoice=?",
+                    (company, key),
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()?
+            {
+                result.previous = previous;
+                result.seller = seller;
+            }
+        }
+        result.amounts = tx
+            .prepare(
+                "SELECT taxable,cgst,sgst,igst,total FROM billed_lines
+            WHERE company=? AND invoice=? ORDER BY position",
+            )?
+            .query_map((company, key), |r| {
+                Ok([r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?])
+            })?
+            .collect::<rusqlite::Result<_>>()?;
         if !bytes.is_empty() {
             let snapshot: Draft = serde_json::from_slice(&bytes)?;
             result.lines = snapshot.lines;

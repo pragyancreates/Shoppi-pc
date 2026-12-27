@@ -157,9 +157,19 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
         .env("REVERSE_KEY", &key)
         .status()?;
     assert_eq!(exit.code(), Some(73));
+    let ledger = s.ledger(10, &buyer)?;
+    assert_eq!(ledger.len(), 3);
+    assert_eq!(ledger[0].parts.len(), 2);
+    assert_eq!(ledger[0].credit, 15000);
+    assert_eq!(ledger.iter().map(|v| v.due).sum::<i64>(), 15000);
+    assert!(s.ledger(11, &buyer).is_err());
+    assert!(s.ledger(10, &s.customers(10, "002")?[0].id)?.is_empty());
     assert_eq!(s.customers(10, "001")?[0].due, 15000);
     s.reverse_payment(10, &key)?;
     s.reverse_payment(10, &key)?;
+    let ledger = s.ledger(10, &buyer)?;
+    assert_eq!(ledger.len(), 2);
+    assert_eq!(ledger.iter().map(|row| row.due).sum::<i64>(), 20000);
     let restored = &s.customers(10, "001")?[0];
     assert_eq!((restored.opening_due, restored.due), (10000, 30000));
     payment.submission = uuid()?;
@@ -259,6 +269,73 @@ fn allocate(tx: &Transaction<'_>, company: &str, buyer: &str, amount: i64) -> Re
 }
 
 impl Session {
+    pub fn reverse_payment(&self, id: u64, key: &str) -> Result<()> {
+        self.reverse_with(id, key, || {})
+    }
+
+    fn reverse_with(&self, id: u64, key: &str, before_commit: impl FnOnce()) -> Result<()> {
+        let a = self.authorize(id, Operation::ReverseReceipt)?;
+        let company = &a.slots.company;
+        let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
+        prepare(&tx)?;
+        if tx
+            .prepare("SELECT 1 FROM receipt_reversals WHERE company=? AND receipt=?")?
+            .exists((company, key))?
+        {
+            return Ok(());
+        }
+        // A reference voucher has no locally posted request or live allocation plan.
+        let (request, buyer, amount): (Vec<u8>, String, i64) = tx.query_row(
+            "SELECT r.request,r.buyer,v.amount FROM customer_receipts r
+             JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id
+             WHERE r.company=? AND r.id=?",
+            (company, key),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        let saved: Payment = serde_json::from_slice(&request)?;
+        if text_id(saved.submission) != key
+            || saved.plan.buyer != buyer
+            || saved.plan.amount != amount
+            || saved.plan.parts.is_empty()
+        {
+            return Err("Not a local payment".into());
+        }
+        // Preserve the original request for audit and retry detection. Only live
+        // allocations contribute to balances and prevent invoice deletion.
+        let mut remaining = amount;
+        for (pos, part) in saved.plan.parts.iter().enumerate() {
+            if tx.execute(
+                "DELETE FROM receipt_allocations WHERE company=? AND receipt=?
+                AND buyer=? AND position=? AND invoice IS ? AND amount=?",
+                params![company, key, buyer, pos, part.invoice, part.amount],
+            )? != 1
+            {
+                return Err("Allocation changed".into());
+            }
+            remaining = remaining
+                .checked_sub(part.amount)
+                .ok_or("Invalid allocation")?;
+        }
+        if remaining != 0
+            || tx
+                .prepare("SELECT 1 FROM receipt_allocations WHERE company=? AND receipt=?")?
+                .exists((company, key))?
+        {
+            return Err("Unbalanced receipt".into());
+        }
+        tx.execute(
+            "DELETE FROM invoice_links WHERE company=? AND kind='allocation' AND source=?",
+            (company, key),
+        )?;
+        tx.execute(
+            "INSERT INTO receipt_reversals(company,receipt,actor) VALUES(?,?,?)",
+            (company, key, &a.name),
+        )?;
+        before_commit();
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn last_payment(&self, id: u64, buyer: &str) -> Result<Option<(String, i64)>> {
         let a = self.authorize(id, Operation::Billing)?;
         a.books.execute_batch(PROFILES)?;
@@ -266,7 +343,7 @@ impl Session {
             .query_row(
                 "SELECT v.number,v.amount FROM customer_receipts r
             JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id
-            WHERE r.company=? AND r.buyer=? ORDER BY r.rowid DESC LIMIT 1",
+            WHERE r.company=? AND r.buyer=? AND NOT EXISTS (SELECT 1 FROM receipt_reversals x WHERE x.company=r.company AND x.receipt=r.id) ORDER BY r.rowid DESC LIMIT 1",
                 (&a.slots.company, buyer),
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
@@ -303,6 +380,12 @@ impl Session {
           JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id WHERE r.company=? AND r.id=?",
           (company,&key),|r|Ok((r.get::<_,String>(0)?,r.get::<_,Vec<u8>>(1)?,r.get::<_,String>(2)?))).optional()?;
         if let Some((number, original, actor)) = saved {
+            if tx
+                .prepare("SELECT 1 FROM receipt_reversals WHERE company=? AND receipt=?")?
+                .exists((company, &key))?
+            {
+                return Err("Receipt already reversed".into());
+            }
             if original != request || actor != a.name {
                 return Err("Receipt submission already used".into());
             }

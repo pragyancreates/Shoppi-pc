@@ -1,0 +1,375 @@
+use super::*;
+use crate::store::{
+    Operation,
+    inventory::{
+        Customer,
+        accounts::{Book, TYPES},
+    },
+};
+use rune::{col, row};
+
+#[derive(Default)]
+pub(super) struct Directory {
+    pub page: usize,
+    pub outstanding: bool,
+    expanded: String,
+    history: usize,
+    confirm: String,
+}
+
+impl Directory {
+    pub fn reset(&mut self) {
+        *self = Self {
+            outstanding: self.outstanding,
+            ..Self::default()
+        };
+    }
+
+    pub fn controls(&self, el: El, p: &theme::Palette, page: usize, len: usize) -> El {
+        let el = el.child(button(
+            p,
+            "filter-debt",
+            if self.outstanding {
+                "Show all customers"
+            } else {
+                "Outstanding only"
+            },
+            |s, tx| {
+                let d = &mut s.shell.bill.directory;
+                d.outstanding = !d.outstanding;
+                d.reset();
+                tx.focus("bill-0", true);
+            },
+        ));
+        pages(el, p, page, len, "Customers", |s, tx, n| {
+            let d = &mut s.shell.bill.directory;
+            d.reset();
+            d.page = n;
+            tx.focus("bill-0", true);
+            tx.scroll_to("workspace", 0., 0.);
+        })
+    }
+}
+
+fn pages(
+    mut el: El,
+    p: &theme::Palette,
+    page: usize,
+    len: usize,
+    name: &'static str,
+    change: impl Fn(&mut Startup, &mut Tx, usize) + Clone + 'static,
+) -> El {
+    el = el.child(caption(format!(
+        "{name} · {len} results · Page {} of {}",
+        page + 1,
+        len.div_ceil(25).max(1)
+    )));
+    for (show, n, label) in [
+        (page > 0, page.saturating_sub(1), "Previous"),
+        ((page + 1) * 25 < len, page + 1, "Next"),
+    ] {
+        if show {
+            let go = change.clone();
+            let label = format!("{label} {name} page");
+            el = el.child(button(p, &label, &label, move |s, tx| go(s, tx, n)));
+        }
+    }
+    el
+}
+
+pub(super) fn ledger(
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    c: &Customer,
+    d: &Directory,
+) -> El {
+    let key = c.id.clone();
+    let open = d.expanded == key;
+    let label = if open {
+        "Collapse ledger"
+    } else {
+        "Expand ledger"
+    };
+    let mut el = col().gap(8.).w_full().child(button(
+        p,
+        &format!("ledger-{key}"),
+        &format!("{label} · {} {}", c.name, c.phone),
+        move |s, tx| {
+            let d = &mut s.shell.bill.directory;
+            d.expanded = if open { String::new() } else { key.clone() };
+            d.confirm.clear();
+            d.history = 0;
+            tx.focus_when_shown(format!("ledger-{key}"), true);
+        },
+    ));
+    if !open {
+        return el;
+    }
+    let Ok(rows) = session.ledger(id, &c.id) else {
+        return el.child(caption("Ledger unavailable."));
+    };
+    let page = d.history.min(rows.len().saturating_sub(1) / 25);
+    let admin = session.shortcut(id, Operation::ReverseReceipt).is_ok();
+    for v in rows.iter().skip(page * 25).take(25) {
+        el = el.child(
+            caption(format!(
+                "{} · {} {} · {} · {} · ₹{}",
+                v.date,
+                v.kind,
+                v.number,
+                v.detail,
+                v.method,
+                decimal(v.debit.max(v.credit))
+            ))
+            .wrap(),
+        );
+        if v.kind == "Sales" {
+            el = el.child(caption(format!("Invoice due ₹{}", decimal(v.due))));
+            continue;
+        }
+        for a in &v.parts {
+            el = el.child(
+                caption(format!(
+                    "{} · ₹{} · Left ₹{}",
+                    a.label,
+                    decimal(a.amount),
+                    decimal(a.left)
+                ))
+                .wrap(),
+            );
+        }
+        let receipt = v.key.clone();
+        let focus = format!("ledger-{}", c.id);
+        if admin && d.confirm == receipt {
+            let back = focus.clone();
+            el = el
+                .child(caption(format!("Restore dues for {}?", v.number)))
+                .child(button(
+                    p,
+                    "cancel-reverse",
+                    "Cancel reversal",
+                    move |s, tx| {
+                        s.shell.bill.directory.confirm.clear();
+                        tx.focus_when_shown(back.clone(), true);
+                    },
+                ))
+                .child(button(p, "reverse", "Confirm reversal", move |s, tx| {
+                    let Page::Open(session, i, ..) = &s.page else {
+                        return;
+                    };
+                    if session
+                        .reverse_payment(s.companies[*i].id, &receipt)
+                        .is_err()
+                    {
+                        return s.feedback(
+                            "Cannot reverse this receipt. Check permissions and allocations.",
+                            tx,
+                        );
+                    }
+                    s.shell.bill.directory.confirm.clear();
+                    tx.focus_when_shown(focus.clone(), true);
+                    s.feedback("Receipt reversed. Dues restored.", tx);
+                }));
+        } else if admin {
+            el = el.child(button(
+                p,
+                &format!("reverse-{receipt}"),
+                &format!("Reverse {}", v.number),
+                move |s, tx| {
+                    s.shell.bill.directory.confirm = receipt.clone();
+                    tx.focus_when_shown("cancel-reverse", true);
+                    tx.scroll_center("cancel-reverse");
+                },
+            ));
+        }
+        el = el.child(preview::open(
+            p,
+            preview::Source::Receipt(c.id.clone(), v.key.clone()),
+            &format!("Preview {}", v.number),
+        ));
+    }
+    el = el.child(preview::open(
+        p,
+        preview::Source::Statement(c.id.clone()),
+        "Preview customer statement",
+    ));
+    let focus = format!("ledger-{}", c.id);
+    pages(el, p, page, rows.len(), "Ledger", move |s, tx, n| {
+        s.shell.bill.directory.history = n;
+        s.shell.bill.directory.confirm.clear();
+        tx.focus_when_shown(focus.clone(), true);
+        tx.scroll_center(focus.clone());
+    })
+}
+
+pub(in crate::desktop::startup::shell) struct Day {
+    fields: [TextEdit; 3],
+    period: &'static str,
+    kind: &'static str,
+    page: usize,
+}
+
+impl Default for Day {
+    fn default() -> Self {
+        Self {
+            fields: [""; 3].map(TextEdit::new),
+            period: "Today",
+            kind: "",
+            page: 0,
+        }
+    }
+}
+
+impl Day {
+    pub(super) fn load(&self, session: &Session, id: u64, export: bool) -> Option<Book> {
+        let today = session.draft_defaults(id).ok()?.0;
+        let month = &today[..7];
+        let (from, to) = match self.period {
+            "Today" => (today.clone(), today),
+            "This month" => {
+                let start = format!("{month}-01");
+                let end = (28..=31)
+                    .rev()
+                    .map(|n| format!("{month}-{n}"))
+                    .find(|d| session.validate_date(id, d).is_ok())?;
+                (start, end)
+            }
+            "Custom" => {
+                if self.fields[1..].iter().any(|f| f.text.trim().is_empty()) {
+                    return None;
+                }
+                (
+                    self.fields[1].text.to_string(),
+                    self.fields[2].text.to_string(),
+                )
+            }
+            _ => (String::new(), String::new()),
+        };
+        let read = if export {
+            Session::export_daybook
+        } else {
+            Session::daybook
+        };
+        read(session, id, (&from, &to), self.kind, &self.fields[0].text).ok()
+    }
+}
+
+pub(in crate::desktop::startup::shell) fn view(
+    mut el: El,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+) -> El {
+    if let Some(preview) = &s.shell.bill.preview {
+        return preview.view(el, s, p);
+    }
+    let d = &s.shell.day;
+    let field = |n: usize, label: &'static str, key: &'static str| {
+        inventory_field(p, &d.fields[n], label.into())
+            .key(key)
+            .w_full()
+            .on_edit(move |s: &mut Startup| {
+                s.shell.day.page = 0;
+                &mut s.shell.day.fields[n]
+            })
+    };
+    el = el
+        .child(caption("Find party, voucher number or particulars"))
+        .child(field(0, "Search Daybook", "day-search"));
+    for options in [
+        &["Today", "This month", "Custom", "All dates"][..],
+        &[
+            "All types",
+            TYPES[0],
+            TYPES[1],
+            TYPES[2],
+            TYPES[3],
+            TYPES[4],
+            TYPES[5],
+        ][..],
+    ] {
+        let dates = options.len() == 4;
+        for group in options.chunks(2) {
+            let mut strip = row().w_full().gap(6.);
+            for &value in group {
+                let selected = value == d.period
+                    || value == d.kind
+                    || (value == "All types" && d.kind.is_empty());
+                let label = if selected {
+                    format!("{value} ✓")
+                } else {
+                    value.into()
+                };
+                strip = strip.child(
+                    button(p, &format!("day-{value}"), &label, move |s, tx| {
+                        let day = &mut s.shell.day;
+                        day.page = 0;
+                        if dates {
+                            day.period = value;
+                        } else {
+                            day.kind = if value == "All types" { "" } else { value };
+                        }
+                        tx.focus_when_shown(
+                            if value == "Custom" {
+                                "from"
+                            } else {
+                                "day-search"
+                            },
+                            true,
+                        );
+                    })
+                    .w(132.),
+                );
+            }
+            el = el.child(strip);
+        }
+        if dates && d.period == "Custom" {
+            el = el
+                .child(caption("From and through (YYYY-MM-DD)"))
+                .child(field(1, "From date", "from"))
+                .child(field(2, "Through date", "through"));
+        }
+    }
+    let Some(book) = d.load(session, id, false) else {
+        return el.child(caption(
+            "Cannot load Daybook. Check both dates and their order.",
+        ));
+    };
+    el = el.child(preview::open(
+        p,
+        preview::Source::Daybook,
+        "Preview & export all matches · CSV or A4 PDF",
+    ));
+    let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
+    el = el.child(
+        caption(format!(
+            "Debit ₹{} · Credit ₹{}",
+            decimal(book.debit),
+            decimal(book.credit)
+        ))
+        .wrap(),
+    );
+    for v in book.rows.iter().skip(page * 25).take(25) {
+        el = el.child(
+            caption(format!(
+                "{} · {} {} · {} · {} · {}\nDebit ₹{}   Credit ₹{}",
+                v.date,
+                v.kind,
+                v.number,
+                v.party,
+                v.detail,
+                v.method,
+                decimal(v.debit),
+                decimal(v.credit)
+            ))
+            .wrap(),
+        );
+    }
+    pages(el, p, page, book.rows.len(), "Daybook", |s, tx, n| {
+        s.shell.day.page = n;
+        tx.scroll_to("workspace", 0., 0.);
+        tx.focus("day-search", true);
+    })
+}

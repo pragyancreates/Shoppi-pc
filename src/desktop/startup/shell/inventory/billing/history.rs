@@ -225,6 +225,11 @@ impl Browser {
                 ))
                 .wrap(),
             );
+        el = el.child(preview::open(
+            p,
+            preview::Source::Invoice(h.key.clone()),
+            "Preview, PDF & print",
+        ));
         if self.pending
             || session
                 .shortcut(id, crate::store::Operation::DeleteInvoice)

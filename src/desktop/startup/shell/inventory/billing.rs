@@ -1,4 +1,5 @@
 use super::*;
+mod history;
 use crate::store::{
     inventory::{
         checkout::DraftLine,
@@ -58,6 +59,7 @@ fn line(
 }
 
 pub(in crate::desktop::startup::shell) struct Bill {
+    history: Option<history::Browser>,
     fields: [TextEdit; 11],
     submission: Option<[u8; 16]>,
     recovery: Option<Draft>,
@@ -78,6 +80,7 @@ impl Default for Bill {
         Self {
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
+            history: None,
             recovery: None,
             last: None,
             saved: false,
@@ -95,6 +98,7 @@ impl Default for Bill {
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.history = None;
         self.profile = None;
         self.contact = [""; 3].map(TextEdit::new);
     }
@@ -168,7 +172,17 @@ impl Startup {
         let Page::Open(session, i, ..) = &self.page else {
             return;
         };
-        match session.recover(self.companies[*i].id) {
+        let id = self.companies[*i].id;
+        match session.pending_invoice(id) {
+            Ok(Some(key)) => {
+                self.navigate("/app/invoices", tx);
+                self.open_history(Some(key), tx);
+                return;
+            }
+            Err(_) => return self.feedback("Cannot check the last submission.", tx),
+            Ok(None) => {}
+        }
+        match session.recover(id) {
             Ok(Some(d)) => {
                 self.shell.bill.recovery = Some(d);
                 self.navigate("/app/invoices", tx);
@@ -230,6 +244,7 @@ impl Startup {
         }
         match session.checkout(id, &b.snapshot()) {
             Ok(r) => {
+                let acknowledged = session.acknowledge(id, &r.invoice).is_ok();
                 *b = Bill::default();
                 b.start(session, id);
                 b.message = format!(
@@ -243,6 +258,10 @@ impl Startup {
                         ""
                     }
                 );
+                if !acknowledged {
+                    b.message
+                        .push_str(" · Confirmation pending. Sign in again.");
+                }
                 tx.scroll_to("workspace", 0., 0.);
                 tx.focus_when_shown("bill-0", true);
             }
@@ -258,6 +277,10 @@ impl Startup {
         tx.scroll_center("bill-3");
     }
     pub(in crate::desktop::startup::shell) fn dismiss_editor(&mut self, tx: &mut Tx) -> bool {
+        if self.shell.bill.history.is_some() {
+            self.close_history(tx);
+            return true;
+        }
         if let Some(form) = &mut self.shell.inventory.form {
             if !form.picker.is_empty() {
                 tx.focus_when_shown(format!("choose-{}", form.picker), true);
@@ -309,6 +332,14 @@ impl Startup {
     }
 
     fn add_line(&mut self, tx: &mut Tx) {
+        self.enter_line(tx, false)
+    }
+
+    fn capture_serial(&mut self, tx: &mut Tx) {
+        self.enter_line(tx, true)
+    }
+
+    fn enter_line(&mut self, tx: &mut Tx, scanning: bool) {
         let Page::Open(session, i, ..) = &self.page else {
             return;
         };
@@ -327,24 +358,37 @@ impl Startup {
         } else {
             session.exact_item(id, &f[3].text)
         };
-        let Ok(product) = product else {
-            return self.feedback("Enter an exact name, model or unique barcode.", tx);
+        let product = match product {
+            Ok(item) => item,
+            Err(e) => {
+                b.message = e.to_string();
+                self.focus_product(tx);
+                return;
+            }
         };
         match line(&product, &f[4].text, &f[5].text, &f[6].text) {
             Ok(mut row) => {
                 if !f[10].text.trim().is_empty() {
                     row.serials = f[10]
                         .text
+                        .trim_end()
+                        .strip_suffix(',')
+                        .unwrap_or(&f[10].text)
                         .split(',')
                         .map(|s| s.trim().to_string())
                         .collect();
-                    if row.product.kind == "Service"
-                        || row.serials.len() as i64 > row.units
-                        || row.serials.iter().any(String::is_empty)
-                    {
-                        return self.feedback("Check serials against the product quantity.", tx);
+                    if let Err(message) = row.validate_serials() {
+                        tx.focus("bill-10", true);
+                        return self.feedback(message, tx);
                     }
                 }
+                if scanning && row.serials.len() < 50 && (row.serials.len() as i64) < row.units {
+                    if !row.serials.is_empty() {
+                        b.fields[10] = TextEdit::new(&format!("{},", row.serials.join(",")));
+                    }
+                    return;
+                }
+                b.message.clear();
                 b.lines.push(row);
                 b.fields[10] = TextEdit::new("");
             }
@@ -367,6 +411,9 @@ pub(in crate::desktop::startup::shell) fn view(
 ) -> El {
     let b = &s.shell.bill;
     let invoice = s.shell.current.slug == "invoices";
+    if invoice && let Some(browser) = &b.history {
+        return browser.view(el, p, session, id);
+    }
     if invoice && b.recovering() {
         return el
             .child(caption("Unfinished invoice").wrap())
@@ -556,18 +603,23 @@ pub(in crate::desktop::startup::shell) fn view(
         {
             el = el.child(caption(format!("Next number {hint} · unconfirmed")).wrap())
         }
-        el = el.child(caption(label)).child(
-            inventory_field(p, &b.fields[n], label.into())
-                .key(format!("bill-{n}"))
-                .w_full()
-                .on_edit(move |s: &mut Startup| {
-                    if n == 3 {
-                        s.shell.bill.created = None
-                    }
-                    &mut s.shell.bill.fields[n]
-                }),
-        );
+        let field = inventory_field(p, &b.fields[n], label.into())
+            .key(format!("bill-{n}"))
+            .w_full()
+            .on_edit(move |s: &mut Startup| {
+                if n == 3 {
+                    s.shell.bill.created = None
+                }
+                &mut s.shell.bill.fields[n]
+            });
+        let field = if n == 3 {
+            field.on_submit(Startup::add_line)
+        } else {
+            field
+        };
+        el = el.child(caption(label)).child(field);
         if n == 3 {
+            el = el.child(caption("Scan barcode, model or SKU · Enter adds a line").wrap());
             el = el.child(button(p, "inline-item", "New item", Startup::new_record))
         }
     }
@@ -578,12 +630,16 @@ pub(in crate::desktop::startup::shell) fn view(
         (8, "Place of supply"),
         (9, "Partial collection (₹)"),
     ] {
-        el = el.child(caption(label)).child(
-            inventory_field(p, &b.fields[n], label.into())
-                .key(format!("bill-{n}"))
-                .w_full()
-                .on_edit(move |s: &mut Startup| &mut s.shell.bill.fields[n]),
-        );
+        let field = inventory_field(p, &b.fields[n], label.into())
+            .key(format!("bill-{n}"))
+            .w_full()
+            .on_edit(move |s: &mut Startup| &mut s.shell.bill.fields[n]);
+        let field = if n == 10 {
+            field.on_submit(Startup::capture_serial)
+        } else {
+            field
+        };
+        el = el.child(caption(label)).child(field);
     }
     el = el.child(button(
         p,
@@ -625,4 +681,7 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     el.child(button(p, "post-sale", "Post invoice", Startup::post_bill))
         .child(button(p, "discard", "Discard draft", Startup::discard_bill))
+        .child(button(p, "history", "Invoice history", |s, tx| {
+            s.open_history(None, tx)
+        }))
 }

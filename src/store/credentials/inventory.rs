@@ -263,6 +263,7 @@ impl Session {
 mod billing;
 pub mod checkout;
 pub mod draft;
+pub mod history;
 mod exchange;
 
 #[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]

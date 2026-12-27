@@ -501,6 +501,22 @@ if group in ("all", "commands"):
     assert "focused" in control_states("review-paid", "Post invoice")
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
+    history = invoice + ["Tab"] * 21 + ["Enter"]
+    replay("invoice-history", history, "North Leaf", size="900x900")
+    assert "focused" in control_states("invoice-history", "Search invoices")
+    detail = history + [enter("North Leaf"), "Tab", "Tab", "Tab", "Enter"]
+    replay("invoice-detail", detail, "2. Dispatch", size="900x900")
+    saved = (output / "invoice-detail-tree.json").read_text(encoding="utf-8")
+    assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
+    assert "focused" in control_states("invoice-detail", "Back to history")
+    scan = invoice + ["Tab"] * 5 + [enter(barcode.text), "Enter"]
+    replay("scan-label", scan, "1. ", size="900x900")
+    assert "focused" in control_states("scan-label", "Product, model or barcode")
+    replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
+    serial = goods_line + ["Tab"] * 6 + [enter("USB-001"), "Enter"]
+    replay("scan-serial", serial, "Serials: USB-001", size="900x900")
+    assert "focused" in control_states("scan-serial", "Product, model or barcode")
+    replay("serial-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
     for heading in ('"Pages"', '"Actions"', '"G D"'):

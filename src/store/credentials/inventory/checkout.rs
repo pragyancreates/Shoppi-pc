@@ -62,6 +62,29 @@ fn supply(store: &str, buyer: &str, place: &str, counter: bool) -> Result<(Strin
 }
 
 impl DraftLine {
+    pub fn validate_serials(&self) -> std::result::Result<(), &'static str> {
+        if self.serials.is_empty() {
+            return Ok(());
+        }
+        if self.product.kind == "Service" {
+            return Err("Services cannot have sold serials.");
+        }
+        if self.serials.len() > 50 || self.serials.len() as i64 > self.units {
+            return Err("Enter at most 50 serials and one per unit.");
+        }
+        let mut seen = std::collections::HashSet::new();
+        for value in &self.serials {
+            let serial = value.trim();
+            if serial.is_empty() || serial.chars().count() > 120 {
+                return Err("Enter 1 to 120 characters per serial.");
+            }
+            if !seen.insert(serial.to_lowercase()) {
+                return Err("Duplicate sold serial.");
+            }
+        }
+        Ok(())
+    }
+
     fn tax(&self, remote: bool) -> Result<Totals> {
         let rate = self.product.gst;
         let off = self.discount.unwrap_or_default();
@@ -103,6 +126,28 @@ impl DraftLine {
             grand,
         })
     }
+}
+
+#[test]
+fn sold_serial_session_limits() {
+    let mut line = DraftLine {
+        product: Item {
+            kind: "Tracked".into(),
+            ..Default::default()
+        },
+        units: 51,
+        note: String::new(),
+        discount: None,
+        serials: (1..=50).map(|n| n.to_string()).collect(),
+    };
+    assert!(line.validate_serials().is_ok());
+    line.serials.push("51".into());
+    assert!(line.validate_serials().is_err());
+    line.serials = vec![" Ab ".into(), "aB".into()];
+    assert!(line.validate_serials().is_err());
+    line.units = 1;
+    line.serials[0] = "CD".into();
+    assert!(line.validate_serials().is_err());
 }
 
 #[test]
@@ -213,6 +258,17 @@ fn concurrent_daily_numbers_follow_the_company_prefix_and_survive_restart() -> R
         "Invoice number already used"
     );
     assert_eq!(s.invoice_count(10)?, 2);
+    for n in 3..=51 {
+        draft.submission = uuid()?;
+        draft.fields[2] = format!("SALE-{n:02}");
+        s.checkout(10, &draft)?;
+    }
+    let first = s.invoices(10, "", 0, false)?;
+    assert_eq!(first.len(), 50);
+    assert_eq!(first[0].number, "SALE-51");
+    assert_eq!(s.invoices(10, "", 1, false)?.len(), 1);
+    assert_eq!(s.invoices(10, "sale-5", 0, true)?[0].number, "SALE-50");
+    assert!(s.invoices(11, "", 0, false).is_err());
     let db = &s.authorize(10, Operation::Billing)?.books;
     assert_eq!(
         db.query_row("SELECT count(*) FROM adjustments", [], |r| r
@@ -310,6 +366,16 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     let store = Store::new(&root, 10)?;
     let owner = ("owner", "synthetic owner");
     let clerk = ("clerk", "synthetic clerk");
+    if let Some(path) = std::env::var_os("SHOPPI_CHECKOUT_EXIT") {
+        let session = Store::new(std::path::Path::new(&path), 10)?.unlock(clerk)?;
+        let draft = session.recover(10)?.ok_or("No submission")?;
+        session.checkout_with(10, &draft, || {
+            if std::env::var_os("BEFORE_COMMIT").is_some() {
+                std::process::exit(71);
+            }
+        })?;
+        std::process::exit(72);
+    }
     store.setup(owner)?;
     let s = store.unlock(owner)?;
     s.manage(10, StaffChange::Create(clerk, Role::Inventor))?;
@@ -360,11 +426,27 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert_eq!(s.invoice_count(10)?, 0);
     assert!(s.recover(10)?.is_some());
     db.execute_batch("DROP TRIGGER fail")?;
-    assert_eq!(s.checkout(10, &d)?.number, "INV/20261209/001");
     drop(s);
+    for code in [71, 72] {
+        let mut cmd = std::process::Command::new(std::env::current_exe()?);
+        cmd.arg("partial_sale_reopens_with_full_voucher_stock_and_opening_debt")
+            .env("SHOPPI_CHECKOUT_EXIT", &root);
+        if code == 71 {
+            cmd.env("BEFORE_COMMIT", "1");
+        }
+        assert_eq!(cmd.status()?.code(), Some(code));
+        let reopened = store.unlock(clerk)?;
+        assert_eq!(reopened.recover(10)?.is_some(), code == 71);
+        assert_eq!(reopened.pending_invoice(10)?.is_some(), code == 72);
+    }
+    assert!(store.unlock(owner)?.pending_invoice(10)?.is_none());
     let s = store.unlock(clerk)?;
     assert!(s.recover(10)?.is_none());
     let receipt = s.checkout(10, &d)?;
+    assert_eq!(receipt.number, "INV/20261209/001");
+    assert_eq!(s.pending_invoice(10)?.unwrap(), receipt.invoice);
+    s.acknowledge(10, &receipt.invoice)?;
+    assert!(s.pending_invoice(10)?.is_none());
     let db = &s.authorize(10, Operation::Billing)?.books;
     assert_eq!(
         db.query_row("SELECT count(*),sum(amount) FROM sales_vouchers", [], |r| {
@@ -380,6 +462,24 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
         .query_map([], |r| r.get::<_, String>(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     assert_eq!(serials, ["A", "B"]);
+    let key = text_id(d.submission);
+    assert!(s.invoice(11, &key).is_err());
+    let saved = s.invoice(10, &key)?;
+    assert!(saved.lines == d.lines);
+    assert_eq!(s.invoices(10, "Mira", 0, false)?[0].due, 20000);
+    db.execute(
+        "UPDATE billed_lines SET model='later' WHERE invoice=?",
+        [&key],
+    )?;
+    assert_eq!(s.invoice(10, &key)?.lines[0].product.model, "");
+    db.execute("UPDATE sales SET request=x'' WHERE invoice_id=?", [&key])?;
+    let fallback = s.invoice(10, &key)?;
+    assert_eq!(fallback.lines[0].product.model, "later");
+    assert_eq!(fallback.lines[0].serials, ["A", "B"]);
+    db.execute(
+        "UPDATE sales SET request=? WHERE invoice_id=?",
+        (serde_json::to_vec(&d)?, &key),
+    )?;
     assert_eq!(
         receipt.totals,
         Totals {
@@ -421,12 +521,16 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert!(s.checkout(10, &d).is_err(), "reject overlong sold serial");
     d.lines[0].serials = vec!["茶".repeat(120)];
     assert_eq!(s.checkout(10, &d)?.number, "DESK-3");
+    assert_eq!(s.checkout(10, &d)?.number, "DESK-3");
+    d.contact[0] = "Changed".into();
+    assert!(s.checkout(10, &d).is_err());
     assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
     assert_eq!(s.history(10, &item.id)?.1.len(), 4);
     Ok(())
 }
 
 pub struct Receipt {
+    pub invoice: String,
     pub number: String,
     pub totals: Totals,
     pub due: i64,
@@ -434,6 +538,9 @@ pub struct Receipt {
 }
 
 const DETAILS:&str = "
+CREATE TABLE IF NOT EXISTS pending_receipts(
+ company TEXT, account BLOB, invoice TEXT NOT NULL, PRIMARY KEY(company,account),
+ FOREIGN KEY(company,invoice) REFERENCES posted_invoices(company,invoice) ON DELETE CASCADE) STRICT;
 CREATE TABLE IF NOT EXISTS billed_lines(
  company TEXT,line TEXT,invoice TEXT NOT NULL,position INTEGER NOT NULL,product TEXT NOT NULL,
  description TEXT NOT NULL,model TEXT NOT NULL,hsn TEXT NOT NULL,price INTEGER NOT NULL,gst INTEGER NOT NULL,
@@ -549,13 +656,10 @@ fn save_line(
     {
         return Err("Item no longer available".into());
     }
-    if row.note.chars().count() > 500
-        || (p.kind != "Service" && !row.note.is_empty())
-        || row.serials.len() as i64 > row.units
-        || (p.kind == "Service" && !row.serials.is_empty())
-    {
+    if row.note.chars().count() > 500 || (p.kind != "Service" && !row.note.is_empty()) {
         return Err("Check notes and serials".into());
     }
+    row.validate_serials()?;
     let line = text_id(uuid()?);
     let t = row.tax(remote)?;
     db.execute(
@@ -585,9 +689,6 @@ fn save_line(
         ],
     )?;
     for serial in &row.serials {
-        if serial.trim().is_empty() {
-            return Err("Missing serial".into());
-        }
         db.execute(
             "INSERT INTO billed_serials VALUES(?,?,?)",
             (company, &line, serial.trim()),
@@ -612,6 +713,33 @@ fn save_line(
 
 impl Session {
     pub fn checkout(&self, id: u64, d: &Draft) -> Result<Receipt> {
+        self.checkout_with(id, d, || {})
+    }
+
+    pub fn pending_invoice(&self, id: u64) -> Result<Option<String>> {
+        let a = self.authorize(id, Operation::Billing)?;
+        if !a.books.table_exists(None, "pending_receipts")? {
+            return Ok(None);
+        }
+        Ok(a.books
+            .query_row(
+                "SELECT invoice FROM pending_receipts WHERE company=? AND account=?",
+                (&a.slots.company, a.account.as_slice()),
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
+    pub fn acknowledge(&self, id: u64, invoice: &str) -> Result<()> {
+        let a = self.authorize(id, Operation::Billing)?;
+        a.books.execute(
+            "DELETE FROM pending_receipts WHERE company=? AND account=? AND invoice=?",
+            (&a.slots.company, a.account.as_slice(), invoice),
+        )?;
+        Ok(())
+    }
+
+    fn checkout_with(&self, id: u64, d: &Draft, before_commit: impl FnOnce()) -> Result<Receipt> {
         let a = self.authorize(id, Operation::Billing)?;
         let company = &a.slots.company;
         let invoice = text_id(d.submission);
@@ -628,7 +756,7 @@ impl Session {
              WHERE h.company=? AND h.invoice=? AND h.cashier=?",
             (company,&invoice,&a.name),|r| {
                 let grand:i64 = r.get(6)?;
-                Ok((r.get::<_,Vec<u8>>(0)?,Receipt{ number:r.get(1)?,
+                Ok((r.get::<_,Vec<u8>>(0)?,Receipt{ invoice:invoice.clone(),number:r.get(1)?,
                     totals:Totals{taxable:r.get(2)?,cgst:r.get(3)?,sgst:r.get(4)?,igst:r.get(5)?,grand},
                     due:grand-r.get::<_,i64>(7)?,negative:r.get(8)?}))
             }).optional()? {
@@ -708,20 +836,26 @@ impl Session {
                 (company, &invoice),
             )?;
         }
-        if tx.table_exists(None, "invoice_drafts")? {
-            if tx
+        if tx.table_exists(None, "invoice_drafts")?
+            && tx
                 .prepare("SELECT 1 FROM invoice_drafts WHERE company=? AND submission=?")?
                 .exists((company, &invoice))?
-                && tx.execute(
-                    "DELETE FROM invoice_drafts WHERE company=? AND account=? AND submission=?",
-                    params![company, a.account.as_slice(), invoice],
-                )? != 1
-            {
-                return Err("Draft belongs to another cashier".into());
+        {
+            if tx.execute(
+                "DELETE FROM invoice_drafts WHERE company=? AND account=? AND submission=? AND body=?",
+                params![company, a.account.as_slice(), invoice, snapshot],
+            )? != 1 {
+                return Err("Draft changed or belongs to another cashier".into());
             }
+            tx.execute(
+                "INSERT INTO pending_receipts VALUES(?,?,?)",
+                (company, a.account.as_slice(), &invoice),
+            )?;
         }
+        before_commit();
         tx.commit()?;
         Ok(Receipt {
+            invoice,
             number,
             totals,
             due,

@@ -42,6 +42,8 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
         &Item {
             name: "Lamp".into(),
             model: "Desk".into(),
+            sku: "D-1".into(),
+            barcode: "00123".into(),
             opening: 2,
             kind: "Tracked".into(),
             ..Item::default()
@@ -71,6 +73,17 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
     assert_eq!(session.exact_item(id, "desk")?.id, key);
     assert_eq!(session.exact_item(id, "LAMP")?.model, "Desk");
     assert!(session.exact_item(id, "Lam").is_err());
+    assert_eq!(session.exact_item(id, "d-1")?.id, key);
+    assert_eq!(session.exact_item(id, "00123\r")?.id, key);
+    assert!(session.exact_item(id ^ 1, "00123").is_err());
+    let mut second = session.catalog_item(id, &key)?;
+    second.id.clear();
+    second.name = "Other lamp".into();
+    second.barcode = "00124".into();
+    session.save_item(id, &second, &[])?;
+    assert!(session.exact_item(id, "Desk").is_err());
+    assert!(session.exact_item(id, "D-1").is_err());
+    assert_eq!(session.exact_item(id, "00123")?.id, key);
     assert_eq!(session.history(id, &key)?.0, 2);
     assert_eq!(session.invoice_count(id)?, 1);
     assert_eq!(session.draft_defaults(id)?.1, 2);

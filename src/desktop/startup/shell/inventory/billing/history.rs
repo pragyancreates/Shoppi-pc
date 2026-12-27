@@ -1,0 +1,228 @@
+use super::*;
+use crate::store::inventory::history::{Invoice, PAGE};
+
+pub(super) struct Browser {
+    query: TextEdit,
+    page: usize,
+    by_number: bool,
+    key: Option<String>,
+    pending: bool,
+    confirm: bool,
+}
+
+impl Startup {
+    pub(super) fn open_history(&mut self, key: Option<String>, tx: &mut Tx) {
+        let pending = key.is_some();
+        self.shell.bill.history = Some(Browser {
+            query: TextEdit::new(""),
+            page: 0,
+            by_number: false,
+            key,
+            pending,
+            confirm: false,
+        });
+        tx.scroll_to("workspace", 0., 0.);
+        tx.focus_when_shown(
+            if pending {
+                "back-history"
+            } else {
+                "history-search"
+            },
+            true,
+        );
+    }
+
+    pub(super) fn close_history(&mut self, tx: &mut Tx) {
+        let Some(browser) = &mut self.shell.bill.history else {
+            return;
+        };
+        tx.scroll_to("workspace", 0., 0.);
+        if browser.confirm {
+            browser.confirm = false;
+            tx.focus_when_shown("back-history", true);
+        } else if let Some(key) = &browser.key {
+            if browser.pending {
+                let Page::Open(session, i, ..) = &self.page else {
+                    return;
+                };
+                if session.acknowledge(self.companies[*i].id, key).is_err() {
+                    return self.feedback("Could not confirm receipt.", tx);
+                }
+                browser.pending = false;
+            }
+            browser.key = None;
+            tx.focus_when_shown("history-search", true);
+        } else {
+            self.shell.bill.history = None;
+            tx.focus_when_shown("bill-0", true);
+        }
+    }
+}
+
+impl Browser {
+    pub(super) fn view(&self, mut el: El, p: &theme::Palette, session: &Session, id: u64) -> El {
+        if let Some(key) = &self.key {
+            el = el.child(button(
+                p,
+                "back-history",
+                "Back to history",
+                Startup::close_history,
+            ));
+            if self.pending {
+                el = el.child(caption("Already posted · Do not submit again").wrap());
+            }
+            return match session.invoice(id, key) {
+                Ok(invoice) => self.detail(el, p, session, id, invoice),
+                Err(_) => el.child(caption("Saved invoice unavailable.")),
+            };
+        }
+        el = el
+            .child(caption("Invoice history"))
+            .child(caption("Search invoices by number, date, buyer or first item").wrap())
+            .child(
+                inventory_field(p, &self.query, "Search invoices".into())
+                    .key("history-search")
+                    .w_full()
+                    .on_edit(|s: &mut Startup| {
+                        let h = s
+                            .shell
+                            .bill
+                            .history
+                            .as_mut()
+                            .expect("visible history editor");
+                        h.page = 0;
+                        &mut h.query
+                    }),
+            )
+            .child(button(
+                p,
+                "sort-history",
+                if self.by_number {
+                    "Sort by newest"
+                } else {
+                    "Sort by number"
+                },
+                |s, tx| {
+                    if let Some(h) = &mut s.shell.bill.history {
+                        h.by_number = !h.by_number;
+                        h.page = 0;
+                        tx.focus("history-search", true);
+                    }
+                },
+            ))
+            .child(button(
+                p,
+                "back-bill",
+                "Return to draft",
+                Startup::close_history,
+            ))
+            .child(caption(format!("Page {}", self.page + 1)));
+        let Ok(rows) = session.invoices(id, &self.query.text, self.page, self.by_number) else {
+            return el.child(caption("Unable to read invoices."));
+        };
+        if rows.is_empty() {
+            el = el.child(caption("No invoices found."));
+        }
+        let more = rows.len() == PAGE;
+        for row in rows {
+            let label = format!(
+                "{} · {} · {} · {} · ₹{} · Due ₹{}",
+                row.number,
+                row.date,
+                row.buyer,
+                row.first,
+                decimal(row.total),
+                decimal(row.due)
+            );
+            el = el.child(button(
+                p,
+                &format!("open-{}", row.key),
+                &label,
+                move |s, tx| {
+                    if let Some(h) = &mut s.shell.bill.history {
+                        h.key = Some(row.key.clone());
+                        tx.scroll_to("workspace", 0., 0.);
+                        tx.focus_when_shown("back-history", true);
+                    }
+                },
+            ));
+        }
+        for (show, page, label) in [
+            (self.page > 0, self.page.saturating_sub(1), "Previous page"),
+            (more, self.page + 1, "Next page"),
+        ] {
+            if show {
+                el = el.child(button(p, label, label, move |s, tx| {
+                    if let Some(h) = &mut s.shell.bill.history {
+                        h.page = page;
+                        tx.scroll_to("workspace", 0., 0.);
+                        tx.focus("history-search", true);
+                    }
+                }));
+            }
+        }
+        el
+    }
+
+    fn detail(
+        &self,
+        mut el: El,
+        _p: &theme::Palette,
+        _session: &Session,
+        _id: u64,
+        invoice: Invoice,
+    ) -> El {
+        let h = invoice.header;
+        el = el
+            .child(caption(format!("Saved invoice {} · {}", h.number, h.date)).wrap())
+            .child(
+                caption(format!(
+                    "{} · Supply {} · Cashier {}",
+                    h.buyer, invoice.supply, invoice.cashier
+                ))
+                .wrap(),
+            );
+        for (index, row) in invoice.lines.iter().enumerate() {
+            let item = &row.product;
+            let mut parts = vec![format!("{}. {}", index + 1, item.name)];
+            for value in [&item.model, &item.code, &row.note] {
+                if !value.is_empty() {
+                    parts.push(value.clone());
+                }
+            }
+            parts.push(format!(
+                "{} × ₹{} · GST {}%",
+                row.units,
+                decimal(item.price),
+                decimal(item.gst)
+            ));
+            if let Some(off) = row.discount {
+                parts.push(format!("Discount {}%", decimal(off)));
+            }
+            if !row.serials.is_empty() {
+                parts.push(format!("Serials: {}", row.serials.join(", ")));
+            }
+            let label = parts.join(" · ");
+            el = el.child(caption(label.clone()).label(label).wrap());
+        }
+        let [base, cgst, sgst, igst] = invoice.tax.map(decimal);
+        el = el
+            .child(
+                caption(format!(
+                    "Taxable ₹{base} · CGST ₹{cgst} · SGST ₹{sgst} · IGST ₹{igst}"
+                ))
+                .wrap(),
+            )
+            .child(
+                caption(format!(
+                    "{} · Total ₹{} · Collected ₹{} · Due ₹{}",
+                    invoice.payment,
+                    decimal(h.total),
+                    decimal(h.total - h.due),
+                    decimal(h.due)
+                ))
+                .wrap(),
+            );
+        el
+    }
+}

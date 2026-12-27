@@ -287,7 +287,15 @@ impl Session {
         let defaults = self.settings(id)?;
         db.execute_batch(PLANS)?;
         db.execute_batch(MOVEMENTS)?;
-        let mut rows=db.prepare("SELECT i.id,i.name,i.sku,i.category,coalesce(v.name,''),coalesce(i.supplier,''),
+        let categories: std::collections::HashMap<String, String> =
+            if db.table_exists(None, "categories")? {
+                db.prepare("SELECT slug,name FROM categories")?
+                    .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                    .collect::<rusqlite::Result<_>>()?
+            } else {
+                Default::default()
+            };
+        let mut rows=db.prepare("SELECT i.id,i.name,i.sku,coalesce(i.preset_key,''),coalesce(v.name,''),coalesce(i.supplier,''),
             coalesce(b.units,i.opening),i.cost,coalesce(p.point,?2),coalesce(p.qty,?3),l.days,i.archived,i.kind,
             coalesce(p.applied,0),coalesce(p.hidden,0)
             FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
@@ -298,6 +306,14 @@ impl Session {
             Ok(Row{key:r.get(0)?,name:r.get(1)?,sku:r.get(2)?,category:r.get(3)?,supplier:r.get(4)?,vendor:r.get(5)?,
             units:r.get(6)?,cost:r.get(7)?,point:r.get(8)?,qty:r.get(9)?,lead:r.get(10)?,archived:r.get(11)?,
             kind:r.get(12)?,applied:r.get(13)?,hidden:r.get(14)?,moves:vec![]}))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        for row in &mut rows {
+            row.category = super::super::registry::PRESETS
+                .iter()
+                .find(|p| p.0 == row.category)
+                .and_then(|p| categories.get(p.2))
+                .cloned()
+                .unwrap_or_default();
+        }
         let mut q=db.prepare("SELECT item,created,reason,delta,cast(julianday('now')-julianday(created) as integer),
                 strftime('%w',created,'localtime') IN ('0','6') FROM adjustments
                 WHERE company=? AND julianday('now')-julianday(created) BETWEEN 0 AND ? ORDER BY created,rowid")?;
@@ -367,6 +383,26 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
             row.on_time()
         ),
         (375, 1, Some(1), Some(100), Some(100))
+    );
+    let next = s.submit_order(
+        79,
+        None,
+        &vendor,
+        "2023-01-01",
+        &[orders::Line::new(&key, 1, 135)],
+    )?;
+    assert!(
+        s.inbox(79)?
+            .events
+            .iter()
+            .any(|e| e.label.starts_with("PO Overdue") && e.label.contains(&next))
+    );
+    s.alert(79, Action::Toggle(8))?;
+    assert!(
+        !s.inbox(79)?
+            .events
+            .iter()
+            .any(|e| e.label.starts_with("PO Overdue"))
     );
     let bytes = supplier_csv(&metrics)?;
     let mut reader = csv::Reader::from_reader(bytes.as_slice());

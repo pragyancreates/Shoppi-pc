@@ -360,6 +360,21 @@ if group in ("all", "help"):
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
     replay("supplier-report", north + [search, enter("/app/analytics"), "Enter", "Enter"], "All deliveries")
     replay("forecast", north + [search, enter("/app/ai-insights"), "Enter"], "low confidence")
+    alerts = clerk + ["Tab"] * 3 + ["Enter"]
+    replay("stock-alert", alerts, "Low Stock · Tea")
+    replay("alert-muted", alerts + ["Tab", "Enter"], "No local notifications.")
+    replay("alert-saved", alerts, "Low Stock Alerts · Off")
+    replay("owner-alert", north + ["Tab"] * 5 + ["Enter"], "Low Stock · Tea")
+    for size in ("420x680", "1920x990"):
+        for scale in (1, 1.25, 1.5):
+            for theme in ("light", "dark"):
+                suffix = f"{size}-{scale}-{theme}"
+                for route, expected in (("analytics", "1 below reorder"), ("ai-insights", "low confidence"),
+                                        ("tally-import", "Master XML")):
+                    replay(f"{route}-{suffix}", north + [search, enter("/app/" + route), "Enter"],
+                           expected, size=size, scale=scale, theme=theme)
+                replay(f"notifications-{suffix}", alerts, "Low Stock Alerts · Off",
+                       size=size, scale=scale, theme=theme)
     os.environ[home_var] = str(fresh)
 
 # Match the hosted web component captures in logical pixels. Reuse the

@@ -17,7 +17,7 @@ fn reviewed_history_survives_exit_and_never_moves_opening_stock() -> Result<()> 
 }
 
 #[cfg(all(test, feature = "encrypted"))]
-pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
+pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts::Entry)> {
     let owner = ("owner", "synthetic owner");
     if let Some(root) = std::env::var_os("SHOPPI_TALLY_PROBE") {
         let store = super::super::Store::new(Path::new(&root), 81)?;
@@ -35,7 +35,7 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     let more = root.join("More.xml");
     std::fs::write(
         &master,
-        r#"<ENVELOPE><STOCKITEM NAME="Tea"><GUID>T</GUID><HSNCODE>0902</HSNCODE><OPENINGBALANCE>5 pcs</OPENINGBALANCE></STOCKITEM><LEDGER NAME="North"><GUID>N</GUID><PARENT>Sundry Debtors</PARENT></LEDGER></ENVELOPE>"#,
+        r#"<ENVELOPE><STOCKITEM NAME="Tea"><GUID>T</GUID><HSNCODE>0902</HSNCODE><OPENINGBALANCE>5 pcs</OPENINGBALANCE></STOCKITEM><STOCKITEM NAME="Tea"><GUID>T</GUID><OPENINGRATE>25</OPENINGRATE></STOCKITEM><STOCKITEM NAME="Milk"><GUID>M</GUID><OPENINGBALANCE>0</OPENINGBALANCE></STOCKITEM><LEDGER NAME="North"><GUID>N</GUID><PARENT>Sundry Debtors</PARENT></LEDGER></ENVELOPE>"#,
     )?;
     let sale = r#"<ENVELOPE><VOUCHER VCHTYPE="Sales"><GUID>S</GUID><VOUCHERNUMBER>S/1</VOUCHERNUMBER><DATE>20240102</DATE><PARTYLEDGERNAME>North</PARTYLEDGERNAME>
     <ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>Tea</STOCKITEMNAME><BILLEDQTY>2 pcs</BILLEDQTY><AMOUNT>100</AMOUNT><GSTRATE>18</GSTRATE>
@@ -47,7 +47,7 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     std::fs::write(
         &more,
         format!(
-            "<ENVELOPE>{}<VOUCHER VCHTYPE=\"Purchase\"><GUID>P</GUID><DATE>20240101</DATE><VOUCHERNUMBER>P/1</VOUCHERNUMBER><AMOUNT>25</AMOUNT></VOUCHER></ENVELOPE>",
+            "<ENVELOPE>{}<VOUCHER VCHTYPE=\"Purchase\"><GUID>P</GUID><DATE>20240101</DATE><VOUCHERNUMBER>P/1</VOUCHERNUMBER><PARTYLEDGERNAME>Mill</PARTYLEDGERNAME><NARRATION>Tea shipment</NARRATION><AMOUNT>25</AMOUNT></VOUCHER><VOUCHER VCHTYPE=\"Receipt\"><GUID>R</GUID><VOUCHERNUMBER>R/1</VOUCHERNUMBER><DATE>20231231</DATE><PARTYLEDGERNAME>North</PARTYLEDGERNAME><AMOUNT>15</AMOUNT></VOUCHER></ENVELOPE>",
             "<VOUCHER><ISCANCELLED>Yes</ISCANCELLED></VOUCHER>".repeat(10000)
         ),
     )?;
@@ -73,6 +73,20 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     let bundle = s.review_xml(81, &paths)?;
     assert_eq!(bundle.skipped, 10000);
     assert!(bundle.errors.is_empty());
+    assert_eq!(bundle.items["Tea"].cost, 2500);
+    assert_eq!(bundle.items["Tea"].hsn, "0902");
+    assert_eq!(bundle.items["Tea"].opening, 5);
+    let race = super::super::Store::new(&root, 82)?;
+    race.setup(owner)?;
+    let other = race.unlock(owner)?;
+    assert!(other.stage_import(82, &bundle).is_err());
+    let pending = other.review_xml(82, &paths)?;
+    other.stage_import(82, &pending)?;
+    other.save_supplier(82, "", "New vendor", "")?;
+    assert!(other.commit_import(82, &pending).is_err());
+    assert!(other.has_stage(82)?);
+    other.abort_import(82, &pending)?;
+    drop(other);
     s.stage_import(81, &bundle)?;
     s.abort_import(81, &bundle)?;
     assert!(s.staged(81)?.is_none());
@@ -92,8 +106,9 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     drop(s);
     let s = store.unlock(owner)?;
     let book = s.daybook(81, ("", ""), "", "")?;
-    assert_eq!(book.rows.len(), 2);
-    assert_eq!((book.debit, book.credit), (11750, 2500));
+    assert_eq!(book.rows.len(), 3);
+    assert!(s.reverse_payment(81, &book.rows[2].key).is_err());
+    assert_eq!((book.debit, book.credit), (11750, 4000));
     let key = &book.rows[0].key;
     let invoice = s.invoice(81, key)?;
     assert_eq!(invoice.header.date, "2024-01-02");
@@ -107,11 +122,20 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry)> {
     assert_eq!(invoice.lines[0].product.code, "0902");
     assert!(s.delete_invoice(81, key).is_err());
     let stock = s.dashboard(81)?;
-    assert_eq!(stock.stock[0].units, 5);
-    assert_eq!(s.history(81, &stock.stock[0].key)?.1.len(), 1);
+    assert_eq!(stock.stock.len(), 2);
+    for item in &stock.stock {
+        let expected = if item.name == "Tea" { 5 } else { 0 };
+        assert_eq!(item.units, expected);
+        assert_eq!(
+            s.history(81, &item.key)?.1,
+            vec![("Opening".to_string(), expected)]
+        );
+    }
+    let mut entries = book.rows.into_iter().skip(1);
     Ok((
         invoice,
-        book.rows.into_iter().nth(1).ok_or("Missing purchase")?,
+        entries.next().ok_or("Missing purchase")?,
+        entries.next().ok_or("Missing receipt")?,
     ))
 }
 
@@ -306,7 +330,7 @@ pub struct Bundle {
     parties: BTreeMap<String, Party>,
     vouchers: Vec<Voucher>,
     pub skipped: usize,
-    pub errors: Vec<String>,
+    errors: Vec<String>,
     pub warnings: Vec<String>,
 }
 #[derive(Serialize, Deserialize, Default)]
@@ -329,6 +353,7 @@ struct Voucher {
     day: String,
     kind: String,
     party: String,
+    supply: String,
     detail: String,
     total: i64,
     tax: [i64; 3],
@@ -377,6 +402,9 @@ fn quantity(raw: &str) -> Result<i64> {
     Ok(n / 100)
 }
 impl Bundle {
+    pub fn errors(&self) -> &[String] {
+        &self.errors
+    }
     pub fn summary(&self) -> String {
         format!(
             "{} items · {} parties · {} vouchers · {} skipped · {} blockers",
@@ -396,16 +424,17 @@ impl Bundle {
                     p.hsn, p.opening, p.guid
                 )
             })
+            .chain(self.parties.iter().map(|(name,p)|format!("{} · {name} · {}",if p.supplier{"Supplier"}else{"Customer"},p.guid)))
             .chain(self.vouchers.iter().map(|v| {
                 format!(
-                    "{} · {} {} · {} · ₹{:.2} · {} · {}",
+                    "{} · {} {} · {} · ₹{:.2} · {} · {} · CGST / SGST / IGST in paise {:?} · adjustment {:+} paise · {}",
                     v.day,
                     v.kind,
                     v.number,
                     v.party,
                     v.total as f64 / 100.,
                     v.detail,
-                    v.guid
+                    v.guid,v.tax,v.adjust,v.lines.iter().map(|l|format!("{} × {} · HSN {} · {:.2}% GST",l.name,l.units,l.hsn,l.rate as f64/100.)).collect::<Vec<_>>().join(", ")
                 )
             }))
     }
@@ -485,9 +514,10 @@ impl Bundle {
         for child in &n.children {
             match child.tag.as_str() {
                 "ALLINVENTORYENTRIES.LIST" | "INVENTORYENTRIES.LIST" => {
-                    let name = child.field(&["STOCKITEMNAME"]);
+                    let name = child.field(&["STOCKITEMNAME", "ITEMNAME", "NAME"]);
                     let item = self.items.get(name).ok_or("Item missing from Master")?;
-                    let units = quantity(child.field(&["BILLEDQTY", "ACTUALQTY"]))?.abs();
+                    let units =
+                        quantity(child.field(&["BILLEDQTY", "ACTUALQTY", "QUANTITY"]))?.abs();
                     if units == 0 {
                         return Err("Missing quantity".into());
                     }
@@ -522,7 +552,12 @@ impl Bundle {
                         self.warnings
                             .push(format!("{number} · {name} · nil or unknown GST"))
                     }
-                    notes.push(format!("{name} × {units}"));
+                    if *kind != "Sales" {
+                        notes.push(format!(
+                            "{name} × {units} · HSN {hsn} · ₹{:.2}",
+                            base as f64 / 100.
+                        ));
+                    }
                     lines.push(Line {
                         name: name.into(),
                         units,
@@ -579,18 +614,27 @@ impl Bundle {
                 return Err("Voucher does not reconcile".into());
             }
         }
-        self.vouchers.push(Voucher {
+        let voucher = Voucher {
             guid: guid.into(),
             number: number.into(),
             day,
             kind: kind.to_string(),
             party,
-            detail: notes.join(" · "),
+            supply: n.field(&["PLACEOFSUPPLY", "STATENAME"]).to_owned(),
+            detail: notes
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · "),
             total,
             tax,
             adjust,
             lines,
-        });
+        };
+        if voucher.kind == "Sales" {
+            voucher.distribute()?;
+        }
+        self.vouchers.push(voucher);
         Ok(())
     }
 }
@@ -895,8 +939,10 @@ impl Bundle {
                 params![c, key, n + 1, buyer, v.total],
             )?;
             db.execute(
-                "INSERT INTO posted_invoices VALUES(?,?,?,?,'Tally','','',?,?,?,?,0)",
-                params![c, key, v.number, v.day, base, v.tax[0], v.tax[1], v.tax[2]],
+                "INSERT INTO posted_invoices VALUES(?,?,?,?,'Tally','',?,?,?,?,?,0)",
+                params![
+                    c, key, v.number, v.day, v.supply, base, v.tax[0], v.tax[1], v.tax[2]
+                ],
             )?;
             db.execute(
                 "INSERT INTO sales_vouchers VALUES(?,?,?)",
@@ -957,7 +1003,9 @@ impl Voucher {
             let mut heads = [0; 3];
             for (i, tax) in self.tax.iter().enumerate() {
                 let target = i64::try_from(
-                    (sum.checked_mul(i128::from(*tax)).ok_or("Tax overflow")? + total / 2)
+                    (sum.checked_mul(i128::from(*tax))
+                        .and_then(|n| n.checked_add(total / 2))
+                        .ok_or("Tax overflow")?)
                         / total.max(1),
                 )?;
                 heads[i] = target - previous[i];
@@ -967,4 +1015,36 @@ impl Voucher {
         }
         Ok(result)
     }
+}
+
+#[test]
+fn cumulative_tax_conserves_residual_paise_and_excludes_nil_lines() -> Result<()> {
+    let lines = [1800, 0, 1800, 1800]
+        .into_iter()
+        .map(|rate| Line {
+            name: "Tea".into(),
+            hsn: "0902".into(),
+            rate,
+            units: 1,
+            base: 101,
+        })
+        .collect();
+    let voucher = Voucher {
+        guid: "v".into(),
+        day: "2024-02-02".into(),
+        kind: "Sales".into(),
+        party: String::new(),
+        supply: String::new(),
+        number: "1".into(),
+        detail: String::new(),
+        total: 459,
+        adjust: 0,
+        tax: [27, 28, 0],
+        lines,
+    };
+    let shares = voucher.distribute()?;
+    assert_eq!(shares[1], [0; 3]);
+    assert_eq!(shares.iter().map(|r| r[0]).sum::<i64>(), 27);
+    assert_eq!(shares.iter().map(|r| r[1]).sum::<i64>(), 28);
+    Ok(())
 }

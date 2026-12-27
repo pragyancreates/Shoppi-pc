@@ -632,9 +632,15 @@ impl Session {
         let args = (&a.slots.company, key);
         let units=db.query_row("SELECT coalesce(b.units,i.opening) FROM stock_items i LEFT JOIN balances b
             ON i.company_id=b.company AND i.id=b.item WHERE i.company_id=? AND i.id=? AND kind='Tracked'",args,|r|r.get(0))?;
+        // Legacy opening_movements allows positive quantities only. A linked Tally
+        // item with zero opening still has one historical baseline.
+        let zero_baseline=db.table_exists(None,"tally_sources")? && db.prepare(
+            "SELECT 1 FROM tally_sources t JOIN stock_items i ON i.id=t.record_id AND i.company_id=t.company
+             WHERE t.company=? AND t.record_id=? AND t.kind='Stock' AND i.opening=0")?.exists(args)?;
         let events=db.prepare("SELECT 'Opening',quantity FROM opening_movements WHERE company=?1 AND item=?2
+            UNION ALL SELECT 'Opening',0 WHERE ?3
             UNION ALL SELECT reason,delta FROM (SELECT * FROM adjustments WHERE company=?1 AND item=?2 ORDER BY rowid)")?
-            .query_map(args,|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+            .query_map((args.0,args.1,zero_baseline),|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
         Ok((units, events))
     }
 }

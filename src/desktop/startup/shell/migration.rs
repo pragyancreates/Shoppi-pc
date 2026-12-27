@@ -96,7 +96,7 @@ pub(super) fn view(
                 tx.focus_when_shown("xml-0", true);
             },
         ));
-        if bundle.errors.is_empty() {
+        if bundle.errors().is_empty() {
             let staged = state.staged;
             el = el.child(button(
                 p,
@@ -130,7 +130,7 @@ pub(super) fn view(
             ));
         }
         let mut details = bundle
-            .errors
+            .errors()
             .iter()
             .map(|e| format!("Blocker · {e}"))
             .chain(bundle.warnings.iter().map(|w| format!("Review · {w}")))

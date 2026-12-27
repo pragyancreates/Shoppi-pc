@@ -56,12 +56,12 @@ const FAQ: &[(&str, &str, &str)] = &[
     ("Purchase Orders", "What are PO statuses?", "Draft, Submitted, Partially Received, Fully Received or Cancelled. A draft has not been sent."),
     ("Purchase Orders", "How do I receive a shipment?", "On the web, open the submitted order and choose Receive Shipment. Enter each quantity received to update stock. Desktop receiving is pending."),
     ("Purchase Orders", "Can I print a purchase order?", "Use the print icon on the web order details page. Desktop PO printing is pending."),
-    ("Reports & Analytics", "What reports are available?", "Web reports cover stock, movements, turnover, supplier performance and costs. Desktop reports are pending."),
-    ("Reports & Analytics", "Can I export data?", "On the web, use Export CSV on a supported table. Desktop export requests do not yet write files."),
-    ("Reports & Analytics", "What are AI Insights?", "These are web suggestions about demand, unusual movements and reordering. Offline Help sends no data for analysis."),
+    ("Reports & Analytics", "What reports are available?", "As Admin, press Ctrl+K and open /app/analytics for stock value, movements and turnover. Show suppliers covers all deliveries, including partial orders."),
+    ("Reports & Analytics", "Can I export data?", "Enter a new absolute .csv path outside Shoppi. Export all matches includes every filtered row. Analytics exports amounts in paise."),
+    ("Reports & Analytics", "What are AI Insights?", "Open /app/ai-insights as Admin. The app uses 90 days of local movements. Enter supplier lead time to get a reorder point and quantity. You can undo an applied suggestion."),
     ("Account & Settings", "How do I manage users?", "An Admin can manage staff for the current company in Settings. Sign in to the correct company first."),
     ("Account & Settings", "How do I change categories?", "On the web, an Admin can use Settings → Categories. Deleting a category leaves its items uncategorized. Desktop editing is pending."),
-    ("Account & Settings", "Where are notification preferences?", "On the web, open the bell and choose the gear. Desktop notifications currently show local status only."),
+    ("Account & Settings", "Where are notification preferences?", "Open the bell. Toggle low stock, zero stock, delivery reminders or overdue orders. Preferences save immediately for this account and company."),
 ];
 
 pub(super) fn center(mut card: El, shell: &Shell, p: &theme::Palette, width: f32) -> El {

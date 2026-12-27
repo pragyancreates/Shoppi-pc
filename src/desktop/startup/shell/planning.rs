@@ -218,41 +218,53 @@ pub(super) fn view(
         for category in [true, false] {
             let options: std::collections::BTreeSet<_> = rows
                 .iter()
-                .map(|r| if category { &r.category } else { &r.supplier })
-                .filter(|x| !x.is_empty())
+                .map(|r| {
+                    if category {
+                        (&r.category, &r.category)
+                    } else {
+                        (&r.vendor, &r.supplier)
+                    }
+                })
+                .filter(|(key, _)| !key.is_empty())
                 .collect();
-            for (i, v) in options.into_iter().enumerate() {
-                let value = v.clone();
-                el = el.child(button(
-                    p,
-                    &format!("filter-{category}-{i}"),
-                    &format!(
-                        "{} · {value}",
-                        if category { "Category" } else { "Supplier" }
-                    ),
-                    move |s, _| {
-                        let st = &mut s.shell.planning;
-                        if category {
-                            st.category = value.clone()
-                        } else {
-                            st.vendor = value.clone()
-                        }
-                    },
-                ));
+            for (i, (key, label)) in options.into_iter().enumerate() {
+                let value = key.clone();
+                let active = if category {
+                    state.category == value
+                } else {
+                    state.vendor == value
+                };
+                let prefix = if category { "Category" } else { "Supplier" };
+                el = el.child(
+                    button(
+                        p,
+                        &format!("filter-{category}-{i}"),
+                        &format!(
+                            "{prefix} · {label}{}",
+                            if active { " · selected" } else { "" }
+                        ),
+                        move |s, _| {
+                            let st = &mut s.shell.planning;
+                            if category {
+                                st.category = value.clone()
+                            } else {
+                                st.vendor = value.clone()
+                            }
+                        },
+                    )
+                    .fill(if active { p.muted } else { p.card }),
+                );
             }
         }
-        el = el.child(button(
-            p,
-            "reset-report",
-            &format!("Clear filters · {} {}", state.category, state.vendor),
-            |s, _| {
+        if !state.category.is_empty() || !state.vendor.is_empty() {
+            el = el.child(button(p, "reset-report", "Clear filters", |s, _| {
                 s.shell.planning.category.clear();
                 s.shell.planning.vendor.clear()
-            },
-        ));
+            }));
+        }
         rows.retain(|r| {
             (state.category.is_empty() || r.category == state.category)
-                && (state.vendor.is_empty() || r.supplier == state.vendor)
+                && (state.vendor.is_empty() || r.vendor == state.vendor)
         });
         let max = rows.iter().map(|r| r.value()).max().unwrap_or_default();
         if !insights {

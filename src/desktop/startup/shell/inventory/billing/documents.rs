@@ -114,10 +114,11 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     std::fs::create_dir_all(&root)?;
     #[cfg(feature = "encrypted")]
     {
-        let (historical, purchase) = crate::store::inventory::tally::imported_fixture()?;
+        let (historical, purchase, payment) = crate::store::inventory::tally::imported_fixture()?;
         for (name, doc) in [
             ("tally-sale", invoice(&historical, false)),
             ("tally-purchase", receipt(&purchase)),
+            ("tally-receipt", receipt(&payment)),
         ] {
             std::fs::write(
                 root.join(format!("{name}.pdf")),
@@ -287,7 +288,11 @@ pub fn invoice(v: &Invoice, roll: bool) -> Document {
         header: vec![
             v.seller.clone(),
             format!("{} · Bill to {}", h.date, h.buyer),
-            format!("Supply {} · Cashier {}", v.supply, v.cashier),
+            if v.supply.is_empty() {
+                format!("Cashier {}", v.cashier)
+            } else {
+                format!("Supply {} · Cashier {}", v.supply, v.cashier)
+            },
         ],
         columns: columns(&[
             "Description",

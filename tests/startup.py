@@ -514,7 +514,13 @@ if group in ("all", "commands"):
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     serial = goods_line + ["Tab", "Tab", "End", "Backspace", enter("2")] + ["Tab"] * 4
-    serial += [enter("USB-001"), "Enter", enter("USB-002"), "Enter"]
+    serial += [enter("USB-001"), "Enter"]
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        replay("next-serial", serial, "USB-001,", size="900x900")
+        assert "focused" in control_states("next-serial", "Serial numbers for next line (comma separated)")
+        os.environ[data_home] = str(fresh)
+    serial += [enter("USB-002"), "Enter"]
     replay("scan-serial", serial, "Serials: USB-001, USB-002", size="900x900")
     assert "focused" in control_states("scan-serial", "Product, model or barcode")
     replay("serial-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")

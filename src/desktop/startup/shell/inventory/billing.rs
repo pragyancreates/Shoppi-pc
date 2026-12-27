@@ -390,8 +390,11 @@ impl Startup {
                 }
                 if scanning && row.serials.len() < 50 && (row.serials.len() as i64) < row.units {
                     if !row.serials.is_empty() {
-                        b.fields[10] = TextEdit::new(&format!("{},", row.serials.join(",")));
+                        // Keep the focused Rune editor alive across scanner Enter events.
+                        b.fields[10].replace_text_recorded(format!("{},", row.serials.join(",")));
                     }
+                    tx.focus_when_shown("bill-10", true);
+                    tx.scroll_center("bill-10");
                     return;
                 }
                 b.message.clear();

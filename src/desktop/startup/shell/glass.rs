@@ -46,7 +46,7 @@ pub(super) fn card(el: El, p: &Palette) -> El {
 pub(super) fn primary(el: El, p: &Palette) -> El {
     let dark = p.background.r < p.foreground.r;
     let ends = if dark { [p.primary, p.primary.mix(p.card, 0.16)] }
-        else { [p.primary.mix(p.card, 0.12), p.primary.mix(Color::default().alpha(1.), 0.06)] };
+        else { [rune::oklch_mapped(0.5418, 0.12344, 161.76), rune::oklch_mapped(0.4512, 0.1316, 162.)] };
     el.radius(20.).linear_gradient(135_f32.to_radians(), [(0., ends[0]), (1., ends[1])])
         .box_shadow(Shadow { y: 4., blur: 12., spread: -4.,
             color: p.primary.alpha(if dark { 0.14 } else { 0.45 }), ..Shadow::default() })

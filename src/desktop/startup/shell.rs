@@ -770,7 +770,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
                 .px(16.).color(p.muted_foreground).label(account).wrap());
         } else {
-            page = page.child(caption(company.label.clone()).px(16.).color(p.muted_foreground).label(account));
+            page = page.child(col().w_full().h(1.).label(account));
         }
     } else {
         page = page.child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width).label(account))
@@ -952,8 +952,12 @@ fn table_row<const N: usize>(
         } else if numeric == 5 && (n == 0 || n == 2) {
             caption(value).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground)
         } else if numeric == 5 && n == 1 {
-            caption(value).font(rune::TextStyle::new(12., 500.)).radius(12.).px(8.).py(2.)
-                .fill(p.primary.alpha(0.08)).color(p.primary)
+            let mut badge = caption(value).font(rune::TextStyle::new(12., 500.).mono()).radius(12.).px(8.).py(2.)
+                .border(1., p.primary.alpha(0.3)).fill(p.primary.alpha(0.08)).color(p.primary);
+            if wide { badge = badge.w(78_f32.min((width - 24. - 8. * (N-1) as f32) * fractions[n])); }
+            line = line.child(col().w(if wide { (width - 24. - 8. * (N-1) as f32) * fractions[n] } else { width - 24. })
+                .child(badge.wrap()));
+            continue;
         } else if numeric == 7 && matches!(n, 1..=3) {
             caption(value).font(theme::FIGURE).color(p.muted_foreground)
         } else { caption(value) }.wrap();

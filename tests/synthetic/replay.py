@@ -100,6 +100,7 @@ def capture(replay, login, search, enter, output):
                           png=f"{stage}.png", tree=f"{stage}-tree.json",
                           scale=scale, pixels=pixels, candidates=issues[:50], count=len(issues)))
         (output / "dataset-index.json").write_text(json.dumps(index, indent=2))
+        return {e["key"]: e for e in tree["elements"] if e.get("key")}
 
     try:
         check("empty", "onboarding", [], "Step 1 of 4: Welcome")
@@ -125,6 +126,23 @@ def capture(replay, login, search, enter, output):
                 keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
                 check("established", ref, keys, label, size)
         check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
+        scroll = [dict(type="wheel", x=400, y=400, dy=-860, precise=True)]
+        original = check("established", "actions", scroll, "Suggested Orders & Restock")
+        preset = "preset-television"
+        add = scroll + [dict(type="tap", key=preset)]
+        check("established", "quick-add", add, "Preset: Television")
+        restored = check("established", "cancel-add", add + ["Escape"], "Suggested Orders & Restock")
+        assert restored[preset]["focused"] and restored[preset]["rect"] == original[preset]["rect"]
+        remove = [key for key in original if key.startswith("dismiss-")]
+        assert len(remove) >= 2
+        dismissed = check("established", "dismiss", scroll + [dict(type="tap", key=remove[1])],
+                          "Restore dismissed suggestions")
+        assert remove[1] not in dismissed and remove[0] in dismissed
+        for ref, profile, keys, label in [
+                ("03", "established", scroll, "Suggested Orders & Restock"),
+                ("10", "directory", list("gb") + ["Tab", "Tab", "Enter"], "AV/000250"),
+                ("34", "established", list("gs") + ["Tab"] * 5 + ["Enter"], "Edit supplier")]:
+            check(profile, ref, keys, label, "1366x768", "dark")
         for size, scale in [("1536x864", 1.25), ("1280x720", 1.5), ("420x680", 1)]:
             check("established", "dashboard", [], "Negative stock", size, "light", scale)
             check("directory", "10", ["g", "b", "Tab", "Tab", "Enter"], "AV/000250", size, "light", scale)

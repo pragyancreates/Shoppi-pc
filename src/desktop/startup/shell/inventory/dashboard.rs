@@ -184,7 +184,7 @@ pub(in crate::desktop::startup::shell) fn view(
     let mut presets = session.item_presets(id).unwrap_or_default();
     presets.insert(0, (String::new(), "New item".into()));
     el = el.child(caption("Quick add").font(TextStyle::new(14., 600.)));
-    let chips = ((width / 166.) as usize).max(1);
+    let chips = ((width / 142.) as usize).clamp(1, 5);
     let limit = if s.shell.all_presets { presets.len() } else { chips.min(presets.len()) };
     for group in presets[..limit].chunks(chips) {
         let mut strip = row().gap(8.);
@@ -192,7 +192,7 @@ pub(in crate::desktop::startup::shell) fn view(
             let key = key.clone();
             let opener = if key.is_empty() { "quick-add".into() } else { format!("preset-{key}") };
             let primary = key.is_empty();
-            let chip = button(p, &opener.clone(), label, move |s, tx| {
+            let chip = control(p, &opener.clone(), label, move |s, tx| {
                 let mut form = Form::new(&Item::default());
                 if !key.is_empty() && let Page::Open(session, ..) = &s.page
                     && !form.select(session, id, &key) {
@@ -201,8 +201,11 @@ pub(in crate::desktop::startup::shell) fn view(
                 s.shell.inventory.opener = opener.clone();
                 s.shell.inventory.form = Some(form);
                 tx.focus_when_shown("record-0", true);
-            }).w(width / chips as f32 - 8.).radius(20.);
-            strip = strip.child(if primary { glass::primary(chip, p) } else { chip });
+            }).w((width / chips as f32 - 8.).min((label.chars().count() as f32 * 7. + 28.).clamp(60., 134.)))
+                .min_h(36.).radius(20.).px(8.).center().border(1., p.border).hover(p.muted)
+                .fill(if primary { p.primary.alpha(0.09) } else { p.card })
+                .child(caption(label.clone()).font(LABEL).color(if primary { p.primary } else { p.foreground }).wrap());
+            strip = strip.child(chip);
         }
         el = el.child(strip);
     }
@@ -211,7 +214,9 @@ pub(in crate::desktop::startup::shell) fn view(
             if s.shell.all_presets { "Show fewer presets" } else { "Show all presets" },
             |s, _| s.shell.all_presets ^= true).w(width.min(192.)));
     }
-    el = el.child(caption("Suggested Orders & Restock").font(SECTION).wrap());
+    el = el.child(col().gap(3.).py(10.)
+        .child(caption("Suggested Orders & Restock").font(SECTION).wrap())
+        .child(caption("Suggested reorder points based on turnover and lead times.").font(SMALL).color(p.muted_foreground).wrap()));
     let cols = ((width / 330.) as usize).clamp(1, 3);
     let report = session.stock_report(id, 90).ok();
     let plans: std::collections::HashMap<_, _> = report.iter().flatten()
@@ -228,9 +233,10 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     if suggestions.len() > 9 {
         let pages = suggestions.len().div_ceil(9);
-        el = el.child(button(p, "restock-page",
-            &format!("Suggestions · Page {} of {pages} · Next", page + 1),
-            move |s, _| s.shell.restock_page = (page + 1) % pages).w(width.min(312.)));
+        let next = format!("Suggestions · Page {} of {pages} · Next →", page + 1);
+        el = el.child(control(p, "restock-page", &next,
+            move |s, _| s.shell.restock_page = (page + 1) % pages)
+            .w(width.min(260.)).py(6.).child(caption(next).font(LABEL).color(p.primary).wrap()));
     }
     let start = page * 9;
     for group in suggestions[start..(start + 9).min(suggestions.len())].chunks(cols) {
@@ -239,35 +245,51 @@ pub(in crate::desktop::startup::shell) fn view(
             let key = item.key.clone();
             let dismiss = key.clone();
             let mut qty = item.quantity;
-            let mut detail = "Using saved order quantity".to_owned();
+            let mut detail = "Using the saved order quantity.".to_owned();
+            let mut daily = "No forecast".to_owned();
+            let mut confidence = None;
+            let mut proposed = "—".to_owned();
+            let mut point = "—".to_owned();
             if let Some(plan) = plans.get(item.key.as_str()) {
                 let f = crate::store::inventory::planning::forecast(&plan.moves, plan.lead, item.units);
-                let suggested = if let Some((point, units)) = f.suggested {
+                confidence = Some(f.confidence);
+                daily = format!("Avg daily: {:.1}/day", f.mean);
+                if let Some((threshold, units)) = f.suggested {
                     qty = units;
-                    format!("Suggested point {point}")
+                    point = threshold.to_string();
+                    proposed = units.to_string();
+                    detail = format!("Based on turnover and a lead time of {} days.", plan.lead.unwrap_or_default());
                 } else {
-                    "Lead time unknown · using saved quantity".to_owned()
-                };
-                detail = format!("{suggested}\nAvg daily: {:.2}/day · {} confidence", f.mean, f.confidence);
+                    detail = format!("Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: {qty}.");
+                }
             }
             let reason = if item.units < 0 { "Negative stock" } else if item.units == 0 {
                 "Out of stock"
-            } else { "At or below reorder point" };
+            } else { "Low stock" };
             let card_width = (width + 16.) / cols as f32 - 16.;
             let tone = if item.units <= 0 { p.stock_out } else { p.stock_low_text };
             let mut stats = row().padding(10.).gap(6.).radius(16.).fill(p.muted.alpha(0.3));
-            for (label, value) in [("ON HAND", item.units), ("REORDER AT", item.point), ("ORDER", qty)] {
-                stats = stats.child(col().gap(3.).w((card_width - 70.) / 3.)
+            for (label, value, fraction) in [
+                ("CURRENT", item.units.to_string(), 0.23),
+                ("REORDER POINT", format!("{} → {point}", item.point), 0.36),
+                ("SUGGESTED REORDER", proposed, 0.41),
+            ] {
+                stats = stats.child(col().gap(3.).w((card_width - 76.) * fraction)
                     .child(caption(label).font(TextStyle::new(11., 500.)).color(p.muted_foreground).wrap())
-                    .child(caption(value.to_string()).font(theme::FIGURE).wrap()));
+                    .child(caption(value).font(TextStyle::new(14., 600.).mono()).wrap()));
             }
-            let card = glass::card(col().w(card_width).padding(16.).gap(10.), p)
-                .child(caption(item.name.clone()).font(TextStyle::new(14., 600.)).wrap())
-                .child(caption(item.sku.clone()).font(SMALL.mono()).color(p.muted_foreground).wrap())
-                .child(caption(reason).font(LABEL).color(tone).wrap().px(8.).py(4.)
-                    .border(1., tone.alpha(0.24)).fill(tone.alpha(0.07)).radius(8.))
-                .child(stats)
-                .child(caption(detail).font(SMALL).color(p.muted_foreground).wrap())
+            let mut meta = if card_width >= 360. { row().center_y() } else { col() };
+            meta = meta.gap(8.)
+                .child(caption(item.sku.clone()).font(SMALL.mono()).w(100.).wrap())
+                .child(caption(reason).font(SMALL).color(tone).px(6.).py(2.)
+                    .border(1., tone.alpha(0.28)).fill(tone.alpha(0.07)).radius(10.));
+            if let Some(level) = confidence {
+                meta = meta.child(caption(level).font(SMALL.mono()).color(p.muted_foreground)
+                    .fill(p.muted).radius(12.).px(8.).py(2.));
+            }
+            let mut footer = if card_width >= 360. { row().center_y() } else { col() };
+            footer = footer.gap(8.)
+                .child(caption(daily).font(SMALL).color(p.muted_foreground).w((card_width - 258.).max(92.)).wrap())
                 .child(glass::primary(button(p, &format!("restock-{key}"), "Restock", move |s, tx| {
                     let Page::Open(session, ..) = &s.page else { return };
                     let Ok(item) = session.catalog_item(id, &key) else { return };
@@ -275,11 +297,18 @@ pub(in crate::desktop::startup::shell) fn view(
                         s.new_order(tx);
                         s.shell.po.restock(&item, qty);
                     }
-                }).label(format!("Restock {}", item.name)), p))
-                .child(button(p, &format!("dismiss-{dismiss}"), "Dismiss", move |s, tx| {
+                }).label(format!("Restock {}", item.name)).w(94.).px(8.), p).radius(12.))
+                .child(button(p, &format!("dismiss-{dismiss}"), "×  Dismiss", move |s, tx| {
                     s.shell.dismissed.insert(dismiss.clone());
                     tx.focus_when_shown("show-restock", true);
-                }).label(format!("Dismiss {}", item.name)).radius(20.));
+                }).label(format!("Dismiss {}", item.name)).w(96.).px(6.).radius(12.));
+            let card = glass::card(col().w(card_width).padding(20.).gap(10.), p)
+                .child(caption(item.name.clone()).font(TextStyle::new(14., 600.)).wrap())
+                .child(meta).child(stats)
+                .child(col().h(1.).w_full().fill(p.border.alpha(0.6)))
+                .child(caption(detail).font(SMALL).color(p.muted_foreground).wrap())
+                .child(col().h(1.).w_full().fill(p.border.alpha(0.4)))
+                .child(footer);
             strip = strip.child(card);
         }
         el = el.child(strip);

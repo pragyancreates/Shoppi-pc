@@ -417,7 +417,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
     } else {
         "Search stock"
     };
-    let toolbar = if suppliers && width >= 840. { rune::row().center_y() } else { rune::col().w_full() };
+    let wide = suppliers && width >= 840.;
     let create = if suppliers {
         super::glass::primary(super::control(p, "new-record", "Add supplier", Startup::new_record)
             .w(width.min(148.)).min_h(36.).center().fill(p.primary)
@@ -426,20 +426,15 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
     } else {
         button(p, "new-record", "Add Item", Startup::new_record).w(284.)
     };
-    let toolbar = toolbar.gap(8.)
-        .child(create)
-        .child(caption(search_label))
-        .child(
-            inventory_field(p, &state.search, search_label.into())
+    let search = inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
                 .border(if suppliers { 1. } else { 2. }, if suppliers { p.input } else { p.muted_foreground })
                 .w(if suppliers { width.min(300.) } else { 284. })
                 .on_edit(|s: &mut Startup| {
                     s.shell.inventory.offset = 0;
                     &mut s.shell.inventory.search
-                }),
-        )
-        .child(button(
+                });
+    let status_filter = button(
             p,
             "inventory-filter",
             &format!(
@@ -459,21 +454,26 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                     (state.filter + 1) % FILTERS.len()
                 };
             },
-        ).w(if suppliers { width.min(164.) } else { 284. }));
-    el = el.child(toolbar);
+        ).w(if suppliers { width.min(180.) } else { 284. });
+    let toolbar = if wide {
+        rune::col().w(width).h(140.)
+            .child(create.absolute(width - 148., 0.))
+            .child(caption(search_label).absolute(0., 70.).font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
+            .child(search.absolute(0., 94.).placeholder("Search suppliers…", p.muted_foreground))
+            .child(status_filter.absolute(0., 22.).radius(10.))
+    } else {
+        rune::col().w_full().gap(8.).child(create).child(caption(search_label)).child(search).child(status_filter)
+    };
     let more;
-    if !suppliers {
-        el = tools::toolbar(el, state, p, session, id);
-    }
     if suppliers {
         let Ok((rows, links)) = supplier_rows(session, id, &state.search.text, inactive) else {
             return el.child(caption("Cannot load suppliers."));
         };
         more = rows.len() > state.offset + 10;
         let export_bar = if width >= 840. { rune::row().center_y() } else { rune::col() };
-        let export_bar = export_bar.gap(8.).child(caption("CSV path")).child(inventory_field(p, &state.export_path, "Supplier CSV path".into())
-            .key("supplier-file").border(1., p.input).radius(18.).w(width.min(360.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
-            .child(button(p, "export-suppliers", "Export filtered suppliers CSV", move |s, tx| {
+        let export_bar = export_bar.gap(8.).child(inventory_field(p, &state.export_path, "Supplier CSV path".into()).placeholder("CSV file path…", p.muted_foreground)
+            .key("supplier-file").border(1., p.input).radius(10.).w(width.min(250.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
+            .child(button(p, "export-suppliers", "Export CSV", move |s, tx| {
                 let Page::Open(session, ..) = &s.page else { return };
                 let state = &s.shell.inventory;
                 let path = std::path::Path::new(state.export_path.text.trim());
@@ -483,9 +483,13 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 } else {
                     s.feedback("Enter a new absolute .csv path outside local books.", tx);
                 }
-            }).radius(12.).w(width.min(260.)));
-        el = el.child(export_bar).gap(14.);
-        el = el.child(caption(format!("{} suppliers", rows.len())).font(rune::TextStyle::new(14., 500.)).color(p.muted_foreground));
+            }).label("Export filtered suppliers CSV").radius(12.).w(width.min(120.)));
+        let count = caption(format!("{} suppliers", rows.len())).color(p.muted_foreground);
+        el = if wide {
+            el.child(toolbar.child(export_bar.absolute(width - 534., 0.)).child(count.absolute(0., 0.)))
+        } else {
+            el.child(count).child(toolbar).child(export_bar)
+        };
         let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(16.);
         let width = width - 2.;
         let inline = width >= 1010.;
@@ -574,6 +578,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         }
         el = el.child(table);
     } else {
+        el = tools::toolbar(el.child(toolbar), state, p, session, id);
         el = el.child(button(
             p,
             "sort",

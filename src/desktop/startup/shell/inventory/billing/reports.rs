@@ -290,10 +290,16 @@ pub(in crate::desktop::startup::shell) fn view(
                 &mut s.shell.day.fields[n]
             })
     };
-    let search = if width >= 840. { row().center_y() } else { col() };
-    el = el.gap(7.).child(search.gap(8.)
-        .child(caption("Find party, voucher number, item or particulars").wrap())
-        .child(field(0, "Search Daybook", "day-search").w(width.min(344.))));
+    let wide = width >= 1050. && d.period != "Custom";
+    let search = field(0, "Search Daybook", "day-search").radius(10.)
+        .placeholder("Search party, voucher no, item…", p.muted_foreground)
+        .w(width.min(288.));
+    let mut toolbar = col().w(width).gap(10.);
+    toolbar = if wide {
+        toolbar.h(108.).child(search.absolute(width - 288., 66.))
+    } else {
+        toolbar.child(search)
+    };
     for options in [
         &["Today", "This month", "Custom", "All dates"][..],
         &[
@@ -310,8 +316,9 @@ pub(in crate::desktop::startup::shell) fn view(
         let count = ((width / 125.) as usize).clamp(1, options.len());
         for group in options.chunks(count) {
             let mut strip = row().gap(6.);
+            let tab_width = ((width - 6.) / count as f32 - 6.).min(if dates { 96. } else { 94. });
             if dates {
-                strip = strip.padding(4.).fill(p.muted.alpha(0.4)).border(1., p.border).radius(24.);
+                strip = strip.w((tab_width + 6.) * group.len() as f32 + 4.).padding(4.).fill(p.muted.alpha(0.4)).border(1., p.border).radius(24.);
             }
             for &value in group {
                 let selected = value == d.period
@@ -339,27 +346,29 @@ pub(in crate::desktop::startup::shell) fn view(
                             true,
                         );
                     })
-                    .radius(20.).w(((width - 6.) / count as f32 - 6.).min(116.)).min_h(36.).center()
-                    .child(caption(value).font(rune::TextStyle::new(12., 500.))
+                    .radius(if dates { 20. } else { 10. }).w(tab_width).min_h(36.).center()
+                    .child(caption(if dates { value.to_owned() } else if value == "All types" { "ALL".into() } else { value.to_uppercase() }).font(rune::TextStyle::new(12., 500.))
                         .color(if selected { p.primary_foreground } else { p.foreground }).wrap());
                 strip = strip.child(if selected {
-                    super::super::super::glass::primary(choice.fill(p.primary), p)
+                    super::super::super::glass::primary(choice.fill(p.primary), p).radius(if dates { 20. } else { 10. })
                 } else {
                     choice.border(1., p.border).fill(p.card).hover(p.muted)
                         .shadow(1., 2., rune::Color::default().alpha(0.06))
                 });
             }
-            el = el.child(strip);
+            toolbar = toolbar.child(if !wide { strip } else if dates {
+                strip.absolute(width - 612., 0.)
+            } else { strip.absolute(0., 66.) });
         }
         if dates && d.period == "Custom" {
-            el = el
+            toolbar = toolbar
                 .child(caption("From and through (YYYY-MM-DD)"))
                 .child(field(1, "From date", "from"))
                 .child(field(2, "Through date", "through"));
         }
     }
     let Some(book) = d.load(session, id, false) else {
-        return el.child(caption(
+        return el.child(toolbar).child(caption(
             "Cannot load Daybook. Check both dates and their order.",
         ));
     };
@@ -367,8 +376,12 @@ pub(in crate::desktop::startup::shell) fn view(
         Some((a, b)) if !a.is_empty() => format!("{a} – {b}"),
         _ => "All dates".into(),
     };
+    let export = preview::open(p, preview::Source::Daybook, "Export CSV or PDF")
+        .label("Preview & export all matches · CSV or A4 PDF").w(width.min(186.)).radius(12.);
+    toolbar = toolbar.child(if wide { export.absolute(width - 186., 5.) } else { export });
+    el = el.gap(16.).child(toolbar).child(col().h(1.).w_full().fill(p.border));
     let parent = el;
-    let mut el = super::super::super::glass::card(col().w(width).py(14.).gap(10.), p).radius(16.);
+    let mut el = super::super::super::glass::card(col().w(width).py(20.).gap(12.), p).radius(20.);
     let width = width - 2.;
     let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
     let total = book.rows.len();
@@ -376,9 +389,8 @@ pub(in crate::desktop::startup::shell) fn view(
     let last = (page * 25 + 25).min(total);
     el = el.child(col().gap(4.).px(20.)
         .child(caption("Daily Transactions").font(rune::TextStyle::new(16., 600.)))
-        .child(caption(format!("Showing {first} to {last} of {total} vouchers in the loaded range"))
-            .font(rune::TextStyle::new(12., 400.)).color(p.muted_foreground).wrap())
-        .child(caption(range).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground).wrap()));
+        .child(caption(format!("Showing {first} to {last} of {total} vouchers in the loaded range · {range}"))
+            .font(rune::TextStyle::new(12., 400.)).color(p.muted_foreground).wrap()));
     if book.rows.is_empty() {
         el = el.child(caption("No matching transactions. Try another type, search or date range.").wrap());
         if d.period != "All dates" {
@@ -389,11 +401,7 @@ pub(in crate::desktop::startup::shell) fn view(
             }));
         }
     }
-    el = el.child(col().px(16.).child(preview::open(
-        p,
-        preview::Source::Daybook,
-        "Preview & export all matches · CSV or A4 PDF",
-    ).w((width - 32.).min(398.))));
+    el = el.child(col().w_full().h(1.).fill(p.border.alpha(0.6)));
     el = el.child(
         caption(format!(
             "Debit ₹{} · Credit ₹{}",

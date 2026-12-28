@@ -126,6 +126,7 @@ pub(super) struct Form {
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
     tv: [TextEdit; 3],
+    no_model: bool,
     pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
@@ -189,6 +190,7 @@ impl Form {
             preset: i.preset.clone(),
             specs: vec![],
             tv: [""; 3].map(TextEdit::new),
+            no_model: false,
             picker: "",
             query: TextEdit::new(""),
         }
@@ -213,7 +215,7 @@ impl Form {
             barcode: v(2),
             source: v(3),
             brand: v(4),
-            model: v(5),
+            model: if self.preset == "television" && self.no_model { String::new() } else { v(5) },
             specs,
             price: hundredths(&v(7))?,
             cost: hundredths(&v(8))?,
@@ -312,6 +314,17 @@ impl Startup {
         if form.fields[0].text.trim().is_empty() {
             tx.focus("record-0", true);
             return self.feedback("Enter a name.", tx);
+        }
+        if self.shell.current.slug == "catalog" && form.preset == "television" && form.id.is_empty() {
+            if !form.no_model && form.fields[5].text.trim().is_empty() {
+                tx.focus("record-5", true);
+                return self.feedback("Enter a model or select No model number.", tx);
+            }
+            let size = form.tv[0].text.trim();
+            if !size.is_empty() && !size.parse::<f64>().is_ok_and(|n| n.is_finite() && n > 0.) {
+                tx.focus("tv-0", true);
+                return self.feedback("Enter a positive screen size in inches.", tx);
+            }
         }
         let result = if self.shell.current.slug == "suppliers" || form.inline_supplier {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
@@ -748,12 +761,19 @@ fn editor(
                 let Page::Open(session, ..) = &s.page else {
                     return;
                 };
+                let initial = s.shell.inventory.picking;
                 let Some(form) = s.shell.inventory.form.as_mut() else {
                     return;
                 };
                 match picker {
                     "supplier" => form.supplier = key.clone(),
                     "preset" => {
+                        if initial && key == "television" {
+                            // Apply the web defaults only to the untouched picker draft.
+                            for (index, value) in [(9, "18"), (11, "1"), (12, "Nos"), (15, "2")] {
+                                form.fields[index] = TextEdit::new(value);
+                            }
+                        }
                         if !form.select(session, id, &key) {
                             return s.feedback("Cannot load preset.", tx);
                         }
@@ -796,6 +816,8 @@ fn editor(
                     .color(p.primary).py(6.));
             }
             if n == 6 && f.preset == "television" && f.id.is_empty() {
+                el = el.child(button(p, "no-model", if f.no_model { "No model number ✓" } else { "No model number" },
+                    |s, _| s.inventory_form().no_model ^= true));
                 let mut group = rune::col().w_full().gap(12.)
                     .child(caption("TELEVISION DETAILS").font(rune::TextStyle::new(12., 600.)).color(p.primary));
                 for (index, label) in TV_FIELDS.into_iter().enumerate() {
@@ -828,8 +850,9 @@ fn editor(
                 field = field.child(caption(message).wrap().role("status").label(message));
             }
         }
+        let unavailable = n == 5 && f.preset == "television" && f.no_model;
         field = field.child(
-            inventory_field(p, &f.fields[n], label.into()).border(1., p.input).radius(12.)
+            inventory_field(p, &f.fields[n], label.into()).disabled(unavailable).border(1., p.input).radius(12.)
                 .w_full()
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),

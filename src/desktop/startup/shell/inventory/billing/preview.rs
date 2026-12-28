@@ -248,9 +248,17 @@ impl Preview {
                     s.preview_document(source.clone(), tx)
                 }));
         };
-        el = el.child(caption(format!("{} · {}", doc.title, self.paper.name())).wrap());
+        let mut sheet = rune::col().w_full().gap(8.);
+        let statement = surface == Surface::Statement;
+        let width = if statement {
+            sheet = sheet.padding(18.).border(1., p.border).fill(p.card)
+                .shadow(2., 8., rune::Color::default().alpha(0.08));
+            width - 40.
+        } else { width };
+        sheet = sheet.child(caption(format!("{} · {}", doc.title, self.paper.name())).wrap()
+            .font(rune::TextStyle::new(18., 600.)));
         for value in &doc.header {
-            el = el.child(caption(value.clone()).wrap());
+            sheet = sheet.child(caption(value.clone()).wrap());
         }
         let table = width >= doc.columns.len() as f32 * 88. && !self.paper.roll();
         let line_view = |cells: &[String]| {
@@ -266,11 +274,11 @@ impl Preview {
             line
         };
         if table {
-            el = el.child(line_view(&doc.columns).fill(p.muted).py(6.));
+            sheet = sheet.child(line_view(&doc.columns).fill(p.muted).py(6.));
         }
         for row in &doc.rows {
             if table {
-                el = el.child(line_view(row));
+                sheet = sheet.child(line_view(row));
                 continue;
             }
             let line = doc
@@ -281,12 +289,12 @@ impl Preview {
                 .map(|(k, v)| format!("{k} {v}"))
                 .collect::<Vec<_>>()
                 .join(" · ");
-            el = el.child(caption(line).wrap());
+            sheet = sheet.child(caption(line).wrap());
         }
         for value in doc.footer {
-            el = el.child(caption(value).wrap());
+            sheet = sheet.child(caption(value).wrap());
         }
-        el = el
+        el = el.child(sheet)
             .child(button(p, "print-document", "System print…", |s, tx| {
                 s.deliver_document(tx, Action::Print)
             }))

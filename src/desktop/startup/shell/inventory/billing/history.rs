@@ -92,7 +92,7 @@ impl Startup {
             browser.key = None;
             tx.focus_when_shown("history-search", true);
         } else {
-            self.start_invoice(tx);
+            tx.focus_when_shown("start-invoice", true);
         }
     }
 }

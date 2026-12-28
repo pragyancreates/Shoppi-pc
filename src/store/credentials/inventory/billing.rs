@@ -203,6 +203,8 @@ pub struct Customer {
     pub phone: String,
     pub village: String,
     pub count: i64,
+    pub receipt_count: i64,
+    pub receipts: i64,
     pub total: i64,
     pub due: i64,
     pub opening: i64,
@@ -346,14 +348,14 @@ impl Session {
             FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
             WHERE s.company_id=?1 AND s.buyer<>'' GROUP BY s.buyer
         ), paid AS (
-            SELECT buyer,sum(amount) AS total,sum(amount) FILTER (WHERE invoice IS NULL) AS opening
+            SELECT buyer,count(DISTINCT receipt) AS receipts,sum(amount) AS total,sum(amount) FILTER (WHERE invoice IS NULL) AS opening
             FROM receipt_allocations WHERE company=?1 GROUP BY buyer
         )
             SELECT b.id,b.name,b.phone,b.village,coalesce(p.visits,0),coalesce(p.total,0),
             coalesce(p.unpaid,0)+coalesce(d.amount,0)-coalesce(a.total,0),
             coalesce(d.amount,0),coalesce(d.amount,0)-coalesce(a.opening,0),
             coalesce(c.email,''),coalesce(c.address,''),coalesce(c.state,''),coalesce(c.postal,''),coalesce(c.gstin,''),
-            coalesce(o.as_of,''),coalesce(o.note,'')
+            coalesce(o.as_of,''),coalesce(o.note,''),coalesce(a.receipts,0),coalesce(a.total,0)
             FROM buyer_profiles b LEFT JOIN buyer_contacts c ON c.company=b.company AND c.buyer=b.id
             LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id
             LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer
@@ -373,6 +375,8 @@ impl Session {
                 contact: Contact { email:r.get(9)?, address:r.get(10)?, state:r.get(11)?, postal:r.get(12)?, gstin:r.get(13)? },
                 as_of: r.get(14)?,
                 note: r.get(15)?,
+                receipt_count: r.get(16)?,
+                receipts: r.get(17)?,
             })
         })? {
             let p = row?;

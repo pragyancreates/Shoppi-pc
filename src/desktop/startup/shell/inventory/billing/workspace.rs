@@ -35,7 +35,9 @@ pub(in crate::desktop::startup::shell) fn dialog(
 ) -> El {
     let b = &s.shell.bill;
     let drawer = !b.directory.drawer.is_empty() && b.account.is_none() && b.preview.is_none();
-    let (title, max_width, max_height) = if b.edit_line.is_some() {
+    let (title, max_width, max_height) = if b.confirm_discard {
+        ("Discard invoice", 460., 290.)
+    } else if b.edit_line.is_some() {
         ("Edit invoice line", 480., 460.)
     } else if b.preview.is_some() {
         ("Document preview", 896., height)
@@ -63,24 +65,25 @@ pub(in crate::desktop::startup::shell) fn dialog(
         body = body.child(caption(message).wrap().role("status"));
     }
     if let Some(preview) = &b.preview {
-        body = preview.view(body.fill(p.card), s, p, inner - 10.);
+        body = preview.view(body.fill(p.muted.alpha(0.45)), s, p, inner - 10.);
     } else if let Some(editor) = &b.account {
         body = editor.view(body, p, !b.receipt && session.shortcut(id, crate::store::Operation::EditOpeningDebt).is_ok(),
             &b.payment_fields, b.debt, session, id);
     } else if drawer {
         body = reports::purchases(body, s, p, session, id);
     } else if b.profile.is_some() || s.shell.inventory.form.is_some() || b.pairing.is_some()
-        || b.capture.is_some() || b.edit_line.is_some() {
+        || b.capture.is_some() || b.edit_line.is_some() || b.confirm_discard {
         body = view(body, s, p, session, id, inner - 10.);
     } else {
         let mut tabs = row().w_full().padding(4.).gap(4.).radius(10.).border(1., p.border).fill(p.muted);
         for (key, label, receipt) in [("mode-sales", "Sales Invoice", false), ("mode-receipt", "Receipt", true)] {
-            let tab = button(p, key, label, move |s, tx| {
+            let selected = b.receipt == receipt;
+            let tab = button(p, if selected { "save" } else { key }, label, move |s, tx| {
                 s.shell.bill.receipt = receipt;
                 tx.scroll_to("billing-body", 0., 0.);
                 tx.focus_when_shown(if receipt { "receipt-search" } else { "bill-0" }, true);
-            }).w((inner - 24.) / 2.);
-            tabs = tabs.child(if b.receipt == receipt { tab.fill(p.card).border(1., p.primary) }
+            }).key(key).w((inner - 24.) / 2.);
+            tabs = tabs.child(if selected { super::super::super::glass::primary(tab, p).radius(10.) }
                 else { tab.fill(p.muted) });
         }
         body = body.child(caption(if b.receipt {

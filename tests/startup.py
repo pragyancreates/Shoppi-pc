@@ -633,6 +633,22 @@ if "commands" in groups:
         replay("dashboard-tour", clerk + [{"type": "tap", "key": "dashboard-tour"}],
                "Skip tour", size="1440x1500")
         os.environ[home] = str(fresh)
+    with tempfile.TemporaryDirectory() as catalog_copy:
+        os.environ[home] = str(shutil.copytree(fresh, Path(catalog_copy) / "data"))
+        pick_tv = clerk + ["g", "c", "Enter", enter("Television"), "Tab", "Tab", "Enter"]
+        tv = pick_tv + [enter("North TV")] + ["Tab"]*2 + [enter("TEST-TV-42")]
+        invalid = tv + [dict(type="tap", key="save")]
+        replay("tv-invalid", invalid, "Enter a model", size="1366x768")
+        assert control_node("tv-invalid", "Item name")["value"] == "North TV"
+        assert "focused" in control_states("tv-invalid", "Model")
+        save_tv = invalid + [enter("Leaf42"), "Tab", "Tab", enter("42"), "Tab", enter("OLED"),
+                             "Tab", enter("4K"), dict(type="tap", key="save")]
+        replay("tv-saved", save_tv, "Saved to local books.", size="1366x768")
+        find_tv = clerk + ["g", "c", "Tab", enter("TEST-TV-42")]
+        replay("tv-reopen", find_tv + ["Tab"]*6 + ["Enter"], "Resolution: 4K", size="1366x768")
+        tv_tree = (output / "tv-reopen-tree.json").read_text(encoding="utf-8")
+        assert all(v in tv_tree for v in ("8528", "Size (in): 42", "Display: OLED", "Leaf42"))
+        os.environ[home] = str(fresh)
     invoice = clerk + ["n", "v"]
     customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
     replay("buyer-inline", customer + ["Tab", "Tab", "Enter"], "Product, model or barcode")

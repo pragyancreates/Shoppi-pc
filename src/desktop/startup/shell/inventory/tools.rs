@@ -244,17 +244,30 @@ pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &S
         }
         return el;
     }
-    for (label, value) in [
-        ("SKU", item.sku.clone()), ("Model", item.model.clone()), ("Brand", item.brand.clone()),
-        ("Category", item.category.clone()), ("Tracking", item.kind.clone()),
-        ("Specifications", item.specs.clone()), ("Description", item.description.clone()),
-        ("Sale price", format!("₹{}", decimal(item.price))), ("GST", format!("{}%", decimal(item.gst))),
-        ("HSN / SAC", item.code.clone()), ("Supplier", session.inventory_supplier_name(id, &item.supplier).unwrap_or_default()),
+    if item.kind == "Tracked" {
+        let units = session.history(id, &item.id).map_or_else(|_| "Unavailable".into(), |(n, _)| n.to_string());
+        el = el.child(rune::col().w_full().center().gap(6.).padding(16.).radius(12.).border(1., p.border)
+            .child(caption("QUANTITY ON HAND").font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
+            .child(caption(units).font(rune::TextStyle::new(30., 700.).mono()).color(p.primary))
+            .child(caption(item.unit.clone()).color(p.muted_foreground)));
+    }
+    let cell = |(label, value): (&'static str, String)| {
+        rune::col().gap(4.).w(w)
+            .child(caption(label).font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
+            .child(caption(if value.is_empty() { "—".into() } else { value }).wrap())
+    };
+    for [left, right] in [
+        [("Model Number", item.model.clone()), ("Brand", item.brand.clone())],
+        [("Stock Group", item.category.clone()), ("HSN / SAC Code", item.code.clone())],
+        [("Selling Price", format!("₹{}", billing::reports::money(item.price))),
+            ("Cost Price", format!("₹{}", billing::reports::money(item.cost)))],
+        [("Unit of Measure", item.unit.clone()), ("Reorder Threshold", item.point.map(|n| n.to_string()).unwrap_or_default())],
+        [("Tracking", item.kind.clone()), ("GST", format!("{}%", decimal(item.gst)))],
+        [("SKU", item.sku.clone()), ("Barcode", item.barcode.clone())],
+        [("Specifications", item.specs.clone()), ("Description", item.description.clone())],
+        [("Supplier", session.inventory_supplier_name(id, &item.supplier).unwrap_or_default()), ("Preset", item.preset.clone())],
     ] {
-        if !value.is_empty() {
-            el = el.child(rune::col().gap(4.).w_full().padding(10.).fill(p.muted.alpha(0.4)).radius(10.)
-                .child(caption(label).color(p.muted_foreground)).child(caption(value).wrap()));
-        }
+        el = el.child(rune::row().gap(8.).py(4.).child(cell(left)).child(cell(right)));
     }
     el
 }

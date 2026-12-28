@@ -110,6 +110,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     parked: history::Browser,
     receipt: bool,
     debt: bool,
+    confirm_discard: bool,
     edit_line: Option<(usize, [TextEdit; 3])>,
     receipt_query: TextEdit,
     history_query: TextEdit,
@@ -146,6 +147,7 @@ impl Default for Bill {
             parked: Default::default(),
             receipt: false,
             debt: false,
+            confirm_discard: false,
             edit_line: None,
             receipt_query: TextEdit::new(""),
             history_query: TextEdit::new(""),
@@ -167,6 +169,7 @@ impl Default for Bill {
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.confirm_discard = false;
         self.edit_line = None;
         self.debt = false;
         self.receipt = false;
@@ -356,7 +359,6 @@ impl Startup {
                         .push_str(" · Confirmation pending. Sign in again.");
                 }
                 tx.scroll_to("workspace", 0., 0.);
-                tx.focus_when_shown("bill-0", true);
                 b.recent();
                 tx.focus_when_shown("start-invoice", true);
                 if print {
@@ -369,7 +371,8 @@ impl Startup {
             }
             Err(e) => {
                 b.message = e.to_string();
-                tx.scroll_to("workspace", 0., 0.);
+                tx.scroll_to("billing-body", 0., 0.);
+                tx.focus_when_shown("bill-0", true);
             }
         }
     }
@@ -381,6 +384,10 @@ impl Startup {
     pub(in crate::desktop::startup::shell) fn dismiss_editor(&mut self, tx: &mut Tx) -> bool {
         if self.shell.bill.preview.is_some() {
             self.close_preview(tx);
+            return true;
+        }
+        if std::mem::take(&mut self.shell.bill.confirm_discard) {
+            tx.focus_when_shown("discard", true);
             return true;
         }
         if let Some((index, _)) = self.shell.bill.edit_line.take() {
@@ -432,8 +439,8 @@ impl Startup {
             tx.focus_when_shown(format!("history-{key}"), true);
             return true;
         }
-        if self.shell.bill.profile.take().is_some() {
-            tx.focus_when_shown("bill-0", true);
+        if let Some(key) = self.shell.bill.profile.take() {
+            tx.focus_when_shown(if key.is_empty() { "new-customer".into() } else { format!("edit-{key}") }, true);
             return true;
         }
         if self.shell.current.slug == "invoices" && !self.shell.bill.recovering() {
@@ -483,12 +490,16 @@ impl Startup {
                 label: name.text.to_string(),
             })
         }
-        b.fields[0] = TextEdit::new("");
-        b.profile = None;
         if invoice {
+            b.fields[0] = TextEdit::new("");
+            b.profile = None;
             self.focus_product(tx);
         } else {
-            tx.focus_when_shown("bill-0", true);
+            let focus = b.profile.take().filter(|key| !key.is_empty())
+                .filter(|key| session.customers(self.companies[*i].id, &b.fields[0].text)
+                    .is_ok_and(|rows| rows.iter().skip(b.directory.page*25).take(25).any(|c| &c.id == key)))
+                .map_or_else(|| "bill-0".into(), |key| format!("edit-{key}"));
+            tx.focus_when_shown(focus, true);
         }
     }
 
@@ -702,6 +713,11 @@ pub(in crate::desktop::startup::shell) fn view(
                 s.dismiss_editor(tx);
             }));
     }
+    if b.confirm_discard {
+        return el.child(caption("Discard this invoice and its saved draft?").wrap())
+            .child(button(p, "keep-draft", "Keep editing", |s, tx| { s.dismiss_editor(tx); }))
+            .child(button(p, "confirm-discard", "Discard invoice", Startup::discard_bill));
+    }
     if let Some((_, fields)) = &b.edit_line {
         for (n, label) in ["Quantity", "Unit price (₹)", "GST (%)"].into_iter().enumerate() {
             el = el.child(caption(label)).child(inventory_field(p, &fields[n], label.into())
@@ -863,7 +879,10 @@ pub(in crate::desktop::startup::shell) fn view(
     el.child(caption("Payment").font(rune::TextStyle::new(14., 600.))).child(payment)
         .child(group()
             .child(button(p, "save", "Post invoice", |s, tx| s.post_bill(tx, false)).key("post-sale").w(action_width))
-            .child(button(p, "discard", "Discard draft", Startup::discard_bill).w(action_width))
+            .child(button(p, "discard", "Discard draft", |s, tx| {
+                s.shell.bill.confirm_discard = true;
+                tx.focus_when_shown("keep-draft", true);
+            }).w(action_width))
             .child(button(p, "history", "Invoice history", |s, tx| s.open_history(None, tx)).w(action_width))
             .child(button(p, "save-print", "Save & Print", |s, tx| s.post_bill(tx, true)).w(action_width)))
 }

@@ -658,8 +658,7 @@ fn generate_synthetic_books() -> Result<()> {
             );
             assert!(ledger.iter().any(|entry| entry.kind == "Sales"));
             timings["supplier_and_ledger_ms"] = (start.elapsed().as_millis() as u64).into();
-            // Bound the current directory's per-buyer sales scan. The ledger
-            // above still runs for every size, including stress.
+            // Compare independently queried sales and receipts, including split allocations.
             if name == "typical" {
                 let start = Instant::now();
                 let customers = reopened.customers(id, "Zelora Test House")?;
@@ -668,6 +667,9 @@ fn generate_synthetic_books() -> Result<()> {
                 assert_eq!(buyer.id, key(2, 0));
                 assert_eq!((buyer.opening, buyer.opening_due), (5000, 0));
                 let bills = ledger.iter().filter(|entry| entry.kind == "Sales");
+                let receipts = ledger.iter().filter(|entry| entry.kind == "Receipt");
+                assert_eq!(buyer.receipt_count, receipts.clone().count() as i64);
+                assert_eq!(buyer.receipts, receipts.map(|entry| entry.credit).sum::<i64>());
                 assert_eq!(buyer.count, bills.clone().count() as i64);
                 assert_eq!(
                     buyer.total,

@@ -752,10 +752,10 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .py(20.).gap(12.).scroll(ScrollSpec::default());
     let title = if shell.current.slug == "suppliers" { "Supplier Directory" } else { shell.current.label };
     let heading = if shell.current.slug == "dashboard" {
-        rune::TextStyle::new(30., 700.).tracking(-0.75)
+        rune::TextStyle::new(30., 700.).lh(36.).tracking(-0.75)
     } else if shell.current.slug == "daybook" {
-        rune::TextStyle::new(24., 700.).tracking(-0.6)
-    } else { theme::TITLE };
+        rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
+    } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
     if fixed_meta { page = page.gap(4.); }
     page = page.child(text(title).font(heading).wrap().w(page_width).px(16.)
         .label(format!("Workspace: {}", shell.current.label)));
@@ -763,12 +763,12 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     if fixed_meta {
         if shell.current.slug == "dashboard" {
             page = page.child(caption(format!("Welcome, {user}. Here is your live inventory status."))
-                .px(16.).color(p.muted_foreground).label(account))
-                .child(caption("Stock levels, alerts and recent movements").font(rune::TextStyle::new(12., 400.))
+                .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account))
+                .child(caption("Stock levels, alerts and recent movements").font(rune::TextStyle::new(12., 400.).lh(16.))
                     .px(16.).color(p.muted_foreground));
         } else if shell.current.slug == "daybook" {
             page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
-                .px(16.).color(p.muted_foreground).label(account).wrap());
+                .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
         } else {
             page = page.child(col().w_full().h(1.).label(account));
         }
@@ -947,9 +947,15 @@ fn table_row<const N: usize>(
     if header { line = line.fill(p.muted.alpha(0.5)); }
     for (n, value) in values.into_iter().enumerate() {
         let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
-        let mut cell = if header {
-            caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground)
-        } else if numeric == 5 && (n == 0 || n == 2) {
+        let mut cell = if header && numeric == 7 {
+            caption(value).font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground)
+        } else if header {
+            caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.).lh(16.)).color(p.muted_foreground)
+        } else if numeric == 5 && n == 2 {
+            caption(value).font(rune::TextStyle::new(12., 600.).lh(16.).mono())
+        } else if numeric == 5 && n == 4 {
+            caption(value).font(rune::TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground)
+        } else if numeric == 5 && n == 0 {
             caption(value).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground)
         } else if numeric == 5 && n == 1 {
             let mut badge = caption(value).font(rune::TextStyle::new(12., 500.).mono()).radius(12.).px(8.).py(2.)
@@ -960,12 +966,14 @@ fn table_row<const N: usize>(
             continue;
         } else if numeric == 7 && matches!(n, 1..=3) {
             caption(value).font(theme::FIGURE).color(p.muted_foreground)
-        } else { caption(value) }.wrap();
+        } else if (numeric == 7 && n == 0) || (numeric == 5 && n == 3) {
+            caption(value).font(rune::TextStyle::new(14., 500.).lh(20.))
+        } else { caption(value).font(theme::BODY.lh(20.)) }.wrap();
         if wide {
             cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
             if n >= numeric {
                 cell = cell.align(rune::Align::End);
-                if !header { cell = cell.font(theme::FIGURE); }
+                if !header { cell = cell.font(rune::TextStyle::new(14., 500.).lh(20.).mono()); }
             }
         }
         line = line.child(cell);

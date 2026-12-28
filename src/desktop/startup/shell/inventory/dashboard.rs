@@ -5,8 +5,9 @@ use super::super::glass;
 use rune::{TextStyle, col, row};
 
 const SMALL: TextStyle = TextStyle::new(12., 400.).lh(16.);
-const LABEL: TextStyle = TextStyle::new(12., 500.).lh(16.).tracking(0.3);
-const SECTION: TextStyle = TextStyle::new(16., 600.).lh(24.);
+const LABEL: TextStyle = TextStyle::new(12., 500.).lh(16.);
+const GROUP: TextStyle = TextStyle::new(12., 600.).lh(16.).tracking(0.6);
+const SECTION: TextStyle = TextStyle::new(16., 600.).lh(24.).tracking(-0.4);
 
 fn panel(p: &theme::Palette, width: f32, title: &str) -> El {
     glass::card(col().w(width).gap(8.).padding(if width >= 400. { 24. } else { 16. }), p)
@@ -39,10 +40,10 @@ fn metric(p: &theme::Palette, n: usize, title: &str, counts: [usize; 5],
     }
     let size = if width >= 250. { 36. } else if width >= 180. { 28. } else { 22. };
     tile = tile.child(row().center_y().gap(6.)
-        .child(caption(title.to_uppercase()).font(LABEL).color(p.muted_foreground)
+        .child(caption(title.to_uppercase()).font(LABEL.tracking(0.3)).color(p.muted_foreground)
             .w((width - 2. * pad - 40.).max(46.)).wrap()).child(chip))
         .child(caption(value).font(TextStyle::new(size, 600.).lh(size * 1.25)
-            .tracking(-0.75).family(rune::Family::Named("Geist Mono"))).wrap());
+            .tracking(-0.025 * size).family(rune::Family::Named("Geist Mono"))).wrap());
     if n == 1 {
         let share = if counts[0] == 0 { "No SKUs yet".to_owned() }
             else { format!("{}% of SKUs in stock", (counts[1] * 100 + counts[0] / 2) / counts[0]) };
@@ -166,7 +167,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 .child(col().w((right - 198.).max(60.)).gap(2.)
                     .child(caption(name).font(LABEL).wrap())
                     .child(caption(detail).font(SMALL).color(p.muted_foreground).wrap()))
-                .child(caption(format!("{delta:+}")).font(SMALL.mono()).color(tone)
+                .child(caption(format!("{delta:+}")).font(TextStyle::new(12., 600.).lh(16.).mono()).color(tone)
                     .w(68.).align(rune::Align::End).wrap())));
     }
     activity = activity.child(col().h(1.).w_full().fill(p.border.alpha(0.5)))
@@ -183,7 +184,7 @@ pub(in crate::desktop::startup::shell) fn view(
     };
     let mut presets = session.item_presets(id).unwrap_or_default();
     presets.insert(0, (String::new(), "New item".into()));
-    el = el.child(caption("Quick add").font(TextStyle::new(14., 600.)));
+    el = el.child(caption("Quick add").font(TextStyle::new(14., 600.).lh(20.)));
     let chips = ((width / 142.) as usize).clamp(1, 5);
     let limit = if s.shell.all_presets { presets.len() } else { chips.min(presets.len()) };
     for group in presets[..limit].chunks(chips) {
@@ -275,7 +276,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 ("SUGGESTED REORDER", proposed, 0.41),
             ] {
                 stats = stats.child(col().gap(3.).w((card_width - 76.) * fraction)
-                    .child(caption(label).font(TextStyle::new(11., 500.)).color(p.muted_foreground).wrap())
+                    .child(caption(label).font(TextStyle::new(11., 400.).lh(16.).tracking(0.275)).color(p.muted_foreground).wrap())
                     .child(caption(value).font(TextStyle::new(14., 600.).mono()).wrap()));
             }
             let mut meta = if card_width >= 360. { row().center_y() } else { col() };
@@ -303,7 +304,7 @@ pub(in crate::desktop::startup::shell) fn view(
                     tx.focus_when_shown("show-restock", true);
                 }).label(format!("Dismiss {}", item.name)).w(96.).px(6.).radius(12.));
             let card = glass::card(col().w(card_width).padding(20.).gap(10.), p)
-                .child(caption(item.name.clone()).font(TextStyle::new(14., 600.)).wrap())
+                .child(caption(item.name.clone()).font(TextStyle::new(14., 600.).lh(20.).tracking(-0.35)).wrap())
                 .child(meta).child(stats)
                 .child(col().h(1.).w_full().fill(p.border.alpha(0.6)))
                 .child(caption(detail).font(SMALL).color(p.muted_foreground).wrap())
@@ -377,7 +378,7 @@ fn attention(
             let title = ["", "In stock", "Low stock", "Out of stock", "Negative stock"][last];
             let tone = if last == 1 { p.primary } else if last == 2 { p.stock_low_text } else { p.stock_out };
             el = el.child(caption(format!("{} ({})", title.to_uppercase(), counts[last]))
-                .font(LABEL).color(tone).py(4.));
+                .font(GROUP).color(tone).py(4.));
         }
         let key = item.key.clone();
         let label = format!("{} · On hand {}", item.name, item.units);
@@ -397,7 +398,7 @@ fn attention(
             .fill(p.card.alpha(0.5)).hover(p.muted).child(line));
     }
     if !board.overdue.is_empty() {
-        el = el.child(caption("PURCHASE ORDERS").font(LABEL).color(p.muted_foreground)).child(orders);
+        el = el.child(caption("PURCHASE ORDERS").font(GROUP).color(p.muted_foreground)).child(orders);
     }
     el = el.child(caption(format!("Default reorder point {}", board.point)).font(SMALL).color(p.muted_foreground));
     for (enabled, label, index) in [

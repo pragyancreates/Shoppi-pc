@@ -388,7 +388,7 @@ pub(in crate::desktop::startup::shell) fn view(
     let first = (page * 25 + 1).min(total);
     let last = (page * 25 + 25).min(total);
     el = el.child(col().gap(4.).px(20.)
-        .child(caption("Daily Transactions").font(rune::TextStyle::new(16., 600.)))
+        .child(caption("Daily Transactions").font(rune::TextStyle::new(16., 600.).lh(24.).tracking(-0.4)))
         .child(caption(format!("Showing {first} to {last} of {total} vouchers in the loaded range · {range}"))
             .font(rune::TextStyle::new(12., 400.)).color(p.muted_foreground).wrap()));
     if book.rows.is_empty() {

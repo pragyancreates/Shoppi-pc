@@ -58,6 +58,16 @@ def capture(replay, login, search, enter, output):
             assert "Needs Attention" in content and "Recent Activity" in content, stage
             if profile == "established":
                 assert "28% of SKUs in stock" in content and "View Daybook" in content, stage
+                if size in ("1366x768", "1920x1080"):
+                    for text, family, px, weight, line, spacing in [
+                            ("Dashboard", "Geist", 30, 700, 36, -0.75),
+                            ("Needs Attention", "Geist", 16, 600, 24, -0.4),
+                            ("TOTAL SKUS", "Geist", 12, 500, 16, 0.3),
+                            ("5,000", "Geist Mono", 36, 600, 45, -0.9)]:
+                        style = next(e["textStyle"] for e in tree["elements"] if e.get("text") == text)
+                        assert (style["family"], style["size"], style["weight"], style["lineHeight"]) == (
+                            family, px, weight, line), (stage, text, style)
+                        assert abs(style["tracking"] - spacing) < 0.001, (stage, text, style)
                 assert all(value in content for value in ("5,000", "1,399", "1,384", "1,594")), stage
         if screen in ("10", "11", "12", "13", "14", "15", "16", "17", "18"):
             content = json.dumps(tree, ensure_ascii=False)

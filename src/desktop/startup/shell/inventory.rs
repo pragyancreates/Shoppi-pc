@@ -500,7 +500,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             let heading = super::table_row(p, data_width, labels, labels.map(String::from), widths, 7, true);
             table = table.child(if inline {
                 rune::row().center_y().w_full().fill(p.muted.alpha(0.5)).child(heading)
-                    .child(caption("STATUS       ACTIONS").font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground))
+                    .child(caption("Status       Actions").font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground))
             } else { heading });
         }
         for row in rows.into_iter().skip(state.offset).take(10) {

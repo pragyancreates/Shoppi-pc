@@ -379,6 +379,21 @@ impl Session {
         Ok(SupplierHistory { items, orders, deliveries, imports, total })
     }
 
+    pub fn order_dates(&self, id: u64) -> Result<std::collections::HashMap<String,String>> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        if !a.books.table_exists(None, "order_dates")? {
+            return Ok(Default::default());
+        }
+        let mut q = a.books.prepare("SELECT number,created FROM order_dates WHERE company=?")?;
+        Ok(q.query_map([&a.slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn order_filter_date(&self, id: u64, input: &str) -> Result<String> {
+        if input.trim().is_empty() { return Ok(String::new()); }
+        self.validate_date(id, input)?;
+        billing::normalize_date(input).ok_or_else(|| "Invalid date".into())
+    }
     pub fn orders(&self, id: u64) -> Result<Vec<Order>> {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;

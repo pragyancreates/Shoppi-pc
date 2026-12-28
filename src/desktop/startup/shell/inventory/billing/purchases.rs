@@ -1,3 +1,4 @@
+mod list;
 use super::*;
 use crate::store::inventory::orders::{Line, Order};
 
@@ -64,11 +65,18 @@ impl Default for Purchases {
 #[derive(Default)]
 struct OrderFilters {
     search: String,
-    status: usize,
+    statuses: [bool; 3],
+    history: bool,
+    choosing: bool,
+    dates: [Option<TextEdit>; 2],
+    page: [usize; 2],
     supplier: Option<(String, String)>,
 }
 
 impl Purchases {
+    pub(in crate::desktop::startup::shell) fn list_visible(&self, s: &Startup) -> bool {
+        self.mode == Mode::List && s.shell.inventory.form.is_none() && s.shell.bill.preview.is_none()
+    }
     pub(in crate::desktop::startup::shell) fn editing(&self) -> bool {
         matches!(self.mode, Mode::Edit | Mode::Receive)
     }
@@ -268,91 +276,7 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     let po = &s.shell.po;
     if po.mode == Mode::List {
-        let filters = ["All", "Submitted", "Received", "Cancelled", "Imported"];
-        let filter = filters[po.list.status];
-        el = el
-            .child(button(
-                p,
-                "new-order",
-                "New purchase order",
-                Startup::new_order,
-            ))
-            .child(
-                inventory_field(p, &po.search, "Search order or supplier".into())
-                    .key("po-search")
-                    .w_full()
-                    .on_edit(|s: &mut Startup| &mut s.shell.po.search),
-            )
-            .child(button(
-                p,
-                "po-filter",
-                &format!("Status · {filter}"),
-                move |s, _| s.shell.po.list.status = (s.shell.po.list.status + 1) % filters.len(),
-            ));
-        let Ok(orders) = session.orders(id) else {
-            return el.child(caption("Orders unavailable"));
-        };
-        let Ok(suppliers) = session.order_suppliers(id) else {
-            return el.child(caption("Suppliers unavailable"));
-        };
-        let mut choices = suppliers.into_iter();
-        if let Some((key, _)) = &po.list.supplier {
-            choices.find(|(id, _)| id == key);
-        }
-        let next = choices.next();
-        let current = po.list.supplier.as_ref().map_or("All", |(_, name)| name.as_str());
-        el = el.child(button(p, "filter-party", &format!("Supplier · {current}"), move |s, _| {
-            s.shell.po.list.supplier.clone_from(&next);
-        })).child(button(p, "clear-orders", "Clear filters", |s, tx| {
-            s.shell.po = Purchases::default();
-            tx.focus("po-search", true);
-        }));
-        let mut found = false;
-        if filter == "Imported" {
-            let history = po.list.supplier.as_ref().map(|(key, _)| session.supplier_history(id, key)).transpose();
-            let Ok(history) = history else {
-                return el.child(caption("Supplier history unavailable"));
-            };
-            if let Ok(book) = session.daybook(id, ("", ""), "Purchase", &po.search.text) {
-                for v in book.rows.iter().filter(|v| v.reference) {
-                    if let Some(h) = &history && !h.imports.iter().any(|r| r.id == v.key) {
-                        continue;
-                    }
-                    found = true;
-                    el = el.child(
-                        caption(format!(
-                            "{} · {} · ₹{} · Read only",
-                            v.number,
-                            v.party,
-                            decimal(v.credit.max(v.debit))
-                        ))
-                        .wrap(),
-                    );
-                }
-            }
-            return if found { el } else { el.child(caption("No matching orders.")) };
-        }
-        for o in orders {
-            let mut label = format!("{} · {} · {}", o.number, o.party, o.status);
-            if !o.due.is_empty() {
-                label.push_str(&format!(" · {}", o.due));
-            }
-            if (po.list.status == 0 || o.status == filter)
-                && po.list.supplier.as_ref().is_none_or(|(key, _)| key == &o.supplier)
-                && label
-                    .to_lowercase()
-                    .contains(&po.search.text.trim().to_lowercase())
-            {
-                found = true;
-                el = el.child(button(
-                    p,
-                    &format!("open-{}", o.number),
-                    &label,
-                    move |s, tx| s.show_order(&o.number, tx),
-                ));
-            }
-        }
-        return if found { el } else { el.child(caption("No matching orders.")) };
+        return list::workspace(el, po, p, session, id, width);
     }
     el = el.child(button(
         p,

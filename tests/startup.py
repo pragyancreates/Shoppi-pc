@@ -605,12 +605,17 @@ if "commands" in groups:
                "Quantity for Green tea", size="900x1200")
         assert "Quantity for North Leaf" in (output / "order-inline-item-tree.json").read_text(encoding="utf8")
         replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")
-        detail_po = clerk + ["n", "p", "Escape"] + ["Tab"] * 5 + ["Enter"]
-        filtered = clerk + ["n", "p", "Escape", "Tab", enter("PO/1"), "Tab", "Enter", "Tab", "Enter"]
-        replay("order-filter-return", filtered + ["Tab", "Tab", "Enter", "Enter"], "Supplier · Mill", size="900x1100")
+        order_list = clerk + ["n", "p", "Escape"]
+        open_order = dict(type="tap", key="open-PO/1")
+        detail_po = order_list + [open_order]
+        filtered = order_list + [dict(type="tap", key="po-search"), enter("PO/1"),
+                                 dict(type="tap", key="po-status-0"),
+                                 dict(type="tap", key="filter-party"), "Tab", "Tab", "Enter"]
+        replay("order-filter-return", filtered + [open_order, "Enter"], "Supplier · Mill", size="900x1100")
         assert control_node("order-filter-return", "po-search", "key")["value"] == "PO/1"
-        replay("order-empty", filtered + ["Enter"], "No matching orders.", size="900x1100")
-        replay("order-clear", filtered + ["Enter", "Tab", "Enter"], "PO/1 · Mill", size="900x1100")
+        no_matches = filtered + [dict(type="tap", key="po-status-0"), dict(type="tap", key="po-status-1")]
+        replay("order-empty", no_matches, "No purchase orders match these filters", size="900x1100")
+        replay("order-clear", no_matches + [dict(type="tap", key="clear-orders")], "PO/1 · Mill", size="900x1100")
         replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
         edit = detail_po + ["Tab"] * 3 + ["Enter", {"type": "tap", "key": "po-date"},
                                           enter("2020-01-01"), "Tab", "Tab", "Tab", "End",

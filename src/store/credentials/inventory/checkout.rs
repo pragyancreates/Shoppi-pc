@@ -307,6 +307,24 @@ const HEADERS: &str = "CREATE TABLE IF NOT EXISTS posted_invoices(
     PRIMARY KEY(company,invoice), UNIQUE(company,number),
     FOREIGN KEY(company,invoice) REFERENCES sales(company_id,invoice_id)) STRICT;";
 
+pub fn state_options() -> impl Iterator<Item = (String, &'static str)> {
+    super::super::onboarding::STATES.iter().enumerate().filter(|(_, name)| !name.is_empty())
+        .map(|(n, name)| (format!("{n:02}"), *name))
+}
+
+pub fn state_label(input: &str) -> String {
+    let code = state_code(input).unwrap_or_default();
+    state_options().find(|(n, _)| *n == code)
+        .map_or_else(|| input.to_owned(), |(_, name)| format!("{name} ({code})"))
+}
+
+impl Session {
+    pub fn billing_state(&self, id: u64) -> Result<String> {
+        let a = self.authorize(id, Operation::Billing)?;
+        state_code(&shop(&a.books)?.0)
+    }
+}
+
 fn shop(db: &Connection) -> Result<(String, String)> {
     if db.table_exists(None, "company_settings")? {
         return Ok(db.query_row("SELECT state_code,coalesce(nullif(invoice_prefix,''),'INV') FROM company_settings WHERE id=1",[],|r|Ok((r.get(0)?,r.get(1)?)))?);
@@ -820,6 +838,15 @@ fn buyer_id(db: &Connection, company: &str, d: &Draft, due: i64) -> Result<Strin
                 "INSERT INTO buyer_profiles VALUES(?,?,?,?,?)",
                 (company, &key, name.trim(), phone.trim(), village.trim()),
             )?;
+            if let Some(entry) = &d.entry {
+                let contact = super::Contact {
+                    address: entry.address.clone(), gstin: entry.gstin.clone(),
+                    state: d.fields[7].clone(), ..Default::default()
+                };
+                contact.validate(phone)?;
+                db.execute("INSERT INTO buyer_contacts(company,buyer,email,address,state,postal,gstin)
+                    VALUES(?,?,'',?,?,'',?)", (company,&key,&contact.address,&contact.state,&contact.gstin))?;
+            }
             Ok(key)
         }
         Some(Buyer::Existing { id, .. }) => {

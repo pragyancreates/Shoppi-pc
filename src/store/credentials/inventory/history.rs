@@ -161,7 +161,13 @@ impl Session {
             })?
             .collect::<rusqlite::Result<_>>()?;
         if !bytes.is_empty() {
-            let snapshot: Draft = serde_json::from_slice(&bytes)?;
+            let mut snapshot: Draft = serde_json::from_slice(&bytes)?;
+            if let Some(entry) = snapshot.entry {
+                for value in [entry.phone, entry.address, entry.gstin] {
+                    if !value.is_empty() { result.header.buyer.push_str(&format!(" · {value}")); }
+                }
+                if !entry.terms.is_empty() { snapshot.payment.push_str(&format!(" · {}", entry.terms)); }
+            }
             result.lines = snapshot.lines;
             result.payment = snapshot.payment;
         }

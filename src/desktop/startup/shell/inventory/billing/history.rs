@@ -32,7 +32,7 @@ impl Startup {
         if let Some(browser) = b.history.take() {
             b.parked = browser;
         }
-        tx.focus_when_shown("bill-0", true);
+        tx.focus_when_shown("barcode", true);
         tx.scroll_to("billing-body", 0., 0.);
     }
 

@@ -82,7 +82,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
             "Record Customer Receipt",
             896.,
             if b.receipt_query.text.is_empty() {
-                402.
+                393.
             } else {
                 610.
             },
@@ -90,6 +90,18 @@ pub(in crate::desktop::startup::shell) fn dialog(
     } else {
         ("Create GST Tax Invoice", 896., height)
     };
+    if b.account.is_none()
+        && b.preview.is_none()
+        && !drawer
+        && b.profile.is_none()
+        && s.shell.inventory.form.is_none()
+        && b.capture.is_none()
+        && b.pairing.is_none()
+        && b.edit_line.is_none()
+        && !b.confirm_discard
+    {
+        return invoice_dialog(s, p, session, id, width, height, title, max_height);
+    }
     let w = if drawer { width } else { width - 12. }.min(max_width);
     let h = if drawer {
         height
@@ -126,55 +138,8 @@ pub(in crate::desktop::startup::shell) fn dialog(
         );
     } else if drawer {
         body = reports::purchases(body, s, p, session, id, inner - 10.);
-    } else if b.profile.is_some()
-        || s.shell.inventory.form.is_some()
-        || b.pairing.is_some()
-        || b.capture.is_some()
-        || b.edit_line.is_some()
-        || b.confirm_discard
-    {
-        body = view(body, s, p, session, id, inner - 10.);
     } else {
-        let mut tabs = row()
-            .w_full()
-            .padding(4.)
-            .gap(4.)
-            .radius(10.)
-            .border(1., p.border)
-            .fill(p.muted);
-        for (key, label, receipt) in [
-            ("mode-sales", "Sales Invoice", false),
-            ("mode-receipt", "Receipt", true),
-        ] {
-            let selected = b.receipt == receipt;
-            let tab = button(
-                p,
-                if selected { "save" } else { key },
-                label,
-                move |s, tx| {
-                    s.shell.bill.receipt = receipt;
-                    tx.scroll_to("billing-body", 0., 0.);
-                    tx.focus_when_shown(if receipt { "receipt-search" } else { "bill-0" }, true);
-                },
-            )
-            .key(key)
-            .w((inner - 24.) / 2.);
-            tabs = tabs.child(if selected {
-                super::super::super::glass::primary(tab, p).radius(10.)
-            } else {
-                tab.fill(p.muted)
-            });
-        }
-        body = body.child(caption(if b.receipt {
-            "Record a payment against a customer's opening debt and unpaid invoices."
-        } else {
-            "Fill in customer details, electronics model number, serial number, and GST rates. Inventory stock will automatically decrement."
-        }).wrap().color(p.muted_foreground)).child(tabs);
-        body = if b.receipt {
-            receipt_lookup(body, b, p, session, id, inner - 10.)
-        } else {
-            view(body, s, p, session, id, inner - 10.)
-        };
+        body = view(body, s, p, session, id, inner - 10.);
     }
     let panel = col()
         .role("dialog")
@@ -205,6 +170,122 @@ pub(in crate::desktop::startup::shell) fn dialog(
         .child(panel)
 }
 
+fn invoice_dialog(
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+    height: f32,
+    title: &str,
+    max_height: f32,
+) -> El {
+    use super::super::super::{control, glass, icons};
+    let b = &s.shell.bill;
+    let small = width < 640.;
+    let w = if small { width - 8. } else { width.min(896.) };
+    let h = if small { height - 16. } else { height * 0.92 }.min(max_height);
+    let pad = if small { 17. } else { 25. };
+    let inner = w - 2. * pad - if b.receipt || small { 0. } else { 15. };
+    let mut heading = row().center_y().gap(8.).child(
+        caption(title.to_owned()).font(
+            TextStyle::new(if small { 18. } else { 20. }, 700.)
+                .lh(28.)
+                .tracking(-0.5),
+        ),
+    );
+    if !b.receipt && !small {
+        heading = heading.child(
+            caption("Tally Format Compliant")
+                .font(TextStyle::new(12., 700.).lh(16.).mono())
+                .color(p.primary)
+                .px(10.)
+                .py(2.)
+                .radius(10.)
+                .fill(p.primary.alpha(0.10)),
+        );
+    }
+    let close_button = control(p, "close-dialog", "Close", close)
+        .absolute(inner - 16., -8.)
+        .size(16., 16.)
+        .center()
+        .child(rune::icon(&icons::CROSS, 16.).color(p.foreground.alpha(0.7)));
+    let head=col().w(inner).gap(6.).child(heading).child(close_button)
+        .child(caption(if b.receipt{"Record a payment against a customer's opening debt and unpaid invoices."}
+        else{"Fill in customer details, electronics model number, serial number, and GST rates. Inventory stock will automatically decrement."})
+        .font(TextStyle::new(if small{12.}else{14.},400.).lh(20.)).w(inner).wrap().color(p.muted_foreground));
+    let mut tabs = row()
+        .w(inner)
+        .padding(5.)
+        .gap(4.)
+        .radius(12.)
+        .border(1., p.border)
+        .fill(p.muted.alpha(0.30));
+    for (key, label, receipt) in [
+        ("mode-sales", "Sales Invoice", false),
+        ("mode-receipt", "Receipt", true),
+    ] {
+        let active = b.receipt == receipt;
+        let dark = p.background.r < p.foreground.r;
+        let tab = control(p, key, label, move |s, tx| {
+            s.shell.bill.receipt = receipt;
+            s.shell.bill.sale.menu = None;
+            tx.scroll_to("billing-body", 0., 0.);
+            tx.focus_when_shown(if receipt { "receipt-search" } else { "barcode" }, true);
+        })
+        .size((inner - 14.) / 2., if small { 44. } else { 32. })
+        .center()
+        .radius(12.)
+        .hover(p.accent)
+        .child(
+            caption(label)
+                .font(TextStyle::new(12., if active { 600. } else { 500. }).lh(16.))
+                .color(if active && !dark {
+                    p.primary_foreground
+                } else {
+                    p.foreground
+                }),
+        );
+        tabs = tabs.child(if !active {
+            tab
+        } else if dark {
+            tab.fill(p.accent)
+        } else {
+            glass::primary(tab.fill(p.primary), p).radius(12.)
+        });
+    }
+    let mut content = col().w(inner).gap(if b.receipt { 16. } else { 24. });
+    if let Some((message, _)) = s.shell.feedback {
+        content = content.child(caption(message).wrap().role("status"));
+    }
+    content = if b.receipt {
+        receipt_lookup(content, b, p, session, id, inner)
+    } else {
+        view(content, s, p, session, id, inner)
+    };
+    let panel = col()
+        .role("dialog")
+        .label(title.to_owned())
+        .key("billing-body")
+        .absolute((width - w) / 2., (height - h) / 2.)
+        .size(w, h)
+        .padding(pad)
+        .scroll(ScrollSpec::default())
+        .radius(12.)
+        .border(1., p.border)
+        .fill(p.background)
+        .shadow(8., 18., Color::default().alpha(0.13))
+        .child(col().w(inner).gap(16.).child(head).child(tabs))
+        .child(col().h(24.))
+        .child(content);
+    col()
+        .absolute(0., 0.)
+        .size(width, height)
+        .fill(Color::default().alpha(0.30))
+        .backdrop_blur(rune::BackdropBlur::new(2.))
+        .child(panel)
+}
+
 fn receipt_lookup(
     mut el: El,
     b: &Bill,
@@ -227,7 +308,8 @@ fn receipt_lookup(
             .child(
                 inventory_field(p, &b.receipt_query, "Find customer".into())
                     .key("receipt-search")
-                    .placeholder("Search by name, phone or village…", p.muted_foreground)
+                    .placeholder("Name or phone", p.muted_foreground)
+                    .h(44.)
                     .border(1., p.input)
                     .radius(10.)
                     .w_full()

@@ -40,7 +40,7 @@ fn decode(bytes: &[u8]) -> Capture<String> {
 pub(super) struct Pending(JoinHandle<Capture<String>>);
 
 impl Startup {
-    fn begin_capture(&mut self, camera: bool, tx: &mut Tx) {
+    pub(super) fn begin_capture(&mut self, camera: bool, tx: &mut Tx) {
         let b = &mut self.shell.bill;
         if b.capture.is_some() || b.pairing.is_some() {
             return;
@@ -80,11 +80,16 @@ impl Startup {
         let Some(pending) = b.capture.take() else {
             return false;
         };
+        let model = std::mem::take(&mut b.sale.model_scan);
         match pending
             .0
             .join()
             .unwrap_or(Err("Capture failed. Enter manually."))
         {
+            Ok(serial) if model => {
+                b.sale.model = TextEdit::new(&serial);
+                tx.focus_when_shown("model",true);
+            }
             Ok(serial) => self.accept_scans(vec![serial], tx),
             Err(message) => {
                 b.message = message.into();

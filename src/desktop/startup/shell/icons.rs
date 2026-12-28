@@ -9,6 +9,13 @@ macro_rules! glyph {
     };
 }
 
+glyph!(CROSS, "M6 6l12 12M18 6L6 18");
+glyph!(DOWN, "M6 9l6 6 6-6");
+glyph!(PLUS, "M5 12h14M12 5v14");
+glyph!(TICK, "M4 12l5 5L20 6");
+glyph!(CAMERA, "M3 6h4l2-3h6l2 3h4v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0");
+glyph!(PRINT, "M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1");
+glyph!(CHAT, "M3 3h18v15H8l-5 4z");
 glyph!(INCOMING, "M19 5L5 19M5 7v12h12");
 glyph!(OUTGOING, "M5 19L19 5M7 5h12v12");
 glyph!(EDIT, "M4 16l12-12 4 4-12 12-5 1zM13 7l4 4");

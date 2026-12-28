@@ -35,6 +35,22 @@ pub struct Draft {
     pub payment: String,
     pub profile: Option<String>,
     pub contact: [String; 3],
+    // Omit empty additions to preserve the serialized identity of older submissions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entry: Option<InvoiceEntry>,
+}
+
+#[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct InvoiceEntry {
+    pub phone: String,
+    pub gstin: String,
+    pub address: String,
+    pub terms: String,
+    pub scan: String,
+    pub model: String,
+    pub hsn: String,
+    pub rate: String,
+    pub gst: String,
 }
 
 #[cfg(all(test, feature = "encrypted"))]

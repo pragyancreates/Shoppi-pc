@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS receipt_reversals(
  PRIMARY KEY(company,receipt), FOREIGN KEY(company,receipt) REFERENCES customer_receipts(company,id)) STRICT;
 CREATE INDEX IF NOT EXISTS receipt_due ON receipt_allocations(company,buyer,invoice);";
 
-#[derive(Default, Debug, PartialEq)]
+#[derive(Clone, Default, Debug, PartialEq)]
 pub struct Contact {
     pub email: String,
     pub address: String,

@@ -1278,3 +1278,6 @@ fn stored_totals(row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Tota
         grand: row.get(start+4)?,
     })
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+mod synthetic;

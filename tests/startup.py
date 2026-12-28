@@ -122,8 +122,13 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
     env = os.environ.copy()
     if reduced:
         env["SHOPPI_REDUCE_MOTION"] = "1"
-    subprocess.run([*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
-                    "--scale", str(scale), "--snap", output / f"{stage}.png"], check=True, timeout=90, env=env)
+    command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
+               "--scale", str(scale), "--snap", output / f"{stage}.png"]
+    if stage.startswith("dataset-"):
+        from dataset_replay import measure
+        measure(command, env, output, stage)
+    else:
+        subprocess.run(command, check=True, timeout=90, env=env)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
         raise AssertionError(f"Network request during {stage}")
     data = target.read_text(encoding="utf-8")
@@ -969,6 +974,9 @@ if group in ("all", "commands"):
 if group in ("all", "workspace"):
     replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
     replay("staff-revoked", clerk, "Unable to sign in")
+if group in ("workspace", "all"):
+    from dataset_replay import capture
+    capture(replay, login("synthetic-pass"), search, enter, output)
 for tree_path in output.glob("*-tree.json"):
     cloud_login = tree_path.name in {"cloud-tree.json", "cloud-small-tree.json"}
     assert ("Google" in tree_path.read_text(encoding="utf-8")) == cloud_login, tree_path.name

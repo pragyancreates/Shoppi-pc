@@ -180,6 +180,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Generate and reopen synthetic books
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
+        env:
+          SHOPPI_FIXTURES: ${{ runner.temp }}/fixture-books
+          SHOPPI_PROFILES: ${{ matrix.profile == 'release' && 'empty,typical,established,stress' || 'empty,typical,established' }}
+        run: |
+          cargo test --locked --profile quick --no-default-features --features encrypted --bin shoppi generate_synthetic_books -- --ignored
+          mkdir -p startup/datasets
+          cp "$RUNNER_TEMP"/fixture-books/*.json startup/datasets/
+          python -m pip install psutil
+
       - name: Verify native startup
         env:
           SHOPPI_OFFLINE: "1"
@@ -251,3 +262,25 @@ jobs:
           path: ${{ runner.temp }}/desktop-binaries/
           if-no-files-found: error
           retention-days: 7
+
+  compare-fixtures:
+    needs: desktop
+    if: inputs.suite == 'full' || inputs.suite == 'release' || !inputs.suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: startup-*-${{ github.sha }}*
+          path: evidence
+      - name: Compare ordered logical contents across hosted runners
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          roots = list(pathlib.Path('evidence').glob('startup-*'))
+          release = '${{ inputs.suite }}' == 'release'
+          assert len(roots) == (2 if release else 5), roots
+          for name in ['empty', 'typical', 'established'] + (['stress'] if release else []):
+              rows = [json.loads((r / 'datasets' / (name+'.json')).read_text()) for r in roots]
+              assert len({r['sha256'] for r in rows}) == 1, name
+              print(name, rows[0]['sha256'])
+          PY

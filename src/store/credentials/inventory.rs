@@ -203,6 +203,18 @@ impl Session {
         )?)
     }
 
+    pub fn supplier_links(&self, company: u64) -> Result<std::collections::HashMap<String, i64>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        if !db.table_exists(None, "stock_items")? {
+            return Ok(Default::default());
+        }
+        let mut query = db.prepare("SELECT supplier,count(*) FROM stock_items
+            WHERE company_id=? AND supplier IS NOT NULL GROUP BY supplier")?;
+        Ok(query.query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn suppliers(
         &self,
         company: u64,

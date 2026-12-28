@@ -15,7 +15,8 @@ fn caption(value: impl Into<String>) -> El {
 
 pub(super) fn button(p: &theme::Palette, key: &str, label: &str,
           action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
-    let primary = matches!(key, "offline" | "prepare" | "save" | "confirm" | "start"
+    let primary = key.starts_with("restock-") || key == "quick-add" ||
+        matches!(key, "offline" | "prepare" | "save" | "confirm" | "start"
         | "save-details" | "finish" | "books");
     let ink = if primary { p.primary_foreground } else if key == "cancel" {
         p.destructive

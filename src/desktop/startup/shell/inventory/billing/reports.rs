@@ -229,7 +229,10 @@ impl Default for Day {
 
 impl Day {
     pub(super) fn load(&self, session: &Session, id: u64, export: bool) -> Option<Book> {
-        let today = session.draft_defaults(id).ok()?.0;
+        let today = if std::env::args_os().any(|arg| arg == "--snap") &&
+            std::env::var("SHOPPI_DAYBOOK_AS_OF").as_deref() == Ok("2026-04-01") {
+            "2026-04-01".to_owned()
+        } else { session.draft_defaults(id).ok()?.0 };
         let month = &today[..7];
         let (from, to) = match self.period {
             "Today" => (today.clone(), today),
@@ -345,6 +348,17 @@ pub(in crate::desktop::startup::shell) fn view(
             "Cannot load Daybook. Check both dates and their order.",
         ));
     };
+    el = el.child(caption("Daily Transactions").font(theme::TITLE).wrap());
+    if book.rows.is_empty() {
+        el = el.child(caption("No matching transactions. Try another type, search or date range.").wrap());
+        if d.period != "All dates" {
+            el = el.child(button(p, "all-dates", "View All Dates", |s, tx| {
+                s.shell.day.period = "All dates";
+                s.shell.day.page = 0;
+                tx.focus_when_shown("day-search", true);
+            }));
+        }
+    }
     el = el.child(preview::open(
         p,
         preview::Source::Daybook,
@@ -354,11 +368,17 @@ pub(in crate::desktop::startup::shell) fn view(
     el = el.child(
         caption(format!(
             "Debit ₹{} · Credit ₹{}",
-            decimal(book.debit),
-            decimal(book.credit)
+            money(book.debit),
+            money(book.credit)
         ))
         .wrap(),
     );
+    let labels = ["Date", "Voucher", "Party", "Particulars", "Debit", "Credit"];
+    let line = |values, header| super::super::super::table_row(
+        p, width, labels, values, [0.14, 0.15, 0.17, 0.20, 0.17, 0.17], 4, header);
+    if width >= 840. {
+        el = el.child(line(labels.map(String::from), true));
+    }
     for v in book.rows.iter().skip(page * 25).take(25) {
         if v.reference {
             el = el.child(preview::open(
@@ -367,24 +387,30 @@ pub(in crate::desktop::startup::shell) fn view(
                 &format!("Reference copy · {}", v.number),
             ));
         }
-        el = el.child(
-            caption(format!(
-                "{} · {} {} · {} · {} · {}\nDebit ₹{}   Credit ₹{}",
-                v.date,
-                v.kind,
-                v.number,
-                v.party,
-                v.detail,
-                v.method,
-                decimal(v.debit),
-                decimal(v.credit)
-            ))
-            .wrap(),
-        );
+        let amount = |n: i64, other: i64, expected: bool| if n == 0 && (other != 0 || !expected) {
+            "—".to_owned()
+        } else { format!("₹{}", money(n)) };
+        let debit = matches!(v.kind.as_str(), "Sales" | "Payment");
+        el = el.child(line([
+            v.date.clone(), format!("{} {}", v.kind, v.number), v.party.clone(),
+            format!("{} {}", v.detail, v.method), amount(v.debit, v.credit, debit),
+            amount(v.credit, v.debit, !debit),
+        ], false));
     }
     pages(el, p, page, book.rows.len(), "Daybook", |s, tx, n| {
         s.shell.day.page = n;
         tx.scroll_to("workspace", 0., 0.);
         tx.focus("day-search", true);
     })
+}
+
+fn money(paise: i64) -> String {
+    let magnitude = paise.unsigned_abs();
+    let mut digits = (magnitude / 100).to_string();
+    let mut pos = digits.len().saturating_sub(3);
+    while pos > 0 {
+        digits.insert(pos, ',');
+        pos = pos.saturating_sub(2);
+    }
+    format!("{}{digits}.{:02}", if paise < 0 { "-" } else { "" }, magnitude % 100)
 }

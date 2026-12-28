@@ -224,6 +224,8 @@ pub(super) struct Shell {
     migration:migration::State,
     planning:planning::State,
     stock_group: Option<usize>,
+    stock_page: usize,
+    dismissed: std::collections::HashSet<String>,
     po: inventory::billing::purchases::Purchases,
     inventory: inventory::State,
     bill: inventory::billing::Bill,
@@ -247,6 +249,9 @@ pub(super) struct Shell {
 }
 
 fn timestamp() -> String {
+    if std::env::args_os().any(|arg| arg == "--snap") {
+        return "Updated 12:00:00 UTC".into();
+    }
     let seconds = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
     format!("Updated {:02}:{:02}:{:02} UTC", seconds / 3600 % 24, seconds / 60 % 60, seconds % 60)
 }
@@ -261,6 +266,8 @@ impl Default for Shell {
             migration:Default::default(),
             planning:Default::default(),
             stock_group: None,
+            stock_page: 0,
+            dismissed: Default::default(),
             po: Default::default(),
             inventory: inventory::State::default(),
             bill: inventory::billing::Bill::default(),
@@ -375,6 +382,7 @@ impl Startup {
             return false;
         }
         if event.key == Key::Escape && self.dismiss_editor(tx) { return true; }
+        if self.shell.inventory.drawer(self.shell.current.slug) { return false; }
         if tx.text_focused() { return false; }
         if event.is_command('k') {
             self.show_panel(Panel::Search, tx);
@@ -470,6 +478,7 @@ impl Startup {
             self.shell.bill.start(session, self.companies[*i].id);
         }
         self.shell.stock_group=None;
+        self.shell.stock_page=0;
         self.shell.planning=Default::default();
         self.shell.migration=Default::default();
         self.shell.po = Default::default();
@@ -638,11 +647,19 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             .child(col().absolute(0., dy).size(width, height).center().child(dialog));
         overlay = Some(if active { layer } else { layer.inert() });
     }
+    if !active && shell.inventory.drawer(shell.current.slug) {
+        modal_root = Some(body);
+        body = col().size(width, height).absolute(0., 0.).inert();
+        overlay = Some(inventory::drawer(s, p, session, company.id, width, height));
+    }
     let compact = width < 820.;
     let expanded = shell.expanded;
     let rail = if expanded { 248. } else if compact { 64. } else { 92. };
     let inset = if compact { 10. } else { (rail - 44.) / 2. };
     let green = rune::oklch_mapped(0.48, 0.14, 162.);
+    if !dark {
+        body = body.fill(rune::oklch_mapped(0.978, 0.012, 162.));
+    }
     let mut body = body.radial_gradient([0.21, 0.], width * 0.65,
         [(0., green.alpha(0.04)), (1., green.alpha(0.))]);
     let utility = |el: El, glyph, label: &'static str| {
@@ -727,8 +744,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     if let Some((message, _)) = shell.feedback {
         page = page.child(caption(message).role("status").label(message));
     }
-    let mut content = col().w(page_width).gap(12.).padding(16.).fill(p.card.alpha(0.85))
-        .border(1., p.border).radius(16.).shadow(2., 6., Color::default().alpha(0.05));
+    let mut content = col().w(page_width).gap(12.).padding(16.);
+    if !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers") {
+        content = content.fill(p.card.alpha(0.85)).border(1., p.border)
+            .radius(16.).shadow(2., 6., Color::default().alpha(0.05));
+    }
 
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
@@ -740,7 +760,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
         "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
         "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id,page_width-34.),
-        "suppliers" => content = inventory::view(content, s, p, session, company.id),
+        "suppliers" => content = inventory::directory(content, s, p, session, company.id, page_width-34.),
         "catalog" if shell.inventory.form.is_some() => {
             content = inventory::view(content, s, p, session, company.id);
         }
@@ -807,12 +827,12 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {
+            content=inventory::dashboard::view(content,s,p,session,company.id,page_width-34.);
             for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {
                 content = content.child(button(p, &format!("card-{}", route.slug), route.label,
                     move |s, tx| { s.navigate(&format!("/app/{}", route.slug), tx); })
                     .w(w.min(page_width - 32.)).hover(p.muted).press(p.border));
             }
-            content=inventory::dashboard::view(content,s,p,session,company.id,page_width-34.);
             if let Some(count) = shell.invoices {
                 let summary = format!("Invoices: {count}");
                 content = content.child(caption(summary.clone()).label(summary));
@@ -879,6 +899,28 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     if let Some(root) = modal_root { body = root.child(body); }
     if let Some(layer) = overlay { body = body.child(layer); }
     body
+}
+
+fn table_row<const N: usize>(
+    p: &theme::Palette, width: f32, labels: [&str; N], values: [String; N],
+    fractions: [f32; N], numeric: usize, header: bool,
+) -> El {
+    let wide = width >= 840.;
+    let mut line = if wide { row() } else { col() };
+    line = line.w(width).padding(10.).gap(8.)
+        .fill(if header { p.muted } else { p.card }).border(1., p.border).radius(8.);
+    for (n, value) in values.into_iter().enumerate() {
+        let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
+        let mut cell = caption(value).wrap();
+        if wide {
+            cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
+            if n >= numeric {
+                cell = cell.align(rune::Align::End).font(theme::FIGURE);
+            }
+        }
+        line = line.child(cell);
+    }
+    line
 }
 
 fn shortcuts(p: &theme::Palette, width: f32, height: f32) -> El {

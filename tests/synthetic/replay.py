@@ -48,6 +48,14 @@ def capture(replay, login, search, enter, output):
         rapid = len(keys) if screen in ("customer", "ledger") else 0
         replay(stage, login + keys, expected, size=size, theme=theme, scale=scale, rapid=rapid)
         tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+        fixture = json.loads((output / "datasets" / f"{profile}.json").read_text())
+        if screen == "dashboard":
+            content = json.dumps(tree, ensure_ascii=False)
+            for label, count in zip(("Total SKUs", "In Stock", "Low Stock", "Out of Stock",
+                                     "Negative stock"), fixture["timings"]["stock_counts"]):
+                assert f"{label} · {count}" in content, (stage, label, count)
+            assert fixture["timings"]["latest"] in content, stage
+            assert "Needs Attention" in content and "Recent Activity" in content, stage
         with Image.open(output / f"{stage}.png") as image:
             assert image.convert("RGB").getcolors(1) is None, stage
             pixels = image.size
@@ -69,7 +77,19 @@ def capture(replay, login, search, enter, output):
                         siblings.append((*bounds, child["name"]))
                 inspect(child)
         inspect(tree["accessibility"])
+        reference = "01" if screen == "dashboard" and profile == "established" else (
+            screen if screen.isdecimal() else None)
+        if reference:
+            logical = list(map(int, size.split("x")))
+            assert pixels == tuple(round(n * scale) for n in logical), (stage, pixels)
+            bounds = tree["accessibility"]["bounds"]
+            assert list(bounds) == [0, 0, *logical], (stage, bounds)
         index.append(dict(stage=stage, profile=profile, theme=theme, viewport=size,
+                          reference=reference, platform="Windows" if os.name == "nt" else "Linux",
+                          revision=(output / "environment.txt").read_text().split()[0],
+                          environment="environment.txt", client=tree["accessibility"].get("bounds"),
+                          fixture_version=fixture["version"], digest=fixture["sha256"],
+                          png=f"{stage}.png", tree=f"{stage}-tree.json",
                           scale=scale, pixels=pixels, candidates=issues[:50], count=len(issues)))
         (output / "dataset-index.json").write_text(json.dumps(index, indent=2))
 
@@ -79,6 +99,28 @@ def capture(replay, login, search, enter, output):
         for size in ("1366x768", "1920x1080"):
             for theme in ("light", "dark"):
                 check("established", "dashboard", [], "Workspace: Dashboard", size, theme)
+            for ref, distance in [("02", 560), ("03", 980)]:
+                check("established", ref, [dict(type="wheel", x=400, y=400, dy=-distance, precise=True)],
+                      "Suggested Orders & Restock", size)
+            month = list("gb") + ["Tab", "Tab", "Enter"]
+            all_dates = list("gb") + ["Tab"] * 4 + ["Enter"]
+            for ref, start, tabs, label in [
+                    ("10", month, 0, "AV/000250"), ("11", month, 6, "AV/000250"),
+                    ("12", month, 7, "View All Dates"), ("13", month, 9, "View All Dates"),
+                    ("14", all_dates, 8, "Fixture settlement"), ("15", all_dates, 9, "PAY/"),
+                    ("16", all_dates, 7, "PO/"), ("17", all_dates, 6, "AV/000250"),
+                    ("18", all_dates, 5, "AV/000250")]:
+                keys = start + (["Tab"] * tabs + ["Enter"] if tabs else [])
+                check("directory", ref, keys, label, size)
+            for ref, tabs, label in [("31", None, "150 suppliers"), ("32", 0, "Supplier name"),
+                                     ("33", 5, "Purchases ₹"), ("34", 3, "Edit supplier")]:
+                keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
+                check("established", ref, keys, label, size)
+        check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
+        for size, scale in [("1536x864", 1.25), ("1280x720", 1.5), ("420x680", 1)]:
+            check("established", "dashboard", [], "Negative stock", size, "light", scale)
+            check("directory", "10", ["g", "b", "Tab", "Tab", "Enter"], "AV/000250", size, "light", scale)
+            check("established", "34", list("gs") + ["Tab"] * 3 + ["Enter"], "Edit supplier", size, "light", scale)
         for keys, label in [("gc", "Stock Catalog"), ("gb", "Daybook"), ("gs", "Suppliers"),
                             ("gp", "Purchase Orders"), ("gv", "Create Invoice")]:
             check("established", keys, list(keys), f"Workspace: {label}")

@@ -1,0 +1,48 @@
+use super::*;
+use rune::{col, row, Color, ScrollSpec};
+
+impl State {
+    pub(in crate::desktop::startup::shell) fn drawer(&self, slug: &str) -> bool {
+        match slug {
+            "suppliers" => self.form.is_some() || self.history.is_some(),
+            "dashboard" => self.form.is_some(),
+            _ => false,
+        }
+    }
+}
+
+pub(in crate::desktop::startup::shell) fn drawer(
+    s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32, height: f32,
+) -> El {
+    let state = &s.shell.inventory;
+    let w = width.min(560.);
+    let inner = w - 40.;
+    let supplier = s.shell.current.slug == "suppliers";
+    let editing = supplier && state.form.is_some();
+    let mut body = col().key("drawer-body").w(inner).gap(12.)
+        .h((height - if editing { 168. } else { 108. }).max(100.)).scroll(ScrollSpec::default());
+    if let Some((message, _)) = s.shell.feedback {
+        body = body.child(caption(message).wrap().role("status"));
+    }
+    let title = if let Some(f) = &state.form {
+        body = editor(body, f, p, session, id, supplier, w >= 560.);
+        match (supplier, f.id.is_empty()) {
+            (true, true) => "New supplier",
+            (true, false) => "Edit supplier",
+            (false, true) => "New item",
+            (false, false) => "Item details",
+        }
+    } else if let Some((key, name)) = &state.history {
+        body = supplier_detail(body, s, p, session, id, key, name);
+        "Supplier details"
+    } else { return col() };
+    let mut panel = col().key("record-drawer").role("dialog").label(title)
+        .absolute(width - w, 0.).size(w, height).padding(20.).gap(12.).fill(p.card)
+        .child(caption(title).font(theme::TITLE)).child(body);
+    if editing {
+        panel = panel.child(row().gap(12.)
+            .child(button(p, "save", "Save", Startup::save_record).w((inner - 12.) / 2.))
+            .child(button(p, "cancel", "Cancel", Startup::close_record).w((inner - 12.) / 2.)));
+    }
+    col().absolute(0., 0.).size(width, height).fill(Color::default().alpha(0.42)).child(panel)
+}

@@ -9,6 +9,8 @@ pub(super) mod billing;
 pub(in crate::desktop::startup) use billing::report_pdf;
 pub(super) mod dashboard;
 mod tools;
+mod drawer;
+pub(super) use drawer::drawer;
 
 const FILTERS: [&str; 6] = [
     "Active",
@@ -82,6 +84,8 @@ const LABELS: [&str; 19] = [
 pub(super) struct State {
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
+    export_path: TextEdit,
+    opener: String,
     offset: usize,
     filter: usize,
     reverse: bool,
@@ -95,6 +99,8 @@ impl Default for State {
         Self {
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
+            export_path: TextEdit::new(""),
+            opener: String::new(),
             offset: 0,
             filter: 0,
             reverse: false,
@@ -239,11 +245,22 @@ impl Startup {
             form.fields = SUPPLIER_FIELDS.iter().map(|_| TextEdit::new("")).collect();
         }
         self.shell.inventory.form = Some(form);
-        tx.scroll_to("workspace", 0., 0.);
+        if self.shell.current.slug == "suppliers" {
+            self.shell.inventory.opener = "new-record".into();
+        } else {
+            tx.scroll_to("workspace", 0., 0.);
+        }
         tx.focus_when_shown("record-0", true);
     }
 
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
+        if matches!(self.shell.current.slug, "suppliers" | "dashboard") && self.shell.inventory.form.is_some() {
+            let state = &mut self.shell.inventory;
+            state.form = None;
+            self.shell.request = None;
+            tx.focus_when_shown(std::mem::take(&mut state.opener), true);
+            return;
+        }
         self.shell.inventory = State::default();
         self.shell.request = None;
         if self.shell.current.slug == "invoices" {
@@ -310,10 +327,17 @@ impl Startup {
             } else if self.shell.current.slug=="purchase-orders" && let Ok(item)=session.catalog_item(id,&key){
                 self.shell.po.add(&item);
             }
+            if self.shell.current.slug == "suppliers" && !form.supplier_active {
+                self.shell.inventory.opener = "inventory-filter".into();
+            }
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
         } else {
-            tx.scroll_to("workspace", 0., 0.);
+            if self.shell.inventory.drawer(self.shell.current.slug) {
+                tx.scroll_to("drawer-body", 0., 0.);
+            } else {
+                tx.scroll_to("workspace", 0., 0.);
+            }
             self.feedback(if self.shell.current.slug == "suppliers" || form.inline_supplier {
                 "Could not save this supplier. Check the details and try again."
             } else {
@@ -323,17 +347,64 @@ impl Startup {
     }
 }
 
-pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64) -> El {
+pub(super) fn view(el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64) -> El {
+    directory(el, s, p, session, id, 0.)
+}
+
+fn action(p: &theme::Palette, key: &str, label: &str,
+          callback: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+    let short = match key.split('-').next() {
+        Some("history") => "Details",
+        Some("edit") => "Edit",
+        Some("resume") => "Reactivate",
+        _ => "Deactivate",
+    };
+    button(p, key, short, callback).label(label.to_owned()).w(144.)
+}
+
+type SupplierRows = (Vec<crate::store::inventory::Supplier>, std::collections::HashMap<String, i64>);
+
+fn supplier_rows(session: &Session, id: u64, term: &str, inactive: bool)
+    -> Result<SupplierRows, Box<dyn std::error::Error>> {
+    let mut rows = Vec::new();
+    loop {
+        let page = session.suppliers(id, term, inactive, rows.len())?;
+        let done = page.len() < 11;
+        rows.extend(page);
+        if done { break; }
+    }
+    Ok((rows, session.supplier_links(id)?))
+}
+
+fn export_suppliers(session: &Session, id: u64, term: &str, inactive: bool, path: &std::path::Path)
+    -> Result<(), Box<dyn std::error::Error>> {
+    let (rows, links) = supplier_rows(session, id, term, inactive)?;
+    let mut csv = csv::Writer::from_writer(Vec::new());
+    csv.write_record(["Supplier", "Contact", "Phone", "Email", "Address", "Notes",
+        "Lead days", "Payment terms", "Minimum", "Status", "Linked items"])?;
+    for row in rows {
+        let t = row.terms;
+        csv.write_record([row.name, row.contact, t.phone, t.email, t.address, t.notes,
+            t.lead_days.map(|v| v.to_string()).unwrap_or_default(), t.payment,
+            show_minimum(t.minimum_milliunits), if inactive { "Inactive" } else { "Active" }.into(),
+            links.get(&row.id).unwrap_or(&0).to_string()].map(|value|
+                if value.trim_start().starts_with(['=', '+', '-', '@']) {
+                    format!("'{value}")
+                } else { value }))?;
+    }
+    crate::desktop::startup::output::save_bytes(path, &csv.into_inner()?)?;
+    Ok(())
+}
+
+pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32) -> El {
     let state = &s.shell.inventory;
     let suppliers = s.shell.current.slug == "suppliers";
-    if let Some(f) = &state.form {
-        return editor(el, f, p, session, id, suppliers || f.inline_supplier);
+    if !suppliers && let Some(f) = &state.form {
+        return editor(el, f, p, session, id, suppliers || f.inline_supplier, false);
     }
     let filter = FILTERS[state.filter];
     let inactive = filter == "Archived";
-    if suppliers && let Some((key, name)) = &state.history {
-        return supplier_detail(el, s, p, session, id, key, name);
-    }
+
     let search_label = if suppliers {
         "Search suppliers"
     } else {
@@ -386,27 +457,36 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
         el = tools::toolbar(el, state, p, session, id);
     }
     if suppliers {
-        let Ok(rows) = session.suppliers(id, &state.search.text, inactive, state.offset) else {
+        let Ok((rows, links)) = supplier_rows(session, id, &state.search.text, inactive) else {
             return el.child(caption("Cannot load suppliers."));
         };
-        more = rows.len() > 10;
-        for row in rows.into_iter().take(10) {
+        more = rows.len() > state.offset + 10;
+        el = el.child(caption(format!("{} suppliers", rows.len())).font(theme::TITLE));
+        let labels = ["Supplier", "Contact", "Payment terms", "Lead time", "Linked items"];
+        let widths = [0.29, 0.22, 0.21, 0.13, 0.15];
+        if width >= 840. {
+            el = el.child(super::table_row(p, width, labels, labels.map(String::from), widths, 4, true));
+        }
+        for row in rows.into_iter().skip(state.offset).take(10) {
             let status = if inactive { "Inactive" } else { "Active" };
-            let mut label = format!("{} · {status}", row.name);
-            if !row.contact.trim().is_empty() {
-                label.push_str(&format!(" · {}", row.contact));
-            }
-            el = el.child(caption(label).wrap());
+            let blank = |v: &String| if v.is_empty() { "—".to_owned() } else { v.clone() };
+            el = el.child(super::table_row(p, width, labels, [
+                row.name.clone(), blank(&row.contact), blank(&row.terms.payment),
+                row.terms.lead_days.map_or("—".into(), |d| format!("{d} days")),
+                links.get(&row.id).unwrap_or(&0).to_string(),
+            ], widths, 4, false));
+            let mut actions = if width >= 840. { rune::row().center_y() } else { rune::col() };
+            actions = actions.gap(8.).child(caption(status).px(12.).py(5.).radius(16.)
+                .fill(if inactive { p.muted } else { p.primary.alpha(0.13) }));
             let supplier = row.id.clone();
             let name = row.name.clone();
-            let history = button(p, &format!("history-{supplier}"), &format!("History for {name}"), move |s, tx| {
+            let history = action(p, &format!("history-{supplier}"), &format!("History for {name}"), move |s, tx| {
                 s.shell.inventory.history = Some((supplier.clone(), name.clone()));
                 s.shell.inventory.selected = None;
-                tx.scroll_to("workspace", 0., 0.);
                 tx.focus_when_shown("back-suppliers", true);
             });
             if inactive {
-                el = el.child(button(p, &format!("resume-{}", row.id),
+                actions = actions.child(action(p, &format!("resume-{}", row.id),
                     &format!("Reactivate supplier {}", row.name), move |s, tx| {
                         let Page::Open(session, ..) = &s.page else { return };
                         if session.reactivate_supplier(id, &row.id).is_ok() {
@@ -416,17 +496,19 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                             s.feedback("Unable to reactivate supplier.", tx)
                         }
                     })).child(history);
+                el = el.child(actions);
                 continue;
             }
             let key = row.id.clone();
             let record_name = row.name.clone();
-            el = el
-                .child(button(
+            actions = actions
+                .child(action(
                     p,
                     &format!("edit-{key}"),
                     &format!("Edit {}", row.name),
                     move |s, tx| {
                         s.new_record(tx);
+                        s.shell.inventory.opener = format!("edit-{}", row.id);
                         let f = s.inventory_form();
                         f.id = row.id.clone();
                         let t = &row.terms;
@@ -436,7 +518,7 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                             .into_iter().map(|v| TextEdit::new(v)).collect();
                     },
                 ))
-                .child(button(
+                .child(action(
                     p,
                     &format!("stop-{key}"),
                     &format!("Deactivate supplier {record_name}"),
@@ -452,7 +534,21 @@ pub(super) fn view(mut el: El, s: &Startup, p: &theme::Palette, session: &Sessio
                         }
                     },
                 )).child(history);
+            el = el.child(actions);
         }
+        el = el.child(inventory_field(p, &state.export_path, "Supplier CSV path".into())
+            .key("supplier-file").w_full().on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
+            .child(button(p, "export-suppliers", "Export filtered suppliers CSV", move |s, tx| {
+                let Page::Open(session, ..) = &s.page else { return };
+                let state = &s.shell.inventory;
+                let path = std::path::Path::new(state.export_path.text.trim());
+                if path.extension().and_then(|v| v.to_str()) == Some("csv")
+                    && export_suppliers(session, id, &state.search.text, inactive, path).is_ok() {
+                    s.feedback("Supplier CSV saved.", tx);
+                } else {
+                    s.feedback("Enter a new absolute .csv path outside local books.", tx);
+                }
+            }));
     } else {
         el = el.child(button(
             p,
@@ -548,6 +644,7 @@ fn editor(
     session: &Session,
     id: u64,
     suppliers: bool,
+    paired: bool,
 ) -> El {
     if !f.picker.is_empty() {
         let picker = f.picker;
@@ -600,6 +697,8 @@ fn editor(
         }
         return el;
     }
+    let paired = suppliers && !f.inline_supplier && paired;
+    let mut pair = rune::row().gap(12.);
     let labels: &[&str] = if suppliers {
         &SUPPLIER_FIELDS
     } else {
@@ -614,7 +713,7 @@ fn editor(
         } else {
             label
         };
-        el = el.child(caption(label));
+        let mut field = rune::col().gap(4.).child(caption(label).wrap());
         if suppliers {
             let invalid = match n {
                 6 if optional_count(&f.fields[n].text).is_none() =>
@@ -624,15 +723,24 @@ fn editor(
                 _ => None,
             };
             if let Some(message) = invalid {
-                el = el.child(caption(message).wrap().role("status").label(message));
+                field = field.child(caption(message).wrap().role("status").label(message));
             }
         }
-        el = el.child(
+        field = field.child(
             inventory_field(p, &f.fields[n], label.into())
                 .w_full()
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),
         );
+        if paired && n < 8 {
+            pair = pair.child(field.w(246.));
+            if n % 2 == 1 {
+                el = el.child(pair);
+                pair = rune::row().gap(12.);
+            }
+        } else {
+            el = el.child(field.w_full());
+        }
         if n == 0 && !suppliers {
             if f.id.is_empty() {
                 el = el.child(button(p, "kind", &format!("Type: {}", f.kind), |s, _| {
@@ -722,6 +830,9 @@ fn editor(
         el = el.child(button(p, "supplier-active",
             if f.supplier_active { "Supplier status: Active" } else { "Supplier status: Inactive" },
             |s, _| s.inventory_form().supplier_active ^= true));
+    }
+    if suppliers && !f.inline_supplier {
+        return el;
     }
     el.child(button(p, "save", "Save", Startup::save_record))
         .child(button(p, "cancel", "Cancel", Startup::close_record))

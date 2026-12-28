@@ -193,10 +193,13 @@ fn origin() -> Result<String> {
 
 #[cfg(test)]
 thread_local! {
+    static REQUESTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static FAIL_READ: std::cell::Cell<&'static str> = const { std::cell::Cell::new("") };
 }
 
 pub fn request(path: &str, body: Option<Value>, token: Option<&str>) -> Result<Value> {
+    #[cfg(test)]
+    REQUESTS.with(|count| count.set(count.get() + 1));
     #[cfg(test)]
     if body.is_none() && FAIL_READ.with(|slot| {
         if !slot.get().is_empty() && path.starts_with(&format!("/rest/v1/{}?", slot.get())) {

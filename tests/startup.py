@@ -128,6 +128,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
                "--scale", str(scale), "--snap", output / f"{stage}.png"]
     if stage.startswith("dataset-"):
+        if stage.startswith("dataset-directory-1"):
+            env["SHOPPI_DAYBOOK_AS_OF"] = "2026-04-01"
         from synthetic.replay import measure
         measure(command, env, output, stage)
     else:
@@ -397,6 +399,7 @@ if group in ("all", "help"):
     review = tally + [enter(str(master)), "Tab", enter(str(day)), "Tab", "Tab", "Enter"] + ["Left"] * 6
     replay("tally-review", review, "Stage reviewed records")
     assert "focused" in control_states("tally-review", "Return to files")
+    replay("tally-cancel", review + ["Enter"], "Master XML")
     replay("tally-stage", review + ["Tab", "Enter"], "Abort staged import")
     replay("tally-resume", tally, "Resume staged review")
     replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported")
@@ -472,6 +475,15 @@ if group in ("all", "commands"):
     assert control_node("supplier-reopen", "Lead time (days)")["value"] == "0"
     assert control_node("supplier-reopen", "Phone")["value"] == "00123"
     assert not control_node("supplier-reopen", "Minimum order quantity").get("value")
+    replay("supplier-dismiss", directory + ["Tab"] * 3 + ["Enter", "Escape"], "Edit Mill")
+    assert "focused" in control_states("supplier-dismiss", "Edit Mill")
+    supplier_csv = root / "suppliers.csv"
+    replay("supplier-export", directory + ["Tab", enter("Mill")] + ["Tab"] * 5 +
+           [enter(str(supplier_csv)), "Tab", "Enter"], "Supplier CSV saved.")
+    import csv
+    with supplier_csv.open(encoding="utf-8", newline="") as stream:
+        exported = list(csv.DictReader(stream))
+    assert len(exported) == 1 and exported[0]["Phone"] == "00123" and exported[0]["Payment terms"] == "Net 30"
     replay("supplier-deactivate", directory + ["Tab"] * 4 + ["Enter"], "Supplier deactivated.")
     assert "Edit Mill" not in (output / "supplier-deactivate-tree.json").read_text(encoding="utf8")
     inactive = directory + ["Tab", "Tab", "Enter"]
@@ -601,6 +613,9 @@ if group in ("all", "commands"):
         assert "PO/1/R2" in (output / "supplier-deliveries-tree.json").read_text(encoding="utf8")
         replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
         replay("dashboard-order", clerk + [{"type": "tap", "key": "activity-0"}], "Received 5", size="1440x990")
+        replay("dashboard-add-return", clerk + [{"type": "tap", "key": "quick-add"}, "Escape"],
+               "Workspace: Dashboard", size="1440x1500")
+        assert "focused" in control_states("dashboard-add-return", "New item")
         replay("dashboard-stock", clerk + [{"type": "tap", "key": "metric-1"}],
                "North Leaf · On hand 20", size="1440x990")
         replay("dashboard-tour", clerk + [{"type": "tap", "key": "dashboard-tour"}],

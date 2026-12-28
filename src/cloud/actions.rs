@@ -173,7 +173,10 @@ impl Account {
             Item,
             checkout::{DraftLine, quote},
         };
-        self.refresh()?;
+        // Tally review stays offline. submit refreshes access before writing.
+        if action != Tally {
+            self.refresh()?;
+        }
         if !action.allowed(&self.role) {
             return Err(DENIED);
         }
@@ -199,7 +202,7 @@ impl Account {
                     Sha256::digest(serde_json::to_vec(&bundle).map_err(|_| INVALID)?)
                 );
                 message = format!(
-                    "Historical import · State {} · {}",
+                    "Historical import · State {} · {}. Confirm sends normalized company state and GSTIN, categories, items, stock and costs, parties and phones, invoices, tax lines, vouchers, notes, identifiers and a digest to cloud books. XML, paths, filenames and sizes stay local. Cancel sends nothing.",
                     f[2],
                     ["items", "parties", "invoices", "vouchers"]
                         .map(|k| format!("{} {k}", bundle[k].as_array().map_or(0, Vec::len)))
@@ -623,7 +626,9 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         let (master, day, sale) = crate::store::inventory::tally::historical_files(&root).unwrap();
         std::fs::write(&day, sale).unwrap();
         let files = [master.to_str().unwrap(), day.to_str().unwrap(), "18", "-"];
+        super::REQUESTS.set(0);
         south = prepare(south, Tally, &files);
+        assert_eq!(super::REQUESTS.get(), 0);
         let review = south.submission.take().unwrap();
         assert!(review.message.contains("filenames and sizes stay local"));
         let wire = review.body.to_string();

@@ -63,6 +63,9 @@ fn cloud_controls_follow_the_current_role_and_sign_out_clears_the_form() {
         }
         assert_eq!(named("Review upgrade from Local fixture"), role == "admin");
         assert_eq!(named("WhatsApp status in browser"), role == "admin");
+        for forbidden in ["Send WhatsApp invoice", "Resend WhatsApp invoice"] {
+            assert!(!named(forbidden));
+        }
         rt.click("cloud-sale");
         rt.frame(0.1);
         let tree = rt.accessibility_tree();

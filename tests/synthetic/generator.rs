@@ -402,6 +402,9 @@ fn populate(db: &Connection, c: &str, p: &Profile, as_of: &str) -> Result<()> {
             purchase(db, c, next, &items[next], next % p.vendors, date)?;
             next += 1;
         }
+        // The directory's final six sales are the only April entries.
+        let april = "2026-04-01".to_owned();
+        let date = if p.items == 240 && n >= p.invoices - 6 { &april } else { date };
         // Interleave first visits and returning customers across the full year.
         let current = n * p.buyers / p.invoices;
         let first = n == 0 || (n - 1) * p.buyers / p.invoices != current;
@@ -631,6 +634,10 @@ fn generate_synthetic_books() -> Result<()> {
             assert_eq!(board.stock.len(), p.items);
             assert!(board.counts().iter().all(|count| *count > 0));
             assert!(!board.activity.is_empty());
+            timings["stock_counts"] = serde_json::json!(board.counts());
+            let (_, name, reason, delta) = &board.activity[0];
+            let kind = if reason.starts_with("Sale ") { "Sale" } else { reason.as_str() };
+            timings["latest"] = format!("{name} · {kind} · {delta:+}").into();
             let start = Instant::now();
             let first = reopened.catalog(id, "", "Active", false, 0)?;
             let second = reopened.catalog(id, "", "Active", false, 10)?;
@@ -676,7 +683,7 @@ fn generate_synthetic_books() -> Result<()> {
             timings["six_invoice_reads_ms"] = (start.elapsed().as_millis() as u64).into();
             verify(db, &p)?
         };
-        let manifest = serde_json::json!({"profile":name,"version":1,"seed":42001,"as_of":as_of,
+        let manifest = serde_json::json!({"profile":name,"version":if name == "directory" { 2 } else { 1 },"seed":42001,"as_of":as_of,
             "items":p.items,"invoices":p.invoices,"sha256":digest,"generation_ms":generated,"timings":timings,
             "reopen_and_check_ms":started.elapsed().as_millis()-generated});
         fs::write(

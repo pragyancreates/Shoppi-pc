@@ -248,6 +248,25 @@ jobs:
           sudo apt-get install -y weston
           dbus-run-session -- python tests/wayland.py
 
+      - name: Fetch separately approved synthetic images
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && (runner.os == 'Linux' || matrix.group == 'workspace' || matrix.profile == 'release') && vars.VISUAL_BASELINE != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ vars.VISUAL_BASELINE }}
+          path: approved
+          persist-credentials: false
+          sparse-checkout: visual
+      - name: Compare synthetic client images
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && (runner.os == 'Linux' || matrix.group == 'workspace' || matrix.profile == 'release')
+        env:
+          VISUAL_BASELINE: ${{ vars.VISUAL_BASELINE }}
+          SUITE: ${{ inputs.suite }}
+        run: |
+          if [[ -n "$VISUAL_BASELINE" ]]; then
+            [[ "$VISUAL_BASELINE" =~ ^[0-9a-f]{40}$ && "$(git -C approved rev-parse HEAD)" == "$VISUAL_BASELINE" ]]
+          fi
+          python tests/synthetic/visual.py
+
       - name: Save startup evidence
         if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2

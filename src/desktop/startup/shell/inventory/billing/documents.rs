@@ -245,6 +245,7 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
             supplier: "supplier".into(),
             party: "Mill".into(),
             due: "2026-12-31".into(),
+            notes: String::new(),
             revision: 1,
             status: "Submitted".into(),
             deliveries: 0,

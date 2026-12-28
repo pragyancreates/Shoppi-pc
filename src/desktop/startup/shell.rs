@@ -64,7 +64,7 @@ impl Route {
             "ledgers" => &icons::BOOK,
             "catalog" => &icons::BOX,
             "suppliers" => &icons::TRUCK,
-            "purchase-orders" => &icons::CART,
+            "purchase-orders" => &icons::CLIPBOARD,
             "tally-import" => &icons::UPLOAD,
             "settings" => &icons::SETTINGS,
             _ => &icons::HELP,
@@ -390,7 +390,7 @@ impl Startup {
             return false;
         }
         if event.key == Key::Escape && self.dismiss_editor(tx) { return true; }
-        if self.shell.inventory.drawer(self.shell.current.slug) || self.shell.bill.modal(self.shell.current.slug) { return false; }
+        if self.shell.po.drawer_open(self) || self.shell.inventory.drawer(self.shell.current.slug) || self.shell.bill.modal(self.shell.current.slug) { return false; }
         if tx.text_focused() { return false; }
         if event.is_command('k') {
             self.show_panel(Panel::Search, tx);
@@ -661,6 +661,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         body = col().size(width, height).absolute(0., 0.).inert();
         overlay = Some(inventory::drawer(s, p, session, company.id, width, height));
     }
+    if !active && shell.po.drawer_open(s) {
+        modal_root = Some(body);
+        body = col().size(width,height).absolute(0.,0.).inert();
+        overlay = Some(inventory::billing::purchases::drawer(s,p,session,company.id,width,height));
+    }
     if !active && shell.bill.modal(shell.current.slug) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
@@ -774,7 +779,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
     } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
     let order_list = shell.current.slug == "purchase-orders" && shell.po.list_visible(s);
-    if order_list { page = page.py(4.).gap(0.); } else {
+    if order_list { page = page.py(8.).gap(0.); } else {
     if fixed_meta { page = page.gap(4.); }
     let list_header=fixed_meta && matches!(shell.current.slug,"invoices"|"customers"|"ledgers");
     if !matches!(shell.current.slug,"customers"|"ledgers"|"invoices"){

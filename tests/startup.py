@@ -588,10 +588,10 @@ if "commands" in groups:
     with tempfile.TemporaryDirectory() as folder:
         home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
         os.environ[home] = str(shutil.copytree(fresh, Path(folder) / "data"))
-        purchase = clerk + ["n", "p", "Tab", "Enter", enter(barcode.text), "Enter"]
+        purchase = clerk + ["n", "p", enter("Mill"), "Tab", "Enter", enter(barcode.text), "Enter"]
         replay("order-scan", purchase, "Quantity for North Leaf", size="900x900")
         assert "focused" in control_states("order-scan", "Search or scan item")
-        submit = purchase + [enter(barcode.text), "Enter"] + ["Tab"] * 5 + ["Enter"]
+        submit = purchase + [enter(barcode.text), "Enter", dict(type="tap",key="po-notes"), enter("Dock 3"), dict(type="tap",key="submit-order")]
         changed = purchase + [{"type": "tap", "key": "po-date"}, enter("2027-02-01"),
                               {"type": "tap", "key": "change-party"}, enter("Second mill"),
                               {"type": "tap", "key": "po-new-supplier"}]
@@ -600,7 +600,7 @@ if "commands" in groups:
         replay("order-inline-save", changed + ["Tab"] * 9 + ["Enter"], "Quantity for North Leaf", size="900x1100")
         assert control_node("order-inline-save", "po-date", "key")["value"] == "2027-02-01"
         assert "focused" in control_states("order-inline-save", "Search or scan item")
-        new_item = purchase + ["Tab", "Enter"]
+        new_item = purchase + [dict(type="tap",key="po-item")]
         replay("order-inline-item", new_item + [enter("Green tea")] + ["Tab"] * 24 + ["Enter"],
                "Quantity for Green tea", size="900x1200")
         assert "Quantity for North Leaf" in (output / "order-inline-item-tree.json").read_text(encoding="utf8")
@@ -617,10 +617,11 @@ if "commands" in groups:
         replay("order-empty", no_matches, "No purchase orders match these filters", size="900x1100")
         replay("order-clear", no_matches + [dict(type="tap", key="clear-orders")], "PO/1 · Mill", size="900x1100")
         replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
-        edit = detail_po + ["Tab"] * 3 + ["Enter", {"type": "tap", "key": "po-date"},
-                                          enter("2020-01-01"), "Tab", "Tab", "Tab", "End",
+        assert "Dock 3" in (output / "order-submit-tree.json").read_text(encoding="utf8")
+        edit = detail_po + ["Tab"] * 3 + ["Enter", dict(type="tap", key="po-date"),
+                                          enter("2020-01-01"), dict(type="tap", key="qty-0"), "End",
                                           "Backspace", enter("5"), "Tab", "End"] + ["Backspace"] * 4
-        replay("order-edit", edit + [enter("80"), "Tab", "Tab", "Enter"], "5 × ₹80.00", size="900x900")
+        replay("order-edit", edit + [enter("80"), dict(type="tap", key="submit-order")], "5 × ₹80.00", size="900x900")
         replay("dashboard-overdue", clerk + [{"type": "tap", "key": "late-PO/1"}], "Expected 2020-01-01", size="1440x990")
         receive = detail_po + ["Tab", "Tab", "Enter"]
         replay("admin-order", north + detail_po[len(clerk):], "Receive delivery", size="900x1100")

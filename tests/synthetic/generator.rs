@@ -260,6 +260,7 @@ fn purchase(
         supplier: item.supplier.clone(),
         party: party.clone(),
         due: date.into(),
+        notes: String::new(),
         status: "Submitted".into(),
         lines: vec![line.clone()],
         deliveries: 0,

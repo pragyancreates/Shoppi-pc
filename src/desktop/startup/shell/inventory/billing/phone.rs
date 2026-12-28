@@ -303,6 +303,7 @@ impl Startup {
             .unwrap_or(0)
             .min(50)
             .saturating_sub(used);
+        let limit=if self.shell.current.slug=="purchase-orders" {1} else {limit};
         if limit == 0 {
             return self.feedback("Check quantity and existing serials.", tx);
         }
@@ -328,6 +329,13 @@ impl Startup {
         let Some(pair) = &mut b.pairing else { return };
         if pair.expired() || pair.target.as_ref() != Some(&(b.created.clone(), b.fields[3].text.to_string(), b.lines.len())) {
             b.message = "Phone target changed or expired. Cancel and pair again for this line.".into();
+            return;
+        }
+        if self.shell.current.slug=="purchase-orders" {
+            let Some(code)=pair.serials.first().cloned() else {return};
+            b.pairing=None;
+            self.shell.po.search=TextEdit::new(&code);
+            self.scan_order(tx);
             return;
         }
         if !pair.model.text.trim().is_empty() {

@@ -15,11 +15,15 @@ if windows:
 login = ["Tab", "Enter", {"paste": "owner"}, "Tab", {"paste": "synthetic-pass"}, "Enter"]
 orders = login + ["g", "p"]
 history = orders + [dict(type="tap", key="po-history")]
+drawer = history + [dict(type="tap", key="new-order")]
+selected = drawer + [{"paste": "Veltrix"}, "Tab", "Enter", {"paste": "AV-00003"}, "Enter"]
 for size in ("1910x980", "1366x768", "1920x1080"):
     for ref, profile, keys, expected in [
         ("35", "imports", orders, "No purchase orders created"),
         ("36", "imports", history, "IMP/300"),
         ("35-live", "typical", orders, "Submitted"),
+        ("37", "imports", drawer, "Additional notes"),
+        ("38", "imports", selected, "Quantity for"),
     ]:
         env["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(root / "fixture-books" / profile)
         print(f"Rendering {ref} at {size}", flush=True)

@@ -64,7 +64,7 @@ impl Startup {
             if pair.expired() {
                 b.pairing = None;
                 b.message = "Phone session expired. Pair again.".into();
-                tx.focus_when_shown("bill-10", true);
+                tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
             } else {
                 pair.refresh();
             }
@@ -86,6 +86,10 @@ impl Startup {
             .join()
             .unwrap_or(Err("Capture failed. Enter manually."))
         {
+            Ok(serial) if self.shell.current.slug=="purchase-orders" => {
+                self.shell.po.search=TextEdit::new(&serial);
+                self.scan_order(tx);
+            }
             Ok(serial) if model => {
                 b.sale.model = TextEdit::new(&serial);
                 tx.focus_when_shown("model",true);
@@ -93,7 +97,7 @@ impl Startup {
             Ok(serial) => self.accept_scans(vec![serial], tx),
             Err(message) => {
                 b.message = message.into();
-                tx.focus_when_shown("bill-10", true);
+                tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
             }
         }
         true
@@ -107,7 +111,7 @@ impl Startup {
                 .any(|s| s.contains(',') || s.chars().any(char::is_control))
         {
             b.message = "Invalid serial. Enter one printed code at a time.".into();
-            tx.focus_when_shown("bill-10", true);
+            tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
             return;
         }
         let previous = b.fields[10].text.to_string();
@@ -147,7 +151,7 @@ impl Startup {
                 b.message = "Serial captured. Review and add the line.".into();
             }
         }
-        tx.focus_when_shown("bill-10", true);
+        tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
         tx.scroll_center("bill-10");
     }
 }

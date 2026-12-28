@@ -268,6 +268,8 @@ pub struct Order {
     pub supplier: String,
     pub party: String,
     pub due: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
     pub status: String,
     pub lines: Vec<Line>,
     pub deliveries: i64,
@@ -459,6 +461,18 @@ impl Session {
         due: &str,
         lines: &[Line],
     ) -> Result<String> {
+        self.submit_order_with_notes(id,edit,supplier,due,lines,None)
+    }
+
+    pub fn submit_order_with_notes(
+        &self,
+        id: u64,
+        edit: Option<(&str, i64)>,
+        supplier: &str,
+        due: &str,
+        lines: &[Line],
+        notes: Option<&str>,
+    ) -> Result<String> {
         let a = self.authorize(id, Operation::Inventory)?;
         total(lines)?;
         let due = if due.trim().is_empty() {
@@ -475,24 +489,25 @@ impl Session {
             (c, supplier),
             |r| r.get(0),
         )?;
-        let (number, revision) = if let Some((n, rev)) = edit {
+        let (number, revision, previous_notes) = if let Some((n, rev)) = edit {
             let old = load(&tx, c, n)?;
             if old.status != "Submitted" || old.deliveries != 0 || old.revision != rev {
                 return Err("Order locked or changed".into());
             }
-            (old.number, rev)
+            (old.number, rev, old.notes)
         } else {
             let n: i64 = tx.query_row(
                 "SELECT count(*)+1 FROM purchase_versions WHERE company=? AND revision=1",
                 [c],
                 |r| r.get(0),
             )?;
-            (format!("PO/{n}"), 0)
+            (format!("PO/{n}"), 0, String::new())
         };
         let mut o = Order {
             number,
             revision,
             supplier: supplier.into(),
+            notes: notes.map_or(previous_notes, |s| s.trim().to_owned()),
             party,
             due,
             status: "Submitted".into(),

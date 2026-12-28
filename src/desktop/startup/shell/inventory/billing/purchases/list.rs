@@ -27,7 +27,7 @@ fn filters(po: &Purchases, p: &theme::Palette, width: f32, suppliers: Vec<(Strin
     let wide = width >= 1024.;
     let w = if wide {(width-82.)/4.} else {width-34.};
     let mut strip = if wide {row()} else {col()};
-    strip = strip.w(width).gap(16.).padding(16.).radius(12.).fill(p.card).border(1.,p.border);
+    strip = strip.w(width).min_h(108.).gap(16.).padding(16.).radius(12.).fill(p.card).border(1.,p.border);
     let mut checks = if w >= 275. { row() } else { col() };
     checks = checks.gap(8.);
     for (i,name) in STATES.into_iter().enumerate() {
@@ -73,7 +73,7 @@ fn filters(po: &Purchases, p: &theme::Palette, width: f32, suppliers: Vec<(Strin
                 .on_edit(move |s: &mut Startup| {
                     s.shell.po.list.page[0]=0;
                     s.shell.po.list.dates[i].get_or_insert_with(||TextEdit::new(""))
-                })));
+                })).child(rune::icon(&icons::CALENDAR,14.).color(p.foreground).absolute(dw-28.,29.)));
     }
     strip=strip.child(selector).child(col().w(w).gap(6.).child(small("Date Range",p)).child(dates));
     let mut actions=col().w(w).gap(4.);
@@ -103,7 +103,7 @@ fn grid<const N: usize>(p:&theme::Palette, width:f32, names:[&str;N], values:Opt
         if header || (N==5 && (i==1 || i==4)) || (N==7 && i>=5) {cell=cell.color(p.muted_foreground);}
         if i==0 && N==5 && !header {
             cell=col().w(w).gap(4.).child(cell).child(caption("Imported from Tally").font(TextStyle::new(12.,600.).lh(16.))
-                .border(1.,p.border).radius(12.).px(10.).py(2.).w(w).wrap());
+                .border(1.,p.border).radius(12.).px(10.).py(3.).w(w).wrap());
         }
         line=line.child(cell);
     }
@@ -133,7 +133,7 @@ pub(super) fn workspace(mut el:El, po:&Purchases, p:&theme::Palette, session:&Se
     let show_tabs=imports.as_ref().is_ok_and(|rows|!rows.is_empty());
     let history=po.list.history && show_tabs;
     let has_orders=!orders.is_empty();
-    let query=po.search.text.trim().to_lowercase();
+    let query=if po.mode==Mode::Edit {po.list.search.trim()} else {po.search.text.trim()}.to_lowercase();
     let f=&po.list;
     let [from,to]=f.dates.each_ref().map(|d|session.order_filter_date(id,d.as_ref().map_or("",|d|d.text.as_str())));
     let active=f.statuses.contains(&true) || f.supplier.is_some() || !query.is_empty() ||
@@ -158,7 +158,7 @@ pub(super) fn workspace(mut el:El, po:&Purchases, p:&theme::Palette, session:&Se
     el=el.gap(24.).child(row().center_y().child(heading).child(new));
     let mut section=col().w(width).gap(8.);
     if show_tabs {
-        let mut tabs=row().padding(4.).radius(12.).fill(p.muted);
+        let mut tabs=row().w(270.).padding(4.).radius(12.).fill(p.muted);
         for (is_history,key,name) in [(false,"po-live","Purchase orders"),(true,"po-history","Imported history")] {
             let mut tab=control(p,key,name,move |s,_|{
                 s.shell.po.list.history=is_history;
@@ -182,7 +182,7 @@ pub(super) fn workspace(mut el:El, po:&Purchases, p:&theme::Palette, session:&Se
                 format!("₹{}",reports::money(v.credit.max(v.debit))),v.detail.clone()]),widths,3));
         }
         section=section.child(caption("These are imported accounting records, not purchase orders.").font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap())
-            .child(col().h(0.)).child(table);
+            .child(col().py(4.).child(table));
         return el.child(pages(section,p,1,page,records.len()));
     }
     if imports.is_err() && session.shortcut(id,crate::store::Operation::Billing).is_ok() {
@@ -229,7 +229,7 @@ pub(super) fn workspace(mut el:El, po:&Purchases, p:&theme::Palette, session:&Se
             .child(rune::icon(&icons::CLIPBOARD,48.).color(p.muted_foreground.alpha(0.5)))
             .child(col().gap(4.).center().child(caption(title).font(TextStyle::new(18.,600.).lh(28.)).wrap())
                 .child(caption(description).w(width.min(384.)).align(Align::Center).font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap()))
-            .child(actions));
+            .child(col().py(4.).child(actions)));
     }
     let page=f.page[0].min((orders.len()-1)/PAGE);
     let names=["PO Number","Supplier","Status","Items","Total Cost","Expected","Created"];

@@ -132,6 +132,7 @@ pub(super) struct Form {
     inline_supplier: bool,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
+    template: Option<crate::store::custom::Template>,
     tv: [TextEdit; 3],
     no_model: bool,
     advanced:bool,
@@ -198,6 +199,7 @@ impl Form {
             inline_supplier: false,
             preset: i.preset.clone(),
             specs: vec![],
+            template:None,
             tv: [""; 3].map(TextEdit::new),
             no_model: false, advanced:false,tv_menu:None,
             picker: "",
@@ -245,10 +247,20 @@ impl Form {
     }
 
     fn select(&mut self, session: &Session, id: u64, key: &str) -> bool {
+        self.template=None;
         self.specs = if key.starts_with("custom:") {
             let Ok(rows) = session.spec_fields(id, &self.id, key) else {
                 return false;
             };
+            let Ok(template)=session.template(id,key) else{return false};
+            if self.id.is_empty() && let Some(t)=&template{
+                self.fields[9]=TextEdit::new(&t.gst);
+                self.fields[10]=TextEdit::new(&t.hsn);
+                self.fields[12]=TextEdit::new(&t.unit);
+                self.fields[14]=TextEdit::new(&t.category);
+                self.kind=if t.track{"Tracked"}else{"Untracked"}.into();
+            }
+            self.template=template;
             rows.into_iter()
                 .map(|(k, r, v)| (k, r, TextEdit::new(&v)))
                 .collect()
@@ -367,6 +379,12 @@ impl Startup {
             {
                 tx.focus(format!("attribute-{n}"), true);
                 return self.feedback("Complete the required fields.", tx);
+            }
+            if let Some(t)=&form.template && let Some(n)=form.specs.iter().position(|(name,_,v)|{
+                !v.text.trim().is_empty() && !t.fields.iter().any(|f| &f.key==name && f.accepts(v.text.trim()))
+            }){
+                tx.focus(format!("attribute-{n}"),true);
+                return self.feedback("Check the attribute type and available choices.",tx);
             }
             let values: Vec<_> = form
                 .specs
@@ -850,7 +868,7 @@ fn editor(
         }
         if presets{el=el.child(button(p,"back-editor","Continue without a preset",|s,tx|{
           s.shell.inventory.picking=false;
-          let form=s.inventory_form();form.picker="";form.preset.clear();form.specs.clear();
+          let form=s.inventory_form();form.picker="";form.preset.clear();form.specs.clear();form.template=None;
           tx.focus_when_shown("record-0",true);tx.scroll_to("drawer-body",0.,0.);
         }));}
         return el;
@@ -883,6 +901,7 @@ fn editor(
                     .color(p.primary).py(6.));
             }
         }
+        if n==5 && f.template.as_ref().is_some_and(|t|!t.model) && f.fields[5].text.is_empty(){continue;}
         let label = if n == 10 && f.kind == "Service" {
             "SAC"
         } else {
@@ -980,7 +999,14 @@ fn editor(
             ));
         }
         for (n, (name, required, v)) in f.specs.iter().enumerate() {
-            let label = if *required {
+            let label = if let Some(attr)=f.template.as_ref().and_then(|t|t.fields.iter().find(|a|&a.key==name)){
+                match attr.kind{
+                    1=>format!("{} (number) {}",attr.label,attr.detail),
+                    2=>format!("{} · {}",attr.label,attr.detail),
+                    3=>format!("{} · Yes / No",attr.label),
+                    _=>attr.label.clone()
+                }
+            }else if *required {
                 format!("{name} (required)")
             } else {
                 name.clone()

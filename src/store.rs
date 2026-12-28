@@ -155,7 +155,7 @@ pub use credentials::onboarding::{Action, Setup, Step};
 #[cfg(feature = "rune")]
 pub use credentials::settings::CompanySettings;
 #[cfg(feature = "rune")]
-pub use credentials::inventory;
+pub use credentials::{inventory,custom};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]

@@ -156,3 +156,6 @@ CREATE TABLE IF NOT EXISTS tally_batches(
  company TEXT PRIMARY KEY,digest BLOB NOT NULL,payload BLOB NOT NULL,committed INTEGER NOT NULL,actor TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS tally_sources(company TEXT,guid TEXT,record_id TEXT NOT NULL,kind TEXT NOT NULL,
  PRIMARY KEY(company,guid),FOREIGN KEY(company) REFERENCES tally_batches(company)) STRICT;
+CREATE TABLE IF NOT EXISTS custom_template_options(
+    key TEXT PRIMARY KEY REFERENCES custom_presets(key), definition TEXT NOT NULL
+) STRICT;

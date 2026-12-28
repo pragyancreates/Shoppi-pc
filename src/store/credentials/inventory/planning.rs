@@ -89,7 +89,7 @@ pub enum Action {
     Read(String),
     ReadAll,
     Dismiss(String),
-    Toggle(i64),
+    Toggle(i64), Preferences(i64),
 }
 const ALERTS: &str = "CREATE TABLE IF NOT EXISTS alert_state(
  account BLOB,event TEXT,state INTEGER NOT NULL,PRIMARY KEY(account,event)) STRICT;";
@@ -186,6 +186,7 @@ impl Session {
             )
         };
         match &action {
+            Action::Preferences(mask) if (0..=15).contains(mask) => {save("preferences",*mask)?;}
             Action::Toggle(bit) if matches!(bit, 1 | 2 | 4 | 8) => {
                 save("preferences", inbox.muted ^ bit)?;
             }

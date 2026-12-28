@@ -24,7 +24,7 @@ mod registry;
 #[cfg(any(feature = "rune", test))]
 mod classifications;
 #[cfg(any(feature = "rune", test))]
-mod custom;
+pub mod custom;
 #[cfg(any(feature = "rune", test))]
 pub mod inventory;
 pub use staff::{Role, StaffChange};

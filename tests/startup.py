@@ -427,8 +427,13 @@ if "help" in groups:
     replay("forecast", north + [search, enter("/app/ai-insights"), "Enter"], "low confidence")
     alerts = clerk + ["Tab"] * 3 + ["Enter"]
     replay("stock-alert", alerts, "Low Stock · Tea")
-    replay("alert-muted", alerts + ["Tab", "Enter"], "No local notifications.")
-    replay("alert-saved", alerts, "Low Stock Alerts · Off")
+    def alert_tap(key):
+        return dict(type="tap", key=key)
+    preferences = alerts + [alert_tap("preferences")]
+    change = preferences + [alert_tap("pref-1")]
+    replay("alert-cancel", change + ["Escape", alert_tap("notifications")], "Low Stock · Tea")
+    replay("alert-muted", change + [alert_tap("save-alerts"), alert_tap("notifications")], "No notifications")
+    replay("alert-saved", preferences, "Low Stock Alerts · Off")
     replay("owner-alert", north + ["Tab"] * 5 + ["Enter"], "Low Stock · Tea")
     for size in ("420x680", "1920x990"):
         for scale in (1, 1.25, 1.5):
@@ -443,7 +448,7 @@ if "help" in groups:
                                 "tally-import": "Browse files"}[route]
                         x, _, width, _ = control_node(f"{route}-{suffix}", name)["bounds"]
                         assert x + width <= 404, (route, x, width)
-                replay(f"notifications-{suffix}", alerts, "Low Stock Alerts · Off",
+                replay(f"notifications-{suffix}", preferences, "Low Stock Alerts · Off",
                        size=size, scale=scale, theme=theme)
     os.environ[home_var] = str(fresh)
 
@@ -865,7 +870,7 @@ if "commands" in groups:
         os.environ[data_home] = str(fresh)
     replay("palette", clerk + [search], "Export Items CSV")
     palette = (output / "palette-tree.json").read_text(encoding="utf-8")
-    for heading in ('"Pages"', '"Actions"', '"G D"'):
+    for heading in ('"Pages"', '"Actions"', '"Selected: Dashboard"'):
         assert heading in palette, heading
     assert "Tally XML Import" not in palette
     replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")

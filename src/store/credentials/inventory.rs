@@ -937,3 +937,18 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+impl Session {
+    pub fn search_stock(&self,company:u64,key:&str)->Result<(String,String,i64,i64)> {
+        let a=self.authorize(company,Operation::Inventory)?;
+        let db=&a.books;
+        let point=if db.table_exists(None,"company_settings")?{
+            db.query_row("SELECT point FROM company_settings WHERE id=1",[],|r|r.get::<_,i64>(0))?
+        }else{10};
+        Ok(db.query_row("SELECT i.name,i.sku,coalesce(b.units,i.opening),coalesce(p.point,?3)
+            FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
+            LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id
+            WHERE i.company_id=?1 AND i.id=?2 AND NOT i.archived",
+            (&a.slots.company,key,point),|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?)
+    }
+}

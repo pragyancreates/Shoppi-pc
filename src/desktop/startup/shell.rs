@@ -369,6 +369,10 @@ impl Startup {
         {
             return false;
         }
+        if self.shell.planning.open {
+            if event.key==Key::Escape {planning::close(self,tx);return true;}
+            return false;
+        }
         if self.settings && self.shell.panel.is_none() && self.settings_key(event,tx) {return true;}
         if self.shell.panel.is_some() {
             if tx.focused() == Some("page-search") && matches!(event.key, Key::Down | Key::Up)
@@ -602,58 +606,74 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             Panel::Help => panel_body = panel_body.child(shortcuts(p, inner, height)),
             Panel::Search => {
                 let label = "Search items, pages, actions";
-                panel_body = panel_body.child(text("Search").font(theme::TITLE))
-                    .child(caption(label).color(p.muted_foreground))
-                    .child(super::super::field(p, &shell.search, label.into()).key("page-search")
-                        .w(inner)
-                        .on_edit(|s: &mut Startup| &mut s.shell.search)
-                        .on_input_change(|s: &mut Startup, tx| {
-                            s.shell.selection = 0;
-                            s.shell.feedback = None;
-                            tx.scroll_to("command-list", 0., 0.);
-                        })
-                        .on_submit(Startup::submit_search))
-                    .child(caption("↑ ↓  Choose    Enter  Open    Esc  Close").wrap().w(inner));
-                if let Some((message, _)) = shell.feedback {
-                    panel_body = panel_body.child(caption(message).role("status").label(message));
-                }
-                let rows = commands(session, company.id, shell.search.text.as_str());
-                if rows.is_empty() {
-                    panel_body = panel_body.child(caption("No matches. Try a page, action, item name or SKU.")
-                        .role("status").wrap().w(inner));
-                }
-                let mut list = col().key("command-list").w(inner).h((height - 250.).clamp(64., 300.))
-                    .scroll(ScrollSpec::default()).gap(4.);
-                let mut group = "";
-                for (i, command) in rows.into_iter().enumerate() {
-                    if group != command.group() {
-                        group = command.group();
-                        list = list.child(caption(group).label(group).color(p.muted_foreground).py(4.));
+                let inner=panel_width-2.;
+                let input=rune::text_input(&shell.search,rune::TextStyle::new(14.,400.)).single_line()
+                    .label(label).placeholder("Search items, pages, actions…",p.muted_foreground)
+                    .key("page-search").w(inner-84.).h(36.).py(8.).color(p.foreground)
+                    .on_edit(|s:&mut Startup|&mut s.shell.search)
+                    .on_input_change(|s:&mut Startup,tx|{
+                        s.shell.selection=0;s.shell.feedback=None;tx.scroll_to("command-list",0.,0.);
+                    }).on_submit(Startup::submit_search);
+                panel_body=col().key("command-dialog").role("dialog").label("Search").w(panel_width)
+                    .fill(p.background).border(1.,p.border).radius(12.).shadow(6.,18.,Color::default().alpha(0.15))
+                    .child(row().center_y().h(48.).px(12.).gap(8.)
+                        .child(icon(&icons::LENS,20.).color(p.muted_foreground)).child(input)
+                        .child(control(p,"close-panel","Close · Esc",Startup::dismiss).size(24.,24.).center()
+                            .child(icon(&icons::CROSS,16.).color(p.muted_foreground))))
+                    .child(col().size(inner,1.).fill(p.border));
+                let rows=commands(session,company.id,&shell.search.text);
+                let mut list=col().key("command-list").w(inner).h((height-86.).clamp(64.,if rows.is_empty(){68.}else{300.}))
+                    .scroll(ScrollSpec::default()).px(8.).py(4.);
+                if let Some((message,_))=shell.feedback {list=list.child(caption(message).role("status"));}
+                if rows.is_empty(){list=list.child(caption("No items match your query.").label("No matches").role("status").py(20.));}
+                let mut group="";
+                let width=inner-31.;
+                for (i,command) in rows.into_iter().enumerate(){
+                    if group!=command.group(){
+                        group=command.group();
+                        list=list.child(caption(group).label(group).font(rune::TextStyle::new(12.,500.).lh(16.))
+                            .px(8.).py(6.).color(p.muted_foreground));
                     }
-                    let name = command.label().to_owned();
-                    let mut line = row().child(caption(&name).w(inner - 90.).wrap());
-                    if let Some(hint) = command.hint() {
-                        line = line.child(caption(hint.clone()).label(hint).color(p.muted_foreground));
+                    let name=command.label().to_owned();
+                    let glyph=match &command {
+                        Command::Page(route)=>route.glyph(),
+                        Command::Launch(_)=>&icons::PLUS,
+                        Command::Item(..)=>&icons::BOX,
+                    };
+                    let mut line=row().center_y().gap(8.).px(8.).h(44.)
+                        .child(icon(glyph,20.).color(if matches!(command,Command::Item(..)){p.muted_foreground}else{p.foreground}));
+                    if let Command::Item(key,_)=&command && let Ok((title,sku,units,point))=session.search_stock(company.id,key){
+                        let color=if units<=0 {p.destructive}else if units<=point {rune::oklch_mapped(0.77,0.19,70.)}else{rune::oklch_mapped(0.7,0.17,162.)};
+                        line=line.child(col().size(8.,8.).radius(4.).fill(color))
+                            .child(caption(title).font(rune::TextStyle::new(14.,400.)).w((width-232.).max(40.)))
+                            .child(caption(sku).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground).w(115.))
+                            .child(caption(units.to_string()).font(rune::TextStyle::new(12.,400.).mono()).px(6.).py(2.).fill(p.muted).radius(4.));
+                    }else{
+                        line=line.child(caption(&name).font(rune::TextStyle::new(14.,400.)).w(width-94.));
+                        if matches!(command,Command::Launch(_)) && let Some(hint)=command.hint(){
+                            line=line.child(caption(hint).color(p.muted_foreground));
+                        }
                     }
-                    let mut entry = control(p, &format!("result-{i}"), &name,
-                        move |s, tx| s.run_command(&command, tx))
-                        .w(inner - 10.).padding(10.).radius(8.).hover(p.muted).press(p.border).child(line);
-                    if shell.selection == i {
-                        entry = entry.fill(p.accent).border(1., p.primary).label(format!("Selected: {name}"));
-                    }
-                    list = list.child(entry);
+                    let mut entry=control(p,&format!("result-{i}"),&name,move |s,tx|s.run_command(&command,tx))
+                        .w(width).radius(8.).hover(p.muted).press(p.border).child(line);
+                    if shell.selection==i {entry=entry.fill(p.muted).label(format!("Selected: {name}"));}
+                    list=list.child(entry);
                 }
                 panel_body = panel_body.child(list);
             }
         }
         let (opacity, scale, dy, shade) = if reduced { (1., 1., 0., 1.) } else { shell.motion.dialog() };
         let close = if matches!(panel, Panel::Tour(_)) { "Skip tour · Esc" } else { "Close · Esc" };
-        let dialog = panel_body.child(button(p, "close-panel", close, Startup::dismiss).w(inner))
+        let dialog = if matches!(panel,Panel::Search){panel_body}else{panel_body.child(button(p, "close-panel", close, Startup::dismiss).w(inner))}
             .scale(scale).opacity(opacity);
         let layer = col().key("panel-layer").absolute(0., 0.).size(width, height)
             .fill(Color::default().alpha(0.3 * shade))
             .child(col().absolute(0., dy).size(width, height).center().child(dialog));
         overlay = Some(if active { layer } else { layer.inert() });
+    }
+    if !active && shell.planning.open {
+        modal_root=Some(body);
+        body=col().size(width,height).absolute(0.,0.).inert();
     }
     if !active && shell.inventory.drawer(shell.current.slug) {
         modal_root = Some(body);
@@ -710,9 +730,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let inbox=session.inbox(company.id);
     let unread=inbox.as_ref().map_or(0,|i|i.events.iter().filter(|e|!e.read).count());
     let mut notifications = tool(control(p, "notifications", &format!("Notifications · {unread} unread"), |s, tx| {
-        s.shell.planning.open ^= true;
-        tx.scroll_to("workspace",0.,0.);
-        if s.shell.planning.open {tx.focus_when_shown("read-all",true);}
+        s.shell.planning.open=true;
+        s.shell.planning.tab=0;
+        tx.focus_when_shown("close-alerts",true);
     }), &icons::BELL, "Notifications");
     if unread > 0 {
         let badge = if unread > 99 { "99+".to_owned() } else { unread.to_string() };
@@ -831,7 +851,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
-    if shell.planning.open {content=planning::inbox(content,p,company.id,inbox.ok());}
+    if !active && shell.planning.open {
+        overlay=Some(planning::inbox(s,p,company.id,inbox.ok(),width,height));
+    }
     match shell.current.slug {
         "settings"=>content=super::settings::workspace(content,s,p,company,page_width-34.),
         "tally-import"=>content=migration::view(content,p,session,company.id,&shell.migration,page_width-34.),

@@ -463,15 +463,15 @@ if group in ("all", "commands"):
     replay("supplier-inactive", inactive, "Reactivate supplier Mill")
     replay("supplier-reactivate", inactive + ["Tab", "Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
-    for tabs, target in [(8, "Sale price"), (17, "Save")]:
+    for tabs, target in [(8, "Sale price"), (24, "Save")]:
         stage = f"inventory-tab-{tabs}"
         replay(stage, goods + ["Tab"] * tabs, target, size="420x680")
         assert "focused" in control_states(stage, target), target
-    replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 5 + ["Enter"],
+    replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 12 + ["Enter"],
            "Edit North Leaf")
     service = clerk + ["n", "i", enter("Dispatch"), "Tab", "Enter", "Enter"]
     replay("service-editor", service, "SAC", size="420x680", theme="dark")
-    replay("service-save", service + ["Tab"] * 15 + ["Enter"], "Edit Dispatch")
+    replay("service-save", service + ["Tab"] * 22 + ["Enter"], "Edit Dispatch")
     replay("inventory-reopen", clerk + ["g", "c"], "Edit North Leaf")
     # Same keys as the web fixture. Keep reads independent of the order of screenshots.
     comparisons = [
@@ -509,7 +509,7 @@ if group in ("all", "commands"):
                         assert "focused" in control_states(stage, focus), stage
                         control_node(stage, "Save")
                         control_node(stage, "Cancel")
-    replay("inventory-invalid", clerk + ["n","i"] + ["Tab"]*17 + ["Enter"], "Enter a name.")
+    replay("inventory-invalid", clerk + ["n","i"] + ["Tab"]*24 + ["Enter"], "Enter a name.")
     replay("supplier-long", supplier + [enter("contact " * 20)], "Supplier name")
     assert "focused" in control_states("create-nv", "Find customer")
     assert "focused" in control_states("Export-Items-CSV", "Absolute file path")
@@ -559,7 +559,7 @@ if group in ("all", "commands"):
         assert control_node("order-inline-save", "po-date", "key")["value"] == "2027-02-01"
         assert "focused" in control_states("order-inline-save", "Search or scan item")
         new_item = purchase + ["Tab", "Enter"]
-        replay("order-inline-item", new_item + [enter("Green tea")] + ["Tab"] * 17 + ["Enter"],
+        replay("order-inline-item", new_item + [enter("Green tea")] + ["Tab"] * 24 + ["Enter"],
                "Quantity for Green tea", size="900x1200")
         assert "Quantity for North Leaf" in (output / "order-inline-item-tree.json").read_text(encoding="utf8")
         replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")

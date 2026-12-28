@@ -514,19 +514,21 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     let saved = s.invoice(10, &key)?;
     assert!(saved.lines == d.lines);
     assert_eq!(s.invoices(10, "Mira", 0, false)?[0].due, 20000);
+    assert!(db.execute("UPDATE sales SET request=x'' WHERE invoice_id=?", [&key]).is_err());
+    // Simulate a pre-seal book only inside this rollback-only fixture.
+    db.execute_batch("SAVEPOINT legacy_receipt;
+        DROP TRIGGER immutable_billed_lines;
+        DROP TRIGGER immutable_sales;")?;
     db.execute(
         "UPDATE billed_lines SET model='later' WHERE invoice=?",
         [&key],
     )?;
-    assert_eq!(s.invoice(10, &key)?.lines[0].product.model, "");
+    assert_eq!(Session::read_invoice(db, "10", &key)?.lines[0].product.model, "");
     db.execute("UPDATE sales SET request=x'' WHERE invoice_id=?", [&key])?;
-    let fallback = s.invoice(10, &key)?;
+    let fallback = Session::read_invoice(db, "10", &key)?;
     assert_eq!(fallback.lines[0].product.model, "later");
     assert_eq!(fallback.lines[0].serials, ["A", "B"]);
-    db.execute(
-        "UPDATE sales SET request=? WHERE invoice_id=?",
-        (serde_json::to_vec(&d)?, &key),
-    )?;
+    db.execute_batch("ROLLBACK TO legacy_receipt; RELEASE legacy_receipt;")?;
     assert_eq!(
         receipt.totals,
         Totals {

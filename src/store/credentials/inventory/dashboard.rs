@@ -39,10 +39,13 @@ fn dashboard_respects_tracking_and_reorder_boundary() -> Result<()> {
     settings.point = 0;
     s.save_settings(76, &settings)?;
     drop(s);
-    assert_eq!(
-        store.unlock(owner)?.dashboard(76)?.counts(),
-        [3, 2, 0, 1, 0]
-    );
+    let reopened = store.unlock(owner)?;
+    assert_eq!(reopened.dashboard(76)?.counts(), [3, 1, 1, 1, 0]);
+    reopened.save_item(76, &Item {
+        name: "New".into(), kind: "Tracked".into(), opening: 10,
+        ..Item::default()
+    }, &[])?;
+    assert_eq!(reopened.dashboard(76)?.counts(), [4, 2, 1, 1, 0]);
     Ok(())
 }
 

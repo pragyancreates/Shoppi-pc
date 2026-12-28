@@ -95,7 +95,12 @@ impl Session {
     pub fn invoice(&self, id: u64, key: &str) -> Result<Invoice> {
         let a = self.authorize(id, Operation::Billing)?;
         let tx = a.books.unchecked_transaction()?;
-        let company = &a.slots.company;
+        let result = Self::read_invoice(&tx, &a.slots.company, key)?;
+        tx.commit()?;
+        Ok(result)
+    }
+
+    pub(super) fn read_invoice(tx: &Connection, company: &str, key: &str) -> Result<Invoice> {
         tx.execute_batch(super::billing::PROFILES)?;
         let mut result = tx.query_row(
             &format!("{SUMMARY} WHERE invoice=?2"),
@@ -150,12 +155,11 @@ impl Session {
             result.payment = snapshot.payment;
         }
         if result.lines.is_empty() {
-            result.lines = normalized(&tx, company, key)?;
+            result.lines = normalized(tx, company, key)?;
             if tx.table_exists(None,"invoice_links")? && tx.prepare("SELECT 1 FROM invoice_links WHERE company=? AND invoice=? AND kind='import'")?.exists((company,key))? {
                 result.payment="Paid · Tally".into();
             }
         }
-        tx.commit()?;
         Ok(result)
     }
 }

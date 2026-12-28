@@ -118,7 +118,10 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
             let sale = crate::store::inventory::checkout::document_fixture(kind)?;
             for (paper, size) in Paper::ALL.into_iter().zip(["A4", "A5", "55", "80"]) {
                 let doc = invoice(&sale, paper.roll());
-                std::fs::write(root.join(format!("{kind}-{size}.pdf")), paper::pdf(&doc.html(paper))?)?;
+                std::fs::write(
+                    root.join(format!("{kind}-{size}.pdf")),
+                    paper::pdf(&doc.html(paper))?,
+                )?;
             }
         }
         let (historical, purchase, payment) = crate::store::inventory::tally::imported_fixture()?;
@@ -476,21 +479,30 @@ pub fn statement(c: &Customer, rows: &[Entry]) -> Document {
     let mut doc = Document {
         title: "Outstanding statement".into(),
         header: vec![format!("{} · {} · {}", c.name, c.phone, c.village)],
-        columns: columns(&["Invoice", "Date", "Due"]),
+        columns: columns(&["Date", "Invoice No", "Total", "Paid", "Balance Due"]),
         footer: vec![format!("Total due {}", super::balance(c.due))],
         ..Document::default()
     };
     if c.opening_due > 0 {
         doc.rows.push(vec![
-            "Opening debt".into(),
             c.as_of.clone(),
+            "Opening debt".into(),
+            decimal(c.opening),
+            decimal(c.opening - c.opening_due),
             decimal(c.opening_due),
         ]);
     }
     for v in rows.iter().filter(|v| v.due > 0) {
-        doc.rows
-            .push(vec![v.number.clone(), v.date.clone(), decimal(v.due)]);
+        doc.rows.push(vec![
+            v.date.clone(),
+            v.number.clone(),
+            decimal(v.debit),
+            decimal(v.debit - v.due),
+            decimal(v.due),
+        ]);
     }
+    doc.footer
+        .push(format!("Amount in words: {}", amount_words(c.due)));
     doc
 }
 

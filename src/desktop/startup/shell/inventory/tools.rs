@@ -90,7 +90,7 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
     let t = &state.tools;
     let wide = width >= 920. && t.selected.is_empty();
     let mut bar = if wide {
-        rune::row().absolute(width - 704., 0.).center_y()
+        rune::row().absolute(width - 704., -22.).center_y()
     } else {
         rune::col().w_full()
     };
@@ -213,33 +213,26 @@ pub(super) fn product(
     let archived = item.archived;
     let history = t.history.is_some();
     let w = (width - 12.) / 2.;
-    el = el
-        .child(
-            caption(name.clone())
-                .font(rune::TextStyle::new(18., 600.))
-                .wrap(),
-        )
-        .child(
-            rune::row()
-                .gap(8.)
-                .child(
-                    button(p, "overview-tab", "Overview", |s, tx| {
-                        s.shell.inventory.tools.history = None;
-                        tx.focus_when_shown("overview-tab", true);
-                    })
-                    .w(w)
-                    .fill(if history { p.muted } else { p.accent }),
-                )
-                .child(
-                    button(p, "history-tab", "History", move |s, tx| {
-                        s.shell.inventory.tools.history =
-                            Some((key.clone(), name.clone(), archived));
-                        tx.focus_when_shown("history-tab", true);
-                    })
-                    .w(w)
-                    .fill(if history { p.accent } else { p.muted }),
-                ),
-        );
+    el = el.gap(22.).child(
+        rune::row()
+            .gap(8.)
+            .child(
+                button(p, "overview-tab", "Overview", |s, tx| {
+                    s.shell.inventory.tools.history = None;
+                    tx.focus_when_shown("overview-tab", true);
+                })
+                .w(w)
+                .fill(if history { p.muted } else { p.card }),
+            )
+            .child(
+                button(p, "history-tab", "History", move |s, tx| {
+                    s.shell.inventory.tools.history = Some((key.clone(), name.clone(), archived));
+                    tx.focus_when_shown("history-tab", true);
+                })
+                .w(w)
+                .fill(if history { p.card } else { p.muted }),
+            ),
+    );
     if history && item.kind != "Tracked" {
         return el.child(caption("Stock is not tracked for this item.").wrap());
     }
@@ -252,8 +245,9 @@ pub(super) fn product(
                 .label(format!("On hand {units}"))
                 .wrap(),
         );
+        let mut adjust = rune::col().w_full().gap(10.);
         if !inactive {
-            el = el
+            adjust = adjust
                 .child(caption("Change in whole units · use - for reductions"))
                 .child(
                     inventory_field(p, &t.delta, "Quantity change".into())
@@ -290,9 +284,57 @@ pub(super) fn product(
             );
         }
         for (reason, delta) in events {
-            el = el.child(caption(format!("{reason} · {delta:+}")).wrap())
+            let color = if delta > 0 { p.primary } else { p.destructive };
+            el = el
+                .child(
+                    rune::row()
+                        .gap(12.)
+                        .w_full()
+                        .py(10.)
+                        .child(
+                            rune::col()
+                                .size(32., 32.)
+                                .radius(16.)
+                                .fill(color.alpha(0.1))
+                                .center()
+                                .child(
+                                    rune::icon(
+                                        if delta > 0 {
+                                            &super::super::icons::INCOMING
+                                        } else {
+                                            &super::super::icons::OUTGOING
+                                        },
+                                        16.,
+                                    )
+                                    .color(color),
+                                ),
+                        )
+                        .child(
+                            rune::col()
+                                .gap(4.)
+                                .w(width - 142.)
+                                .child(
+                                    caption(if reason == "Opening" {
+                                        "OPENING STOCK"
+                                    } else {
+                                        "ADJUSTED"
+                                    })
+                                    .font(rune::TextStyle::new(12., 600.).tracking(0.4)),
+                                )
+                                .child(caption(reason.clone()).wrap().color(p.muted_foreground)),
+                        )
+                        .child(
+                            caption(format!("{delta:+}"))
+                                .w(76.)
+                                .align(rune::Align::End)
+                                .font(rune::TextStyle::new(14., 700.).mono())
+                                .color(color),
+                        )
+                        .label(format!("{reason} · {delta:+}")),
+                )
+                .child(rune::col().h(1.).w_full().fill(p.border));
         }
-        return el;
+        return el.child(adjust);
     }
     if item.kind == "Tracked" {
         let units = session
@@ -312,9 +354,13 @@ pub(super) fn product(
                         .color(p.muted_foreground),
                 )
                 .child(
-                    caption(units)
+                    caption(units.clone())
                         .font(rune::TextStyle::new(30., 700.).mono())
-                        .color(p.primary),
+                        .color(match units.parse::<i64>() {
+                            Ok(n) if n <= 0 => p.destructive,
+                            Ok(n) if n <= item.point.unwrap_or(0) => p.foreground,
+                            _ => p.primary,
+                        }),
                 )
                 .child(caption(item.unit.clone()).color(p.muted_foreground)),
         );

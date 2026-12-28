@@ -150,7 +150,7 @@ def capture(replay, login, search, enter, output):
             check("typical", "25", catalog, "Product Catalog", size)
             picker = catalog + ["Enter"]
             check("typical", "26", picker, "Search preset", size)
-            television = picker + [enter("Television"), "Tab", "Tab", "Enter"]
+            television = picker + [enter("Television"), "Tab", "Enter"]
             check("typical", "27", television, "Preset: Television", size)
             bottom = [dict(type="wheel", x=int(size.split("x")[0])-260, y=440, dy=-2400, precise=True)]
             check("typical", "28", television + bottom, "Supplier:", size)

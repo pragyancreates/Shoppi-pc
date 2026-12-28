@@ -81,6 +81,8 @@ pub(super) struct Preview {
     source: Source,
     paper: Paper,
     settings: bool,
+    formats: bool,
+    exporting: bool,
 }
 
 pub(super) fn open(p: &theme::Palette, source: Source, label: &str) -> El {
@@ -99,6 +101,8 @@ impl Startup {
             source,
             paper,
             settings: false,
+            formats: false,
+            exporting: false,
         });
         self.shell.bill.queue =
             TextEdit::new(&thermal::read(&dir).map(|v| v.0).unwrap_or_default());
@@ -223,7 +227,226 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
 }
 
 impl Preview {
+    pub(super) fn statement(&self) -> bool {
+        self.source.surface() == Surface::Statement && !self.settings
+    }
+    fn statement_view(
+        &self,
+        mut el: El,
+        s: &Startup,
+        p: &theme::Palette,
+        width: f32,
+        doc: Document,
+    ) -> El {
+        use super::super::super::{control, icons};
+        use rune::{Align, TextStyle as Font, col, row};
+        let wide = width >= 680.;
+        let buyer = doc.header.get(1).cloned().unwrap_or_default();
+        let close = control(p, "close-preview", "Close preview", Startup::close_preview)
+            .size(24., 24.)
+            .center()
+            .radius(8.)
+            .hover(p.muted)
+            .child(rune::icon(&icons::CROSS, 16.).color(p.muted_foreground));
+        let title = col()
+            .w(if wide { width - 416. } else { width - 30. })
+            .gap(2.)
+            .child(caption("Statement of Account").font(Font::new(16., 700.).lh(22.)))
+            .child(
+                caption(buyer.split(" · ").next().unwrap_or("").to_owned())
+                    .font(Font::new(12., 400.))
+                    .color(p.muted_foreground)
+                    .wrap(),
+            );
+        let mut bar = if wide {
+            row().center_y().gap(8.).child(title)
+        } else {
+            el = el.child(title);
+            row().center_y().gap(6.)
+        };
+        let pdf = if wide { "↓  Download PDF" } else { "PDF" };
+        bar = bar
+            .child(
+                button(
+                    p,
+                    "statement-size",
+                    &format!("{}  ⌄", self.paper.name()),
+                    |s, _| {
+                        if let Some(v) = &mut s.shell.bill.preview {
+                            v.formats ^= true
+                        }
+                    },
+                )
+                .w(if wide { 86. } else { 84. })
+                .px(6.)
+                .radius(12.),
+            )
+            .child(
+                button(p, "print-document", "Print", |s, tx| {
+                    s.deliver_document(tx, Action::Print)
+                })
+                .w(if wide { 86. } else { 68. })
+                .px(6.)
+                .radius(12.),
+            )
+            .child(
+                button(p, "save", pdf, |s, tx| {
+                    if let Some(v) = &mut s.shell.bill.preview {
+                        v.exporting ^= true;
+                        if v.exporting {
+                            tx.focus_when_shown("export-path", true);
+                        }
+                    }
+                })
+                .key("pdf-options")
+                .w(if wide { 180. } else { 68. })
+                .radius(12.),
+            )
+            .child(close);
+        el = el.child(bar).child(col().h(1.).w_full().fill(p.border));
+        if self.formats {
+            el = choices(el, p, Surface::Statement, self.paper);
+        }
+        if self.exporting {
+            el = el
+                .child(
+                    inventory_field(p, &s.shell.bill.path, "Export file path".into())
+                        .key("export-path")
+                        .w_full()
+                        .placeholder("New PDF file · absolute path", p.muted_foreground)
+                        .on_edit(|s: &mut Startup| &mut s.shell.bill.path),
+                )
+                .child(button(p, "save-pdf", "Save PDF", |s, tx| {
+                    s.deliver_document(tx, Action::Pdf)
+                }));
+        }
+        let paper = width.min(match self.paper {
+            Paper::A4 => 850.,
+            Paper::A5 => 605.,
+            Paper::Narrow => 248.,
+            Paper::Wide => 360.,
+        });
+        let pad = if paper >= 580. { 32. } else { 12. };
+        let inner = paper - 2. * pad;
+        let line = || col().h(1.).w_full().fill(p.foreground.alpha(0.65));
+        let mut sheet = col()
+            .w(paper)
+            .padding(pad)
+            .gap(14.)
+            .fill(p.card)
+            .border(1., p.border)
+            .shadow(2., 6., rune::Color::default().alpha(0.12));
+        let seller = doc.header.first().cloned().unwrap_or_default();
+        let mut shop = col()
+            .w(if paper >= 580. { inner * 0.58 } else { inner })
+            .gap(4.)
+            .child(
+                caption(seller.to_uppercase())
+                    .font(Font::new(15., 700.))
+                    .wrap(),
+            );
+        if let Page::Open(session, i, ..) = &s.page
+            && let Ok(info) = session.settings(s.companies[*i].id)
+        {
+            for value in [info.address, info.address_line2, info.city, info.gstin] {
+                if !value.is_empty() {
+                    shop = shop.child(caption(value).font(Font::new(11., 400.)).wrap());
+                }
+            }
+        }
+        let head = if paper >= 580. { row() } else { col() };
+        sheet = sheet
+            .child(
+                head.child(shop).child(
+                    caption("STATEMENT OF ACCOUNT")
+                        .w(if paper >= 580. { inner * 0.42 } else { inner })
+                        .align(Align::End)
+                        .font(Font::new(16., 700.))
+                        .wrap(),
+                ),
+            )
+            .child(line())
+            .child(
+                caption("TO")
+                    .font(Font::new(11., 500.))
+                    .color(p.muted_foreground),
+            )
+            .child(
+                caption(buyer.replace(" · ", "\n"))
+                    .font(Font::new(13., 600.))
+                    .wrap(),
+            )
+            .child(
+                caption("OUTSTANDING INVOICES")
+                    .font(Font::new(12., 700.))
+                    .py(6.),
+            );
+        let cells = |values: &[String], header: bool| {
+            let mut group = if paper >= 580. { row() } else { col() };
+            for (n, v) in values.iter().enumerate() {
+                let value = if paper >= 580. {
+                    v.clone()
+                } else {
+                    format!("{}   {v}", doc.columns[n])
+                };
+                group = group.child(
+                    caption(value)
+                        .w(if paper >= 580. {
+                            inner * [0.14, 0.30, 0.18, 0.16, 0.22][n]
+                        } else {
+                            inner
+                        })
+                        .align(if n >= 2 && paper >= 580. {
+                            Align::End
+                        } else {
+                            Align::Start
+                        })
+                        .font(Font::new(12., if header { 600. } else { 400. }))
+                        .wrap(),
+                );
+            }
+            group
+        };
+        if paper >= 580. {
+            sheet = sheet
+                .child(line())
+                .child(cells(&doc.columns, true))
+                .child(line());
+        }
+        if doc.rows.is_empty() {
+            sheet = sheet.child(caption("No outstanding invoices.").color(p.muted_foreground));
+        }
+        for values in &doc.rows {
+            sheet = sheet.child(cells(values, false));
+        }
+        sheet = sheet.child(line());
+        for (n, value) in doc.footer.into_iter().enumerate() {
+            sheet = sheet.child(
+                caption(value)
+                    .w(inner)
+                    .align(Align::End)
+                    .font(if n == 0 {
+                        Font::new(15., 700.)
+                    } else {
+                        Font::new(11., 400.)
+                    })
+                    .wrap(),
+            );
+        }
+        sheet = sheet.child(line()).child(
+            caption("This is a statement of outstanding dues, not a tax invoice.")
+                .font(Font::new(11., 400.))
+                .wrap(),
+        );
+        el.child(col().w(width).px((width - paper) / 2.).py(12.).child(sheet))
+    }
+
     pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette, width: f32) -> El {
+        if self.statement()
+            && let Some(doc) = self.source.document(s, self.paper)
+        {
+            return self.statement_view(el, s, p, width, doc);
+        }
         el = el.child(button(
             p,
             "close-preview",

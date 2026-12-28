@@ -635,8 +635,8 @@ if "commands" in groups:
         os.environ[home] = str(fresh)
     with tempfile.TemporaryDirectory() as catalog_copy:
         os.environ[home] = str(shutil.copytree(fresh, Path(catalog_copy) / "data"))
-        pick_tv = clerk + ["g", "c", "Enter", enter("Television"), "Tab", "Tab", "Enter"]
-        tv = pick_tv + [enter("North TV")] + ["Tab"]*2 + [enter("TEST-TV-42")]
+        pick_tv = clerk + ["g", "c", "Enter", enter("Television"), "Tab", "Enter"]
+        tv = pick_tv + [enter("North TV"), "Tab", enter("TEST-TV-42")]
         invalid = tv + [dict(type="tap", key="save")]
         replay("tv-invalid", invalid, "Enter a model", size="1366x768")
         assert control_node("tv-invalid", "Item name")["value"] == "North TV"

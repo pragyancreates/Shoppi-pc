@@ -129,6 +129,16 @@ impl Browser {
             };
         }
         let wide = width >= 960.;
+        let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
+            return el.child(caption("Unable to read invoices."));
+        };
+        let first = if rows.is_empty() {
+            0
+        } else {
+            self.page * 50 + 1
+        };
+        let last = self.page * 50 + rows.len();
+        el = el.gap(24.);
         let callout = if wide { row().center_y() } else { col() };
         let intro = col().gap(4.).w(if wide { width - 262. } else { width - 42. })
             .child(caption("Ready to Bill a Customer?").font(TextStyle::new(16., 600.).lh(24.)))
@@ -145,8 +155,9 @@ impl Browser {
                 .child(intro)
                 .child(
                     glass::primary(
-                        button(p, "save", "Start New Invoice", Startup::start_invoice)
+                        button(p, "save", "+   Start New Invoice", Startup::start_invoice)
                             .key("start-invoice")
+                            .label("Start New Invoice")
                             .w(204.)
                             .min_h(44.),
                         p,
@@ -159,9 +170,9 @@ impl Browser {
             .padding(16.)
             .gap(8.)
             .child(
-                caption("Recent Invoices")
-                    .font(TextStyle::new(20., 700.))
-                    .w(if wide { width - 680. } else { width - 36. }),
+                col().gap(3.).w(if wide{width-680.}else{width-36.})
+                    .child(caption("Recent Invoices").font(TextStyle::new(20.,700.)))
+                    .child(caption(format!("Showing {first}–{last} invoices. Open an invoice to view, print or download a PDF.")).font(TextStyle::new(12.,400.)).color(p.muted_foreground).wrap()),
             )
             .child(
                 inventory_field(p, query, "Search invoices".into())
@@ -202,13 +213,13 @@ impl Browser {
             .child(button(p, "back-bill", "Return to draft", Startup::start_invoice).w(146.));
         let mut table = glass::card(col().w(width), p).radius(12.).child(tools);
         let labels = [
-            "Invoice",
+            "Invoice No.",
             "Date",
-            "Customer",
+            "Customer / Buyer",
             "Items & Model",
             "Taxable",
             "GST",
-            "Total",
+            "Total Amount",
         ];
         let fractions = [0.12, 0.12, 0.19, 0.21, 0.13, 0.10, 0.13];
         let data = if wide {
@@ -237,9 +248,6 @@ impl Browser {
                     ),
             );
         }
-        let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
-            return el.child(caption("Unable to read invoices."));
-        };
         if rows.is_empty() {
             table = table.child(caption("No invoices found.").padding(24.));
         }
@@ -256,7 +264,7 @@ impl Browser {
             );
             let mut items = row.first;
             if !row.model.is_empty() {
-                items.push_str(&format!("\n{}", row.model));
+                items.push_str(&format!("\nModel: {}", row.model));
             }
             if row.lines > 1 {
                 items.push_str(&format!("\n+ {} more", row.lines - 1));
@@ -310,12 +318,12 @@ impl Browser {
                         .gap(6.)
                         .center_y()
                         .child(
-                            caption(status)
+                            caption(status.to_uppercase())
                                 .w(68.)
                                 .px(7.)
                                 .py(4.)
                                 .radius(14.)
-                                .font(TextStyle::new(12., 600.))
+                                .font(TextStyle::new(11., 600.).mono())
                                 .fill(tone.alpha(0.10))
                                 .color(tone),
                         )

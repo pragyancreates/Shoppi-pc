@@ -744,7 +744,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
             &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
     let page_left = if compact { 64. } else { rail };
-    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else if shell.current.slug == "suppliers" { 1434. } else { 1400. };
+    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else if matches!(shell.current.slug,"suppliers"|"customers"|"catalog"|"invoices"|"ledgers") { 1434. } else { 1400. };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
@@ -783,8 +783,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     .px(16.).color(p.muted_foreground));
         } else if matches!(shell.current.slug, "customers" | "invoices") {
             let subtitle = if shell.current.slug == "customers" {
-                "Find a customer, review purchase history and check their ledger balance."
-            } else { "Generate Indian GST invoices with automatic stock deduction and instant print." };
+                "Complete list of retail customers with billing history and ledger balances."
+            } else { "Generate Indian GST-compliant A4 invoices and deduct stock in one print." };
             page = page.child(caption(subtitle).px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
         } else if shell.current.slug == "daybook" {
             page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
@@ -964,10 +964,16 @@ fn table_row<const N: usize>(
     if header { line = line.fill(p.muted.alpha(0.5)); }
     for (n, value) in values.into_iter().enumerate() {
         let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
-        let mut cell = if header && numeric == 7 {
+        let mut cell = if header && matches!(numeric,1|7) {
             caption(value).font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground)
         } else if header {
             caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.).lh(16.)).color(p.muted_foreground)
+        } else if numeric==1 && n==0 {
+            caption(value).font(rune::TextStyle::new(14.,500.).lh(18.))
+        }else if numeric==3 && n==0{
+            caption(value).font(rune::TextStyle::new(14.,600.).lh(20.))
+        }else if numeric==3 && matches!(n,1|2){
+            caption(value).font(rune::TextStyle::new(12.,400.).lh(16.)).color(p.muted_foreground)
         } else if numeric == 5 && n == 2 {
             caption(value).font(rune::TextStyle::new(12., 600.).lh(16.).mono())
         } else if numeric == 5 && n == 4 {
@@ -990,7 +996,7 @@ fn table_row<const N: usize>(
             cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
             if n >= numeric {
                 cell = cell.align(rune::Align::End);
-                if !header { cell = cell.font(rune::TextStyle::new(14., 500.).lh(20.).mono()); }
+                if !header { cell = cell.font(rune::TextStyle::new(if numeric==1 || (numeric==3 && n!=4){12.}else{14.}, if numeric==3 && n==4{600.}else{500.}).lh(20.).mono()); }
             }
         }
         line = line.child(cell);

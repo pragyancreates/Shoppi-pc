@@ -6,7 +6,7 @@ use crate::store::{
         accounts::{Book, TYPES},
     },
 };
-use rune::{col, row};
+use rune::{TextStyle as Font, col, row};
 
 #[derive(Default)]
 pub(super) struct Directory {
@@ -104,6 +104,7 @@ pub(super) fn directory(
         return el.child(caption("Cannot load customers."));
     };
     let wide = width >= 1120.;
+    let mut tabs_bar = row().gap(6.).center_y();
     let mut tools = if wide || (!ledgers && width >= 720.) {
         row().center_y()
     } else {
@@ -124,8 +125,15 @@ pub(super) fn directory(
                 },
             )
             .key(format!("activity-filter-{n}"))
-            .w([62., 108., 130., 76.][n]);
-            tools = tools.child(tab);
+            .w([52., 104., 122., 68.][n])
+            .px(8.)
+            .py(5.)
+            .min_h(32.);
+            if wide {
+                tabs_bar = tabs_bar.child(tab);
+            } else {
+                tools = tools.child(tab);
+            }
         }
         rows.retain(|c| match d.activity {
             1 => c.count > 0 && c.receipt_count == 0,
@@ -134,14 +142,32 @@ pub(super) fn directory(
             _ => true,
         });
     }
+    if wide && ledgers {
+        tools = tools.child(tabs_bar.absolute(width - 552., 18.));
+    }
+    let original_len = rows.len();
+    if !ledgers {
+        rows.sort_by_key(|c| std::cmp::Reverse(c.total));
+    }
+    if wide && !ledgers {
+        tools=tools.child(col().w(width-590.).gap(3.)
+         .child(caption(format!("Customers ({original_len})")).font(Font::new(16.,600.)))
+         .child(caption("Click any purchase history button to view the complete transaction history and invoices.").font(Font::new(12.,400.)).color(p.muted_foreground).wrap()));
+    }
     tools = tools.gap(12.).child(
         inventory_field(p, &b.fields[0], "Find customer".into())
             .key("bill-0")
-            .w((width - 32.).min(392.))
+            .w((width - 32.).min(if ledgers { 288. } else { 384. }))
+            .h(if ledgers { 44. } else { 36. })
+            .py(if ledgers { 12. } else { 8. })
             .border(1., p.input)
             .radius(10.)
             .placeholder(
-                "Search name, phone, village, city or GSTIN…",
+                if ledgers {
+                    "Search name or phone…"
+                } else {
+                    "Search customer name, phone, village…"
+                },
                 p.muted_foreground,
             )
             .on_edit(|s: &mut Startup| {
@@ -159,30 +185,36 @@ pub(super) fn directory(
         };
         let summary = if wide { row().center_y() } else { col() };
         el = el.child(summary.gap(12.)
-            .child(caption("Credit sales, receipts and opening balances determine the outstanding amount.")
-                .w(if wide { width-245. } else { width }).wrap().color(p.muted_foreground))
-            .child(col().padding(12.).gap(3.).w(width.min(230.)).radius(12.).fill(p.card.alpha(0.66))
+            .child(caption("Imported history is shown for reference. Only new credit sales, receipts, and opening debt affect the debt total.")
+                .w(if wide { width-198. } else { width }).wrap().color(p.muted_foreground))
+            .child(col().padding(12.).gap(3.).w(width.min(186.)).radius(12.).fill(p.card.alpha(0.66))
                 .child(caption("TOTAL OUTSTANDING").font(rune::TextStyle::new(11., 500.)).color(p.muted_foreground))
                 .child(caption(format!("₹{}", money(total))).font(rune::TextStyle::new(18., 600.).mono()).wrap())
                 .child(caption(format!("{count} {} with debt", if count == 1 { "customer" } else { "customers" })))));
-        tools = tools.child(
-            button(
-                p,
-                "filter-debt",
-                if d.outstanding {
-                    "With debt only ✓"
-                } else {
-                    "With debt only"
-                },
-                |s, tx| {
-                    let d = &mut s.shell.bill.directory;
-                    d.outstanding = !d.outstanding;
-                    d.reset();
-                    tx.focus("bill-0", true);
-                },
-            )
-            .w(172.),
-        );
+        let debt_filter = button(
+            p,
+            "filter-debt",
+            if d.outstanding {
+                "With debt only ✓"
+            } else {
+                "With debt only"
+            },
+            |s, tx| {
+                let d = &mut s.shell.bill.directory;
+                d.outstanding = !d.outstanding;
+                d.reset();
+                tx.focus("bill-0", true);
+            },
+        )
+        .w(148.)
+        .px(4.)
+        .py(4.)
+        .min_h(32.);
+        tools = tools.child(if wide {
+            debt_filter.absolute(width - 162., 18.)
+        } else {
+            debt_filter
+        });
         if d.outstanding {
             rows.retain(|c| c.due > 0);
         }
@@ -192,26 +224,37 @@ pub(super) fn directory(
     }
     let len = rows.len();
     let page = d.page.min(len.saturating_sub(1) / 25);
-    el = el
-        .child(glass::card(tools.w(width).padding(12.), p).radius(14.))
-        .child(caption(format!("{len} {}", if len == 1 { "customer" } else { "customers" })).color(p.muted_foreground));
-    let mut table = glass::card(col().w(width).py(4.), p).radius(12.);
+    let tools = tools.w(width).padding(if ledgers { 12. } else { 16. });
+    let mut table = glass::card(col().w(width), p).radius(12.);
+    if ledgers {
+        el = el.gap(20.).child(glass::card(tools, p).radius(14.)).child(
+            caption(format!(
+                "Showing {}–{} of {len}",
+                (page * 25 + 1).min(len),
+                ((page + 1) * 25).min(len)
+            ))
+            .font(Font::new(12., 400.))
+            .color(p.muted_foreground),
+        );
+    } else {
+        table = table.child(tools.label(format!("{len} customers")));
+    }
     let data = if wide {
-        width - if ledgers { 126. } else { 306. }
+        width - if ledgers { 54. } else { 278. }
     } else {
         (width - 2.).min(790.)
     };
     let labels = [
-        "Name",
+        "Customer name",
         "Phone / Contact",
-        "Location",
-        "Orders",
-        "Total sales",
-        "Balance",
+        "Location / Address",
+        "Invoices count",
+        "Total purchases (₹)",
+        "Ledger balance",
     ];
-    let shares = [0.20, 0.18, 0.18, 0.08, 0.17, 0.19];
+    let shares = [0.18, 0.15, 0.23, 0.13, 0.17, 0.14];
     let accounts = ["Name / Phone", "Sales", "Receipts", "Debt"];
-    let columns = [0.39, 0.21, 0.20, 0.20];
+    let columns = [0.42, 0.24, 0.20, 0.14];
     if wide {
         let header = if ledgers {
             table_row(
@@ -232,7 +275,7 @@ pub(super) fn directory(
                 .w_full()
                 .fill(p.muted.alpha(0.5))
                 .child(header)
-                .child(caption("Actions")),
+                .child(caption(if ledgers { "" } else { "Actions" })),
         );
     }
     if len == 0 {
@@ -247,10 +290,18 @@ pub(super) fn directory(
                 data,
                 accounts,
                 [
-                    identity(&c).replacen(" · ", "\n", 1),
+                    format!(
+                        "{}\n{}",
+                        c.name,
+                        if c.phone.is_empty() {
+                            "No phone"
+                        } else {
+                            &c.phone
+                        }
+                    ),
                     format!("{} · ₹{}", c.count, money(c.total)),
                     format!("{} · ₹{}", c.receipt_count, money(c.receipts)),
-                    balance(c.due),
+                    format!("₹{}", money(c.due)),
                 ],
                 columns,
                 1,
@@ -265,7 +316,7 @@ pub(super) fn directory(
                     c.name.clone(),
                     format!("{}\n{}", c.phone, c.contact.email),
                     format!("{}\n{}", c.village, c.contact.address),
-                    c.count.to_string(),
+                    format!("{} Orders", c.count),
                     format!("₹{}", money(c.total)),
                     if c.opening > 0 {
                         format!("{}\nOpening due ₹{}", balance(c.due), money(c.opening_due))
@@ -302,7 +353,7 @@ pub(super) fn directory(
             actions = actions.child(edit).child(payment);
         }
         let toggle = key.clone();
-        let control = button(
+        let control = super::super::super::control(
             p,
             &format!("ledger-{key}"),
             if open { "Collapse" } else { "Ledger" },
@@ -314,8 +365,27 @@ pub(super) fn directory(
                 tx.focus_when_shown(format!("ledger-{toggle}"), true);
             },
         )
-        .w(98.)
-        .label(format!(
+        .size(if ledgers { 30. } else { 64. }, 30.)
+        .center()
+        .radius(15.)
+        .border(1., p.border)
+        .fill(p.card)
+        .hover(p.muted);
+        let control = if ledgers && !open {
+            control.child(rune::icon(&super::super::super::icons::DOWN, 16.).color(p.foreground))
+        } else {
+            control.child(
+                caption(if ledgers {
+                    "⌃"
+                } else if open {
+                    "Collapse"
+                } else {
+                    "Ledger"
+                })
+                .font(Font::new(12., 500.)),
+            )
+        };
+        let control = control.label(format!(
             "{} ledger · {}",
             if open { "Collapse" } else { "Expand" },
             name
@@ -323,19 +393,34 @@ pub(super) fn directory(
         actions = actions.child(control);
         if !ledgers && !open {
             let buyer = key.clone();
-            actions = actions.child(super::super::action(
-                p,
-                &format!("history-{key}"),
-                &format!("Purchase History · {name}"),
-                move |s, tx| {
-                    s.shell.bill.directory.drawer = buyer.clone();
-                    tx.focus_when_shown("close-dialog", true);
-                },
-            ));
+            actions = actions.child(
+                super::super::super::control(
+                    p,
+                    &format!("history-{key}"),
+                    &format!("Purchase History · {name}"),
+                    move |s, tx| {
+                        s.shell.bill.directory.drawer = buyer.clone();
+                        tx.focus_when_shown("close-dialog", true);
+                    },
+                )
+                .w(88.)
+                .min_h(36.)
+                .radius(10.)
+                .center()
+                .hover(p.muted)
+                .child(
+                    caption("Purchases")
+                        .font(Font::new(12., 500.))
+                        .color(p.muted_foreground),
+                ),
+            );
         }
-        let mut line = line.child(cells).hover(p.muted.alpha(0.4));
+        let mut line = line
+            .min_h(if ledgers { 52. } else { 60. })
+            .child(cells)
+            .hover(p.muted.alpha(0.4));
         if open {
-            line = line.fill(p.primary.alpha(0.08));
+            line = line.fill(p.muted.alpha(0.25));
         }
         table = table
             .child(col().w_full().h(1.).fill(p.border))
@@ -379,11 +464,22 @@ pub(super) fn purchases(
     else {
         return el.child(caption("Customer unavailable."));
     };
-    el = el.child(
-        caption(c.name.clone())
-            .font(rune::TextStyle::new(20., 700.))
-            .wrap(),
-    );
+    el = el
+        .gap(12.)
+        .child(
+            col()
+                .w(width - 24.)
+                .gap(4.)
+                .child(caption(c.name.clone()).font(Font::new(20., 700.)).wrap())
+                .child(
+                    caption("Customer Profile & Purchase Transaction History")
+                        .font(Font::new(12., 400.))
+                        .color(p.muted_foreground)
+                        .wrap(),
+                ),
+        )
+        .child(col().h(1.).w_full().fill(p.border))
+        .child(col().h(2.));
     let pair = || if width >= 520. { row() } else { col() }.gap(12.);
     let card = |label: &'static str, value: String| {
         col()
@@ -413,8 +509,18 @@ pub(super) fn purchases(
     el = el
         .child(
             pair()
-                .child(card("Contact", format!("{}  {}", c.phone, c.contact.email)))
-                .child(card("GSTIN", c.contact.gstin.clone())),
+                .child(card(
+                    "Contact Phone:",
+                    format!("{}  {}", c.phone, c.contact.email),
+                ))
+                .child(card(
+                    "GSTIN / Status:",
+                    if c.contact.gstin.is_empty() {
+                        "Unregistered consumer".into()
+                    } else {
+                        c.contact.gstin.clone()
+                    },
+                )),
         )
         .child(
             pair()
@@ -428,7 +534,7 @@ pub(super) fn purchases(
                 .child(card("Current Outstanding Balance", balance(c.due))),
         );
     let mut actions = pair()
-        .child(receive(p, &c, true))
+        .child(payment::receive_button(p, &c))
         .child(preview::open(p, preview::Source::Statement(c.id.clone()), "Statement").w(116.));
     if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
         actions = actions.child(payment::customer(p, &c, false, true).w(168.));
@@ -448,7 +554,7 @@ pub(super) fn purchases(
         )
         .child(
             caption(format!(
-                "{} purchases · Total Lifetime Spend ₹{}",
+                "Purchase History  ({} invoices)                Total Lifetime Spend ₹{}",
                 c.count,
                 money(c.total)
             ))
@@ -474,9 +580,25 @@ pub(super) fn purchases(
                 .radius(12.)
                 .border(1., p.border)
                 .child(
-                    caption(format!("{}   {}   ·   {}", v.kind, v.number, v.date))
-                        .font(theme::FIGURE)
-                        .wrap(),
+                    (if width >= 510. { row() } else { col() })
+                        .child(
+                            caption(format!("{}   {}   ·   {}", v.kind, v.number, v.date))
+                                .w(if width >= 510. {
+                                    width - 240.
+                                } else {
+                                    width - 32.
+                                })
+                                .font(Font::new(12., 600.).mono())
+                                .color(p.primary)
+                                .wrap(),
+                        )
+                        .child(
+                            caption(amounts)
+                                .font(Font::new(13., 600.).mono())
+                                .w((width - 32.).min(204.))
+                                .align(rune::Align::End)
+                                .wrap(),
+                        ),
                 )
                 .child(
                     caption(v.detail)
@@ -484,8 +606,7 @@ pub(super) fn purchases(
                         .padding(8.)
                         .fill(p.muted)
                         .radius(8.),
-                )
-                .child(caption(amounts).font(theme::FIGURE).wrap()),
+                ),
         );
     }
     el
@@ -505,60 +626,120 @@ pub(super) fn ledger(
         .padding(16.)
         .w_full()
         .fill(p.muted.alpha(0.30));
+    let Ok(rows) = session.ledger(id, &c.id) else {
+        return el.child(caption("Ledger unavailable."));
+    };
     if dedicated {
-        let mut actions = if width >= 680. {
+        let mut actions = if width >= 540. {
             row().center_y()
         } else {
             col()
         }
         .gap(8.);
-        actions = actions.child(receive(p, c, true));
+        actions = actions.child(payment::receive_button(p, c));
         if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
-            actions = actions.child(payment::customer(p, c, false, true).w(190.));
+            actions = actions.child(payment::customer(p, c, false, true).w(162.).radius(10.));
         }
-        el = el.child(
-            actions.child(
-                preview::open(
-                    p,
-                    preview::Source::Statement(c.id.clone()),
-                    "Preview customer statement",
-                )
-                .w(238.),
-            ),
+        actions = actions.child(
+            preview::open(p, preview::Source::Statement(c.id.clone()), "Statement")
+                .w(122.)
+                .radius(10.)
+                .label("Preview customer statement"),
         );
-    }
-    if c.opening != 0 || !c.as_of.is_empty() {
-        el = el.child(
-            caption(format!(
-                "Opening debt · ₹{} · {} · {}",
-                decimal(c.opening),
-                c.as_of,
-                c.note
-            ))
-            .wrap(),
-        );
-    }
-    el = el.child(caption(format!("Balance {}", balance(c.due))));
-    let Ok(rows) = session.ledger(id, &c.id) else {
-        return el.child(caption("Ledger unavailable."));
-    };
-    if dedicated {
-        el = el.child(caption("Outstanding bills").font(rune::TextStyle::new(16., 600.)));
-        if c.opening_due > 0 {
-            el = el.child(caption(format!("Opening due ₹{}", money(c.opening_due))));
+        if c.due > 0 {
+            let mut debt = glass::card(col().padding(16.).gap(12.).w_full(), p)
+                .radius(12.)
+                .child(
+                    caption("Outstanding debt")
+                        .label("Outstanding bills")
+                        .font(Font::new(14., 600.)),
+                );
+            if c.opening > 0 {
+                debt = debt.child(
+                    col()
+                        .w_full()
+                        .padding(12.)
+                        .radius(10.)
+                        .border(1., p.border)
+                        .fill(p.muted.alpha(0.40))
+                        .child(
+                            caption(format!("Opening debt   ·   ₹{}", money(c.opening_due)))
+                                .font(Font::new(12., 600.).mono()),
+                        )
+                        .child(
+                            caption(format!("{}   {}", c.as_of, c.note))
+                                .wrap()
+                                .font(Font::new(11., 400.))
+                                .color(p.muted_foreground),
+                        ),
+                );
+            }
+            for v in rows.iter().filter(|v| v.kind == "Sales" && v.due > 0) {
+                let entry = if width >= 720. {
+                    row().center_y()
+                } else {
+                    col()
+                };
+                debt = debt
+                    .child(
+                        entry
+                            .gap(8.)
+                            .child(
+                                caption(format!("{}\n{}", v.number, v.date))
+                                    .font(Font::new(12., 500.).mono())
+                                    .w(if width >= 720. {
+                                        width - 440.
+                                    } else {
+                                        width - 40.
+                                    })
+                                    .wrap(),
+                            )
+                            .child(
+                                caption(format!(
+                                    "Total ₹{}    Paid ₹{}    Due ₹{}",
+                                    money(v.debit),
+                                    money(v.debit - v.due),
+                                    money(v.due)
+                                ))
+                                .w((width - 40.).min(396.))
+                                .align(rune::Align::End)
+                                .font(Font::new(12., 600.).mono())
+                                .wrap(),
+                            ),
+                    )
+                    .child(col().w_full().h(1.).fill(p.border));
+            }
+            el=el.child(debt.child(actions).child(col().w_full().h(1.).fill(p.border))
+                .child(caption(format!("TOTAL DEBT     ₹{}",money(c.due))).w_full().align(rune::Align::End).font(Font::new(14.,600.).mono()))
+                .child(caption("Imported history is shown for reference. Only new credit sales, receipts, and opening debt affect the debt total.").font(Font::new(11.,400.)).wrap().color(p.muted_foreground)));
+        } else {
+            el = el
+                .child(caption("No outstanding debt.").color(p.muted_foreground))
+                .child(actions);
         }
-        for v in rows.iter().filter(|v| v.kind == "Sales" && v.due > 0) {
+    } else {
+        if c.opening != 0 || !c.as_of.is_empty() {
             el = el.child(
-                caption(format!("{}   {}   Due ₹{}", v.date, v.number, money(v.due)))
-                    .wrap()
-                    .font(theme::FIGURE),
+                caption(format!(
+                    "Opening debt · ₹{} · {} · {}",
+                    decimal(c.opening),
+                    c.as_of,
+                    c.note
+                ))
+                .wrap(),
             );
         }
-        if c.due == 0 {
-            el = el.child(caption("Settled"));
-        }
+        el = el.child(caption(format!("Balance {}", balance(c.due))));
     }
-    el = el.child(caption("Transaction history").font(rune::TextStyle::new(16., 600.)));
+    let outer = el;
+    let width = width - 34.;
+    let mut el = glass::card(col().padding(16.).w_full().gap(6.), p)
+        .radius(12.)
+        .child(
+            caption(format!("History ({})", rows.len()))
+                .font(Font::new(14., 600.))
+                .label("Transaction history"),
+        );
     let page = d.history.min(rows.len().saturating_sub(1) / 25);
     let admin = session.shortcut(id, Operation::ReverseReceipt).is_ok();
     let labels = [
@@ -678,12 +859,19 @@ pub(super) fn ledger(
         ));
     }
     let focus = format!("ledger-{}", c.id);
-    pages(el, p, page, rows.len(), "Ledger", move |s, tx, n| {
-        s.shell.bill.directory.history = n;
-        s.shell.bill.directory.confirm.clear();
-        tx.focus_when_shown(focus.clone(), true);
-        tx.scroll_center(focus.clone());
-    })
+    pages(
+        outer.child(el),
+        p,
+        page,
+        rows.len(),
+        "Ledger",
+        move |s, tx, n| {
+            s.shell.bill.directory.history = n;
+            s.shell.bill.directory.confirm.clear();
+            tx.focus_when_shown(focus.clone(), true);
+            tx.scroll_center(focus.clone());
+        },
+    )
 }
 
 pub(in crate::desktop::startup::shell) struct Day {

@@ -64,10 +64,14 @@ pub(in crate::desktop::startup::shell) fn dialog(
     } else if b.edit_line.is_some() {
         ("Edit invoice line", 480., 460.)
     } else if b.preview.is_some() {
-        ("Document preview", 896., height)
+        if b.preview.as_ref().is_some_and(|v| v.statement()) {
+            ("Statement of Account", 1024., height * 0.90)
+        } else {
+            ("Document preview", 896., height)
+        }
     } else if b.account.is_some() {
         if b.debt {
-            ("Edit opening debt", 480., 478.)
+            ("Edit opening debt", 448., 452.)
         } else {
             ("Receive payment", 560., 720.)
         }
@@ -109,12 +113,21 @@ pub(in crate::desktop::startup::shell) fn dialog(
         (height * 0.92).min(max_height)
     };
     let x = if drawer { width - w } else { (width - w) / 2. };
-    let pad = if w >= 540. { 24. } else { 16. };
+    let debt = b.account.is_some() && b.debt && b.preview.is_none();
+    let statement = title == "Statement of Account";
+    let pad = if w >= 540. || debt { 24. } else { 16. };
     let inner = w - 2. * pad;
     let mut body = col()
         .key("billing-body")
         .w(inner)
-        .h(h - pad * 2. - 54.)
+        .h(h - pad * 2.
+            - if debt {
+                34.
+            } else if statement || drawer {
+                0.
+            } else {
+                54.
+            })
         .padding(4.)
         .gap(12.)
         .scroll(ScrollSpec::default());
@@ -122,7 +135,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
         body = body.child(caption(message).wrap().role("status"));
     }
     if let Some(preview) = &b.preview {
-        body = preview.view(body.fill(p.muted.alpha(0.45)), s, p, inner - 10.);
+        body = preview.view(body.fill(p.muted.alpha(0.25)), s, p, inner - 10.);
     } else if let Some(editor) = &b.account {
         body = editor.view(
             body,
@@ -133,6 +146,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
                     .is_ok(),
             &b.payment_fields,
             b.debt,
+            inner - 8.,
             session,
             id,
         );
@@ -141,7 +155,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
     } else {
         body = view(body, s, p, session, id, inner - 10.);
     }
-    let panel = col()
+    let mut panel = col()
         .role("dialog")
         .label(title)
         .absolute(x, (height - h) / 2.)
@@ -149,9 +163,33 @@ pub(in crate::desktop::startup::shell) fn dialog(
         .padding(pad)
         .gap(10.)
         .radius(if drawer { 0. } else { 12. })
-        .fill(p.card)
-        .shadow(8., 32., Color::default().alpha(0.20))
-        .child(
+        .fill(if drawer || debt || statement {
+            p.background
+        } else {
+            p.card
+        })
+        .shadow(8., 32., Color::default().alpha(0.20));
+    let cross = super::super::super::control(p, "close-dialog", "Close", close)
+        .size(24., 24.)
+        .center()
+        .radius(12.)
+        .hover(p.muted)
+        .child(rune::icon(&super::super::super::icons::CROSS, 16.).color(p.muted_foreground));
+    if drawer {
+        panel = panel.child(cross.absolute(w - 40., 12.));
+    } else if debt {
+        panel = panel.child(
+            row()
+                .center_y()
+                .child(
+                    caption(title)
+                        .font(TextStyle::new(16., 700.).lh(24.))
+                        .w(inner - 24.),
+                )
+                .child(cross),
+        );
+    } else if !statement {
+        panel = panel.child(
             row()
                 .center_y()
                 .child(
@@ -161,12 +199,14 @@ pub(in crate::desktop::startup::shell) fn dialog(
                         .wrap(),
                 )
                 .child(button(p, "close-dialog", "Close", close).w(82.)),
-        )
-        .child(body);
+        );
+    }
+    let panel = panel.child(body);
     col()
         .absolute(0., 0.)
         .size(width, height)
-        .fill(Color::default().alpha(0.42))
+        .fill(Color::default().alpha(if drawer { 0.80 } else { 0.30 }))
+        .backdrop_blur(rune::BackdropBlur::new(if drawer { 0. } else { 2. }))
         .child(panel)
 }
 

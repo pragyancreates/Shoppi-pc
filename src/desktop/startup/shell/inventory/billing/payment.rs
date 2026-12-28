@@ -96,11 +96,25 @@ impl Startup {
     }
 }
 
+pub(super) fn receive_button(p: &theme::Palette, c: &crate::store::inventory::Customer) -> El {
+    customer_button(p, c, false, false, true)
+        .w(164.)
+        .radius(10.)
+}
 pub(super) fn customer(
     p: &theme::Palette,
     c: &crate::store::inventory::Customer,
     compact: bool,
     debt: bool,
+) -> El {
+    customer_button(p, c, compact, debt, false)
+}
+fn customer_button(
+    p: &theme::Palette,
+    c: &crate::store::inventory::Customer,
+    compact: bool,
+    debt: bool,
+    short: bool,
 ) -> El {
     let heading = format!("{} · Due {}", reports::identity(c), balance(c.due));
     let key = c.id.clone();
@@ -120,7 +134,13 @@ pub(super) fn customer(
     let control = button(
         p,
         &action,
-        if compact { "Pay" } else { &label },
+        if short {
+            "Receive payment"
+        } else if compact {
+            "Pay"
+        } else {
+            &label
+        },
         move |s, tx| {
             let Page::Open(session, i, ..) = &s.page else {
                 return;
@@ -186,9 +206,61 @@ impl Editor {
         admin: bool,
         fields: &[TextEdit; 6],
         debt: bool,
+        width: f32,
         session: &Session,
         id: u64,
     ) -> El {
+        if debt && admin && self.preview.is_none() {
+            let name = self.heading.split(" · ").next().unwrap_or(&self.heading);
+            el=el.gap(16.).child(caption(format!("Enter the total opening balance for {name}, including any amount already received. Only the unpaid part remains due and opening debt is paid before invoices.")).wrap().font(rune::TextStyle::new(12.,400.).lh(16.)).color(p.muted_foreground));
+            for (n, label, hint) in [
+                (3, "Gross opening balance (₹) *", "0"),
+                (4, "As-of date *", "YYYY-MM-DD"),
+                (
+                    5,
+                    "Note (optional)",
+                    "e.g. Balance carried forward from Tally",
+                ),
+            ] {
+                el = el.child(
+                    rune::col()
+                        .w_full()
+                        .gap(6.)
+                        .child(caption(label).font(rune::TextStyle::new(12., 500.).lh(18.)))
+                        .child(
+                            inventory_field(p, &fields[n], label.into())
+                                .key(format!("pay-{n}"))
+                                .h(44.)
+                                .py(12.)
+                                .w_full()
+                                .radius(10.)
+                                .fill(p.background)
+                                .border(1., p.input)
+                                .placeholder(hint, p.muted_foreground)
+                                .on_edit(move |s: &mut Startup| {
+                                    &mut s.shell.bill.payment_fields[n]
+                                }),
+                        ),
+                );
+            }
+            return el.child(
+                rune::row()
+                    .w_full()
+                    .gap(8.)
+                    .child(rune::col().w((width - 264.).max(0.)))
+                    .child(
+                        button(p, "close-payment", "Cancel", |s, tx| s.dismiss_editor(tx))
+                            .w(82.)
+                            .radius(12.),
+                    )
+                    .child(
+                        button(p, "save", "Save opening debt", Startup::save_debt)
+                            .key("save-debt")
+                            .w(166.)
+                            .radius(12.),
+                    ),
+            );
+        }
         if self.receipt.is_none() {
             el = el.child(caption(self.heading.clone()).wrap());
         }

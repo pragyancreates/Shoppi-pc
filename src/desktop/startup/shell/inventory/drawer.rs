@@ -1,5 +1,5 @@
 use super::*;
-use rune::{col, row, Color, ScrollSpec};
+use rune::{Color, ScrollSpec, col, row};
 
 impl State {
     pub(in crate::desktop::startup::shell) fn drawer(&self, slug: &str) -> bool {
@@ -13,49 +13,382 @@ impl State {
 }
 
 pub(in crate::desktop::startup::shell) fn drawer(
-    s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32, height: f32,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+    height: f32,
 ) -> El {
     let state = &s.shell.inventory;
     let w = width.min(560.);
     let inner = w - 40.;
     let supplier = s.shell.current.slug == "suppliers";
     let catalog = s.shell.current.slug == "catalog";
+    let chooser = catalog && state.form.as_ref().is_some_and(|f| f.picker == "preset");
+    let tv = catalog
+        && state
+            .form
+            .as_ref()
+            .is_some_and(|f| f.preset == "television" && f.id.is_empty() && f.picker.is_empty());
     let editing = (supplier || catalog) && state.form.as_ref().is_some_and(|f| f.picker.is_empty());
-    let mut body = col().key("drawer-body").w(inner).padding(5.).gap(12.)
-        .h((height - if editing { 168. } else { 108. }).max(100.)).scroll(ScrollSpec::default());
+    let mut body = col()
+        .key("drawer-body")
+        .w(inner)
+        .padding(5.)
+        .gap(if chooser { 8. } else { 12. })
+        .h((height
+            - if tv || chooser {
+                190.
+            } else if editing {
+                168.
+            } else if catalog {
+                142.
+            } else {
+                108.
+            })
+        .max(100.))
+        .scroll(ScrollSpec::default());
     if let Some((message, _)) = s.shell.feedback {
         body = body.child(caption(message).wrap().role("status"));
     }
-    let title = if let Some(f) = &state.form {
+    let title: &str = if let Some(f) = &state.form {
         body = editor(body, f, p, session, id, supplier, w >= 560., catalog);
-        if state.picking { "Choose a preset" } else { match (supplier, f.id.is_empty()) {
-            (true, true) => "New supplier",
-            (true, false) => "Edit supplier",
-            (false, true) if catalog && f.preset == "television" => "Add Television",
-            (false, true) => "New item",
-            (false, false) => "Edit item",
-        }}
+        if chooser {
+            "What are you adding?"
+        } else {
+            match (supplier, f.id.is_empty()) {
+                (true, true) => "New supplier",
+                (true, false) => "Edit supplier",
+                (false, true) if catalog && f.preset == "television" => "Add Television",
+                (false, true) => "New item",
+                (false, false) => "Edit item",
+            }
+        }
     } else if let Some(item) = &state.product {
         body = tools::product(body, state, p, session, id, item, inner - 10.);
-        "Product details"
+        &item.name
     } else if let Some((key, name)) = &state.history {
         body = supplier_detail(body, s, p, session, id, key, name);
         "Supplier details"
-    } else { return col() };
-    let mut panel = col().key("record-drawer").role("dialog").label(title)
-        .absolute(width - w, 0.).size(w, height).padding(20.).gap(12.).fill(p.card)
-        .box_shadow(rune::Shadow { x: -8., blur: 32., spread: -8.,
-            color: Color::default().alpha(0.20), ..rune::Shadow::default() })
-        .child(caption(title).font(rune::TextStyle::new(18., 600.)))
-        .child(col().w_full().h(1.).fill(p.border)).child(body);
-    if catalog && !editing {
-        panel = panel.child(button(p, "close-product", "Close", Startup::close_record)
-            .absolute(w-110., 12.).w(90.));
+    } else {
+        return col();
+    };
+    let mut panel = col()
+        .key("record-drawer")
+        .role("dialog")
+        .label(title)
+        .absolute(width - w, 0.)
+        .size(w, height)
+        .padding(20.)
+        .gap(12.)
+        .fill(if catalog { p.background } else { p.card })
+        .box_shadow(rune::Shadow {
+            x: -8.,
+            blur: 32.,
+            spread: -8.,
+            color: Color::default().alpha(0.20),
+            ..rune::Shadow::default()
+        })
+        .child(
+            caption(title.to_owned())
+                .w(inner - 92.)
+                .font(rune::TextStyle::new(18., 600.).lh(26.))
+                .wrap(),
+        );
+    if tv {
+        panel = panel.child(
+            caption("Category: Televisions (automatic)")
+                .label("Preset: Television")
+                .font(rune::TextStyle::new(12., 400.))
+                .color(p.muted_foreground),
+        );
     }
-    if editing {
-        panel = panel.child(row().gap(12.)
-            .child(super::super::glass::primary(button(p, "save", "Save", Startup::save_record).w((inner - 12.) / 2.), p))
-            .child(button(p, "cancel", "Cancel", Startup::close_record).radius(20.).w((inner - 12.) / 2.)));
+    if let Some(item) = &state.product {
+        let level = session
+            .history(id, &item.id)
+            .ok()
+            .map(|(units, _)| {
+                if units <= 0 {
+                    "Out of stock"
+                } else if units <= item.point.unwrap_or(0) {
+                    "Low stock"
+                } else {
+                    "In stock"
+                }
+            })
+            .unwrap_or("—");
+        panel = panel.child(
+            caption(format!(
+                "●  {level}      ●  {}",
+                if item.archived { "Archived" } else { "Active" }
+            ))
+            .font(rune::TextStyle::new(11., 500.))
+            .color(p.primary),
+        );
     }
-    col().absolute(0., 0.).size(width, height).fill(Color::default().alpha(0.42)).child(panel)
+    panel = panel.child(col().w_full().h(1.).fill(p.border)).child(body);
+    if catalog {
+        panel = panel.child(
+            super::super::control(p, "close-product", "Close", Startup::close_record)
+                .absolute(w - 38., 12.)
+                .size(26., 26.)
+                .center()
+                .hover(p.muted)
+                .radius(13.)
+                .child(rune::icon(&super::super::icons::CROSS, 16.).color(p.muted_foreground)),
+        );
+    }
+    if tv {
+        panel = panel.child(
+            button(p, "choose-preset", "Change", |s, tx| {
+                let f = s.inventory_form();
+                f.picker = "preset";
+                f.query = TextEdit::new("");
+                tx.scroll_to("drawer-body", 0., 0.);
+                tx.focus_when_shown("choice-search", true);
+            })
+            .w(78.)
+            .px(4.)
+            .absolute(w - 128., 22.),
+        );
+    }
+    if catalog && (editing || chooser) {
+        let mut foot = row()
+            .gap(8.)
+            .child(col().w((inner - if chooser { 90. } else { 208. }).max(0.)));
+        if editing {
+            foot = foot.child(
+                super::super::glass::primary(
+                    button(p, "save", "Save item", Startup::save_record).w(110.),
+                    p,
+                )
+                .radius(12.),
+            );
+        }
+        panel = panel.child(col().h(1.).w_full().fill(p.border)).child(
+            foot.child(
+                button(p, "cancel-item", "Cancel", Startup::close_record)
+                    .key("cancel")
+                    .w(82.)
+                    .radius(12.),
+            ),
+        );
+    } else if editing {
+        panel = panel.child(
+            row()
+                .gap(12.)
+                .child(super::super::glass::primary(
+                    button(p, "save", "Save", Startup::save_record).w((inner - 12.) / 2.),
+                    p,
+                ))
+                .child(
+                    button(p, "cancel", "Cancel", Startup::close_record)
+                        .radius(20.)
+                        .w((inner - 12.) / 2.),
+                ),
+        );
+    }
+    col()
+        .absolute(0., 0.)
+        .size(width, height)
+        .fill(Color::default().alpha(if catalog { 0.8 } else { 0.42 }))
+        .child(panel)
+}
+
+pub(super) fn television(
+    mut body: El,
+    f: &Form,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    wide: bool,
+) -> El {
+    use rune::TextStyle as Font;
+    let heading = |text: &'static str| {
+        caption(text)
+            .font(Font::new(12., 600.).tracking(0.45).lh(16.))
+            .color(p.primary)
+    };
+    let pair = || if wide { row() } else { col() }.gap(12.).w_full();
+    let field = |n: usize, title: &'static str, hint: &'static str, half: bool| {
+        let unavailable = n == 5 && f.no_model;
+        let input = inventory_field(p, &f.fields[n], LABELS[n].into())
+            .key(format!("record-{n}"))
+            .disabled(unavailable)
+            .h(36.)
+            .radius(10.)
+            .w_full()
+            .fill(p.background)
+            .border(1., p.input)
+            .placeholder(hint, p.muted_foreground)
+            .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]);
+        let group = col()
+            .gap(6.)
+            .child(caption(title).font(Font::new(14., 500.).lh(20.)))
+            .child(input);
+        if half && wide {
+            group.w(248.)
+        } else {
+            group.w_full()
+        }
+    };
+    body = body
+        .gap(16.)
+        .child(heading("TELEVISION"))
+        .child(field(0, "Name *", "TV", false))
+        .child(
+            pair()
+                .child(field(4, "Brand / Make", "e.g. LG, Samsung", true))
+                .child(field(
+                    5,
+                    if f.no_model {
+                        "Model No."
+                    } else {
+                        "Model No. *"
+                    },
+                    "Exactly as printed on the box",
+                    true,
+                )),
+        )
+        .child(
+            super::super::control(p, "no-model", "No model number", |s, _| {
+                s.inventory_form().no_model ^= true
+            })
+            .child(
+                row()
+                    .gap(8.)
+                    .center_y()
+                    .child(
+                        col()
+                            .size(16., 16.)
+                            .center()
+                            .border(1., p.muted_foreground)
+                            .radius(3.)
+                            .child(caption(if f.no_model { "✓" } else { "" })),
+                    )
+                    .child(caption("No model number")),
+            ),
+        )
+        .child(heading("TELEVISION DETAILS"));
+    for (n, label) in TV_FIELDS.into_iter().enumerate() {
+        body = body.child(
+            col()
+                .w_full()
+                .gap(6.)
+                .child(
+                    caption(["Size", "Display", "Resolution"][n])
+                        .font(Font::new(14., 500.).lh(20.)),
+                )
+                .child(
+                    inventory_field(p, &f.tv[n], label.into())
+                        .key(format!("tv-{n}"))
+                        .w_full()
+                        .fill(p.background)
+                        .border(1., p.input)
+                        .radius(10.)
+                        .placeholder(
+                            ["Inches", "Select display", "Select resolution"][n],
+                            p.muted_foreground,
+                        )
+                        .on_edit(move |s: &mut Startup| &mut s.inventory_form().tv[n]),
+                ),
+        );
+    }
+    body = body
+        .child(heading("PRICING"))
+        .child(
+            pair()
+                .child(field(8, "Cost Price (₹)", "0", true))
+                .child(field(7, "Selling Price (₹)", "0", true)),
+        )
+        .child(heading("TAX & UNIT"))
+        .child(
+            pair()
+                .child(field(9, "GST Rate", "18", true))
+                .child(field(12, "Unit", "Nos", true)),
+        )
+        .child(field(10, "HSN / SAC Code", "8528", false));
+    if let Some((_, description)) = code_choices(f.fields[10].text.trim(), false)
+        .into_iter()
+        .find(|(k, _)| k == f.fields[10].text.as_str())
+    {
+        body = body.child(
+            caption(description)
+                .font(Font::new(11., 400.))
+                .color(p.muted_foreground)
+                .wrap(),
+        );
+    }
+    body = body
+        .child(
+            button(p, "choose-code", "Look up HSN / SAC", |s, tx| {
+                let form = s.inventory_form();
+                form.picker = "code";
+                form.query = TextEdit::new("");
+                tx.scroll_to("drawer-body", 0., 0.);
+                tx.focus_when_shown("choice-search", true);
+            })
+            .radius(10.),
+        )
+        .child(
+            pair()
+                .child(field(11, "Current Stock", "1", true))
+                .child(field(15, "Reorder Point", "2", true)),
+        )
+        .child(col().h(1.).fill(p.border).w_full())
+        .child(heading("Advanced settings"))
+        .child(field(
+            2,
+            "Barcode",
+            "Scan or type barcode (optional)",
+            false,
+        ))
+        .child(caption("Preferred supplier"))
+        .child(
+            button(
+                p,
+                "choose-supplier",
+                &format!(
+                    "Supplier: {}",
+                    session
+                        .inventory_supplier_name(id, &f.supplier)
+                        .unwrap_or_default()
+                ),
+                |s, tx| {
+                    let form = s.inventory_form();
+                    form.picker = "supplier";
+                    form.query = TextEdit::new("");
+                    tx.scroll_to("drawer-body", 0., 0.);
+                    tx.focus_when_shown("choice-search", true);
+                },
+            )
+            .radius(10.),
+        )
+        .child(button(
+            p,
+            "extra-fields",
+            if f.advanced {
+                "Hide additional fields"
+            } else {
+                "Additional fields"
+            },
+            |s, _| s.inventory_form().advanced ^= true,
+        ));
+    if f.advanced {
+        for n in [1, 3, 6, 13, 14, 16, 17, 18] {
+            body = body.child(field(n, LABELS[n], "", false));
+        }
+        body = body.child(button(
+            p,
+            "needs",
+            if f.needs {
+                "Needs Details: Yes"
+            } else {
+                "Needs Details: No"
+            },
+            |s, _| s.inventory_form().needs ^= true,
+        ));
+    }
+    body
 }

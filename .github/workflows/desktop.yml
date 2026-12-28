@@ -194,7 +194,7 @@ jobs:
           cp "$RUNNER_TEMP"/fixture-books/*.json startup/datasets/
           python -m pip install psutil
 
-      - name: Render invoice review images only
+      - name: Render ticket 123–130 review images only
         if: inputs.suite == 'invoice-preview' && steps.build.outputs.binaries == 'true'
         env:
           SHOPPI_OFFLINE: "1"

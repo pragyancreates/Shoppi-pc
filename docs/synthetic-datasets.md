@@ -1,0 +1,94 @@
+# Synthetic retail books for Desktop CI
+
+The fixture is a fictional appliance shop. Generation requires no network, cloud
+project, AI service, external dictionary or data export. Keep names, identifiers
+and transactions fictional. Never use production statistics files or customer
+records as inputs. The generator is compiled only into encrypted Rust tests.
+
+## Running on hosted Windows and Linux
+
+Push the branch and check existing Desktop CI runs for its exact revision.
+From the repo root use the hosted dispatcher once per candidate.
+
+- `./scripts/dispatch-ci.ps1 -Suite full` covers the first three profiles.
+- `./scripts/dispatch-ci.ps1 -Suite release` adds stress and uses the optimized
+  desktop executable for replay. The generator itself uses the quick test profile.
+- Quick, unit and books runs omit the populated replay. They cannot establish
+  visual coverage.
+
+Do not build or run these checks on the owner's computer. Check **Generate and
+reopen synthetic books**, **Verify native startup** and **compare-fixtures**.
+Each desktop worker creates its own books. The workspace group owns populated
+Windows replays. Linux and release include them in the sequential all group.
+The original North/South isolation and onboarding scenarios run separately.
+
+| Profile | Products | Categories | Customers | Suppliers | Sales | Purchase orders | Calendar window |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| empty | 0 | 0 | 0 | 0 | 0 | 0 | onboarding |
+| typical | 1,200 | 24 | 1,000 | 45 | 2,000 | 300 | 365 days |
+| established | 5,000 | 75 | 5,000 | 150 | 15,000 | 2,000 | 1,096 days |
+| stress | 50,000 | 300 | 50,000 | 1,000 | 150,000 | 20,000 | 1,826 days |
+
+## Reproducibility and integrity
+
+[The Rust fixture](../src/store/credentials/inventory/checkout/synthetic.rs)
+uses SplitMix64 seed 42001 and a window ending on 2026-03-31. The desktop
+clock remains real. Reports using the last 30 days have a separate `recent`
+copy of typical anchored to the commit date. It is reproducible for that SHA.
+Rerunning a commit older than 30 days can leave recent activity outside
+the default report window. Use the fixed profiles for visual baselines.
+The generator exclusively creates a fresh SHOPPI_FIXTURES
+directory. SHOPPI_PROFILES is a comma-separated list of the names above,
+configured in the workflow. Encrypted files live under runner temp and never
+enter the evidence directory. Keep both the fixture and production key
+generation independent of the synthetic seed.
+
+Setup, opening encrypted storage, calculating tax, saving lines, updating
+stock and allocating receipts use application code. The test-only transaction
+bulk inserts catalog, order and posting rows. If a schema changes, update
+these writes alongside the storage implementation. Cross-platform comparison
+hashes ordered logical content including serialized sale and order snapshots.
+Random company and line identifiers, encryption, wall-clock metadata and timings
+are deliberately excluded. The empty digest denotes the verified setup state.
+Change the fixture version for deliberate revisions to the generated data.
+A matching digest does not constitute approval of an image baseline.
+
+## Stable scenarios
+
+| Search or action | Expected result |
+| --- | --- |
+| AV/000001 through AV/000006 | 100, 40, 15, 6, 3 and 1 lines respectively |
+| Zelora Test House | Opening debt, partial payment and receipt split across debts |
+| PO/1, PO/2, PO/3 | Partially received, submitted and cancelled orders |
+| AV-01199 | Last typical SKU, also present in the larger catalogs |
+| Dashboard | Positive, low, zero and negative stock, recent activity |
+| Sales history | Walk-ins, returning buyers, discounts, serials and interstate tax |
+
+Sales collections and later receipt allocations are separate. Submitted orders
+can have partial deliveries. Supplier payments use read-only Daybook reference
+entries. All money values use integer paise. The profile
+targets exercise UI states and are not estimates of a specific business.
+
+## Reading evidence
+
+Collect all startup artifacts for the revision. Each contains datasets/*.json
+with generation, reopen and storage measurements. The workspace or all run
+adds dataset-index.json, PNGs, accessibility trees, replay scripts and metrics.
+The index lists potential sibling intersections and horizontal overflow for
+review. Scroll children, intentional overlays and wrapped labels can trigger
+false positives. These checks do not replace approved pixel comparisons (#119).
+Keep private reference images out of CI. Use the normal review process before
+approving baselines.
+
+Startup measures an empty launch to first visible window with 250 ms polling.
+Replay duration includes process startup, scripted inputs, rendering and capture.
+Customer and ledger replays warn above 180 seconds and stop at 600 seconds.
+They use the typical profile and the fast-input replay path. A single directory
+lookup is timed independently on typical. The larger profiles exercise direct
+ledger reads, catalog search and pagination without the large directory scan.
+Peak RSS is sampled at 50 ms, including descendants of the Linux tracing process.
+Compare like-for-like operating systems, profiles and build modes across repeated
+runs before setting thresholds. These are diagnostics, not latency budgets.
+Preview and roll layout are virtual. Paper handling and physical printer output
+remain separate hardware checks. Screens still under development need their own
+assertions when the corresponding tickets land.

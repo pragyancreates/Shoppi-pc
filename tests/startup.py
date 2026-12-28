@@ -37,12 +37,14 @@ def visible(pid):
     ]).returncode == 0
 
 
+launch_start = time.monotonic()
 with subprocess.Popen([binary]) as app:
     try:
         for _ in range(120):
             if app.poll() is not None:
                 raise RuntimeError(f"Exited before startup: {app.returncode}")
             if visible(app.pid):
+                visible_ms = round((time.monotonic() - launch_start) * 1000)
                 print("Visible Shoppi window found")
                 break
             time.sleep(0.25)
@@ -70,6 +72,7 @@ if windows:
 
 output = Path("startup")
 output.mkdir(exist_ok=True)
+(output / "startup-visible.json").write_text(json.dumps({"empty_visible_ms": visible_ms}))
 png = output / "window.png"
 tree = output / "tree.json"
 for flag, path in [("--snap", png), ("--tree", tree)]:
@@ -235,6 +238,11 @@ for secret in secrets:
     assert all(secret.encode() not in p.read_bytes() for p in output.glob("*.json"))
 def login(password):
     return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
+
+
+if group in ("workspace", "all"):
+    from dataset_replay import capture
+    capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True}, enter, output)
 
 
 opened = login("synthetic-pass")
@@ -974,9 +982,6 @@ if group in ("all", "commands"):
 if group in ("all", "workspace"):
     replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
     replay("staff-revoked", clerk, "Unable to sign in")
-if group in ("workspace", "all"):
-    from dataset_replay import capture
-    capture(replay, login("synthetic-pass"), search, enter, output)
 for tree_path in output.glob("*-tree.json"):
     cloud_login = tree_path.name in {"cloud-tree.json", "cloud-small-tree.json"}
     assert ("Google" in tree_path.read_text(encoding="utf-8")) == cloud_login, tree_path.name

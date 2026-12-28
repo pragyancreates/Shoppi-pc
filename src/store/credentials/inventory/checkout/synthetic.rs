@@ -105,6 +105,7 @@ fn catalog(
         super::super::super::backup::known_table("item_details").unwrap(),
         billing::PROFILES,
         orders::ORDERS,
+        inventory::accounts::REFERENCES,
     ] {
         db.execute_batch(schema)?;
     }
@@ -143,7 +144,19 @@ fn catalog(
             rng.pick(groups.len())
         };
         let brand = BRANDS[rng.pick(8)];
-        let family = TYPES[g % 12];
+        let family = match groups[g].as_str() {
+            "Televisions" => "LED TV",
+            "Refrigeration" => "FrostFree Fridge",
+            "Washing Machines" => "Washer",
+            "Air Conditioners" => "Inverter AC",
+            "Kitchen Appliances" => "Mixer",
+            "Fans & Air" => "Fan",
+            "Small Appliances" => "Water Heater",
+            "Power & Electrical" => "Stabilizer",
+            "Mobile & Computing" => "USB Cable",
+            "Audio & Video" => "Soundbar",
+            _ => TYPES[g % 12],
+        };
         let model = format!("{}-{:05}-{}", &brand[..2], i, 100 + rng.pick(900));
         let mut name = format!("{brand} {family}");
         if i % 6 == 0 {
@@ -153,10 +166,10 @@ fn catalog(
             name.push_str(" Extended Edition • Installation Kit and Accessories • वारंटी");
         }
         let price = 100
-            * match rng.pick(6) {
-                0 => 99 + rng.pick(900),
-                1..=3 => 1000 + rng.pick(9000),
-                _ => 10000 + rng.pick(80000),
+            * match family {
+                "USB Cable" | "Remote" => 99 + rng.pick(900),
+                "LED TV" | "Inverter AC" | "Washer" | "FrostFree Fridge" => 10000 + rng.pick(80000),
+                _ => 1000 + rng.pick(9000),
             } as i64;
         let item = Item {
             id: key(3, i),
@@ -290,12 +303,30 @@ fn purchase(
     )?;
     db.execute(
         "INSERT INTO adjustments VALUES(?,?,1,?,'owner',?)",
-        (c, &item.id, format!("Purchase {number}"), date),
+        (c, &item.id, &number, date),
     )?;
+    // Supplier payments are read-only reference entries in the desktop Daybook.
+    // A delivery alone never implies a payment in the purchase ledger.
+    if n % 5 != 0 {
+        let method = if n % 3 == 0 { "Cash" } else { "UPI" };
+        db.execute(
+            "INSERT INTO reference_vouchers VALUES(?,?,?,'Payment',?,?,?,?,?,0)",
+            params![
+                c,
+                key(5, n),
+                date,
+                format!("PAY/{}", n + 1),
+                party,
+                number,
+                method,
+                item.cost
+            ],
+        )?;
+    }
     Ok(())
 }
 
-fn populate(db: &Connection, c: &str, p: &Profile) -> Result<()> {
+fn populate(db: &Connection, c: &str, p: &Profile, as_of: &str) -> Result<()> {
     let mut rng = Choices(42001);
     let mut opening = vec![0i64; p.items];
     // Plan demand first, then derive opening stock so sparse and negative balances
@@ -347,11 +378,11 @@ fn populate(db: &Connection, c: &str, p: &Profile) -> Result<()> {
     let mut dates = Vec::new();
     for d in (0..p.days).rev() {
         if d == 0 || rng.pick(4) != 0 {
-            dates.push(db.query_row(
-                "SELECT date('2026-03-31',?||' days')",
-                [-(d as i64)],
-                |r| r.get::<_, String>(0),
-            )?);
+            let day = db.query_row("SELECT date(?,?||' days')", (as_of, -(d as i64)), |r| {
+                r.get::<_, String>(0)
+            })?;
+            // Quiet days, normal trading and weekend-size bursts.
+            dates.extend(std::iter::repeat_n(day, 1 + rng.pick(5)));
         }
     }
     let mut past = vec![0i64; p.buyers];
@@ -368,11 +399,14 @@ fn populate(db: &Connection, c: &str, p: &Profile) -> Result<()> {
             purchase(db, c, next, &items[next], next % p.vendors, date)?;
             next += 1;
         }
-        let walk = n >= p.buyers && rng.pick(10) < 3;
-        let b = if n < p.buyers {
-            n
+        // Interleave first visits and returning customers across the full year.
+        let current = n * p.buyers / p.invoices;
+        let first = n == 0 || (n - 1) * p.buyers / p.invoices != current;
+        let walk = !first && rng.pick(10) < 3;
+        let b = if first {
+            current
         } else {
-            rng.pick(p.buyers / 9)
+            rng.pick(1 + current / 9)
         };
         let buyer = if walk { String::new() } else { key(2, b) };
         let remote = !walk && n % 31 == 0;
@@ -412,7 +446,7 @@ fn populate(db: &Connection, c: &str, p: &Profile) -> Result<()> {
             });
         }
         let t = quote(&draft.lines, "18", &draft.fields[7], "", walk)?;
-        if !walk && n % 25 == 0 {
+        if !walk && (n % 25 == 0 || (first && b <= 100 && b % 25 == 0)) {
             draft.payment = "Partial".into();
             draft.fields[9] = (t.grand / 200).to_string();
         } else if !walk && n % 37 == 0 {
@@ -510,6 +544,7 @@ fn verify(db: &Connection, p: &Profile) -> Result<String> {
         "SELECT json_array(id,name,model,price,cost,gst,category,supplier,opening,units) FROM stock_items JOIN balances ON id=item ORDER BY id",
         "SELECT snapshot FROM purchase_versions ORDER BY number,revision",
         "SELECT json_array(number,day,amount) FROM deliveries ORDER BY number",
+        "SELECT json_array(number,business_date,party,particulars,method,debit) FROM reference_vouchers ORDER BY number",
         "SELECT json_array(number,collected,cast(request AS text)) FROM sales ORDER BY number",
         "SELECT json_array(number,business_date,taxable,cgst,sgst,igst,negative) FROM posted_invoices ORDER BY number",
         "SELECT json_array(receipt,position,invoice,amount) FROM receipt_allocations ORDER BY receipt,position",
@@ -531,7 +566,13 @@ fn generate_synthetic_books() -> Result<()> {
     assert!(base.is_absolute());
     fs::create_dir(&base)?;
     for name in env::var("SHOPPI_PROFILES")?.split(',') {
-        let p = profile(name);
+        // Extra typical copy for reports based on SQLite's real 'now'. Its
+        // date is pinned to the commit so every runner uses the same window.
+        let (p, as_of) = if name == "recent" {
+            (profile("typical"), env::var("SHOPPI_COMMIT_DAY")?)
+        } else {
+            (profile(name), "2026-03-31".to_owned())
+        };
         let started = Instant::now();
         let root = base.join(name);
         fs::create_dir(&root)?;
@@ -552,7 +593,7 @@ fn generate_synthetic_books() -> Result<()> {
             }
             let a = s.authorize(id, Operation::Inventory)?;
             let tx = a.books.unchecked_transaction()?;
-            populate(&tx, &a.slots.company, &p)?;
+            populate(&tx, &a.slots.company, &p, &as_of)?;
             tx.commit()?;
             for i in [0, 25, 50, 75, 100] {
                 let plan = s.preview_payment(id, &key(2, i), if i == 0 { 6000 } else { 1000 })?;
@@ -560,8 +601,8 @@ fn generate_synthetic_books() -> Result<()> {
                     id,
                     &receipts::Payment {
                         submission: (900000 + i as u128).to_be_bytes(),
-                        date: "2026-03-31".into(),
-                        method: "UPI".into(),
+                        date: as_of.clone(),
+                        method: if i % 2 == 0 { "UPI" } else { "Cash" }.into(),
                         note: "Fixture settlement".into(),
                         plan,
                     },
@@ -570,17 +611,70 @@ fn generate_synthetic_books() -> Result<()> {
         }
         drop(s);
         let generated = started.elapsed().as_millis();
+        let reopen = Instant::now();
         let reopened = store.unlock(OWNER)?;
+        let unlock_ms = reopen.elapsed().as_millis();
         assert_eq!(reopened.invoice_count(id)?, p.invoices as u64);
         assert!(reopened.invoice_count(id ^ 1).is_err());
         let db = &reopened.authorize(id, Operation::Inventory)?.books;
+        let mut timings = serde_json::json!({"unlock_ms":unlock_ms});
         let digest = if p.items == 0 {
-            "empty".to_owned()
+            assert!(reopened.setup_state(id)?.is_some());
+            format!("{:x}", Sha256::digest(b"empty-onboarding-v1"))
         } else {
+            let start = Instant::now();
+            let board = reopened.dashboard(id)?;
+            timings["dashboard_ms"] = (start.elapsed().as_millis() as u64).into();
+            assert_eq!(board.stock.len(), p.items);
+            assert!(board.counts().iter().all(|count| *count > 0));
+            assert!(!board.activity.is_empty());
+            let start = Instant::now();
+            let first = reopened.catalog(id, "", "Active", false, 0)?;
+            let second = reopened.catalog(id, "", "Active", false, 10)?;
+            assert_eq!(first[10].id, second[0].id);
+            assert_ne!(first[0].id, second[0].id);
+            let term = format!("AV-{:05}", p.items - 1);
+            let found = reopened.catalog(id, &term, "Active", false, 0)?;
+            assert_eq!(found[0].sku, term);
+            timings["catalog_pages_and_search_ms"] = (start.elapsed().as_millis() as u64).into();
+            let start = Instant::now();
+            let vendor = reopened.supplier_history(id, &key(1, 0))?;
+            assert!(!vendor.deliveries.is_empty() && vendor.total > 0);
+            let ledger = reopened.ledger(id, &key(2, 0))?;
+            assert!(
+                ledger
+                    .iter()
+                    .any(|entry| entry.kind == "Receipt" && entry.parts.len() >= 2)
+            );
+            assert!(ledger.iter().any(|entry| entry.kind == "Sales"));
+            timings["supplier_and_ledger_ms"] = (start.elapsed().as_millis() as u64).into();
+            // Bound the current directory's per-buyer sales scan. The ledger
+            // above still runs for every size, including stress.
+            if name == "typical" {
+                let start = Instant::now();
+                let customers = reopened.customers(id, "Zelora Test House")?;
+                timings["customer_search_ms"] = (start.elapsed().as_millis() as u64).into();
+                let buyer = &customers[0];
+                assert_eq!(buyer.id, key(2, 0));
+                assert_eq!((buyer.opening, buyer.opening_due), (5000, 0));
+                let bills = ledger.iter().filter(|entry| entry.kind == "Sales");
+                assert_eq!(buyer.count, bills.clone().count() as i64);
+                assert_eq!(
+                    buyer.total,
+                    bills.clone().map(|entry| entry.debit).sum::<i64>()
+                );
+                assert_eq!(buyer.due, bills.map(|entry| entry.due).sum::<i64>());
+            }
+            let start = Instant::now();
+            for (n, len) in [100, 40, 15, 6, 3, 1].into_iter().enumerate() {
+                let invoice = reopened.invoice(id, &text_id((n as u128 + 1).to_be_bytes()))?;
+                assert_eq!(invoice.lines.len(), len);
+            }
+            timings["six_invoice_reads_ms"] = (start.elapsed().as_millis() as u64).into();
             verify(db, &p)?
         };
-        let manifest = serde_json::json!({"profile":name,"version":1,"seed":42001,"as_of":"2026-03-31",
-            "items":p.items,"invoices":p.invoices,"sha256":digest,"generation_ms":generated,
+        let manifest = serde_json::json!({"profile":name,"version":1,"seed":42001,"as_of":as_of,
+            "items":p.items,"invoices":p.invoices,"sha256":digest,"generation_ms":generated,"timings":timings,
             "reopen_and_check_ms":started.elapsed().as_millis()-generated});
         fs::write(
             base.join(format!("{name}.json")),

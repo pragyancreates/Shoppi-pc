@@ -790,77 +790,32 @@ pub(in crate::desktop::startup::shell) fn view(
                 },
             ));
     }
-    for (n, label) in [
-        "",
-        "Invoice date",
-        "Invoice number",
-        "Product, model or barcode",
-        "Quantity",
-        "Line discount (%)",
-        "Service note",
-    ]
-    .into_iter()
-    .enumerate()
-    .skip(3)
-    {
-        let field = inventory_field(p, &b.fields[n], label.into())
-            .key(format!("bill-{n}"))
-            .w_full()
+    let group = || if paired { rune::row().center_y() } else { rune::col() }.gap(8.);
+    let field = |n: usize, label: &'static str| {
+        let edit = inventory_field(p, &b.fields[n], label.into())
+            .key(format!("bill-{n}")).border(1., p.input).radius(10.).w_full()
             .on_edit(move |s: &mut Startup| {
-                if n == 3 {
-                    s.shell.bill.created = None
-                }
+                if n == 3 { s.shell.bill.created = None; }
                 &mut s.shell.bill.fields[n]
             });
-        let field = if n == 3 {
-            field.on_submit(Startup::add_line)
-        } else {
-            field
+        let edit = match n {
+            3 => edit.placeholder("Scan or enter barcode / model / SKU", p.muted_foreground).on_submit(Startup::add_line),
+            10 => edit.on_submit(Startup::capture_serial),
+            _ => edit,
         };
-        el = el.child(caption(label)).child(field);
-        if n == 3 {
-            el = el.child(caption("Scan barcode, model or SKU · Enter adds a line").wrap());
-            el = el.child(button(p, "inline-item", "New item", Startup::new_record))
-        }
-    }
-    el = el.child(button(p, "add-line", "Add line", Startup::add_line));
-    for (n, label) in [
-        (10, "Serial numbers for next line (comma separated)"),
-        (7, "Buyer state"),
-        (8, "Place of supply"),
-        (9, "Partial collection (₹)"),
-    ] {
-        let field = inventory_field(p, &b.fields[n], label.into())
-            .key(format!("bill-{n}"))
-            .w_full()
-            .on_edit(move |s: &mut Startup| &mut s.shell.bill.fields[n]);
-        let field = if n == 10 {
-            field.on_submit(Startup::capture_serial)
-        } else {
-            field
-        };
-        el = el.child(caption(label)).child(field);
-        if n == 10 {
-            el = capture::controls(el, p);
-        }
-    }
-    el = el.child(button(
-        p,
-        "counter",
-        if b.counter {
-            "Counter sale on"
-        } else {
-            "Counter sale off"
-        },
-        |s, _| {
-            s.shell.bill.counter = !s.shell.bill.counter;
-        },
-    ));
-    for method in ["Paid", "Partial", "Unpaid"] {
-        el = el.child(button(p, method, method, move |s, _| {
-            s.shell.bill.payment = method.into()
-        }));
-    }
+        rune::col().gap(5.).child(caption(label).font(rune::TextStyle::new(12., 500.)).wrap()).child(edit)
+    };
+    let each = if paired { (width-16.)/3. } else { width };
+    el = el.child(group()
+        .child(field(3, "Product, model or barcode").w(if paired { width-150. } else { width }))
+        .child(button(p, "inline-item", "New item", Startup::new_record).w(142.)))
+        .child(group().child(field(4, "Quantity").w(each))
+            .child(field(5, "Line discount (%)").w(each)).child(field(6, "Service note").w(each)))
+        .child(button(p, "add-line", "Add line", Startup::add_line).w(138.))
+        .child(field(10, "Serial numbers for next line (comma separated)").w(width))
+        .child(capture::controls(group(), p, each))
+        .child(group().child(field(7, "Buyer state").w(each)).child(field(8, "Place of supply").w(each))
+            .child(field(9, "Partial collection (₹)").w(each)));
     match session.preview(
         id,
         &b.lines,
@@ -878,21 +833,39 @@ pub(in crate::desktop::startup::shell) fn view(
                 decimal(t.grand),
                 b.payment
             );
-            el = el.child(caption(label.clone()).label(label).wrap().font(rune::TextStyle::new(15., 600.).mono())
-                .padding(16.).radius(12.).border(1., p.primary.alpha(0.35)).fill(p.primary.alpha(0.10)))
+            let mut totals = rune::col().gap(8.).label(label).padding(16.).radius(12.)
+                .border(1., p.primary.alpha(0.20)).fill(p.primary.alpha(0.05));
+            let adjustment = t.grand - t.taxable - t.cgst - t.sgst - t.igst;
+            for (name, amount) in [("Taxable Value", t.taxable), ("CGST", t.cgst), ("SGST", t.sgst),
+                ("IGST", t.igst), ("Round Off", adjustment), ("Grand Total", t.grand)] {
+                if (name == "Round Off" && amount == 0) || (name == "IGST" && t.igst == 0)
+                    || (matches!(name, "CGST" | "SGST") && t.igst > 0) { continue; }
+                let grand = name == "Grand Total";
+                if grand { totals = totals.child(rune::col().h(1.).w_full().fill(p.border)); }
+                let font = if grand { rune::TextStyle::new(16., 700.) } else { rune::TextStyle::new(12., 500.) };
+                totals = totals.child(rune::row().center_y()
+                    .child(caption(name).w((width-36.)*0.42).font(font.clone()).wrap())
+                    .child(caption(format!("₹{}", reports::money(amount))).w((width-36.)*0.58)
+                        .align(rune::Align::End).font(font.mono()).wrap()
+                        .color(if grand { p.primary } else { p.foreground })));
+            }
+            el = el.child(totals);
         }
         Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
     }
-    el.child(button(p, "save", "Post invoice", |s, tx| {
-        s.post_bill(tx, false)
-    }).key("post-sale"))
-    .child(button(p, "discard", "Discard draft", Startup::discard_bill))
-    .child(button(p, "history", "Invoice history", |s, tx| {
-        s.open_history(None, tx)
-    }))
-    .child(button(p, "save-print", "Save & Print", |s, tx| {
-        s.post_bill(tx, true)
-    }))
+    let action_width = if paired { (width-24.) / 4. } else { width };
+    let mut payment = group().child(button(p, "counter", if b.counter { "Counter sale on" } else { "Counter sale off" },
+        |s, _| s.shell.bill.counter ^= true).w(action_width));
+    for method in ["Paid", "Partial", "Unpaid"] {
+        let option = button(p, method, method, move |s, _| s.shell.bill.payment = method.into()).w(action_width);
+        payment = payment.child(if b.payment == method { option.border(1., p.primary).fill(p.accent) } else { option });
+    }
+    el.child(caption("Payment").font(rune::TextStyle::new(14., 600.))).child(payment)
+        .child(group()
+            .child(button(p, "save", "Post invoice", |s, tx| s.post_bill(tx, false)).key("post-sale").w(action_width))
+            .child(button(p, "discard", "Discard draft", Startup::discard_bill).w(action_width))
+            .child(button(p, "history", "Invoice history", |s, tx| s.open_history(None, tx)).w(action_width))
+            .child(button(p, "save-print", "Save & Print", |s, tx| s.post_bill(tx, true)).w(action_width)))
 }
 
 pub(in crate::desktop::startup) fn report_pdf(

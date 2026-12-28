@@ -619,7 +619,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         }
         el = el.child(table);
     } else {
-        let mut toolbar = tools::toolbar(toolbar, state, p, session, id, width);
+        let mut toolbar = tools::toolbar(toolbar, state, p, id, width);
         let sort = button(
             p,
             "sort",
@@ -634,7 +634,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             },
         ).w(158.);
         toolbar = toolbar.child(if width >= 920. && !state.tools.selected() { sort.absolute(500., 74.) } else { sort });
-        el = tools::selection(el.child(toolbar), state, p);
+        el = tools::feedback(el.child(toolbar), state);
         let Ok(rows) = session.catalog(id, &state.search.text, filter, state.reverse, state.offset)
         else {
             return el.child(caption("Cannot load items."));
@@ -788,14 +788,16 @@ fn editor(
                 0 => "Item Details",
                 7 => "Pricing & Tax",
                 12 => "Advanced Settings",
-                15 => "Reorder & Supplier Details",
+                14 => "Reorder & Supplier Details",
                 _ => "",
             };
             if !heading.is_empty() {
-                el = el.child(caption(heading).font(rune::TextStyle::new(16., 600.)).py(6.));
+                el = el.child(caption(heading.to_uppercase()).font(rune::TextStyle::new(12., 600.).tracking(0.35))
+                    .color(p.primary).py(6.));
             }
             if n == 6 && f.preset == "television" && f.id.is_empty() {
-                let mut group = if paired { rune::row() } else { rune::col() }.gap(8.);
+                let mut group = rune::col().w_full().gap(12.)
+                    .child(caption("TELEVISION DETAILS").font(rune::TextStyle::new(12., 600.)).color(p.primary));
                 for (index, label) in TV_FIELDS.into_iter().enumerate() {
                     let hint = ["Inches", "LED, QLED, OLED", "1080p, 2K, 4K"][index];
                     let cell = rune::col().gap(6.).child(caption(label))
@@ -803,7 +805,7 @@ fn editor(
                             .key(format!("tv-{index}")).w_full().border(1., p.input).radius(10.)
                             .placeholder(hint, p.muted_foreground)
                             .on_edit(move |s: &mut Startup| &mut s.inventory_form().tv[index]));
-                    group = group.child(if paired { cell.w(164.) } else { cell.w_full() });
+                    group = group.child(cell.w_full());
                 }
                 el = el.child(group);
             }
@@ -834,7 +836,8 @@ fn editor(
         );
         if paired && ((suppliers && n < 8) || (catalog && matches!(n, 1..=4 | 7..=10 | 12..=17))) {
             pair = pair.child(field.w(246.));
-            if (suppliers || n >= 12) == (n % 2 == 1) {
+            let end_pair = if suppliers { n % 2 == 1 } else { matches!(n, 2 | 4 | 8 | 10 | 13 | 15 | 17) };
+            if end_pair {
                 el = el.child(pair);
                 pair = rune::row().gap(12.);
             }

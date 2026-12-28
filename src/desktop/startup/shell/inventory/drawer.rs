@@ -31,6 +31,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
         if state.picking { "Choose a preset" } else { match (supplier, f.id.is_empty()) {
             (true, true) => "New supplier",
             (true, false) => "Edit supplier",
+            (false, true) if catalog && f.preset == "television" => "Add Television",
             (false, true) => "New item",
             (false, false) => "Edit item",
         }}

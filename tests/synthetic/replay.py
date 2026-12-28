@@ -170,6 +170,27 @@ def capture(replay, login, search, enter, output):
                                      ("33", 7, "Purchases ₹"), ("34", 5, "Edit supplier")]:
                 keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
                 check("established", ref, keys, label, size)
+        search_bills = recent + ["Tab"]
+        check("typical", "empty-invoice-search", search_bills + [enter("missing-000")], "No invoices found.")
+        long_bill = search_bills + [enter("AV/000001")] + ["Tab"]*3 + ["Enter"]
+        check("typical", "long-bill", long_bill, "100. ")
+        returned = check("typical", "back-to-bills", long_bill + ["Escape"], "+ 99 more")
+        assert returned["history-search"]["focused"]
+        check("typical", "ledger-empty", ledgers + [enter("missing-000")], "No customers found.")
+        check("typical", "ledger-collapse", expanded + ["Enter"], "Expand ledger")
+        check("typical", "preset-cancel", television + ["Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
+        for size, scale, theme in [("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
+                                   ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
+            for ref, keys, label in [
+                    ("04", recent, "AV/002000"), ("05", draft, "Create GST Tax Invoice"),
+                    ("06", draft + [dict(type="wheel", x=int(size.split("x")[0])//2, y=420, dy=-2900, precise=True)], "Save & Print"),
+                    ("07", receipt, "Record Customer Receipt"), ("09", purchases, "AV/000001"),
+                    ("20", expanded, "Transaction history"), ("21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt"),
+                    ("22", expanded + ["Tab"]*3 + ["Enter"], "Total due"),
+                    ("25", catalog, "Product Catalog"), ("27", television, "Preset: Television"),
+                    ("28", television + [dict(type="wheel", x=int(size.split("x")[0])-222, y=420, dy=-3200, precise=True)], "Supplier:"),
+                    ("30", item + ["Tab", "Enter"], "On hand")]:
+                check("typical", ref, keys, label, size, theme, scale)
         check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
         scroll = [dict(type="wheel", x=400, y=400, dy=-860, precise=True)]
         original = check("established", "actions", scroll, "Suggested Orders & Restock")

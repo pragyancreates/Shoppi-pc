@@ -147,20 +147,20 @@ impl Startup {
     }
 }
 
-pub(super) fn controls(el: El, p: &theme::Palette) -> El {
+pub(super) fn controls(el: El, p: &theme::Palette, width: f32) -> El {
     el.child(button(p, "photo-serial", "Choose serial photo", |s, tx| {
         s.begin_capture(false, tx)
-    }))
+    }).w(width))
     .child(button(
         p,
         "camera-serial",
         "Capture serial with camera",
         |s, tx| s.begin_capture(true, tx),
-    ))
+    ).w(width))
     .child(button(
         p,
         "phone-serial",
         "Pair phone on Wi-Fi",
         Startup::pair_phone,
-    ))
+    ).w(width))
 }

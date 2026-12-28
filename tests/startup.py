@@ -734,6 +734,21 @@ if "commands" in groups:
         assert "focused" in control_states("opening-editor", "Payment amount (₹)")
         replay("opening-saved", north + account + ["Tab"] * 7 + [enter("100"), "Tab", "Tab", enter("Prior year"), "Tab", "Enter"],
                "Opening due ₹100.00", size="900x900")
+        with tempfile.TemporaryDirectory() as receipts:
+            os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(receipts) / "copy"))
+            mode = invoice + [dict(type="tap", key="mode-receipt")]
+            replay("receipt-empty", mode, "Record Customer Receipt", size="1366x768")
+            assert "disabled" in control_states("receipt-empty", "Record payment")
+            lookup = mode + [enter("Mira"), "Tab", "Enter"]
+            replay("receipt-invalid", lookup + [enter("101")], "outstanding balance", size="1366x768")
+            assert "disabled" in control_states("receipt-invalid", "Preview payment")
+            valid = lookup + [enter("50")] + ["Tab"]*6 + ["Enter", "Tab", "Enter"]
+            replay("receipt-once", valid, "Saved RCPT/", size="1366x768")
+            replay("receipt-in-customers", clerk + account, "Due ₹50.00")
+            dedicated = clerk + [search, enter("/app/ledgers"), "Enter", enter("Mira"),
+                                 "Tab", "Enter", "Tab", "Tab", "Enter"]
+            replay("receipt-in-ledgers", dedicated, "Balance ₹50.00 Dr")
+            os.environ[data_home] = str(Path(folder) / "data")
         payment = clerk + account + [enter("50"), "Tab", "Tab", enter("Deposit")]
         replay("inventor-payment", payment, "Preview payment", size="900x900")
         assert "Save opening debt" not in (output / "inventor-payment-tree.json").read_text(encoding="utf-8")

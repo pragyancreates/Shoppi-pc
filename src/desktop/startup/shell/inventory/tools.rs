@@ -80,7 +80,6 @@ pub(super) fn toolbar(
     mut el: El,
     state: &State,
     p: &theme::Palette,
-    session: &Session,
     id: u64,
     width: f32,
 ) -> El {
@@ -169,7 +168,7 @@ pub(super) fn toolbar(
     el.child(bar)
 }
 
-pub(super) fn selection(mut el: El, state: &State, _p: &theme::Palette) -> El {
+pub(super) fn feedback(mut el: El, state: &State) -> El {
     let t = &state.tools;
     for line in &t.report {
         el = el.child(

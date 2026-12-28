@@ -468,7 +468,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "New supplier"
       ],
       [
@@ -483,7 +483,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "New supplier"
       ]
     ],
@@ -526,7 +526,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Supplier details"
       ],
       [
@@ -541,7 +541,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Supplier details"
       ]
     ],
@@ -584,7 +584,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -599,7 +599,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Edit supplier"
       ]
     ],
@@ -1020,7 +1020,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "New supplier"
       ],
       [
@@ -1035,7 +1035,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "New supplier"
       ]
     ],
@@ -1078,7 +1078,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Supplier details"
       ],
       [
@@ -1093,7 +1093,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Supplier details"
       ]
     ],
@@ -1136,7 +1136,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -1151,7 +1151,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Edit supplier"
       ]
     ],
@@ -1248,7 +1248,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "New item"
       ],
       [
@@ -1263,7 +1263,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "New item"
       ]
     ],
@@ -1414,7 +1414,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -1429,7 +1429,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Edit supplier"
       ]
     ],
@@ -1526,7 +1526,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -1541,7 +1541,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Edit supplier"
       ]
     ],
@@ -1638,7 +1638,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -1653,7 +1653,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Edit supplier"
       ],
       [
@@ -1765,12 +1765,12 @@
       ],
       [
         "intersection",
-        "Search pages \u00b7 Ctrl+K",
+        "Search pages · Ctrl+K",
         "Edit supplier"
       ],
       [
         "intersection",
-        "Notifications \u00b7 3603 unread",
+        "Notifications · 3603 unread",
         "Edit supplier"
       ],
       [
@@ -2017,7 +2017,7 @@
       ],
       [
         "intersection",
-        "Notifications \u00b7 863 unread",
+        "Notifications · 863 unread",
         "Supplier details"
       ],
       [
@@ -2032,7 +2032,7 @@
       ],
       [
         "intersection",
-        "Avenora Electronics & Appliances  \u00b7  owner",
+        "Avenora Electronics & Appliances  ·  owner",
         "Supplier details"
       ]
     ],
@@ -2334,5 +2334,5154 @@
     ],
     "candidates": [],
     "count": 0
+  },
+  {
+    "stage": "dataset-typical-04-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-1366x768-light-1.png",
+    "tree": "dataset-typical-04-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-1366x768-light-1.png",
+    "tree": "dataset-typical-05-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-06-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-1366x768-light-1.png",
+    "tree": "dataset-typical-06-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-07-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-1366x768-light-1.png",
+    "tree": "dataset-typical-07-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-1366x768-light-1.png",
+    "tree": "dataset-typical-08-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-1366x768-light-1.png",
+    "tree": "dataset-typical-09-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Purchase History"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-19-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-1366x768-light-1.png",
+    "tree": "dataset-typical-19-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-1366x768-light-1.png",
+    "tree": "dataset-typical-20-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-1366x768-light-1.png",
+    "tree": "dataset-typical-21-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-1366x768-light-1.png",
+    "tree": "dataset-typical-22-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Invoice No",
+        "Total"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-23-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-1366x768-light-1.png",
+    "tree": "dataset-typical-23-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-1366x768-light-1.png",
+    "tree": "dataset-typical-24-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-1366x768-light-1.png",
+    "tree": "dataset-typical-25-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-26-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-1366x768-light-1.png",
+    "tree": "dataset-typical-26-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "What are you adding?"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-27-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-1366x768-light-1.png",
+    "tree": "dataset-typical-27-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-28-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-1366x768-light-1.png",
+    "tree": "dataset-typical-28-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-29-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-1366x768-light-1.png",
+    "tree": "dataset-typical-29-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-30-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-1366x768-light-1.png",
+    "tree": "dataset-typical-30-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-04-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-1920x1080-light-1.png",
+    "tree": "dataset-typical-04-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-1920x1080-light-1.png",
+    "tree": "dataset-typical-05-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-06-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-1920x1080-light-1.png",
+    "tree": "dataset-typical-06-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-07-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-1920x1080-light-1.png",
+    "tree": "dataset-typical-07-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-1920x1080-light-1.png",
+    "tree": "dataset-typical-08-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-1920x1080-light-1.png",
+    "tree": "dataset-typical-09-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Purchase History"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-typical-19-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-1920x1080-light-1.png",
+    "tree": "dataset-typical-19-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-1920x1080-light-1.png",
+    "tree": "dataset-typical-20-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-1920x1080-light-1.png",
+    "tree": "dataset-typical-21-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-1920x1080-light-1.png",
+    "tree": "dataset-typical-22-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Invoice No",
+        "Total"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-23-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-1920x1080-light-1.png",
+    "tree": "dataset-typical-23-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-1920x1080-light-1.png",
+    "tree": "dataset-typical-24-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-1920x1080-light-1.png",
+    "tree": "dataset-typical-25-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-26-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-1920x1080-light-1.png",
+    "tree": "dataset-typical-26-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "What are you adding?"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-27-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-1920x1080-light-1.png",
+    "tree": "dataset-typical-27-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-28-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-1920x1080-light-1.png",
+    "tree": "dataset-typical-28-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-29-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-1920x1080-light-1.png",
+    "tree": "dataset-typical-29-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-30-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1920.0,
+      1080.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-1920x1080-light-1.png",
+    "tree": "dataset-typical-30-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-04-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-1536x864-light-1.25.png",
+    "tree": "dataset-typical-04-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-1536x864-light-1.25.png",
+    "tree": "dataset-typical-05-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-06-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-1536x864-light-1.25.png",
+    "tree": "dataset-typical-06-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-07-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-1536x864-light-1.25.png",
+    "tree": "dataset-typical-07-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-1536x864-light-1.25.png",
+    "tree": "dataset-typical-08-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-1536x864-light-1.25.png",
+    "tree": "dataset-typical-09-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Purchase History"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-typical-19-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-1536x864-light-1.25.png",
+    "tree": "dataset-typical-19-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-1536x864-light-1.25.png",
+    "tree": "dataset-typical-20-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-1536x864-light-1.25.png",
+    "tree": "dataset-typical-21-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-1536x864-light-1.25.png",
+    "tree": "dataset-typical-22-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Statement of Account"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-typical-23-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-1536x864-light-1.25.png",
+    "tree": "dataset-typical-23-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-1536x864-light-1.25.png",
+    "tree": "dataset-typical-24-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-1536x864-light-1.25.png",
+    "tree": "dataset-typical-25-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-26-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-1536x864-light-1.25.png",
+    "tree": "dataset-typical-26-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "What are you adding?"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-27-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-1536x864-light-1.25.png",
+    "tree": "dataset-typical-27-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-29-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-1536x864-light-1.25.png",
+    "tree": "dataset-typical-29-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-28-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-1536x864-light-1.25.png",
+    "tree": "dataset-typical-28-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-30-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1536.0,
+      864.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-1536x864-light-1.25.png",
+    "tree": "dataset-typical-30-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-04-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-1280x720-light-1.5.png",
+    "tree": "dataset-typical-04-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-1280x720-light-1.5.png",
+    "tree": "dataset-typical-05-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-06-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-1280x720-light-1.5.png",
+    "tree": "dataset-typical-06-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-07-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-1280x720-light-1.5.png",
+    "tree": "dataset-typical-07-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-1280x720-light-1.5.png",
+    "tree": "dataset-typical-08-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-1280x720-light-1.5.png",
+    "tree": "dataset-typical-09-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Purchase History"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-19-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-1280x720-light-1.5.png",
+    "tree": "dataset-typical-19-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-1280x720-light-1.5.png",
+    "tree": "dataset-typical-20-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-1280x720-light-1.5.png",
+    "tree": "dataset-typical-21-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-1280x720-light-1.5.png",
+    "tree": "dataset-typical-22-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Statement of Account"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-23-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-1280x720-light-1.5.png",
+    "tree": "dataset-typical-23-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-1280x720-light-1.5.png",
+    "tree": "dataset-typical-24-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-1280x720-light-1.5.png",
+    "tree": "dataset-typical-25-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-26-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-1280x720-light-1.5.png",
+    "tree": "dataset-typical-26-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "What are you adding?"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-27-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-1280x720-light-1.5.png",
+    "tree": "dataset-typical-27-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Add Television"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-29-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-1280x720-light-1.5.png",
+    "tree": "dataset-typical-29-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-28-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-1280x720-light-1.5.png",
+    "tree": "dataset-typical-28-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Add Television"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-30-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1280.0,
+      720.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-1280x720-light-1.5.png",
+    "tree": "dataset-typical-30-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-04-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-420x680-light-1.png",
+    "tree": "dataset-typical-04-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-420x680-light-1.png",
+    "tree": "dataset-typical-05-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Create GST Tax Invoice"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-06-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-420x680-light-1.png",
+    "tree": "dataset-typical-06-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Create GST Tax Invoice"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-07-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-420x680-light-1.png",
+    "tree": "dataset-typical-07-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-420x680-light-1.png",
+    "tree": "dataset-typical-08-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-420x680-light-1.png",
+    "tree": "dataset-typical-09-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Purchase History"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-19-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-420x680-light-1.png",
+    "tree": "dataset-typical-19-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-420x680-light-1.png",
+    "tree": "dataset-typical-20-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-420x680-light-1.png",
+    "tree": "dataset-typical-21-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-420x680-light-1.png",
+    "tree": "dataset-typical-22-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Statement of Account"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-23-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-420x680-light-1.png",
+    "tree": "dataset-typical-23-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-420x680-light-1.png",
+    "tree": "dataset-typical-24-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-420x680-light-1.png",
+    "tree": "dataset-typical-25-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-26-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-420x680-light-1.png",
+    "tree": "dataset-typical-26-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "What are you adding?"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-27-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-420x680-light-1.png",
+    "tree": "dataset-typical-27-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Add Television",
+        "Change"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-29-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-420x680-light-1.png",
+    "tree": "dataset-typical-29-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-28-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-420x680-light-1.png",
+    "tree": "dataset-typical-28-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Add Television",
+        "Change"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-30-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      420.0,
+      680.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-420x680-light-1.png",
+    "tree": "dataset-typical-30-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 9
+  },
+  {
+    "stage": "dataset-typical-04-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "04",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-04-1366x768-dark-1.png",
+    "tree": "dataset-typical-04-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-05-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "05",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-05-1366x768-dark-1.png",
+    "tree": "dataset-typical-05-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-06-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "06",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-06-1366x768-dark-1.png",
+    "tree": "dataset-typical-06-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Create GST Tax Invoice"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▲"
+      ],
+      [
+        "intersection",
+        "Create GST Tax Invoice",
+        "▼"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-07-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "07",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-07-1366x768-dark-1.png",
+    "tree": "dataset-typical-07-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-08-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "08",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-08-1366x768-dark-1.png",
+    "tree": "dataset-typical-08-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-09-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "09",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-09-1366x768-dark-1.png",
+    "tree": "dataset-typical-09-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Purchase History"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Purchase History"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-typical-19-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "19",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-19-1366x768-dark-1.png",
+    "tree": "dataset-typical-19-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-20-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "20",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-20-1366x768-dark-1.png",
+    "tree": "dataset-typical-20-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-21-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "21",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-21-1366x768-dark-1.png",
+    "tree": "dataset-typical-21-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-22-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "22",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-22-1366x768-dark-1.png",
+    "tree": "dataset-typical-22-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Updated 12:00:00 UTC",
+        "Statement of Account"
+      ],
+      [
+        "intersection",
+        "Invoice No",
+        "Total"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-23-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "23",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-23-1366x768-dark-1.png",
+    "tree": "dataset-typical-23-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-24-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "24",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-24-1366x768-dark-1.png",
+    "tree": "dataset-typical-24-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-25-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "25",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-25-1366x768-dark-1.png",
+    "tree": "dataset-typical-25-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ]
+    ],
+    "count": 4
+  },
+  {
+    "stage": "dataset-typical-26-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "26",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-26-1366x768-dark-1.png",
+    "tree": "dataset-typical-26-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "What are you adding?"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "What are you adding?"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-27-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "27",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-27-1366x768-dark-1.png",
+    "tree": "dataset-typical-27-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-29-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "29",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-29-1366x768-dark-1.png",
+    "tree": "dataset-typical-29-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-28-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "28",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-28-1366x768-dark-1.png",
+    "tree": "dataset-typical-28-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Add Television"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Add Television"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-typical-30-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "30",
+    "platform": "Linux",
+    "revision": "44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260",
+    "environment": "environment.txt",
+    "client": [
+      0.0,
+      0.0,
+      1366.0,
+      768.0
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-30-1366x768-dark-1.png",
+    "tree": "dataset-typical-30-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Add Item"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Absolute file path"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Export CSV"
+      ],
+      [
+        "intersection",
+        "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+        "Import CSV"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Notifications · 863 unread",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Orvanta Soundbar"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Orvanta Soundbar"
+      ]
+    ],
+    "count": 10
   }
 ]

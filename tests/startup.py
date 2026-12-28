@@ -471,24 +471,24 @@ if group in ("all", "commands"):
     replay("supplier-save", terms + [enter("0"), "Tab", enter("Net 30"), "Tab", "Tab", "Tab", "Enter"], "Edit Mill")
     assert control_node("supplier-negative", "Address")["value"] == "North"
     directory = clerk + ["g", "s"]
-    replay("supplier-reopen", directory + ["Tab"] * 3 + ["Enter"], "Net 30", theme="light", size="1280x1150")
+    replay("supplier-reopen", directory + ["Tab"] * 5 + ["Enter"], "Net 30", theme="light", size="1280x1150")
     assert control_node("supplier-reopen", "Lead time (days)")["value"] == "0"
     assert control_node("supplier-reopen", "Phone")["value"] == "00123"
     assert not control_node("supplier-reopen", "Minimum order quantity").get("value")
-    replay("supplier-dismiss", directory + ["Tab"] * 3 + ["Enter", "Escape"], "Edit Mill")
+    replay("supplier-dismiss", directory + ["Tab"] * 5 + ["Enter", "Escape"], "Edit Mill")
     assert "focused" in control_states("supplier-dismiss", "Edit Mill")
     supplier_csv = root / "suppliers.csv"
-    replay("supplier-export", directory + ["Tab", enter("Mill")] + ["Tab"] * 5 +
+    replay("supplier-export", directory + ["Tab", enter("Mill")] + ["Tab"] * 2 +
            [enter(str(supplier_csv)), "Tab", "Enter"], "Supplier CSV saved.")
     import csv
     with supplier_csv.open(encoding="utf-8", newline="") as stream:
         exported = list(csv.DictReader(stream))
     assert len(exported) == 1 and exported[0]["Phone"] == "00123" and exported[0]["Payment terms"] == "Net 30"
-    replay("supplier-deactivate", directory + ["Tab"] * 4 + ["Enter"], "Supplier deactivated.")
+    replay("supplier-deactivate", directory + ["Tab"] * 6 + ["Enter"], "Supplier deactivated.")
     assert "Edit Mill" not in (output / "supplier-deactivate-tree.json").read_text(encoding="utf8")
     inactive = directory + ["Tab", "Tab", "Enter"]
     replay("supplier-inactive", inactive, "Reactivate supplier Mill")
-    replay("supplier-reactivate", inactive + ["Tab", "Enter"], "Edit Mill")
+    replay("supplier-reactivate", inactive + ["Tab"] * 3 + ["Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
     for tabs, target in [(8, "Sale price"), (24, "Save")]:
         stage = f"inventory-tab-{tabs}"
@@ -609,7 +609,7 @@ if group in ("all", "commands"):
                "₹160.00", size="900x900")
         replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
         replay("order-reopen", detail_po, "Received 5", size="420x680", theme="dark")
-        replay("supplier-deliveries", directory + ["Tab"] * 5 + ["Enter"], "Purchases ₹400.00", size="900x1100")
+        replay("supplier-deliveries", directory + ["Tab"] * 7 + ["Enter"], "Purchases ₹400.00", size="900x1100")
         assert "PO/1/R2" in (output / "supplier-deliveries-tree.json").read_text(encoding="utf8")
         replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
         replay("dashboard-order", clerk + [{"type": "tap", "key": "activity-0"}], "Received 5", size="1440x990")

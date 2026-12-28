@@ -9,6 +9,10 @@ macro_rules! glyph {
     };
 }
 
+glyph!(INCOMING, "M19 5L5 19M5 7v12h12");
+glyph!(OUTGOING, "M5 19L19 5M7 5h12v12");
+glyph!(CHECK, "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M7 12l3 3 7-7");
+glyph!(ALERT, "M12 3L2 21h20L12 3M12 10v4M12 17v1");
 glyph!(MODE, "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 2v20M12 6l4 4M12 11l5 5M12 16l2 2");
 glyph!(HOME, "M3 3h7v9H3zM14 3h7v5h-7zM3 16h7v5H3zM14 12h7v9h-7z");
 glyph!(RECEIPT, "M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2zM9 9h6M9 14h4");

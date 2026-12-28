@@ -48,14 +48,19 @@ def capture(replay, login, search, enter, output):
         rapid = len(keys) if screen in ("customer", "ledger") else 0
         replay(stage, login + keys, expected, size=size, theme=theme, scale=scale, rapid=rapid)
         tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
-        fixture = json.loads((output / "datasets" / f"{profile}.json").read_text())
+        fixture = json.loads((output / "datasets" / f"{profile}.json").read_text(encoding="utf-8"))
         if screen == "dashboard":
             content = json.dumps(tree, ensure_ascii=False)
             for label, count in zip(("Total SKUs", "In Stock", "Low Stock", "Out of Stock",
                                      "Negative stock"), fixture["timings"]["stock_counts"]):
                 assert f"{label} · {count}" in content, (stage, label, count)
-            assert fixture["timings"]["latest"] in content, stage
+            assert fixture["timings"]["latest"] in content, (stage, fixture["timings"]["latest"])
             assert "Needs Attention" in content and "Recent Activity" in content, stage
+        if screen in ("10", "11", "12", "13", "14", "15", "16", "17", "18"):
+            content = json.dumps(tree, ensure_ascii=False)
+            assert ("This month ✓" if int(screen) < 14 else "All dates ✓") in content, stage
+            if screen in ("10", "11"):
+                assert "Debit ₹90,918.00 · Credit ₹0.00" in content, stage
         with Image.open(output / f"{stage}.png") as image:
             assert image.convert("RGB").getcolors(1) is None, stage
             pixels = image.size
@@ -113,21 +118,21 @@ def capture(replay, login, search, enter, output):
                 keys = start + (["Tab"] * tabs + ["Enter"] if tabs else [])
                 check("directory", ref, keys, label, size)
             for ref, tabs, label in [("31", None, "150 suppliers"), ("32", 0, "Supplier name"),
-                                     ("33", 5, "Purchases ₹"), ("34", 3, "Edit supplier")]:
+                                     ("33", 7, "Purchases ₹"), ("34", 5, "Edit supplier")]:
                 keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
                 check("established", ref, keys, label, size)
         check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
         for size, scale in [("1536x864", 1.25), ("1280x720", 1.5), ("420x680", 1)]:
             check("established", "dashboard", [], "Negative stock", size, "light", scale)
             check("directory", "10", ["g", "b", "Tab", "Tab", "Enter"], "AV/000250", size, "light", scale)
-            check("established", "34", list("gs") + ["Tab"] * 3 + ["Enter"], "Edit supplier", size, "light", scale)
+            check("established", "34", list("gs") + ["Tab"] * 5 + ["Enter"], "Edit supplier", size, "light", scale)
         for keys, label in [("gc", "Stock Catalog"), ("gb", "Daybook"), ("gs", "Suppliers"),
                             ("gp", "Purchase Orders"), ("gv", "Create Invoice")]:
             check("established", keys, list(keys), f"Workspace: {label}")
         for scale in (1.25, 1.5):
             check("typical", "catalog", ["g", "c"], "Workspace: Stock Catalog",
                   "1366x768", "dark", scale)
-        check("typical", "supplier-history", ["g", "s"] + ["Tab"]*5 + ["Enter"], "Purchases ₹")
+        check("typical", "supplier-history", ["g", "s"] + ["Tab"]*7 + ["Enter"], "Purchases ₹")
         analytics = [search, enter("/app/analytics"), "Enter"]
         check("recent", "analytics", analytics, "below reorder")
         check("recent", "deliveries", analytics + ["Enter"], "All deliveries")

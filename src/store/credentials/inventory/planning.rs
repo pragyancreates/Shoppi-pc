@@ -297,6 +297,10 @@ pub struct Row {
     pub moves: Vec<Movement>,
 }
 impl Row {
+    pub fn recent_alerts(&self) -> Vec<&'static str> {
+        let start = self.moves.partition_point(|m| m.age > 30);
+        forecast(&self.moves[start..], None, self.units).alerts
+    }
     pub fn value(&self) -> i128 {
         i128::from(self.units) * i128::from(self.cost)
     }

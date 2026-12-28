@@ -228,7 +228,7 @@ impl Default for Day {
 }
 
 impl Day {
-    pub(super) fn load(&self, session: &Session, id: u64, export: bool) -> Option<Book> {
+    fn range(&self, session: &Session, id: u64) -> Option<(String, String)> {
         let today = if std::env::args_os().any(|arg| arg == "--snap") &&
             std::env::var("SHOPPI_DAYBOOK_AS_OF").as_deref() == Ok("2026-04-01") {
             "2026-04-01".to_owned()
@@ -255,6 +255,11 @@ impl Day {
             }
             _ => (String::new(), String::new()),
         };
+        Some((from, to))
+    }
+
+    pub(super) fn load(&self, session: &Session, id: u64, export: bool) -> Option<Book> {
+        let (from, to) = self.range(session, id)?;
         let read = if export {
             Session::export_daybook
         } else {
@@ -285,9 +290,10 @@ pub(in crate::desktop::startup::shell) fn view(
                 &mut s.shell.day.fields[n]
             })
     };
-    el = el
-        .child(caption("Find party, voucher number, item or particulars"))
-        .child(field(0, "Search Daybook", "day-search"));
+    let search = if width >= 840. { row().center_y() } else { col() };
+    el = el.gap(7.).child(search.gap(8.)
+        .child(caption("Find party, voucher number, item or particulars").wrap())
+        .child(field(0, "Search Daybook", "day-search").w(width.min(344.))));
     for options in [
         &["Today", "This month", "Custom", "All dates"][..],
         &[
@@ -331,7 +337,9 @@ pub(in crate::desktop::startup::shell) fn view(
                             true,
                         );
                     })
-                    .w(((width + 6.) / count as f32 - 6.).min(220.)),
+                    .w(((width + 6.) / count as f32 - 6.).min(152.))
+                    .border(1., if selected { p.primary } else { p.border })
+                    .fill(if selected { p.primary.alpha(0.12) } else { p.card }),
                 );
             }
             el = el.child(strip);
@@ -348,7 +356,12 @@ pub(in crate::desktop::startup::shell) fn view(
             "Cannot load Daybook. Check both dates and their order.",
         ));
     };
-    el = el.child(caption("Daily Transactions").font(theme::TITLE).wrap());
+    let range = match d.range(session, id) {
+        Some((a, b)) if !a.is_empty() => format!("{a} – {b}"),
+        _ => "All dates".into(),
+    };
+    el = el.child(caption(format!("Daily Transactions · {} in range · {range}", book.rows.len()))
+        .font(rune::TextStyle::new(17., 600.)).wrap());
     if book.rows.is_empty() {
         el = el.child(caption("No matching transactions. Try another type, search or date range.").wrap());
         if d.period != "All dates" {
@@ -363,7 +376,7 @@ pub(in crate::desktop::startup::shell) fn view(
         p,
         preview::Source::Daybook,
         "Preview & export all matches · CSV or A4 PDF",
-    ));
+    ).w(width.min(398.)));
     let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
     el = el.child(
         caption(format!(

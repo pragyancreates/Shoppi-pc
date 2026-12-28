@@ -359,7 +359,7 @@ fn action(p: &theme::Palette, key: &str, label: &str,
         Some("resume") => "Reactivate",
         _ => "Deactivate",
     };
-    button(p, key, short, callback).label(label.to_owned()).w(144.)
+    button(p, key, short, callback).label(label.to_owned()).px(6.).w(if short.len() > 7 { 96. } else { 70. })
 }
 
 type SupplierRows = (Vec<crate::store::inventory::Supplier>, std::collections::HashMap<String, i64>);
@@ -410,7 +410,8 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
     } else {
         "Search stock"
     };
-    el = el
+    let toolbar = if suppliers && width >= 840. { rune::row().center_y() } else { rune::col().w_full() };
+    let toolbar = toolbar.gap(8.)
         .child(button(
             p,
             "new-record",
@@ -420,12 +421,12 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 "Add Item"
             },
             Startup::new_record,
-        ))
+        ).w(if suppliers { width.min(178.) } else { 284. }))
         .child(caption(search_label))
         .child(
             inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
-                .w_full()
+                .w(if suppliers { width.min(300.) } else { 284. })
                 .on_edit(|s: &mut Startup| {
                     s.shell.inventory.offset = 0;
                     &mut s.shell.inventory.search
@@ -451,7 +452,8 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                     (state.filter + 1) % FILTERS.len()
                 };
             },
-        ));
+        ).w(if suppliers { width.min(164.) } else { 284. }));
+    el = el.child(toolbar);
     let more;
     if !suppliers {
         el = tools::toolbar(el, state, p, session, id);
@@ -461,17 +463,35 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             return el.child(caption("Cannot load suppliers."));
         };
         more = rows.len() > state.offset + 10;
+        let export_bar = if width >= 840. { rune::row().center_y() } else { rune::col() };
+        let export_bar = export_bar.gap(8.).child(caption("CSV path")).child(inventory_field(p, &state.export_path, "Supplier CSV path".into())
+            .key("supplier-file").w(width.min(360.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
+            .child(button(p, "export-suppliers", "Export filtered suppliers CSV", move |s, tx| {
+                let Page::Open(session, ..) = &s.page else { return };
+                let state = &s.shell.inventory;
+                let path = std::path::Path::new(state.export_path.text.trim());
+                if path.extension().and_then(|v| v.to_str()) == Some("csv")
+                    && export_suppliers(session, id, &state.search.text, inactive, path).is_ok() {
+                    s.feedback("Supplier CSV saved.", tx);
+                } else {
+                    s.feedback("Enter a new absolute .csv path outside local books.", tx);
+                }
+            }).w(width.min(260.)));
+        el = el.child(export_bar).gap(5.);
         el = el.child(caption(format!("{} suppliers", rows.len())).font(theme::TITLE));
+        let inline = width >= 1160.;
+        let data_width = if inline { width - 360. } else { width };
         let labels = ["Supplier", "Contact", "Payment terms", "Lead time", "Linked items"];
         let widths = [0.29, 0.22, 0.21, 0.13, 0.15];
         if width >= 840. {
-            el = el.child(super::table_row(p, width, labels, labels.map(String::from), widths, 4, true));
+            el = el.child(super::table_row(p, data_width, labels, labels.map(String::from), widths, 4, true));
         }
         for row in rows.into_iter().skip(state.offset).take(10) {
             let status = if inactive { "Inactive" } else { "Active" };
             let blank = |v: &String| if v.is_empty() { "—".to_owned() } else { v.clone() };
-            el = el.child(super::table_row(p, width, labels, [
-                row.name.clone(), blank(&row.contact), blank(&row.terms.payment),
+            let line = if inline { rune::row().center_y() } else { rune::col() };
+            let line = line.gap(6.).fill(p.card).radius(8.).child(super::table_row(p, data_width, labels, [
+                row.name.clone(), format!("{}\n{}", blank(&row.contact), blank(&row.terms.phone)), blank(&row.terms.payment),
                 row.terms.lead_days.map_or("—".into(), |d| format!("{d} days")),
                 links.get(&row.id).unwrap_or(&0).to_string(),
             ], widths, 4, false));
@@ -496,7 +516,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                             s.feedback("Unable to reactivate supplier.", tx)
                         }
                     })).child(history);
-                el = el.child(actions);
+                el = el.child(line.child(actions));
                 continue;
             }
             let key = row.id.clone();
@@ -534,21 +554,9 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                         }
                     },
                 )).child(history);
-            el = el.child(actions);
+            el = el.child(line.child(actions));
         }
-        el = el.child(inventory_field(p, &state.export_path, "Supplier CSV path".into())
-            .key("supplier-file").w_full().on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
-            .child(button(p, "export-suppliers", "Export filtered suppliers CSV", move |s, tx| {
-                let Page::Open(session, ..) = &s.page else { return };
-                let state = &s.shell.inventory;
-                let path = std::path::Path::new(state.export_path.text.trim());
-                if path.extension().and_then(|v| v.to_str()) == Some("csv")
-                    && export_suppliers(session, id, &state.search.text, inactive, path).is_ok() {
-                    s.feedback("Supplier CSV saved.", tx);
-                } else {
-                    s.feedback("Enter a new absolute .csv path outside local books.", tx);
-                }
-            }));
+
     } else {
         el = el.child(button(
             p,

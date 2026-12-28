@@ -19,7 +19,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
     let inner = w - 40.;
     let supplier = s.shell.current.slug == "suppliers";
     let editing = supplier && state.form.is_some();
-    let mut body = col().key("drawer-body").w(inner).gap(12.)
+    let mut body = col().key("drawer-body").w(inner).padding(5.).gap(12.)
         .h((height - if editing { 168. } else { 108. }).max(100.)).scroll(ScrollSpec::default());
     if let Some((message, _)) = s.shell.feedback {
         body = body.child(caption(message).wrap().role("status"));

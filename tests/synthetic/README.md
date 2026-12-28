@@ -115,3 +115,34 @@ runs before setting thresholds. These are diagnostics, not latency budgets.
 Preview and roll layout are virtual. Paper handling and physical printer output
 remain separate hardware checks. Screens still under development need their own
 assertions when the corresponding tickets land.
+
+## Visual review and comparison
+
+The workspace group (Linux and release use all) indexes 01–03, 10–18 and
+31–34 in dataset-index.json. Native Rune renders the entire offscreen client
+at the requested logical size and scale. The PNG and accessibility root
+must both match. References 01–03 and 31–34 use established. Daybook uses
+directory v2, with the last six sales on 2026-04-01 after the March receipts,
+deliveries and payments. Only scripted Daybook snapshots select that date.
+The snapshot refresh clock is noon UTC. Settled frames use no moving pointer.
+A second independent dashboard launch must match exactly. A two-pixel shift
+of the first metric must produce nonzero differences on each host.
+
+For bootstrap, manually dispatch full. Without a pin this produces review
+evidence only. Never merge a review-only run. Pull requests, main and release
+fail without the approved set. Compare the synthetic PNGs privately with the
+numbered references and inspect their trees, focus and row values. Do not
+publish the web references or put them in a baseline.
+
+After explicit owner approval of both sets, preserve just dataset-index.json,
+environment.txt, and the referenced synthetic PNGs and trees under
+visual/Windows and visual/Linux in a separate immutable Git commit. Keep
+both platforms in one version. Pin the complete 40-character commit SHA in
+the GitHub repository variable VISUAL_BASELINE. Never set the pin from a
+candidate workflow. Use a new candidate commit and rerun full after approval.
+Both the pin and the capture source revision must differ from the candidate.
+Changes need a new review, new approved commit and fresh comparison.
+
+The comparator uses exact pixels with no tolerance or masks. Inspect
+differences/counts.json and the per-stage expected, actual, diff and tree
+files on mismatch. A size, fixture or index mismatch is a hard error.

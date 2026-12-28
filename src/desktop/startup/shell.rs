@@ -225,6 +225,8 @@ pub(super) struct Shell {
     planning:planning::State,
     stock_group: Option<usize>,
     stock_page: usize,
+    restock_page: usize,
+    all_presets: bool,
     dismissed: std::collections::HashSet<String>,
     po: inventory::billing::purchases::Purchases,
     inventory: inventory::State,
@@ -267,6 +269,8 @@ impl Default for Shell {
             planning:Default::default(),
             stock_group: None,
             stock_page: 0,
+            restock_page: 0,
+            all_presets: false,
             dismissed: Default::default(),
             po: Default::default(),
             inventory: inventory::State::default(),
@@ -658,10 +662,10 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let inset = if compact { 10. } else { (rail - 44.) / 2. };
     let green = rune::oklch_mapped(0.48, 0.14, 162.);
     if !dark {
-        body = body.fill(rune::oklch_mapped(0.978, 0.012, 162.));
+        body = body.fill(rune::oklch_mapped(0.986, 0.006, 162.));
     }
     let mut body = body.radial_gradient([0.21, 0.], width * 0.65,
-        [(0., green.alpha(0.04)), (1., green.alpha(0.))]);
+        [(0., green.alpha(0.025)), (1., green.alpha(0.))]);
     let utility = |el: El, glyph, label: &'static str| {
         pill(p, el.help(label).help_side(rune::Side::Right), glyph, 44.)
     };
@@ -700,7 +704,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         tx.scroll_to("workspace",0.,0.);
         if s.shell.planning.open {tx.focus_when_shown("read-all",true);}
     }), &icons::BELL, "Notifications");
-    if unread>0 {notifications=notifications.child(caption(unread.to_string()).fill(p.card).absolute(18.,0.));}
+    if unread > 0 {
+        let badge = if unread > 99 { "99+".to_owned() } else { unread.to_string() };
+        notifications = notifications.child(caption(badge).font(rune::TextStyle::new(11., 600.))
+            .fill(p.primary).color(p.primary_foreground).radius(8.).px(3.).absolute(14., -5.));
+    }
     let refresh = tool(control(p, "refresh", "Refresh", Startup::refresh), &icons::REFRESH, "Refresh");
     let mode = if dark { "Switch to light mode" } else { "Switch to dark mode" };
     let toggle = tool(control(p, "theme", mode, move |s, tx| {
@@ -733,14 +741,28 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
         rune::Easing::EASE_OUT.eval(((shell.motion.now - start) / 0.18) as f32));
+    let fixed_meta = right - start >= 760. && matches!(shell.current.slug, "dashboard" | "suppliers" | "daybook");
+    if fixed_meta {
+        body = body.child(caption(format!("{}  ·  {user}", company.label))
+            .w(right - start - 490.).absolute(start + 470., 14.))
+            .child(caption(shell.updated.clone()).font(theme::FIGURE)
+                .color(p.muted_foreground).absolute(start + 470., 36.));
+    }
     let mut page = col().key("workspace").absolute(page_left, 72. + 6. * (1. - progress)).opacity(progress)
         .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
-        .py(12.).gap(16.).scroll(ScrollSpec::default())
-        .child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width)
-            .label(format!("Signed in to local books: {} · Account: {user}", company.label)))
-        .child(text(shell.current.label).font(theme::TITLE).wrap().w(page_width)
-            .label(format!("Workspace: {}", shell.current.label)))
-        .child(caption(shell.updated.clone()).font(theme::FIGURE).color(p.muted_foreground));
+        .py(20.).gap(12.).scroll(ScrollSpec::default());
+    let title = if shell.current.slug == "suppliers" { "Supplier Directory" } else { shell.current.label };
+    page = page.child(text(title).font(theme::TITLE).wrap().w(page_width).px(16.)
+        .label(format!("Workspace: {}", shell.current.label)));
+    let account = format!("Signed in to local books: {} · Account: {user}", company.label);
+    if fixed_meta {
+        page = page.child(caption(if shell.current.slug == "dashboard" {
+            "Stock levels, alerts and recent movements"
+        } else { &company.label }).px(16.).color(p.muted_foreground).label(account));
+    } else {
+        page = page.child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width).label(account))
+            .child(caption(shell.updated.clone()).font(theme::FIGURE).color(p.muted_foreground));
+    }
     if let Some((message, _)) = shell.feedback {
         page = page.child(caption(message).role("status").label(message));
     }
@@ -905,7 +927,7 @@ fn table_row<const N: usize>(
     p: &theme::Palette, width: f32, labels: [&str; N], values: [String; N],
     fractions: [f32; N], numeric: usize, header: bool,
 ) -> El {
-    let wide = width >= 840.;
+    let wide = width >= 794.;
     let mut line = if wide { row() } else { col() };
     line = line.w(width).padding(10.).gap(8.)
         .fill(if header { p.muted } else { p.card }).border(1., p.border).radius(8.);

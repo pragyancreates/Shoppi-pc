@@ -604,7 +604,7 @@ fn generate_synthetic_books() -> Result<()> {
             if name == "imports" {
                 for n in 0..30 {
                     tx.execute(
-                        "INSERT INTO reference_vouchers VALUES(?,?,date(?,?), 'Purchase',?,?,?,'',0,?)",
+                        "INSERT INTO reference_vouchers VALUES(?,?,date(?,?), 'Purchase',?,?,?,'',?,0)",
                         params![&a.slots.company, key(6, n), &as_of, format!("-{n} days"),
                             format!("IMP/{}", 300 - n), supplier(n % p.vendors),
                             format!("{} (1 pcs)", TYPES[n % TYPES.len()]), 254099 + n * 18730],
@@ -646,9 +646,9 @@ fn generate_synthetic_books() -> Result<()> {
             assert!(board.counts().iter().all(|count| *count > 0));
             assert!(!board.activity.is_empty());
             timings["stock_counts"] = serde_json::json!(board.counts());
-            let (_, name, reason, delta) = &board.activity[0];
+            let (_, product_name, reason, delta) = &board.activity[0];
             let kind = if reason.starts_with("Sale ") { "Sale" } else { reason.as_str() };
-            timings["latest"] = format!("{name} · {kind} · {delta:+}").into();
+            timings["latest"] = format!("{product_name} · {kind} · {delta:+}").into();
             let start = Instant::now();
             let first = reopened.catalog(id, "", "Active", false, 0)?;
             let second = reopened.catalog(id, "", "Active", false, 10)?;

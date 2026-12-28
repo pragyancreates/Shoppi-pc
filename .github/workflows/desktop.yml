@@ -184,7 +184,7 @@ jobs:
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         env:
           SHOPPI_FIXTURES: ${{ runner.temp }}/fixture-books
-          SHOPPI_PROFILES: ${{ matrix.profile == 'release' && 'empty,typical,recent,established,stress' || 'empty,typical,recent,established' }}
+          SHOPPI_PROFILES: ${{ matrix.profile == 'release' && 'empty,typical,directory,recent,established,stress' || 'empty,typical,directory,recent,established' }}
         run: |
           export SHOPPI_COMMIT_DAY="$(git show -s --format=%cs HEAD)"
           cargo test --locked --profile quick --no-default-features --features encrypted --bin shoppi generate_synthetic_books -- --ignored
@@ -280,7 +280,7 @@ jobs:
           roots = list(pathlib.Path('evidence').glob('startup-*'))
           release = '${{ inputs.suite }}' == 'release'
           assert len(roots) == (2 if release else 5), roots
-          for name in ['empty', 'typical', 'recent', 'established'] + (['stress'] if release else []):
+          for name in ['empty', 'typical', 'directory', 'recent', 'established'] + (['stress'] if release else []):
               rows = [json.loads((r / 'datasets' / (name+'.json')).read_text()) for r in roots]
               assert len({r['sha256'] for r in rows}) == 1, name
               print(name, rows[0]['sha256'])

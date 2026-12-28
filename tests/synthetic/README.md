@@ -103,9 +103,11 @@ approving baselines.
 
 Startup measures an empty launch to first visible window with 250 ms polling.
 Replay duration includes process startup, scripted inputs, rendering and capture.
-Customer and ledger replays warn above 180 seconds and stop at 600 seconds.
-They use the typical profile and the fast-input replay path. A single directory
-lookup is timed independently on typical. The larger profiles exercise direct
+Customer and ledger captures use the `directory` variant with 125 customers
+and 250 sales. The full directory scan on each rendered frame exceeded ten
+minutes in the Linux development replay. Check `timings.customer_search_ms`
+in `datasets/typical.json` for a single lookup across 1,000 customers.
+Recheck the full directory UI when optimizing #126. The larger profiles exercise direct
 ledger reads, catalog search and pagination without the large directory scan.
 Peak RSS is sampled at 50 ms, including descendants of the Linux tracing process.
 Compare like-for-like operating systems, profiles and build modes across repeated

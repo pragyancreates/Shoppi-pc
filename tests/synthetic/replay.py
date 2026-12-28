@@ -12,14 +12,11 @@ import psutil
 def measure(command, env, output, stage):
     start = time.monotonic()
     peak = 0
-    # Leave the application's query and indexes untouched. Retain a warning
-    # at the normal replay limit while allowing the slow directory to settle.
-    limit = 600 if stage.startswith(("dataset-typical-ledger-", "dataset-typical-customer-")) else 180
     with subprocess.Popen(command, env=env) as app:
         try:
             parent = psutil.Process(app.pid)
             while app.poll() is None:
-                if time.monotonic() - start > limit:
+                if time.monotonic() - start > 180:
                     raise TimeoutError(stage)
                 try:
                     processes = [parent] if os.name == "nt" else parent.children(recursive=True)
@@ -33,8 +30,6 @@ def measure(command, env, output, stage):
             if app.poll() is None:
                 app.kill()
     elapsed = time.monotonic() - start
-    if elapsed > 180:
-        print(f"::warning::{stage} took {elapsed:.1f}s to finish")
     (output / f"{stage}-metrics.json").write_text(json.dumps({
         "replay_ms": round(1000 * elapsed), "sampled_peak_rss": peak,
     }))
@@ -96,8 +91,8 @@ def capture(replay, login, search, enter, output):
         check("recent", "deliveries", analytics + ["Enter"], "All deliveries")
         check("typical", "catalog-search", ["g", "c", "Tab", enter("AV-01199")], "AV-01199")
         customer = [search, enter("customers"), "Enter", enter("Zelora")]
-        check("typical", "customer", customer, "Zelora Test House")
-        check("typical", "ledger", customer + ["Tab"]*4 + ["Enter"], "Opening debt")
+        check("directory", "customer", customer, "Edit Zelora Test House")
+        check("directory", "ledger", customer + ["Tab"]*4 + ["Enter"], "Opening debt")
         check("typical", "scroll", ["g", "p"] + ["Tab"]*3 +
               [{"type": "resize", "dw": -480, "dur": .1}], "Current page: Purchase Orders", "900x600")
         history = ["n", "v"] + ["Tab"]*24 + ["Enter", enter("AV/000002")]

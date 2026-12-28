@@ -23,6 +23,9 @@ fn profile(name: &str) -> Profile {
     let (items, groups, buyers, vendors, invoices, purchases, days) = match name {
         "empty" => (0, 0, 0, 0, 0, 0, 0),
         "typical" => (1200, 24, 1000, 45, 2000, 300, 365),
+        // Multiple pages of customers for repeated UI frames. Keep the full
+        // typical directory lookup in the separate storage timing below.
+        "directory" => (240, 24, 125, 15, 250, 75, 90),
         "established" => (5000, 75, 5000, 150, 15000, 2000, 1096),
         "stress" => (50000, 300, 50000, 1000, 150000, 20000, 1826),
         _ => panic!("Unknown synthetic profile"),

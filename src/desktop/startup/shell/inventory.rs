@@ -62,7 +62,7 @@ fn optional_count(text: &str) -> Option<Option<i64>> {
     }
 }
 
-const LABELS: [&str; 12] = [
+const LABELS: [&str; 19] = [
     "Item name",
     "SKU",
     "Barcode",
@@ -75,6 +75,8 @@ const LABELS: [&str; 12] = [
     "GST (%)",
     "HSN",
     "Opening quantity",
+    "Unit", "Description", "Category", "Reorder point", "Order quantity",
+    "Item lead time (days)", "Item safety multiplier",
 ];
 
 pub(super) struct State {
@@ -149,6 +151,11 @@ impl Form {
             &decimal(i.gst),
             &i.code,
             &i.opening.to_string(),
+            &i.unit, &i.description, &i.category,
+            &i.point.map(|v| v.to_string()).unwrap_or_default(),
+            &i.quantity.map(|v| v.to_string()).unwrap_or_default(),
+            &i.lead.map(|v| v.to_string()).unwrap_or_default(),
+            &i.safety.map(|v| v.to_string()).unwrap_or_default(),
         ]
         .into_iter()
         .map(|v| TextEdit::new(v))
@@ -192,6 +199,12 @@ impl Form {
             needs: self.needs,
             preset: self.preset.clone(),
             supplier: self.supplier.clone(),
+            unit: v(12), description: v(13), category: v(14),
+            point: if v(15).is_empty() { None } else { Some(v(15).parse().ok()?) },
+            quantity: if v(16).is_empty() { None } else { Some(v(16).parse().ok()?) },
+            lead: if v(17).is_empty() { None } else { Some(v(17).parse().ok()?) },
+            safety: if v(18).is_empty() { None } else { Some(v(18).parse().ok()?) },
+            ..Item::default()
         })
     }
 

@@ -151,6 +151,19 @@ fn sold_serial_session_limits() {
 }
 
 #[test]
+fn inclusive_odd_paise_tax_keeps_the_price_and_assigns_remainder_to_sgst() -> Result<()> {
+    let lines = [DraftLine {
+        product: Item { price: 11370, gst: 500, ..Item::default() },
+        units: 1, discount: None, note: String::new(), serials: vec![],
+    }];
+    assert_eq!(quote(&lines, "18", "18", "", false)?,
+        Totals { taxable: 10829, cgst: 270, sgst: 271, igst: 0, grand: 11400 });
+    assert_eq!(quote(&lines, "18", "07", "", false)?,
+        Totals { taxable: 10829, cgst: 0, sgst: 0, igst: 541, grand: 11400 });
+    Ok(())
+}
+
+#[test]
 fn inclusive_after_discount_and_supply_precedence() -> Result<()> {
     for rate in [0, 5, 12, 18, 28] {
         let lines = [DraftLine {

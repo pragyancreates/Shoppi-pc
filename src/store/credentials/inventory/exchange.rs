@@ -18,6 +18,8 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
         sku: "'literal".into(), brand: "+Brand".into(), model: "@Model".into(),
         source: "-description".into(), supplier, kind: "Tracked".into(),
         opening: 7, price: 11370, cost: 5000, gst: 0, code: "0902".into(),
+        unit: "001".into(), description: "quoted \"description\"\n新".into(),
+        category: "Tea".into(), point: Some(0), quantity: Some(0),
         ..Item::default()
     }, &[])?;
     let data = s.export_items(106)?;
@@ -37,6 +39,8 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
          &"'literal".to_string(), &"+Brand".to_string(), &"@Model".to_string()));
     assert_eq!(item.supplier, supplier);
     assert_eq!((item.gst, item.price, item.cost), (0, 11370, 5000));
+    assert_eq!((item.unit.as_str(), item.description.as_str(), item.category.as_str(),
+        item.point, item.quantity), ("001", "quoted \"description\"\n新", "Tea", Some(0), Some(0)));
     assert_eq!(t.history(107, &item.id)?.1, vec![("Opening".into(), 7)]);
     Ok(())
 }
@@ -67,7 +71,7 @@ fn quoted_rows_retry_without_copying_successes() -> Result<()> {
     )?;
     let csv = session.export_items(id)?;
     let revised = csv.replace(",10001,", ",20002,");
-    let extra = format!("{id},[],,Milk,,,,,0009,,,,invalid,0,0,,Tracked,0,false\n");
+    let extra = format!("{id},'[],,'Milk,,,,,'0009,,,,invalid,0,0,,'Tracked,0,false,,,,,,,,false,0\n");
     let data = format!("{revised}{extra}");
     assert_eq!(session.import_items(id, &data)?.len(), 2);
     assert_eq!(session.catalog(id, "", "Active", false, 0)?.len(), 1);
@@ -95,25 +99,51 @@ fn quoted_rows_retry_without_copying_successes() -> Result<()> {
 }
 
 const HEADER: &str = "company,attributes,id,name,source,brand,model,sku,barcode,supplier,preset,specs,price_paise,cost_paise,gst_hundredths,code,kind,opening,needs";
+const PORTABLE_HEADER: &str = "company_v2,attributes,id,name,source,brand,model,sku,barcode,supplier,preset,specs,price_paise,cost_paise,gst_hundredths,code,kind,opening,needs,unit,description,category,reorder_point,order_quantity,lead_days,safety_multiplier,archived,stock";
+
+// V2 prefixes every nonempty text cell, not only formulas. This is reversible
+// for literal apostrophes and keeps numeric-looking identifiers as text.
+fn text_column(n: usize) -> bool {
+    matches!(n, 1..=11 | 15 | 16 | 19..=21)
+}
 
 impl Session {
     pub fn export_items(&self, id: u64) -> Result<String> {
+        self.export_catalog(id, "", "Active", &[])
+    }
+
+    pub fn export_catalog(&self, id: u64, term: &str, filter: &str, selected: &[String]) -> Result<String> {
         let a = self.authorize(id, Operation::Export)?;
         let mut out = csv::WriterBuilder::new()
             .has_headers(false)
             .from_writer(vec![]);
-        out.write_record(HEADER.split(','))?;
+        out.write_record(PORTABLE_HEADER.split(','))?;
         let mut offset = 0;
         loop {
-            let rows = self.catalog(id, "", "Active", false, offset)?;
+            let rows = self.catalog(id, term, filter, false, offset)?;
             let more = rows.len() > 10;
-            for item in rows.into_iter().take(10) {
+            for mut item in rows.into_iter().take(10) {
+                if !selected.is_empty() && !selected.contains(&item.id) {
+                    continue;
+                }
                 let mut attributes = Vec::<(String, String)>::new();
                 if item.preset.starts_with("custom:") {
                     attributes=a.books.prepare("SELECT field,value FROM item_specs WHERE company=? AND item=? AND key=? ORDER BY field")?
                         .query_map((&a.slots.company,&item.id,&item.preset),|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
                 }
-                out.serialize((id, serde_json::to_string(&attributes)?, item))?;
+                if !item.supplier.is_empty() {
+                    item.supplier = self.inventory_supplier_name(id, &item.supplier)?;
+                }
+                let mut row = csv::WriterBuilder::new().has_headers(false).from_writer(vec![]);
+                let stock = if item.kind == "Tracked" { self.history(id, &item.id)?.0 } else { 0 };
+                row.serialize((id, serde_json::to_string(&attributes)?, item, stock))?;
+                let bytes = row.into_inner()?;
+                let record = csv::ReaderBuilder::new().has_headers(false)
+                    .from_reader(bytes.as_slice()).records().next().ok_or("Missing catalog row")??;
+                out.write_record(record.iter().enumerate().map(|(n, value)| {
+                    if text_column(n) && !value.is_empty() { format!("'{value}") }
+                    else { value.to_owned() }
+                }))?;
             }
             if !more {
                 break;
@@ -126,24 +156,53 @@ impl Session {
     pub fn import_items(&self, id: u64, data: &str) -> Result<Vec<String>> {
         let a = self.authorize(id, Operation::Inventory)?;
         let mut input = csv::Reader::from_reader(data.as_bytes());
-        if !input.headers()?.iter().eq(HEADER.split(',')) {
+        let portable = input.headers()?.iter().eq(PORTABLE_HEADER.split(','));
+        if !portable && !input.headers()?.iter().eq(HEADER.split(',')) {
             return Err("Use exported catalog headers".into());
         }
         let mut report = vec![];
         for (n, row) in input.records().enumerate() {
             let save = || -> Result<String> {
-                let row = row?;
-                if row[0] != a.slots.company {
+                let encoded = row?;
+                let row: StringRecord = encoded.iter().enumerate().map(|(n, value)| {
+                    if portable && text_column(n) { value.strip_prefix('\'').unwrap_or(value) }
+                    else { value }
+                }).collect();
+                let foreign = row[0] != a.slots.company;
+                if foreign && !portable {
                     return Err("Different company".into());
                 }
                 let attributes: Vec<(String, String)> = serde_json::from_str(&row[1])?;
-                let fields: StringRecord = row.iter().skip(2).collect();
+                let fields: StringRecord = row.iter().skip(2).take(if portable { 25 } else { 17 }).collect();
                 let mut item: Item = fields.deserialize(None)?;
+                let mut warning = String::new();
+                if portable && !item.supplier.is_empty() {
+                    super::ensure_suppliers(&a.books)?;
+                    let matches = a.books.prepare(
+                        "SELECT id FROM suppliers WHERE company=? AND active AND lower(trim(name))=lower(trim(?))"
+                    )?.query_map((&a.slots.company, &item.supplier), |r| r.get::<_, String>(0))?
+                        .collect::<rusqlite::Result<Vec<_>>>()?;
+                    item.supplier = if matches.len() == 1 { matches[0].clone() } else {
+                        warning = " · Warning: supplier unknown, ambiguous or inactive; saved without supplier".into();
+                        String::new()
+                    };
+                }
+                let source_key = item.id.clone();
+                if foreign {
+                    item.id.clear();
+                    item.opening = row[27].parse()?;
+                    if a.books.table_exists(None, "catalog_imports")? {
+                        use rusqlite::OptionalExtension;
+                        item.id = a.books.query_row(
+                            "SELECT item FROM catalog_imports WHERE company=? AND source=? AND source_item=?",
+                            (&a.slots.company,&row[0],&source_key), |r| r.get(0)).optional()?.unwrap_or_default();
+                    }
+                }
                 if item.id.is_empty() {
-                    if item.barcode.trim().is_empty() {
+                    if item.barcode.trim().is_empty() && (!foreign || source_key.is_empty()) {
                         return Err("New rows need a unique barcode".into());
                     }
-                    if a.books.table_exists(None, "stock_items")? {
+                    if !item.barcode.trim().is_empty() && a.books.table_exists(None, "stock_items")? {
                         use rusqlite::OptionalExtension;
                         let prior: Option<(String, String)> = a
                             .books
@@ -165,8 +224,9 @@ impl Session {
                     .iter()
                     .map(|(k, v)| (k.as_str(), v.as_str()))
                     .collect();
-                self.save_item(id, &item, &values)?;
-                Ok(item.name)
+                self.save_catalog_item(id, &item, &values,
+                    (foreign && !source_key.is_empty()).then_some((&row[0], source_key.as_str())))?;
+                Ok(format!("{}{warning}", item.name))
             };
             report.push(match save() {
                 Ok(name) => format!("Row {} · Saved {name}", n + 2),

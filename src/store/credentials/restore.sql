@@ -34,6 +34,16 @@ CREATE TABLE IF NOT EXISTS opening_movements(
     company TEXT,item TEXT,quantity INTEGER NOT NULL CHECK(quantity>0),
     PRIMARY KEY(company,item), FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)
 ) STRICT;
+CREATE TABLE IF NOT EXISTS item_details(
+    company TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,description TEXT NOT NULL,
+    lead INTEGER NOT NULL CHECK(lead>0),safety REAL NOT NULL CHECK(safety>=1),
+    PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS catalog_imports(
+    company TEXT NOT NULL,source TEXT NOT NULL,source_item TEXT NOT NULL,item TEXT NOT NULL,
+    PRIMARY KEY(company,source,source_item),
+    FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)
+) STRICT;
 CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NULL,
  PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
 CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,

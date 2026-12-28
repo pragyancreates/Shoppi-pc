@@ -352,6 +352,61 @@ pub struct Item {
     pub kind: String,
     pub opening: i64,
     pub needs: bool,
+    #[serde(default)]
+    pub unit: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub point: Option<i64>,
+    #[serde(default)]
+    pub quantity: Option<i64>,
+    #[serde(default)]
+    pub lead: Option<u32>,
+    #[serde(default)]
+    pub safety: Option<f64>,
+    #[serde(default)]
+    pub archived: bool,
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn new_item_defaults_are_snapshots_and_zero_overrides_survive_reopening() -> Result<()> {
+    let root = std::env::temp_dir().join(new_id()?);
+    let owner = ("owner", "synthetic owner");
+    let store = super::Store::new(&root, 107)?;
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let mut settings = s.settings(107)?;
+    settings.name = "North".into(); settings.state = "18".into();
+    settings.point = 17; settings.quantity = 31; settings.days = 12; settings.safety = 2.;
+    s.save_settings(107, &settings)?;
+    let first = s.save_item(107, &Item { name: "First".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
+    let zero = s.save_item(107, &Item { name: "Zero".into(), kind: "Tracked".into(),
+        point: Some(0), quantity: Some(0), ..Item::default() }, &[])?;
+    settings.point = 5; settings.quantity = 9; settings.days = 2; settings.safety = 1.;
+    s.save_settings(107, &settings)?;
+    drop(s);
+    store.enroll(owner, ("clerk", "synthetic clerk"))?;
+    let s = store.unlock(("clerk", "synthetic clerk"))?;
+    assert!(s.save_settings(107, &settings).is_err());
+    let second = s.save_item(107, &Item { name: "Second".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
+    let a = s.catalog_item(107, &first)?;
+    assert_eq!((a.point,a.quantity,a.lead,a.safety), (Some(17),Some(31),Some(12),Some(2.)));
+    let mut z = s.catalog_item(107, &zero)?;
+    z.name = "Zero edited".into();
+    s.save_item(107, &z, &[])?;
+    assert_eq!((z.point,z.quantity), (Some(0),Some(0)));
+    let b = s.catalog_item(107, &second)?;
+    assert_eq!((b.point,b.quantity,b.lead,b.safety), (Some(5),Some(9),Some(2),Some(1.)));
+    let other = super::Store::new(&root, 108)?;
+    other.setup(owner)?;
+    let t = other.unlock(owner)?;
+    assert!(s.catalog_item(108, &first).is_err());
+    let key = t.save_item(108, &Item { name: "Other".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
+    assert_eq!(t.catalog_item(108, &key)?.point, Some(10));
+    Ok(())
 }
 
 const SCHEMA: &str = "
@@ -374,6 +429,11 @@ CREATE TABLE IF NOT EXISTS opening_movements(
 
 impl Session {
     pub fn save_item(&self, company: u64, i: &Item, values: &[(&str, &str)]) -> Result<String> {
+        self.save_catalog_item(company, i, values, None)
+    }
+
+    fn save_catalog_item(&self, company: u64, i: &Item, values: &[(&str, &str)],
+                         source: Option<(&str, &str)>) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         let owner = &active.slots.company;
         if i.name.trim().is_empty()
@@ -387,6 +447,12 @@ impl Session {
         let tx = active.books.unchecked_transaction()?;
         ensure_suppliers(&tx)?;
         tx.execute_batch(SCHEMA)?;
+        tx.execute_batch(super::backup::known_table("item_details").ok_or("Missing item schema")?)?;
+        tx.execute_batch(planning::PLANS)?;
+        if i.point.is_some_and(|v| v < 0) || i.quantity.is_some_and(|v| v < 0)
+            || i.lead == Some(0) || i.safety.is_some_and(|v| !v.is_finite() || v < 1.) {
+            return Err("Invalid reorder values".into());
+        }
         let creating = i.id.is_empty();
         let id = if creating { new_id()? } else { i.id.clone() };
         let (old_supplier, old_preset) = if creating {
@@ -394,7 +460,7 @@ impl Session {
         } else {
             tx.query_row(
                 "SELECT coalesce(supplier,''),coalesce(preset_key,'') FROM stock_items
-                WHERE company_id=? AND id=? AND NOT archived AND kind=? AND opening=?",
+                WHERE company_id=? AND id=? AND kind=? AND opening=?",
                 (owner, &id, &i.kind, i.opening),
                 |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
             )?
@@ -412,7 +478,7 @@ impl Session {
         {
             return Err("Unavailable preset".into());
         }
-        let mut category = String::new();
+        let mut category = i.category.clone();
         if let Some(&(_, label, slug, _)) =
             super::registry::PRESETS.iter().find(|p| p.0 == i.preset)
         {
@@ -460,6 +526,21 @@ impl Session {
         if i.preset.starts_with("custom:") {
             super::custom::write_specs(&tx, owner, &id, &i.preset, values)?;
         }
+        let (point, quantity, lead, safety): (i64, i64, u32, f64) =
+            if tx.table_exists(None, "company_settings")? {
+                tx.query_row("SELECT point,quantity,days,safety FROM company_settings WHERE id=1", [],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
+            } else { (10, 25, 7, 1.5) };
+        tx.execute("INSERT INTO item_details(company,item,unit,description,lead,safety)
+            VALUES(?,?,?,?,?,?) ON CONFLICT(company,item) DO UPDATE SET
+            unit=excluded.unit,description=excluded.description,
+            lead=coalesce(?7,item_details.lead),safety=coalesce(?8,item_details.safety)",
+            params![owner,id,i.unit,i.description,i.lead.unwrap_or(lead),i.safety.unwrap_or(safety),i.lead,i.safety])?;
+        tx.execute("INSERT INTO plans(company,item,point,qty) VALUES(?,?,?,?)
+            ON CONFLICT(company,item) DO UPDATE SET point=coalesce(?5,plans.point),qty=coalesce(?6,plans.qty)",
+            params![owner,id,i.point.unwrap_or(point),i.quantity.unwrap_or(quantity),i.point,i.quantity])?;
+        tx.execute("UPDATE stock_items SET archived=? WHERE company_id=? AND id=?",
+            params![i.archived,owner,id])?;
         if creating && i.opening > 0 {
             tx.execute(
                 "INSERT INTO opening_movements VALUES(?,?,?)",
@@ -524,7 +605,7 @@ impl Session {
                 barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
             ORDER BY name COLLATE NOCASE {order},id {order} LIMIT 11 OFFSET ?4"
         );
-        Ok(db
+        let mut items: Vec<Item> = db
             .prepare(&sql)?
             .query_map(
                 (&active.slots.company, filter, term.trim(), offset, key),
@@ -547,10 +628,38 @@ impl Session {
                         kind: r.get(14)?,
                         opening: r.get(15)?,
                         needs: r.get(16)?,
+                        ..Item::default()
                     })
                 },
             )?
-            .collect::<rusqlite::Result<_>>()?)
+            .collect::<rusqlite::Result<_>>()?;
+        for item in &mut items {
+            (item.category, item.archived) = db.query_row(
+                "SELECT category,archived FROM stock_items WHERE company_id=? AND id=?",
+                (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?)))?;
+            if db.table_exists(None, "item_details")? {
+                use rusqlite::OptionalExtension;
+                if let Some((unit,description,lead,safety)) = db.query_row(
+                    "SELECT unit,description,lead,safety FROM item_details WHERE company=? AND item=?",
+                    (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()? {
+                    item.unit=unit; item.description=description; item.lead=lead; item.safety=safety;
+                }
+            }
+            if db.table_exists(None, "plans")? {
+                use rusqlite::OptionalExtension;
+                if let Some((point,quantity)) = db.query_row(
+                    "SELECT point,qty FROM plans WHERE company=? AND item=?",
+                    (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?))).optional()? {
+                    item.point=point; item.quantity=quantity;
+                }
+            }
+        }
+        if let Some((source, source_item)) = source {
+            tx.execute_batch(super::backup::known_table("catalog_imports").ok_or("Missing import schema")?)?;
+            tx.execute("INSERT INTO catalog_imports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+                (owner,source,source_item,&id))?;
+        }
+        Ok(items)
     }
 }
 

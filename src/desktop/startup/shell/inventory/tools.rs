@@ -69,6 +69,8 @@ pub(super) fn actions(
         &format!("{verb} {} {}", row.name, row.model),
         move |s, tx| {
             s.shell.request = None;
+            let term = s.shell.inventory.search.text.clone();
+            let filter = FILTERS[s.shell.inventory.filter];
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
             t.report.clear();
@@ -202,7 +204,7 @@ pub(super) fn toolbar(
                 match key {
                     "import" => session.import_items(id, &std::fs::read_to_string(path)?),
                     "export" => {
-                        output::save(path, &session.export_items(id)?)?;
+                        output::save(path, &session.export_catalog(id, &term, filter, &t.selected)?)?;
                         Ok(vec!["Catalog exported.".into()])
                     }
                     _ => {

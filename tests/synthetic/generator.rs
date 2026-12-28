@@ -25,6 +25,7 @@ fn profile(name: &str) -> Profile {
         "typical" => (1200, 24, 1000, 45, 2000, 300, 365),
         // Multiple pages of customers for repeated UI frames. Keep the full
         // typical directory lookup in the separate storage timing below.
+        "imports" => (240, 24, 125, 15, 250, 0, 90),
         "directory" => (240, 24, 125, 15, 250, 75, 90),
         "established" => (5000, 75, 5000, 150, 15000, 2000, 1096),
         "stress" => (50000, 300, 50000, 1000, 150000, 20000, 1826),
@@ -600,6 +601,16 @@ fn generate_synthetic_books() -> Result<()> {
             let a = s.authorize(id, Operation::Inventory)?;
             let tx = a.books.unchecked_transaction()?;
             populate(&tx, &a.slots.company, &p, &as_of)?;
+            if name == "imports" {
+                for n in 0..30 {
+                    tx.execute(
+                        "INSERT INTO reference_vouchers VALUES(?,?,date(?,?), 'Purchase',?,?,?,'',0,?)",
+                        params![&a.slots.company, key(6, n), &as_of, format!("-{n} days"),
+                            format!("IMP/{}", 300 - n), supplier(n % p.vendors),
+                            format!("{} (1 pcs)", TYPES[n % TYPES.len()]), 254099 + n * 18730],
+                    )?;
+                }
+            }
             tx.commit()?;
             for i in [0, 25, 50, 75, 100] {
                 let plan = s.preview_payment(id, &key(2, i), if i == 0 { 6000 } else { 1000 })?;
@@ -649,7 +660,12 @@ fn generate_synthetic_books() -> Result<()> {
             timings["catalog_pages_and_search_ms"] = (start.elapsed().as_millis() as u64).into();
             let start = Instant::now();
             let vendor = reopened.supplier_history(id, &key(1, 0))?;
-            assert!(!vendor.deliveries.is_empty() && vendor.total > 0);
+            if name == "imports" {
+                assert!(vendor.deliveries.is_empty() && vendor.imports.len() == 2);
+                assert!(reopened.orders(id)?.is_empty());
+            } else {
+                assert!(!vendor.deliveries.is_empty() && vendor.total > 0);
+            }
             let ledger = reopened.ledger(id, &key(2, 0))?;
             assert!(
                 ledger

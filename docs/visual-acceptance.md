@@ -5,6 +5,10 @@ the local issue. A green workflow alone cannot establish visual parity.
 
 ## Capture and compare
 
+- [ ] For UI tickets from #118 onward, follow the [synthetic book guide](../tests/synthetic/README.md).
+  Verify each changed screen with populated books on Windows and Linux.
+  Include the profile, fixture version and paired PNG and tree paths in the issue.
+
 - [ ] Record desktop SHA, web source and fixture SHAs, run links and both
   OS results. Use full hosted Desktop CI (release for distribution). Check
   the job steps for skips. Never upload owner screenshots, live data or keys.

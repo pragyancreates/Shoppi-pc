@@ -128,7 +128,7 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
                "--scale", str(scale), "--snap", output / f"{stage}.png"]
     if stage.startswith("dataset-"):
-        from dataset_replay import measure
+        from synthetic.replay import measure
         measure(command, env, output, stage)
     else:
         subprocess.run(command, check=True, timeout=90, env=env)
@@ -241,7 +241,7 @@ def login(password):
 
 
 if group in ("workspace", "all"):
-    from dataset_replay import capture
+    from synthetic.replay import capture
     capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True}, enter, output)
 
 

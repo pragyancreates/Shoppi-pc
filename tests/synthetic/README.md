@@ -5,6 +5,27 @@ project, AI service, external dictionary or data export. Keep names, identifiers
 and transactions fictional. Never use production statistics files or customer
 records as inputs. The generator is compiled only into encrypted Rust tests.
 
+## UI tickets from #118 onward
+
+1. Match the ticket to a scenario in [replay.py](replay.py). For #118, start
+   with the established dashboard at 1920×1080 and 1366×768 in light mode
+   at 100%. Keep dark, scaling, compact and keyboard checks from the ticket.
+   For other screens use established for dense lists, typical for individual
+   workflows and empty for onboarding or an additional empty state.
+2. If the scenario is missing, add it to `capture` in replay.py. The startup
+   harness already assigns it to Windows workspace and sequential all.
+   Check an actual populated value or action outcome. A successful login
+   alone cannot verify the changed screen. Keep the same profile and record
+   identifiers for before and after captures.
+3. Run hosted Desktop CI as described below. Each runner generates its own
+   encrypted books automatically. Do not export, import or fetch shop data.
+4. Open the Windows workspace and Linux startup artifacts for the exact SHA.
+   Find each scenario in `dataset-index.json`. Inspect the matching PNG,
+   `-tree.json` and metrics for clipping, overlap, focus and responsiveness.
+   Record the SHA, run URL, OS, profile, version, digest, viewport, theme,
+   scale and evidence paths in the local issue. Mark missing evidence pending.
+   For #119 and #140 follow the ticket's separate baseline approval requirements.
+
 ## Running on hosted Windows and Linux
 
 Push the branch and check existing Desktop CI runs for its exact revision.
@@ -31,7 +52,7 @@ The original North/South isolation and onboarding scenarios run separately.
 
 ## Reproducibility and integrity
 
-[The Rust fixture](../src/store/credentials/inventory/checkout/synthetic.rs)
+[The Rust fixture](generator.rs)
 uses SplitMix64 seed 42001 and a window ending on 2026-03-31. The desktop
 clock remains real. Reports using the last 30 days have a separate `recent`
 copy of typical anchored to the commit date. It is reproducible for that SHA.

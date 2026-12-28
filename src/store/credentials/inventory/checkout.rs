@@ -1280,4 +1280,6 @@ fn stored_totals(row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Tota
 }
 
 #[cfg(all(test, feature = "encrypted"))]
+// Give only the encrypted test harness access to private posting helpers.
+#[path = "../../../../tests/synthetic/generator.rs"]
 mod synthetic;

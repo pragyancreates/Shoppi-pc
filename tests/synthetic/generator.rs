@@ -599,6 +599,22 @@ fn generate_synthetic_books() -> Result<()> {
             ] {
                 s.advance(id, action)?;
             }
+            if name=="imports"{
+                let mut profile=s.settings(id)?;
+                profile.gstin="18ABCDE1234F1Z5".into();
+                profile.phone="0000000000".into();
+                profile.address="12 Example Road".into();
+                profile.city="Guwahati".into();
+                profile.pincode="781001".into();
+                profile.email="sales@example.test".into();
+                profile.holder=SHOP.into();
+                profile.bank="Synthetic Bank".into();
+                profile.account="000000000000".into();
+                profile.branch_ifsc="TEST0000000".into();
+                s.save_settings(id,&profile)?;
+                use crate::store::credentials::{StaffChange,Role};
+                s.manage(id,StaffChange::Create(("fixture-user","synthetic-pass"),Role::Inventor))?;
+            }
             let a = s.authorize(id, Operation::Inventory)?;
             let tx = a.books.unchecked_transaction()?;
             populate(&tx, &a.slots.company, &p, &as_of)?;

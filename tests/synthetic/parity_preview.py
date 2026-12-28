@@ -26,12 +26,18 @@ shutil.copytree(root / "fixture-books" / "imports", root / "quiet")
 mute = prefs + [tap(f"pref-{bit}") for bit in (1, 2, 4, 8)] + [tap("save-alerts")]
 missing = []
 settings = login + [tap("settings")]
+presets = settings + [tap("settings-tab-6")]
+custom = presets + [tap("create-template")]
 orders = login + ["g", "p"]
 history = orders + [dict(type="tap", key="po-history")]
 drawer = history + [dict(type="tap", key="new-order")]
 selected = drawer + [{"paste": "Veltrix"}, "Tab", "Enter", {"paste": "AV-00003"}, "Enter"]
 for size in ("1910x980",):
     for ref, profile, keys, expected in [
+        ("51", "typical", presets, "What you sell"),
+        ("52", "typical", presets + [tap("preset-library")], "Search preset library"),
+        ("53", "typical", custom, "Save preset"),
+        ("54", "typical", custom + [tap("add-field")], "Field label"),
         ("55", "typical", palette, "Selected: Dashboard"),
         ("56", "typical", palette + [{"paste":"Veltrix"}], "Items"),
         ("57-live", "typical", alerts, "Mark all read"),
@@ -40,11 +46,11 @@ for size in ("1910x980",):
         ("59", "quiet", alerts + [tap("alert-tab-2")], "Stock · selected"),
         ("60", "quiet", alerts + [tap("alert-tab-3")], "PO · selected"),
         ("61", "quiet", prefs, "Low Stock Alerts · Off"),
-        ("40", "typical", settings, "Seller Profile"),
-        ("41", "typical", settings + [dict(type="wheel", x=740,y=440,dy=-2400,precise=True)], "Account number"),
+        ("40", "imports", settings, "Seller Profile"),
+        ("41", "imports", settings + [dict(type="wheel", x=740,y=440,dy=-2400,precise=True)], "Account number"),
         ("42", "typical", settings + [tap("settings-tab-1")], "Add Category"),
         ("43", "typical", settings + [tap("settings-tab-2")], "Reset to Defaults"),
-        ("44", "typical", settings + [tap("settings-tab-3")], "Primary Owner"),
+        ("44", "imports", settings + [tap("settings-tab-3")], "Primary Owner"),
         ("handoff", "typical", settings + [tap("settings-tab-4")], "WhatsApp status in browser"),
         ("50", "typical", settings + [tap("settings-tab-5")], "System Information"),
         ("39", "typical", tally, "Choose Tally files"),

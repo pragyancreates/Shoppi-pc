@@ -256,7 +256,7 @@ impl Startup {
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
         self.notice = "";
-        tx.focus_when_shown(if open { "staff-name" } else { "logout" }, true);
+        tx.focus_when_shown(if open { "staff-name" } else if self.settings {"add-user"} else { "logout" }, true);
     }
 
     fn save_staff(&mut self, action: StaffAction, tx: &mut Tx) {

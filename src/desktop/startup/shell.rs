@@ -6,6 +6,7 @@ mod inventory;
 pub(super) use inventory::report_pdf;
 mod help;
 mod planning;
+pub(super) use planning::toggle;
 mod migration;
 use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
 use super::control;
@@ -369,6 +370,10 @@ impl Startup {
         {
             return false;
         }
+        if self.preset_open(){
+            if event.key==Key::Escape {self.close_preset(tx);return true;}
+            return false;
+        }
         if self.shell.planning.open {
             if event.key==Key::Escape {planning::close(self,tx);return true;}
             return false;
@@ -675,6 +680,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         modal_root=Some(body);
         body=col().size(width,height).absolute(0.,0.).inert();
     }
+    if !active && s.preset_open(){
+        modal_root=Some(body);
+        body=col().size(width,height).absolute(0.,0.).inert();
+        overlay=Some(super::settings::dialog(s,p,session,company.id,width,height));
+    }
     if !active && shell.inventory.drawer(shell.current.slug) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
@@ -781,7 +791,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 .color(p.muted_foreground).absolute(start + 470., 36.));
     }
     let mut page = col().key("workspace").absolute(page_left, 72. + 6. * (1. - progress)).opacity(progress)
-        .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
+        .size(available, (height - 72.).max(1.)).px((available - page_width) / 2. - if s.settings {8.}else{0.})
         .py(20.).gap(12.).scroll(ScrollSpec::default());
     let title = match shell.current.slug {
         "suppliers" => "Supplier Directory",

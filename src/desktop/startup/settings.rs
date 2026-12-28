@@ -1,3 +1,5 @@
+mod presets;
+pub(super) use presets::dialog;
 use super::{El, Page, ScrollSpec, Startup, TextEdit, Tx, col, control, text, theme};
 use crate::store::CompanySettings;
 use rune::{Color, row, TextStyle, Align, icon};
@@ -52,6 +54,7 @@ impl Section {
 #[derive(Default)]
 pub(super) struct Editor {
     tab: usize,
+    presets:presets::State,
     states: bool,
     query: Option<TextEdit>,
     category: Option<(String,TextEdit,bool)>,
@@ -104,17 +107,6 @@ impl Editor {
 }
 
 impl Startup {
-    fn edit_settings(&mut self, section: Section, tx: &mut Tx) {
-        let Page::Open(session, i, _) = &self.page else { return };
-        let Ok(shop) = session.settings(self.companies[*i].id) else {
-            self.notice = "Unable to read company settings.";
-            return;
-        };
-        self.editor = Editor { section: Some(section), fields: section.fields(&shop), ..Editor::default() };
-        self.notice = "";
-        tx.focus_when_shown("setting-0", true);
-    }
-
     fn edit_custom(&mut self, key: Option<&str>, offset: usize, tx: &mut Tx) {
         let Page::Open(session, i, _) = &self.page else { return };
         let values = match key {
@@ -126,14 +118,14 @@ impl Startup {
         };
         let fields = ["Preset name", "Aliases", "Required fields", "Optional fields"]
             .into_iter().zip(values).map(|(name, value)| (name, TextEdit::new(&value))).collect();
-        self.editor = Editor { fields, custom_key: key.map(str::to_owned), custom_offset: offset,
+        self.editor = Editor { tab:6, fields, custom_key: key.map(str::to_owned), custom_offset: offset,
             ..Editor::default() };
         self.notice = "";
         tx.focus_when_shown("setting-0", true);
     }
 
     fn library(&mut self, kind: &'static str, offset: usize, tx: &mut Tx) {
-        self.editor = Editor { library: Some((kind, offset)), ..Editor::default() };
+        self.editor = Editor { tab:6, library: Some((kind, offset)), ..Editor::default() };
         self.notice = "";
         tx.focus_when_shown(if kind == "Custom presets" { "new-custom" } else { "choice-0" }, true);
     }
@@ -149,7 +141,7 @@ impl Startup {
         if let Some(section) = self.editor.section {
             tx.focus_when_shown(section.title(), true);
         }
-        self.editor = Editor::default();
+        self.editor = Editor{tab:6,..Default::default()};
         self.notice = "";
     }
 
@@ -195,7 +187,7 @@ impl Startup {
     }
 }
 
-pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &super::Company, current: u64) -> El {
+pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &super::Company) -> El {
     let width = (w - 32.).clamp(1., 600.);
     let pad = if width < 480. { 14. } else { 22. };
     let label = |value: &str| text(value.to_owned()).font(theme::BODY.lh(20.)).wrap();
@@ -283,48 +275,6 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
         }
         card = card.child(super::onboarding::button(p, "save", "Save changes", Startup::save_settings))
             .child(super::onboarding::button(p, "cancel", "Cancel", Startup::close_editor));
-    } else {
-        let duration = |m| if m == 0 { "Never".to_owned() } else { format!("{m} minutes") };
-        card = card.child(label("Lock after inactivity"))
-            .child(label(&format!("Current: {}", duration(current))).color(p.muted_foreground));
-        let mut choices = row().gap(6.);
-        let id = company.id;
-        for minutes in [5, 15, 30, 60, 0] {
-            let selected = minutes == current;
-            let short = if minutes == 0 { "Never".into() } else { format!("{minutes}m") };
-            choices = choices.child(control(p, &format!("idle-{minutes}"), &duration(minutes), move |s, tx| {
-                let Page::Open(session, ..) = &mut s.page else { return };
-                s.notice = if session.set_timeout(id, minutes).is_ok() {
-                    "Saved"
-                } else {
-                    "Unable to save the inactivity timeout."
-                };
-                s.check_idle(true, tx);
-            }).w((width - 2. * pad - 26.) / 5.).h(38.).center().radius(8.)
-                .border(1., p.border).fill(if selected { p.primary } else { p.card })
-                .child(label(&short).color(if selected { p.primary_foreground } else { p.foreground })));
-        }
-        card = card.child(choices).child(col().w_full().h(1.).fill(p.border));
-        for section in [Shop, Contact, Bank, Reorder] {
-            card = card.child(super::onboarding::button(p, section.title(), section.title(),
-                move |s, tx| s.edit_settings(section, tx)));
-        }
-        card = card.child(super::onboarding::button(p, "clear-cache", "Clear cache", move |s, _| {
-            let Page::Open(session, ..) = &s.page else { return };
-            s.notice = if session.clear_cache(id).is_ok() {
-                s.shell.discard_summary();
-                "Local cache cleared."
-            } else {
-                "Unable to clear local cache."
-            };
-        }));
-        card = card.child(super::onboarding::button(p, "classifications", "Categories and presets",
-            |s, tx| s.library("Preset groups", 0, tx)));
-        card = card.child(super::onboarding::button(p, "books", "Back to books", |s, tx| {
-            s.settings = false;
-            s.notice = "";
-            tx.focus_when_shown("settings", true);
-        }));
     }
     body.radial_gradient([0.1, 0.], w.max(400.) * 0.7, [(0., p.primary.alpha(0.12)), (1., p.background)])
         .scroll(ScrollSpec::default()).py(24.)
@@ -348,7 +298,7 @@ impl Startup {
             self.editor.section=Some(Reorder);
         }
         tx.scroll_to("workspace",0.,0.);
-        tx.focus_when_shown(format!("settings-tab-{tab}"),true);
+        tx.focus_when_shown(format!("settings-tab-{tab}"),false);
     }
 
     pub(super) fn settings_key(&mut self,event:&rune::KeyEvent,tx:&mut Tx)->bool {
@@ -432,7 +382,7 @@ fn profile(s:&Startup,p:&theme::Palette,width:f32)->El {
         col().w(width).gap(4.).child(caption(label.to_owned()).font(TextStyle::new(14.,500.).lh(20.)).wrap()).child(input)
     };
     let save=|name:&str|glass::primary(control(p,"save-profile",name,Startup::save_shop_profile),p)
-        .radius(12.).h(36.).px(16.).center().child(caption(name.to_owned()).font(TextStyle::new(14.,600.)).color(p.primary_foreground));
+        .radius(12.).h(36.).px(16.).center().child(row().center_y().gap(8.).child(if reorder{col()}else{icon(&icons::SAVE,16.).color(p.primary_foreground)}).child(caption(name.to_owned()).font(TextStyle::new(14.,600.)).color(p.primary_foreground)));
     if reorder {
         return panel(p,width)
             .child(col().gap(4.).child(caption("Reorder Defaults").font(TextStyle::new(16.,600.).lh(20.)))
@@ -465,10 +415,10 @@ fn profile(s:&Startup,p:&theme::Palette,width:f32)->El {
     }
     let code=col().w(half).gap(4.).child(caption("State code").font(theme::BODY.lh(20.)))
         .child(caption(value(2).to_owned()).font(theme::FIGURE).w(half).h(36.).px(12.).py(8.).fill(p.muted).radius(10.))
-        .child(hint(p,"Filled from State.").py(4.));
+        .child(hint(p,"Filled from State.").py(6.));
     let fields=col().gap(16.)
         .child(field(0,"Store Name *","Store name",w))
-        .child(pair(field(1,"GSTIN / UIN (optional)","",half).child(hint(p,"Leave blank if you are not registered. Blank prints no GSTIN line.").py(4.)),field(4,"Phone","",half)))
+        .child(pair(field(1,"GSTIN / UIN (optional)","",half).child(hint(p,"Leave blank if you are not registered. Blank prints no GSTIN line.").py(6.)),field(4,"Phone","",half)))
         .child(field(6,"Address line 1","",w)).child(field(7,"Address line 2","Shop / building",w))
         .child(pair(field(8,"City / District","",half),field(9,"Pincode","",half)))
         .child(pair(choose,code))
@@ -593,9 +543,9 @@ fn users(s:&Startup,p:&theme::Palette,w:f32)->El {
         table=table.child(col().w(w-2.).h(1.).fill(p.border)).child(line.min_h(64.).py(12.).child(manage));
     }
     if !found {table=table.child(muted(p,"No matching users").padding(16.));}
-    col().gap(24.).child(header).child(crate::desktop::field(p,query,"Search users".into()).key("staff-query")
+    col().gap(24.).child(header).child(col().child(crate::desktop::field(p,query,"Search users".into()).key("staff-query").px(34.)
         .placeholder("Search by name, username, or role…",p.muted_foreground).w(w.min(384.)).h(36.).radius(10.)
-        .on_edit(|s:&mut Startup|s.editor.query.as_mut().unwrap())).child(table)
+        .on_edit(|s:&mut Startup|s.editor.query.as_mut().unwrap())).child(icon(&icons::LENS,16.).absolute(12.,10.).color(p.muted_foreground))).child(table)
 }
 
 fn system(s:&Startup,p:&theme::Palette,width:f32,id:u64)->El {
@@ -605,14 +555,14 @@ fn system(s:&Startup,p:&theme::Palette,width:f32,id:u64)->El {
     let wide=w>=640.;
     let mut metrics=if wide {row()}else{col()};
     metrics=metrics.gap(12.);
-    for (label,count) in ["Stock Items","Customers","Suppliers","Tax Invoices","Daybook"].into_iter().zip(counts){
+    for ((label,count),glyph) in ["Stock Items","Customers","Suppliers","Tax Invoices","Daybook"].into_iter().zip(counts).zip([&icons::BOX,&icons::PEOPLE,&icons::TRUCK,&icons::RECEIPT,&icons::BOOK]){
         let mut number=count.to_string();
         let mut i=number.len().saturating_sub(3);
         while i>0 {number.insert(i,',');i=i.saturating_sub(3);}
         metrics=metrics.child(col().w(if wide {(w-48.)/5.}else{w}).h(76.).radius(16.).fill(p.card).border(1.,p.border).center()
-            .child(caption(number).font(TextStyle::new(24.,700.).mono().lh(32.))).child(hint(p,label)));
+            .child(caption(number).font(TextStyle::new(24.,700.).mono().lh(32.))).child(row().center_y().gap(4.).child(icon(glyph,12.).color(p.primary)).child(hint(p,label))));
     }
-    let mut cache=if wide {row().center_y()}else{col()};
+    let mut cache=if wide {row().center_y().min_h(90.)}else{col()};
     cache=cache.w(w).gap(8.).padding(16.).border(1.,p.border).radius(16.)
         .child(col().w(if wide {w-340.}else{w-34.}).gap(4.).child(caption("Refresh Local Cache").font(TextStyle::new(14.,600.)))
             .child(hint(p,"Clear local cached data and reload this company’s records. Database records are not deleted.")));
@@ -630,13 +580,13 @@ fn system(s:&Startup,p:&theme::Palette,width:f32,id:u64)->El {
     let database=panel(p,width).child(col().child(row().center_y().gap(8.).child(icon(&icons::DATABASE,20.).color(p.primary))
         .child(title("Store Database & Maintenance").w(w-28.))).child(muted(p,"Overview of active business records in this company’s local books.")))
         .child(metrics).child(cache);
-    let mut info=panel(p,width).child(caption("System Information").font(TextStyle::new(16.,600.).lh(24.)));
+    let mut info=panel(p,width).child(row().center_y().gap(8.).child(icon(&icons::HELP,16.).color(p.primary)).child(caption("System Information").font(TextStyle::new(16.,600.).lh(24.))));
     let mut grid=col().gap(12.);
     for group in [("Application","Shoppi ERP & Invoicing"),("Version",env!("CARGO_PKG_VERSION")),
         ("Database","SQLCipher · local books"),("Tax Compliance","Indian GST (CGST + SGST / IGST)")].chunks(2){
         let mut line=if wide {row()}else{col()};
         for &(name,value) in group {
-            line=line.child(col().w(if wide {(w-12.)/2.}else{w}).padding(10.).border(1.,p.border).radius(12.)
+            line=line.child(col().w(if wide {(w-12.)/2.}else{w}).padding(12.).border(1.,p.border).radius(12.)
                 .child(hint(p,name)).child(caption(value).font(TextStyle::new(12.,600.)).wrap()));
         }
         grid=grid.child(line.gap(12.));
@@ -673,7 +623,7 @@ pub(super) fn workspace(mut el:El,s:&Startup,p:&theme::Palette,company:&super::C
     el=el.child(tabs);
     if !s.notice.is_empty(){el=el.child(caption(s.notice).role("status").wrap());}
     if s.editor.library.is_some() || (s.editor.section.is_none() && !s.editor.fields.is_empty()) {
-        return el.child(view(col().w(w),s,p,w,company,0));
+        return el.child(view(col().w(w),s,p,w,company));
     }
     el.child(match tab {
         0|2=>profile(s,p,w),
@@ -684,7 +634,7 @@ pub(super) fn workspace(mut el:El,s:&Startup,p:&theme::Palette,company:&super::C
                 s.notice=crate::cloud::site("/app/settings?tab=whatsapp").err().unwrap_or_default();
             })),
         5=>system(s,p,w,company.id),
-        _=>action(p,"classifications","Categories and presets",|s,tx|s.library("Preset groups",0,tx)),
+        _=>presets::workspace(s,p,w,session,company.id),
     })
 }
 

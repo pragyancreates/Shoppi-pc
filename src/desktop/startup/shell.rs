@@ -938,11 +938,13 @@ fn table_row<const N: usize>(
         let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
         let mut cell = if header {
             caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground)
-        } else if N == 7 && (n == 0 || n == 2) {
+        } else if numeric == 5 && (n == 0 || n == 2) {
             caption(value).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground)
-        } else if N == 7 && n == 1 {
+        } else if numeric == 5 && n == 1 {
             caption(value).font(rune::TextStyle::new(12., 500.)).radius(12.).px(8.).py(2.)
                 .fill(p.primary.alpha(0.08)).color(p.primary)
+        } else if numeric == 7 && matches!(n, 1..=3) {
+            caption(value).font(theme::FIGURE).color(p.muted_foreground)
         } else { caption(value) }.wrap();
         if wide {
             cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);

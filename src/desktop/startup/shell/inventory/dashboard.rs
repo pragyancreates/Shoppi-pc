@@ -47,7 +47,7 @@ fn metric(p: &theme::Palette, n: usize, title: &str, counts: [usize; 5],
         let share = if counts[0] == 0 { "No SKUs yet".to_owned() }
             else { format!("{}% of SKUs in stock", (counts[1] * 100 + counts[0] / 2) / counts[0]) };
         let hint = caption(share).font(SMALL).color(p.muted_foreground);
-        tile = tile.child(if width >= 304. && counts[n] < 10000 {
+        tile = tile.child(if width >= 272. && counts[n] < 10000 {
             hint.absolute(width - 138., 90.)
         } else { hint.wrap() });
     }
@@ -129,8 +129,8 @@ pub(in crate::desktop::startup::shell) fn view(
     let paired = width >= 760.;
     let left = if paired { (width - 24.) * 5. / 9. } else { width };
     let right = if paired { width - 24. - left } else { width };
-    let needs = attention(panel(p, left, "Needs Attention"), p, &board, group, id, s.shell.stock_page, left);
-    let mut activity = panel(p, right, "Recent Activity");
+    let needs = attention(glass::card(col().w(left).gap(8.).padding(if left >= 400. { 24. } else { 16. }), p), p, &board, group, id, s.shell.stock_page, left);
+    let mut activity = panel(p, right, "Recent Activity").gap(3.);
     if board.activity.is_empty() {
         activity = activity.child(caption("No stock changes yet."));
     }
@@ -308,14 +308,14 @@ fn attention(
 ) -> El {
     let counts = board.counts();
     let alerts = counts[2] + counts[3] + counts[4];
-    el = el.child(row().center_y().gap(8.)
+    let mut heading = if width > 470. { row().center_y() } else { col() };
+    heading = heading.gap(10.).child(caption("Needs Attention").font(SECTION))
         .child(caption(format!("{alerts} alerts")).font(LABEL).color(p.stock_low_text)
-            .fill(p.metric_warning_bg).border(1., p.border).radius(12.).px(10.).py(2.))
-        .child(caption(format!("Default reorder point {}", board.point)).font(SMALL)
-            .color(p.muted_foreground).wrap()));
+            .fill(p.metric_warning_bg).border(1., p.border).radius(12.).px(10.).py(2.));
+    let mut orders = col().gap(6.);
     for o in board.overdue.iter().take(2) {
         let number = o.number.clone();
-        el = el.child(button(
+        orders = orders.child(button(
             p,
             &format!("late-{number}"),
             &format!("Overdue · {number} · {} · {}", o.party, o.due),
@@ -323,7 +323,7 @@ fn attention(
         ));
     }
     if board.overdue.len() > 2 {
-        el = el.child(button(p, "overdue-list", &format!("View orders · {} overdue", board.overdue.len()),
+        orders = orders.child(button(p, "overdue-list", &format!("View orders · {} overdue", board.overdue.len()),
             |s, tx| { s.navigate("/app/purchase-orders", tx); }));
     }
     let matches: Vec<_> = if let Some(n) = group {
@@ -335,8 +335,11 @@ fn attention(
         ).collect()
     };
     if group.is_none() && board.stock.iter().filter(|v| v.group != 1).count() > matches.len() {
-        el = el.child(button(p, "more-stock", "View all stock", |s, _| set_group(s, Some(0))));
+        let link = control(p, "more-stock", "View all stock", |s, _| set_group(s, Some(0)))
+            .py(4.).child(caption("View all stock →").font(LABEL).color(p.primary));
+        heading = heading.child(if width >= 480. { link.absolute(width - 154., 0.) } else { link });
     }
+    el = el.child(heading);
     let page = page.min(matches.len().saturating_sub(1) / 5);
     let mut last = 0;
     for item in matches.iter().skip(page * 5).take(5) {
@@ -356,13 +359,18 @@ fn attention(
             .child(col().gap(2.).w(if width >= 400. { width - 214. } else { width - 72. })
                 .child(caption(item.name.clone()).font(LABEL).wrap())
                 .child(caption(item.sku.clone()).font(SMALL.mono()).color(p.muted_foreground).wrap()))
-            .child(caption(format!("{} in stock", item.units)).font(SMALL.mono())
+            .child(caption(if last == 2 { format!("{} left · reorder at {}", item.units, item.point) }
+                else { format!("{} in stock", item.units) }).font(SMALL.mono())
                 .color(if last == 2 { p.stock_low_text } else { tone }).w(112.).align(rune::Align::End).wrap());
         el = el.child(control(p, &format!("stock-{key}"), &label,
             move |s, tx| s.dashboard_item(id, &key, tx))
             .w_full().padding(11.).radius(12.).border(1., p.border.alpha(0.6))
             .fill(p.card.alpha(0.5)).hover(p.muted).child(line));
     }
+    if !board.overdue.is_empty() {
+        el = el.child(caption("PURCHASE ORDERS").font(LABEL).color(p.muted_foreground)).child(orders);
+    }
+    el = el.child(caption(format!("Default reorder point {}", board.point)).font(SMALL).color(p.muted_foreground));
     for (enabled, label, index) in [
         (page > 0, "Previous stock", page.saturating_sub(1)),
         ((page + 1) * 5 < matches.len(), "Next stock", page + 1),

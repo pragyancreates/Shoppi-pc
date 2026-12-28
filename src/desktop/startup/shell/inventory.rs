@@ -359,7 +359,14 @@ fn action(p: &theme::Palette, key: &str, label: &str,
         Some("resume") => "Reactivate",
         _ => "Deactivate",
     };
-    button(p, key, short, callback).label(label.to_owned()).px(6.).w(if short.len() > 7 { 96. } else { 70. })
+    let glyph = match short {
+        "Details" => &super::icons::BOOK,
+        "Edit" => &super::icons::EDIT,
+        "Reactivate" => &super::icons::CHECK,
+        _ => &super::icons::ARCHIVE,
+    };
+    super::control(p, key, label, callback).help(short).size(36., 36.).center().radius(18.)
+        .hover(p.muted).child(rune::icon(glyph, 16.).color(p.muted_foreground))
 }
 
 type SupplierRows = (Vec<crate::store::inventory::Supplier>, std::collections::HashMap<String, i64>);
@@ -411,22 +418,21 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         "Search stock"
     };
     let toolbar = if suppliers && width >= 840. { rune::row().center_y() } else { rune::col().w_full() };
+    let create = if suppliers {
+        super::glass::primary(super::control(p, "new-record", "Add supplier", Startup::new_record)
+            .w(width.min(148.)).min_h(36.).center().fill(p.primary)
+            .child(caption("+   New Supplier").font(rune::TextStyle::new(12., 600.)).color(p.primary_foreground)), p)
+            .radius(12.)
+    } else {
+        button(p, "new-record", "Add Item", Startup::new_record).w(284.)
+    };
     let toolbar = toolbar.gap(8.)
-        .child(button(
-            p,
-            "new-record",
-            if suppliers {
-                "Add supplier"
-            } else {
-                "Add Item"
-            },
-            Startup::new_record,
-        ).w(if suppliers { width.min(178.) } else { 284. }))
+        .child(create)
         .child(caption(search_label))
         .child(
             inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
-                .border(1., p.input).radius(18.)
+                .border(if suppliers { 1. } else { 2. }, if suppliers { p.input } else { p.muted_foreground })
                 .w(if suppliers { width.min(300.) } else { 284. })
                 .on_edit(|s: &mut Startup| {
                     s.shell.inventory.offset = 0;
@@ -482,12 +488,12 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         el = el.child(caption(format!("{} suppliers", rows.len())).font(rune::TextStyle::new(14., 500.)).color(p.muted_foreground));
         let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(16.);
         let width = width - 2.;
-        let inline = width >= 1160.;
-        let data_width = if inline { width - 360. } else { width };
-        let labels = ["Supplier", "Contact", "Payment terms", "Lead time", "Linked items"];
-        let widths = [0.29, 0.22, 0.21, 0.13, 0.15];
+        let inline = width >= 1010.;
+        let data_width = if inline { width - 210. } else { width };
+        let labels = ["Name", "Phone", "Lead time", "Linked items", "Contact person", "Email", "Payment terms"];
+        let widths = [0.24, 0.14, 0.10, 0.10, 0.14, 0.14, 0.14];
         if width >= 840. {
-            let heading = super::table_row(p, data_width, labels, labels.map(String::from), widths, 4, true);
+            let heading = super::table_row(p, data_width, labels, labels.map(String::from), widths, 7, true);
             table = table.child(if inline {
                 rune::row().center_y().w_full().fill(p.muted.alpha(0.5)).child(heading)
                     .child(caption("STATUS       ACTIONS").font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground))
@@ -498,11 +504,12 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             let blank = |v: &String| if v.is_empty() { "—".to_owned() } else { v.clone() };
             let line = if inline { rune::row().center_y() } else { rune::col() };
             table = table.child(rune::col().w_full().h(1.).fill(p.border.alpha(0.6)));
-            let line = line.gap(6.).w_full().hover(p.muted.alpha(0.4)).child(super::table_row(p, data_width, labels, [
-                row.name.clone(), format!("{}\n{}", blank(&row.contact), blank(&row.terms.phone)), blank(&row.terms.payment),
+            let line = line.gap(6.).w_full().min_h(52.).hover(p.muted.alpha(0.4)).child(super::table_row(p, data_width, labels, [
+                row.name.clone(), blank(&row.terms.phone),
                 row.terms.lead_days.map_or("—".into(), |d| format!("{d} days")),
-                links.get(&row.id).unwrap_or(&0).to_string(),
-            ], widths, 4, false));
+                links.get(&row.id).unwrap_or(&0).to_string(), blank(&row.contact), blank(&row.terms.email),
+                blank(&row.terms.payment),
+            ], widths, 7, false));
             let mut actions = if width >= 840. { rune::row().center_y() } else { rune::col() };
             actions = actions.gap(6.).child(caption(status).font(rune::TextStyle::new(12., 500.)).px(9.).py(3.).radius(16.)
                 .border(1., if inactive { p.border } else { p.stock_healthy.alpha(0.3) })

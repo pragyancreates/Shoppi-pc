@@ -11,6 +11,8 @@ macro_rules! glyph {
 
 glyph!(INCOMING, "M19 5L5 19M5 7v12h12");
 glyph!(OUTGOING, "M5 19L19 5M7 5h12v12");
+glyph!(EDIT, "M4 16l12-12 4 4-12 12-5 1zM13 7l4 4");
+glyph!(ARCHIVE, "M3 3h18v5H3zM5 8v12h14V8M10 12h4");
 glyph!(EMPTY, "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9l6 6M9 15l6-6");
 glyph!(CHECK, "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M7 12l3 3 7-7");
 glyph!(ALERT, "M12 3L2 21h20L12 3M12 10v4M12 17v1");

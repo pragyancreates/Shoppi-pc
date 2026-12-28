@@ -123,6 +123,8 @@ pub(in crate::desktop::startup::shell) struct Bill {
     history_query: TextEdit,
     fields: [TextEdit; 11],
     sale: sales::Entry,
+    invoice_scroll: [f32; 2],
+    opening_invoice: bool,
     submission: Option<[u8; 16]>,
     recovery: Option<Draft>,
     last: Option<Draft>,
@@ -142,6 +144,8 @@ impl Default for Bill {
     fn default() -> Self {
         Self {
             sale: Default::default(),
+            invoice_scroll: [0.; 2],
+            opening_invoice: false,
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
             preview: None,

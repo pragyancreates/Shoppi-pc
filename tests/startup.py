@@ -649,8 +649,9 @@ if "commands" in groups:
         tv_tree = (output / "tv-reopen-tree.json").read_text(encoding="utf-8")
         assert all(v in tv_tree for v in ("8528", "Size (in): 42", "Display: OLED", "Leaf42"))
         os.environ[home] = str(fresh)
-    invoice = clerk + ["n", "v"]
-    customer = invoice + ["Tab", "Enter", enter("Mira"), "Tab", enter("001"), "Tab", enter("Hill")]
+    previous = dict(type="key", name="Tab", shift=True)
+    invoice = clerk + ["n", "v", dict(type="tap", key="bill-0")]
+    customer = invoice + [enter("Mira"), "Tab", "Enter", "Tab", enter("001"), "Tab", enter("Hill")]
     replay("buyer-inline", customer + ["Tab", "Tab", "Enter"], "Product, model or barcode")
     assert "focused" in control_states("buyer-inline", "Product, model or barcode")
     replay("draft-offer", clerk, "Unfinished invoice")
@@ -662,8 +663,8 @@ if "commands" in groups:
     replay("profile-invalid", profile + ["Tab"] * 3 + [enter("bad")] + ["Tab"] * 5 + ["Enter"],
            "Enter an email", size="900x1200")
     assert control_node("profile-invalid", "Village or city")["value"] == "Hill"
-    goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
-    nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 20 + ["Enter"]
+    goods_line = invoice + ["Tab"] * 13 + [enter("North Leaf")]
+    nested = goods_line + [previous, "Enter", enter("Unfinished")] + ["Tab"] * 20 + ["Enter"]
     replay("nested-lookup", nested + ["Escape"], "Unfinished")
     assert "focused" in control_states("nested-lookup", "Look up HSN / SAC")
     replay("lookup-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
@@ -673,14 +674,14 @@ if "commands" in groups:
         _, y, _, height = product["bounds"]
         assert "focused" in product["states"] and 72 <= y and y + height <= 600, (stage, product)
     replay("item-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
-    mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
+    mixed = goods_line + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     cases = [
         ("bulk", preview, "Apply selected prices"),
         ("stock", movements + [enter("3")], "Quick Entry"),
         ("exchange", exchange, "Absolute file path"),
         ("buyer", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira"),
         ("invoice", invoice, "Find customer"),
-        ("lines", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch"),
+        ("lines", mixed + [enter("Setup"), "Enter"], "2. Dispatch"),
     ]
     data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
     for state, keys, expected in cases:
@@ -692,26 +693,26 @@ if "commands" in groups:
                         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
                         replay(stage, keys, expected, size=f"{width}x{height}", theme=theme, scale=scale)
                         os.environ[data_home] = str(fresh)
-    replay("mixed-draft", mixed + [enter("Setup"), "Tab", "Enter"], "2. Dispatch", size="1920x990")
+    replay("mixed-draft", mixed + [enter("Setup"), "Enter"], "2. Dispatch", size="1920x990")
     assert "1. North Leaf" in (output / "mixed-draft-tree.json").read_text(encoding="utf-8")
     replay("draft-resume", clerk + ["Enter"], "2. Dispatch", size="1920x990")
     resumed = (output / "draft-resume-tree.json").read_text(encoding="utf-8")
     assert all(label in resumed for label in ("1. North Leaf", "Setup", "Taxable", "CGST", "Place of supply", "Post invoice"))
     assert "focused" in control_states("draft-resume", "Product, model or barcode")
-    review_paid = clerk + ["Enter"] + ["Tab"] * 17
+    review_paid = clerk + ["Enter"] + ["Tab"] * 13
     replay("review-paid", review_paid, "Total ₹11.00 · Paid", size="900x900")
     assert "focused" in control_states("review-paid", "Post invoice")
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
-        replay("post-print", review_paid + ["Tab"] * 3 + ["Enter"], "Received ₹11.00", size="900x900")
-        replay("post-print-history", clerk + ["n", "v"] + ["Tab"] * 24 + ["Enter"], "North Leaf")
+        replay("post-print", review_paid + [previous, "Enter"], "Received ₹11.00", size="900x900")
+        replay("post-print-history", clerk + ["g", "v", "Tab"], "North Leaf")
         os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
     recent_sale = clerk + [{"type": "tap", "key": "activity-0"}]
     replay("dashboard-sale", recent_sale, "Saved invoice INV/", size="1440x990")
     replay("dashboard-sale-back", recent_sale + ["g", "d"], "Workspace: Dashboard", size="1440x990")
-    history = invoice + ["Tab"] * 24 + ["Enter"]
+    history = clerk + ["g", "v", "Tab"]
     replay("invoice-history", history, "North Leaf", size="900x900")
     assert "focused" in control_states("invoice-history", "Search invoices")
     detail = history + [enter("North Leaf"), "Tab", "Tab", "Tab", "Enter"]
@@ -728,11 +729,11 @@ if "commands" in groups:
     replay("thermal-configure", queue, "Printer saved on this PC.", size="900x900")
     replay("thermal-reopen", preview, "Print directly · Virtual Roll · 55 mm", size="900x900")
     replay("invoice-print-cancel", preview + ["Escape"], "Saved invoice INV/", size="900x900")
-    scan = invoice + ["Tab"] * 5 + [enter(barcode.text), "Enter"]
+    scan = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter", "Tab", "Tab", "Enter"]
     replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
-    serial = goods_line + ["Tab", "Tab", "End", "Backspace", enter("2")] + ["Tab"] * 4
+    serial = goods_line + ["Tab", "Enter", "End", "Backspace", enter("2")] + [previous] * 3
     serial += [enter("USB-001"), "Enter"]
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
@@ -830,7 +831,7 @@ if "commands" in groups:
         assert "focused" in control_states("reverse-confirm", "Cancel reversal")
         replay("reverse-done", north + ledger + ["Tab", "Enter", "Tab", "Enter"], "Opening due ₹100.00", size="900x900")
         replay("reverse-reopen", clerk + account, "Due ₹100.00", size="900x900")
-        replay("scan-options", invoice + ["Tab"] * 14, "Pair phone on Wi-Fi", size="900x900")
+        replay("scan-options", invoice + ["Tab"] * 17 + ["Enter"] + ["Tab"] * 3, "Pair phone on Wi-Fi", size="900x900")
         assert "focused" in control_states("scan-options", "Pair phone on Wi-Fi")
         control_node("scan-options", "Choose serial photo")
         assert "Capture serial with camera" in (output / "scan-options-tree.json").read_text(encoding="utf-8")

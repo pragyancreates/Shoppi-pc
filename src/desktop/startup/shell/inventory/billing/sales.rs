@@ -327,7 +327,7 @@ fn input(p: &Palette, e: &TextEdit, key: &str, name: &str, hint: &str, w: f32, m
         .placeholder(hint.to_owned(), p.muted_foreground)
         .size(w, 32.)
         .px(12.)
-        .py(5.)
+        .py(7.)
         .radius(10.)
         .border(1., p.input)
         .fill(
@@ -360,6 +360,8 @@ fn field(b: &Bill, p: &Palette, n: usize, name: &str, hint: &str, w: f32) -> El 
             b.sale.reset_line();
         }
         if n == 0 && b.buyer.take().is_some() {
+            b.fields[8] = TextEdit::new("");
+            b.counter = false;
             b.sale.phone = TextEdit::new("+91-");
             b.sale.gstin = TextEdit::new("");
             b.sale.address = TextEdit::new("");
@@ -368,7 +370,7 @@ fn field(b: &Bill, p: &Palette, n: usize, name: &str, hint: &str, w: f32) -> El 
         &mut b.fields[n]
     });
     match n {
-        3 => e.on_submit(Startup::add_line),
+        3 | 6 => e.on_submit(Startup::add_line),
         10 => e.on_submit(Startup::capture_serial),
         _ => e,
     }
@@ -666,7 +668,7 @@ pub(super) fn upper(
         .fill(p.background)
         .child(
             caption("BILLED BY (SELLER):")
-                .font(Font::new(10., 600.).lh(12.))
+                .font(Font::new(10., 600.).lh(13.5))
                 .color(p.muted_foreground),
         );
     if let Ok(shop) = session.settings(id) {
@@ -695,7 +697,9 @@ pub(super) fn upper(
             } else {
                 format!("GSTIN/UIN: {}", shop.gstin)
             },
-            state_label(&seller),
+            state_options()
+                .find(|(code, _)| *code == seller)
+                .map_or_else(String::new, |(_, name)| format!("{name} (Code {seller})")),
             format!(
                 "Bank: {} (A/C: {})",
                 if shop.bank.is_empty() {
@@ -714,7 +718,7 @@ pub(super) fn upper(
         .enumerate()
         {
             if !v.is_empty() {
-                let font = Font::new(10., 400.).lh(12.);
+                let font = Font::new(10., 400.).lh(13.5);
                 seller_card = seller_card.child(
                     caption(v)
                         .font(if n == 1 { font.mono() } else { font })
@@ -744,7 +748,7 @@ pub(super) fn upper(
 pub(super) fn items(b: &Bill, p: &Palette, width: f32) -> El {
     let wide = width >= 590.;
     let text_width = if wide { width - 108. } else { width };
-    let head=grid(wide,12.).child(col().w(text_width).child(caption("Electronics Items & Model Details").font(HEADING).wrap())
+    let head=if wide {row().center_y()}else{col()}.gap(12.).child(col().w(text_width).child(caption("Electronics Items & Model Details").font(HEADING).wrap())
         .child(caption("Type to search catalog items, or add new electronics if not present in inventory").font(SMALL).color(p.muted_foreground).wrap()))
         .child(outline(control(p,"add-line","Add Item",Startup::add_line),p).size(96.,32.).child(row().center_y().gap(4.).child(icon(&icons::PLUS,14.)).child(caption("Add Item").font(XS))));
     col().w(width).gap(12.).child(head).child(
@@ -758,7 +762,7 @@ pub(super) fn items(b: &Bill, p: &Palette, width: f32) -> El {
             false,
         )
         .h(36.)
-        .py(8.)
+        .py(9.)
         .on_edit(|s: &mut Startup| &mut s.shell.bill.sale.scan)
         .on_submit(scan),
     )

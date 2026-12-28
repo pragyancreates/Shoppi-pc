@@ -187,6 +187,11 @@ fn invoice_dialog(
     let h = if small { height - 16. } else { height * 0.92 }.min(max_height);
     let pad = if small { 17. } else { 25. };
     let inner = w - 2. * pad - if b.receipt || small { 0. } else { 15. };
+    let initial_focus = if h >= 752. && width >= 768. {
+        "barcode"
+    } else {
+        "bill-0"
+    };
     let mut heading = row().center_y().gap(8.).child(
         caption(title.to_owned()).font(
             TextStyle::new(if small { 18. } else { 20. }, 700.)
@@ -231,7 +236,14 @@ fn invoice_dialog(
             s.shell.bill.receipt = receipt;
             s.shell.bill.sale.menu = None;
             tx.scroll_to("billing-body", 0., 0.);
-            tx.focus_when_shown(if receipt { "receipt-search" } else { "barcode" }, true);
+            tx.focus_when_shown(
+                if receipt {
+                    "receipt-search"
+                } else {
+                    initial_focus
+                },
+                true,
+            );
         })
         .size((inner - 14.) / 2., if small { 44. } else { 32. })
         .center()
@@ -267,6 +279,19 @@ fn invoice_dialog(
         .role("dialog")
         .label(title.to_owned())
         .key("billing-body")
+        .on_mount(move |s: &mut Startup, tx| {
+            if std::mem::take(&mut s.shell.bill.opening_invoice) {
+                tx.focus_when_shown(initial_focus, true);
+            }
+        })
+        .on_scroll_offset_state(|s: &mut Startup, pos, tx| {
+            let next = [pos.offset[1], pos.max[1]];
+            if s.shell.bill.invoice_scroll == next {
+                tx.live_only();
+            } else {
+                s.shell.bill.invoice_scroll = next;
+            }
+        })
         .absolute((width - w) / 2., (height - h) / 2.)
         .size(w, h)
         .padding(pad)
@@ -278,12 +303,62 @@ fn invoice_dialog(
         .child(col().w(inner).gap(16.).child(head).child(tabs))
         .child(col().h(24.))
         .child(content);
-    col()
+    let mut backdrop = col()
         .absolute(0., 0.)
         .size(width, height)
         .fill(Color::default().alpha(0.30))
         .backdrop_blur(rune::BackdropBlur::new(2.))
-        .child(panel)
+        .child(panel);
+    let [offset, max] = b.invoice_scroll;
+    if !small && !b.receipt && max > 0. && h > 80. {
+        let track = h - 34.;
+        let thumb = (track * h / (h + max)).max(24.);
+        let travel = track - thumb;
+        let y = 17. + travel * (offset / max).clamp(0., 1.);
+        let arrow = |up: bool| {
+            let target = if up { offset - 44. } else { offset + 44. };
+            col()
+                .size(15., 16.)
+                .absolute(0., if up { 0. } else { h - 16. })
+                .center()
+                .on_press(move |_: &mut Startup, tx| {
+                    tx.scroll_bar_to("billing-body", 0., target.clamp(0., max))
+                })
+                .child(
+                    caption(if up { "▲" } else { "▼" })
+                        .font(TextStyle::new(9., 500.))
+                        .color(p.muted_foreground),
+                )
+        };
+        backdrop = backdrop.child(
+            col()
+                .absolute((width + w) / 2. - 15., (height - h) / 2.)
+                .size(15., h)
+                .fill(p.card)
+                .child(arrow(true))
+                .child(arrow(false))
+                .child(
+                    col()
+                        .key("invoice-thumb")
+                        .absolute(3., y)
+                        .size(9., thumb)
+                        .radius(5.)
+                        .fill(p.foreground.alpha(0.48))
+                        .hover(p.foreground.alpha(0.65))
+                        .on_drag_any(move |drag, tx| {
+                            if matches!(drag.phase, rune::Phase::Down) {
+                                drag.data = offset;
+                            }
+                            tx.scroll_bar_to(
+                                "billing-body",
+                                0.,
+                                (drag.data + drag.dy * max / travel).clamp(0., max),
+                            );
+                        }),
+                ),
+        );
+    }
+    backdrop
 }
 
 fn receipt_lookup(
@@ -313,6 +388,8 @@ fn receipt_lookup(
                             .key("receipt-search")
                             .placeholder("Name or phone", p.muted_foreground)
                             .h(44.)
+                            .py(12.)
+                            .focus_ring(1., 0., p.ring)
                             .border(1., p.input)
                             .radius(10.)
                             .w_full()
@@ -340,13 +417,32 @@ fn receipt_lookup(
     el.child(
         row()
             .gap(8.)
-            .child(col().w((width - 240.).max(0.)))
-            .child(button(p, "cancel-receipt", "Cancel", close).w(88.))
+            .child(col().w((width - 246.).max(0.)))
             .child(
-                button(p, "save", "Save Receipt", |_, _| {})
-                    .key("receipt-submit")
-                    .label("Record payment")
-                    .w(142.)
+                button(p, "cancel-receipt", "Cancel", close)
+                    .w(80.)
+                    .radius(12.),
+            )
+            .child(
+                super::super::super::control(p, "receipt-submit", "Record payment", |_, _| {})
+                    .size(142., 36.)
+                    .radius(12.)
+                    .fill(p.primary)
+                    .center()
+                    .child(
+                        row()
+                            .center_y()
+                            .gap(6.)
+                            .child(
+                                rune::icon(&super::super::super::icons::TICK, 16.)
+                                    .color(p.primary_foreground),
+                            )
+                            .child(
+                                caption("Save Receipt")
+                                    .font(TextStyle::new(14., 600.))
+                                    .color(p.primary_foreground),
+                            ),
+                    )
                     .disabled(true)
                     .focusable(false)
                     .opacity(0.55),

@@ -125,7 +125,8 @@ def capture(replay, login, search, enter, output):
             controls = check("typical", "04", recent, "AV/002000", size)
             assert controls["start-invoice"]["focused"], size
             draft = recent + ["Enter"]
-            assert check("typical", "05", draft, "Create GST Tax Invoice", size)["barcode"]["focused"]
+            focus = "barcode" if size == "1920x1080" else "bill-0"
+            assert check("typical", "05", draft, "Create GST Tax Invoice", size)[focus]["focused"]
             lower = draft + [dict(type="wheel", x=600, y=420, dy=-1800, precise=True)]
             check("typical", "06", lower, "Save & Print", size)
             receipt = draft + [dict(type="tap", key="mode-receipt")]

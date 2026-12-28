@@ -483,7 +483,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 } else {
                     s.feedback("Enter a new absolute .csv path outside local books.", tx);
                 }
-            }).w(width.min(260.)));
+            }).radius(12.).w(width.min(260.)));
         el = el.child(export_bar).gap(14.);
         el = el.child(caption(format!("{} suppliers", rows.len())).font(rune::TextStyle::new(14., 500.)).color(p.muted_foreground));
         let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(16.);
@@ -853,7 +853,8 @@ fn editor(
     if suppliers && !f.inline_supplier {
         el = el.child(button(p, "supplier-active",
             if f.supplier_active { "Supplier status: Active" } else { "Supplier status: Inactive" },
-            |s, _| s.inventory_form().supplier_active ^= true));
+            |s, _| s.inventory_form().supplier_active ^= true)
+            .radius(12.).border(1., p.border).fill(if f.supplier_active { p.stock_healthy.alpha(0.12) } else { p.muted }));
     }
     if suppliers && !f.inline_supplier {
         return el;

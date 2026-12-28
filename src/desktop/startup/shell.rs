@@ -735,7 +735,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
             &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
     let page_left = if compact { 64. } else { rail };
-    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else { 1400. };
+    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else if shell.current.slug == "suppliers" { 1434. } else { 1400. };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
@@ -753,14 +753,25 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let title = if shell.current.slug == "suppliers" { "Supplier Directory" } else { shell.current.label };
     let heading = if shell.current.slug == "dashboard" {
         rune::TextStyle::new(30., 700.).tracking(-0.75)
+    } else if shell.current.slug == "daybook" {
+        rune::TextStyle::new(24., 700.).tracking(-0.6)
     } else { theme::TITLE };
+    if fixed_meta { page = page.gap(4.); }
     page = page.child(text(title).font(heading).wrap().w(page_width).px(16.)
         .label(format!("Workspace: {}", shell.current.label)));
     let account = format!("Signed in to local books: {} · Account: {user}", company.label);
     if fixed_meta {
-        page = page.child(caption(if shell.current.slug == "dashboard" {
-            "Stock levels, alerts and recent movements"
-        } else { &company.label }).px(16.).color(p.muted_foreground).label(account));
+        if shell.current.slug == "dashboard" {
+            page = page.child(caption(format!("Welcome, {user}. Here is your live inventory status."))
+                .px(16.).color(p.muted_foreground).label(account))
+                .child(caption("Stock levels, alerts and recent movements").font(rune::TextStyle::new(12., 400.))
+                    .px(16.).color(p.muted_foreground));
+        } else if shell.current.slug == "daybook" {
+            page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
+                .px(16.).color(p.muted_foreground).label(account).wrap());
+        } else {
+            page = page.child(caption(company.label.clone()).px(16.).color(p.muted_foreground).label(account));
+        }
     } else {
         page = page.child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width).label(account))
             .child(caption(shell.updated.clone()).font(theme::FIGURE).color(p.muted_foreground));

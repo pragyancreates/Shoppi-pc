@@ -309,7 +309,10 @@ pub(in crate::desktop::startup::shell) fn view(
         let dates = options.len() == 4;
         let count = ((width / 125.) as usize).clamp(1, options.len());
         for group in options.chunks(count) {
-            let mut strip = row().w_full().gap(6.);
+            let mut strip = row().gap(6.);
+            if dates {
+                strip = strip.padding(4.).fill(p.muted.alpha(0.4)).border(1., p.border).radius(24.);
+            }
             for &value in group {
                 let selected = value == d.period
                     || value == d.kind
@@ -319,8 +322,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 } else {
                     value.into()
                 };
-                strip = strip.child(
-                    button(p, &format!("day-{value}"), &label, move |s, tx| {
+                let choice = super::super::super::control(p, &format!("day-{value}"), &label, move |s, tx| {
                         let day = &mut s.shell.day;
                         day.page = 0;
                         if dates {
@@ -337,10 +339,15 @@ pub(in crate::desktop::startup::shell) fn view(
                             true,
                         );
                     })
-                    .radius(20.).w(((width + 6.) / count as f32 - 6.).min(140.))
-                    .border(1., if selected { p.primary } else { p.border })
-                    .fill(if selected { p.primary.alpha(0.12) } else { p.card }),
-                );
+                    .radius(20.).w(((width - 6.) / count as f32 - 6.).min(116.)).min_h(36.).center()
+                    .child(caption(value).font(rune::TextStyle::new(12., 500.))
+                        .color(if selected { p.primary_foreground } else { p.foreground }).wrap());
+                strip = strip.child(if selected {
+                    super::super::super::glass::primary(choice.fill(p.primary), p)
+                } else {
+                    choice.border(1., p.border).fill(p.card).hover(p.muted)
+                        .shadow(1., 2., rune::Color::default().alpha(0.06))
+                });
             }
             el = el.child(strip);
         }

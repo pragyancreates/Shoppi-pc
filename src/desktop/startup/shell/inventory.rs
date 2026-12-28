@@ -85,6 +85,8 @@ pub(super) struct State {
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
     product: Option<Item>,
+    facets:[(String,String);3],
+    facet_menu:Option<usize>,
     picking: bool,
     export_path: TextEdit,
     opener: String,
@@ -102,6 +104,7 @@ impl Default for State {
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
             product: None,
+            facets:Default::default(),facet_menu:None,
             picking: false,
             export_path: TextEdit::new(""),
             opener: String::new(),
@@ -504,14 +507,15 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 };
             },
         ).w(if suppliers { width.min(180.) } else { 284. });
-    let toolbar = if !suppliers && width >= 920. && !state.tools.selected() {
-        rune::col().w(width).h(148.)
+    let toolbar = if !suppliers && width >= 1170. && !state.tools.selected() {
+        let count=session.catalog_counts(id).ok().map(|(all,needs)|format!("{all} items · {needs} need details")).unwrap_or_default();
+        rune::col().w(width).h(148.).child(caption(count).absolute(0.,-16.).font(rune::TextStyle::new(14.,400.)).color(p.muted_foreground))
             .child(super::glass::card(rune::col().w(width).h(112.).padding(16.)
                 .child(caption("Needs details     Items missing key fields or awaiting review").font(rune::TextStyle::new(12.,500.)).color(p.muted_foreground)),p).radius(16.).absolute(0.,32.))
             .child(create.absolute(width-148., -22.))
 
-            .child(search.absolute(16., 88.).border(1., p.input).radius(10.).placeholder("Search products, SKU, model…", p.muted_foreground))
-            .child(status_filter.absolute(312., 88.).w(184.))
+            .child(search.absolute(16., 88.).w(224.).border(1., p.input).radius(10.).placeholder("Search products, SKU, model…", p.muted_foreground))
+            .child(status_filter.absolute(820., 88.).w(160.))
     } else if wide {
         rune::col().w(width).h(140.)
             .child(create.absolute(width - 148., 0.))
@@ -649,9 +653,36 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 s.shell.inventory.offset = 0;
             },
         ).w(158.);
-        toolbar = toolbar.child(if width >= 920. && !state.tools.selected() { sort.absolute(508., 88.) } else { sort });
+        toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() { sort.absolute(992., 88.) } else { sort });
+        for (n,(label,x,w)) in [("All Groups / Categories",252.,176.),("All Brands",440.,160.),("All Suppliers",612.,196.)].into_iter().enumerate(){
+            let choice=&state.facets[n].1;
+            let heading=if choice.is_empty(){label}else{choice.as_str()};
+            let trigger=super::control(p,&format!("facet-{n}"),heading,move |s,tx|{
+                let state=&mut s.shell.inventory;
+                state.facet_menu=if state.facet_menu==Some(n){None}else{Some(n)};
+                if state.facet_menu.is_some(){tx.focus_when_shown("facet-option-0",true);}
+            }).w(w).min_h(36.).radius(10.).center().fill(p.card).border(1.,p.input).hover(p.muted)
+            .child(rune::row().center_y().child(caption(heading.to_owned()).font(rune::TextStyle::new(12.,500.)).w(w-34.).wrap())
+            .child(rune::icon(&super::icons::DOWN,14.).color(p.muted_foreground)));
+            toolbar=toolbar.child(if width>=1170. && !state.tools.selected(){trigger.absolute(x,88.)}else{trigger.w_full()});
+        }
         el = tools::feedback(el.child(toolbar), state);
-        let Ok(rows) = session.catalog(id, &state.search.text, filter, state.reverse, state.offset)
+        if let Some(n)=state.facet_menu{
+            let mut choices=session.catalog_choices(id,n).unwrap_or_default();
+            choices.insert(0,(String::new(),String::new()));
+            let mut list=rune::col().w_full().padding(6.).gap(4.).h((choices.len() as f32*42.+12.).min(224.)).scroll(rune::ScrollSpec::default()).radius(12.).fill(p.card);
+            for (j,(key,name)) in choices.into_iter().enumerate(){
+                let title=if j==0{"All".to_owned()}else{name.clone()};
+                list=list.child(button(p,&format!("facet-option-{j}"),&title,move |s,tx|{
+                    let state=&mut s.shell.inventory;
+                    state.facets[n]=(key.clone(),name.clone());
+                    state.offset=0;state.facet_menu=None;
+                    tx.focus_when_shown(format!("facet-{n}"),true);
+                }));
+            }
+            el=el.child(list);
+        }
+        let Ok(rows) = session.catalog_filtered(id, &state.search.text, filter, state.reverse,state.offset,None,state.facets.each_ref().map(|(key,_)|key.as_str()))
         else {
             return el.child(caption("Cannot load items."));
         };

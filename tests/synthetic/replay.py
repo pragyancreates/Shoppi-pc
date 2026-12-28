@@ -154,7 +154,7 @@ def capture(replay, login, search, enter, output):
             check("typical", "27", television, "Preset: Television", size)
             bottom = [dict(type="wheel", x=int(size.split("x")[0])-260, y=440, dy=-2400, precise=True)]
             check("typical", "28", television + bottom, "Supplier:", size)
-            item = catalog + ["Tab", enter("AV-01199")] + ["Tab"]*6 + ["Enter"]
+            item = catalog + ["Tab", enter("AV-01199")] + ["Tab"]*9 + ["Enter"]
             check("typical", "29", item, "Overview", size)
             check("typical", "30", item + ["Tab", "Enter"], "On hand", size)
             month = list("gb") + ["Tab", "Tab", "Enter"]

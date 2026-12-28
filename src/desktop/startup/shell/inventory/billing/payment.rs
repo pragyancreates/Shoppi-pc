@@ -249,7 +249,7 @@ impl Editor {
                     .gap(8.)
                     .child(rune::col().w((width - 264.).max(0.)))
                     .child(
-                        button(p, "close-payment", "Cancel", |s, tx| s.dismiss_editor(tx))
+                        button(p, "close-payment", "Cancel", |s, tx| {s.dismiss_editor(tx);})
                             .w(82.)
                             .radius(12.),
                     )

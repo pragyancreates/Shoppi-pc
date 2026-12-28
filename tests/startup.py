@@ -556,8 +556,8 @@ if "commands" in groups:
     replay("csv-export", exchange + [enter(str(csv_path)), "Tab", "Enter"], "Catalog exported.")
     assert "North Leaf" in csv_path.read_text(encoding="utf-8")
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
-    # From file path through Export, Import, Sort and all four service actions.
-    stock = exchange + ["Tab"] * 8
+    # From the file path through Export, Import, Sort, the three catalog filters and four service actions.
+    stock = exchange + ["Tab"] * 11
     movements = stock + ["Enter", "Tab", "Enter", "Tab"]
     replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
     selected = stock + ["Tab", "Enter"]
@@ -645,7 +645,7 @@ if "commands" in groups:
                              "Tab", enter("4K"), dict(type="tap", key="save")]
         replay("tv-saved", save_tv, "Saved to local books.", size="1366x768")
         find_tv = clerk + ["g", "c", "Tab", enter("TEST-TV-42")]
-        replay("tv-reopen", find_tv + ["Tab"]*6 + ["Enter"], "Resolution: 4K", size="1366x768")
+        replay("tv-reopen", find_tv + ["Tab"]*9 + ["Enter"], "Resolution: 4K", size="1366x768")
         tv_tree = (output / "tv-reopen-tree.json").read_text(encoding="utf-8")
         assert all(v in tv_tree for v in ("8528", "Size (in): 42", "Display: OLED", "Leaf42"))
         os.environ[home] = str(fresh)

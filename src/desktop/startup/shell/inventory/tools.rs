@@ -88,7 +88,7 @@ pub(super) fn actions(
 
 pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, width: f32) -> El {
     let t = &state.tools;
-    let wide = width >= 920. && t.selected.is_empty();
+    let wide = width >= 1170. && t.selected.is_empty();
     let mut bar = if wide {
         rune::row().absolute(width - 704., -22.).center_y()
     } else {
@@ -146,6 +146,7 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                 s.shell.request = None;
                 let term = s.shell.inventory.search.text.clone();
                 let filter = FILTERS[s.shell.inventory.filter];
+                let facets=s.shell.inventory.facets.each_ref().map(|(key,_)|key.as_str());
                 let t = &mut s.shell.inventory.tools;
                 t.preview = None;
                 let path = Path::new(t.path.text.trim());
@@ -162,7 +163,7 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                         "export" => {
                             output::save(
                                 path,
-                                &session.export_catalog(id, &term, filter, &t.selected)?,
+                                &session.export_filtered_catalog(id, &term, filter, &t.selected,facets)?,
                             )?;
                             Ok(vec!["Catalog exported.".into()])
                         }

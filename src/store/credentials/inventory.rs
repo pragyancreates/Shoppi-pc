@@ -592,7 +592,31 @@ impl Session {
         self.catalog_page(company, term, filter, descending, offset, None)
     }
 
-    fn catalog_page(
+    fn catalog_page(&self,company:u64,term:&str,filter:&str,descending:bool,offset:usize,key:Option<&str>)->Result<Vec<Item>>{
+        self.catalog_filtered(company,term,filter,descending,offset,key,["";3])
+    }
+
+    pub fn catalog_choices(&self,company:u64,facet:usize)->Result<Vec<(String,String)>>{
+        let active=self.authorize(company,Operation::Inventory)?;
+        let db=&active.books;
+        if !db.table_exists(None,"stock_items")? {return Ok(Vec::new());}
+        let sql=match facet{
+            0=>"SELECT DISTINCT category,category FROM stock_items WHERE company_id=?1 AND category<>'' ORDER BY category COLLATE NOCASE",
+            1=>"SELECT DISTINCT brand,brand FROM stock_items WHERE company_id=?1 AND brand<>'' ORDER BY brand COLLATE NOCASE",
+            2 if db.table_exists(None,"suppliers")?=>"SELECT id,name FROM suppliers WHERE company=?1 ORDER BY name COLLATE NOCASE,id",
+            _=>return Ok(Vec::new()),
+        };
+        let mut stmt=db.prepare(sql)?;
+        Ok(stmt.query_map([&active.slots.company],|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn catalog_counts(&self,company:u64)->Result<(usize,usize)>{
+        let active=self.authorize(company,Operation::Inventory)?;
+        if !active.books.table_exists(None,"stock_items")? {return Ok((0,0));}
+        Ok(active.books.query_row("SELECT count(*),coalesce(sum(needs),0) FROM stock_items WHERE company_id=?1 AND archived=0",[&active.slots.company],|r|Ok((r.get(0)?,r.get(1)?)))?)
+    }
+
+    pub fn catalog_filtered(
         &self,
         company: u64,
         term: &str,
@@ -600,6 +624,7 @@ impl Session {
         descending: bool,
         offset: usize,
         key: Option<&str>,
+        facets:[&str;3],
     ) -> Result<Vec<Item>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;
@@ -618,6 +643,7 @@ impl Session {
             "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
             coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs FROM stock_items i
             WHERE company_id=?1 AND (?5 IS NULL OR id=?5) AND archived=(?2='Archived')
+            AND (?6='' OR category=?6) AND (?7='' OR brand=?7) AND (?8='' OR supplier=?8)
             AND (?2 IN ('Active','Archived') OR kind=?2 OR (?2='Needs Details' AND needs))
             AND (?3='' OR instr(lower(name||' '||source||' '||brand||' '||model||' '||sku||' '||
                 barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
@@ -626,7 +652,7 @@ impl Session {
         let mut items: Vec<Item> = db
             .prepare(&sql)?
             .query_map(
-                (&active.slots.company, filter, term.trim(), offset, key),
+                (&active.slots.company, filter, term.trim(), offset, key, facets[0],facets[1],facets[2]),
                 |r| {
                     Ok(Item {
                         id: r.get(0)?,

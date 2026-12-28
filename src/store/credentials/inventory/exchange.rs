@@ -148,6 +148,9 @@ impl Session {
     }
 
     pub fn export_catalog(&self, id: u64, term: &str, filter: &str, selected: &[String]) -> Result<String> {
+        self.export_filtered_catalog(id,term,filter,selected,["";3])
+    }
+    pub fn export_filtered_catalog(&self,id:u64,term:&str,filter:&str,selected:&[String],facets:[&str;3])->Result<String>{
         let a = self.authorize(id, Operation::Export)?;
         let mut out = csv::WriterBuilder::new()
             .has_headers(false)
@@ -155,7 +158,7 @@ impl Session {
         out.write_record(PORTABLE_HEADER.split(','))?;
         let mut offset = 0;
         loop {
-            let rows = self.catalog(id, term, filter, false, offset)?;
+            let rows = self.catalog_filtered(id,term,filter,false,offset,None,facets)?;
             let more = rows.len() > 10;
             for mut item in rows.into_iter().take(10) {
                 if !selected.is_empty() && !selected.contains(&item.id) {

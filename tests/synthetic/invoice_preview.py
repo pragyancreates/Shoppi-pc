@@ -23,7 +23,7 @@ debt = ledgers + buyer + ["Tab", "Enter", "Tab", "Tab", "Enter"]
 catalog = login + ["g", "c"]
 picker = catalog + ["Enter"]
 television = picker + [{"paste": "Television"}, "Tab", "Enter"]
-item = catalog + ["Tab", {"paste": "AV-01199"}] + ["Tab"] * 6 + ["Enter"]
+item = catalog + ["Tab", {"paste": "AV-01199"}] + ["Tab"] * 9 + ["Enter"]
 
 
 def scroll(x, distance):

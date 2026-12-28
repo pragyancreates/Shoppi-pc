@@ -150,3 +150,11 @@ Changes need a new review, new approved commit and fresh comparison.
 The comparator uses exact pixels with no tolerance or masks. Inspect
 differences/counts.json and the per-stage expected, actual, diff and tree
 files on mismatch. A size, fixture or index mismatch is a hard error.
+
+### Approved comparison set
+
+The owner approved the Windows and Linux screenshots from
+[release run 52285747561](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52285747561)
+at `bc00b105e01ada07eb3f234b44686cf31234a2c0`. The immutable baseline is
+`586517fa252a9842e93e07f50f8a993b7dac0a4a`. It contains 46 synthetic
+client images and paired trees per platform. No masks or tolerances apply.

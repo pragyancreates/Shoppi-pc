@@ -623,6 +623,15 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         let (master, day, sale) = crate::store::inventory::tally::historical_files(&root).unwrap();
         std::fs::write(&day, sale).unwrap();
         let files = [master.to_str().unwrap(), day.to_str().unwrap(), "18", "-"];
+        south = prepare(south, Tally, &files);
+        let review = south.submission.take().unwrap();
+        assert!(review.message.contains("filenames and sizes stay local"));
+        let wire = review.body.to_string();
+        for path in [&master, &day] {
+            assert!(!wire.contains(path.file_name().unwrap().to_str().unwrap()));
+        }
+        assert!(!wire.contains("<ENVELOPE"));
+        assert_eq!(rows(&south, "tally_import_batches"), json!([]));
         let before = rows(&south, "stock_movements");
         for _ in 0..2 {
             south = save(prepare(south, Tally, &files));

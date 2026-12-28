@@ -60,7 +60,9 @@ pub(super) fn inbox(mut el: El, p: &theme::Palette, id: u64, inbox: Option<Inbox
             Action::Toggle(bit),
         ));
     }
-    if inbox.events.is_empty() {
+    if inbox.orders_unavailable {
+        el = el.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
+    } else if inbox.events.is_empty() {
         el = el.child(caption("No local notifications."))
     }
     for e in inbox.events {

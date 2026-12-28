@@ -53,7 +53,7 @@ const ACTIVITY: &str = "WITH entries AS (
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer
  WHERE h.company=?1 AND (?2 IS NULL OR s.buyer=?2)
  UNION ALL
- SELECT r.id,v.business_date,'Receipt',v.number,b.name,v.note,v.method,0,v.amount,0,r.request,0
+ SELECT r.id,v.business_date,'Receipt',v.number,coalesce(json_extract(cast(r.request as text),'$.customer_name'),b.name),v.note,v.method,0,v.amount,0,r.request,0
  FROM customer_receipts r JOIN receipt_vouchers v ON v.company=r.company AND v.receipt=r.id
  JOIN buyer_profiles b ON b.company=r.company AND b.id=r.buyer
  LEFT JOIN receipt_reversals x ON x.company=r.company AND x.receipt=r.id
@@ -217,6 +217,9 @@ impl Session {
         tx.execute_batch(PROFILES)?;
         tx.execute_batch(REFERENCES)?;
         tx.execute_batch(super::orders::ORDERS)?;
+        let mut descriptions = tx.prepare(
+            "SELECT description FROM billed_lines WHERE company=? AND invoice=? AND position>0",
+        )?;
         let mut q = tx.prepare(ACTIVITY)?;
         let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
         let mut result = Book::default();
@@ -240,12 +243,31 @@ impl Session {
                     .iter()
                     .any(|s| s.to_lowercase().contains(&term))
             {
-                continue;
+                if entry.reference || entry.kind != "Sales" {
+                    continue;
+                }
+                let mut lines = descriptions.query((&a.slots.company, &entry.key))?;
+                let mut found = false;
+                while let Some(line) = lines.next()? {
+                    if line.get::<_, String>(0)?.to_lowercase().contains(&term) {
+                        found = true;
+                        break;
+                    }
+                }
+                if !found {
+                    continue;
+                }
             }
-            if buyer.is_some()
-                && let Some(bytes) = r.get::<_, Option<Vec<u8>>>(10)?
-            {
-                entry.parts = serde_json::from_slice::<Payment>(&bytes)?.plan.parts;
+            if let Some(bytes) = r.get::<_, Option<Vec<u8>>>(10)? {
+                let saved: Payment = serde_json::from_slice(&bytes)?;
+                if saved.key() != entry.key || saved.method != entry.method
+                    || saved.note != entry.detail || saved.plan.amount != entry.credit
+                    || normalize_date(&saved.date).as_ref() != Some(&entry.date)
+                    || saved.plan.parts.iter().try_fold(0_i64, |sum, part| sum.checked_add(part.amount)) != Some(entry.credit)
+                {
+                    return Err("Incomplete receipt".into());
+                }
+                entry.parts = saved.plan.parts;
             }
             result.debit = result
                 .debit

@@ -69,6 +69,10 @@ struct OrderFilters {
 }
 
 impl Purchases {
+    pub(in crate::desktop::startup::shell) fn editing(&self) -> bool {
+        matches!(self.mode, Mode::Edit | Mode::Receive)
+    }
+
     pub(in crate::desktop::startup::shell) fn entry_focus(&self) -> &'static str {
         if self.supplier.is_empty() { "po-supplier" } else { "po-scan" }
     }

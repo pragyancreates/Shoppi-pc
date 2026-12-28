@@ -56,16 +56,8 @@ impl Source {
                 documents::receipt(row)
             }
             Self::Invoice(key) => documents::invoice(&session.invoice(id, key).ok()?, paper.roll()),
-            Self::Receipt(buyer, key) => {
-                let rows = session.ledger(id, buyer).ok()?;
-                documents::receipt(rows.iter().find(|r| r.kind == "Receipt" && r.key == *key)?)
-            }
-            Self::SavedPayment(buyer, number) => {
-                let rows = session.ledger(id, buyer).ok()?;
-                documents::receipt(
-                    rows.iter()
-                        .find(|r| r.kind == "Receipt" && r.number == *number)?,
-                )
+            Self::SavedPayment(buyer, key) | Self::Receipt(buyer, key) => {
+                documents::receipt(&session.receipt_document(id, buyer, key).ok()?)
             }
             Self::AfterPayment(key) | Self::Statement(key) => {
                 let customers = session.customers(id, "").ok()?;
@@ -248,7 +240,11 @@ impl Preview {
             el = choices(el, p, surface, self.paper);
         }
         let Some(doc) = self.source.document(s, self.paper) else {
-            return el.child(caption("Document unavailable."));
+            let source = self.source.clone();
+            return el.child(caption("Document unavailable."))
+                .child(button(p, "retry-document", "Retry original document", move |s, tx| {
+                    s.preview_document(source.clone(), tx)
+                }));
         };
         el = el.child(caption(format!("{} · {}", doc.title, self.paper.name())).wrap());
         for value in &doc.header {

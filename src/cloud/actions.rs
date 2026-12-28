@@ -155,6 +155,20 @@ impl Account {
     }
 
     pub fn prepare(mut self, action: Action, fields: Vec<String>) -> Result<Self> {
+        match self.prepare_submission(action, &fields) {
+            Ok(()) => Ok(self),
+            Err(FAILED) if action == Payment => {
+                self.clear_listing();
+                self.submission = None;
+                self.retry = Some(super::Retry::Debt(fields));
+                self.page.push("Customer debt unavailable. No payment submitted.".into());
+                Ok(self)
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    fn prepare_submission(&mut self, action: Action, fields: &[String]) -> Result<()> {
         use crate::store::inventory::{
             Item,
             checkout::{DraftLine, quote},
@@ -168,7 +182,7 @@ impl Account {
         if fields.len() != labels.len() || fields.iter().take(required).any(|f| f.is_empty()) {
             return Err(INVALID);
         }
-        let f = &fields;
+        let f = fields;
         let mut message = format!("{title} · {}", fields.join(" · "));
         let payload = match action {
             Tally => {
@@ -204,7 +218,13 @@ impl Account {
                 json!({"item":f[0],"delta":f[1].parse::<i64>().map_err(|_|INVALID)?,"reason":f[2]})
             }
             Payment => {
-                json!({"party_id":f[0],"receipt_date":f[1],"amount":money(paise(&f[2])?),"payment_mode":"Cash"})
+                let customer = self.row("parties", &f[0], "party_type,current_balance")?;
+                if customer["party_type"] != "customer" { return Err(INVALID); }
+                let debt = paise(&customer["current_balance"].to_string()).map_err(|_| FAILED)?;
+                let amount = paise(&f[2])?;
+                if amount <= 0 || amount > debt { return Err(INVALID); }
+                message.push_str(&format!(" · Outstanding {}", money(debt)));
+                json!({"party_id":f[0],"receipt_date":f[1],"amount":money(amount),"payment_mode":"Cash"})
             }
             Reverse => json!({"voucher":f[0]}),
             Purchase => {
@@ -281,7 +301,7 @@ impl Account {
             message,
             body: json!({"destination":self.id,"submission_id":key,"operation":operation,"body":payload}),
         });
-        Ok(self)
+        Ok(())
     }
 
     fn marker(&self) -> Result<std::path::PathBuf> {
@@ -498,13 +518,48 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     staff = late.recover().unwrap();
     assert!(staff.page[0].contains("Not saved"));
     assert!(request("/rest/v1/rpc/pc_submit", Some(attempt), Some(&staff.token)).is_err());
-    staff = save(prepare(staff, Payment, &[buyer, "2025-01-02", "36"]));
+    let payment = [buyer, "2025-01-02", "36"];
+    super::FAIL_READ.with(|slot| slot.set("parties"));
+    staff = prepare(staff, Payment, &payment);
+    assert!(staff.submission.is_none() && staff.retry.is_some());
+    staff = save(staff.retry_read().unwrap());
     assert_eq!(
         rows(&staff, "parties")[0]["current_balance"].as_f64(),
         Some(264.)
     );
     let receipts = rows(&staff, "vouchers");
     let voucher = receipts[0]["id"].as_str().unwrap();
+    for (table, search, party, expected) in [
+        ("invoices", "S/1", "", "236"),
+        ("parties", "Mira", "", "264"),
+        ("vouchers", "R1", "", "36"),
+        ("vouchers", "R1", buyer, "36"),
+        ("purchase_orders", "", "", ""),
+    ] {
+        let query = super::Lookup {
+            table, party: party.into(), search: search.into(),
+            from: if table == "vouchers" { "2025-01-01" } else { "" }.into(),
+            to: if table == "vouchers" { "2025-01-03" } else { "" }.into(),
+            kind: if table == "vouchers" { "Receipt" } else { "" }.into(),
+            offset: 0,
+        };
+        staff.refresh().unwrap();
+        for stale in [false, true] {
+            super::FAIL_READ.with(|slot| slot.set(table));
+            staff = staff.lookup(query.clone()).unwrap();
+            assert!(staff.report.is_none() && staff.listing.is_none() && staff.retry.is_some());
+            assert_eq!(staff.page[0].contains("stale"), stale);
+            staff = staff.retry_read().unwrap();
+            assert!(staff.query == query);
+            let report = staff.report.as_ref().unwrap();
+            if expected.is_empty() {
+                assert!(report.rows.is_empty());
+            } else {
+                assert_eq!(report.rows.len(), 1);
+                assert!(report.rows[0].iter().any(|v| v.starts_with(expected)));
+            }
+        }
+    }
     south = prepare(south, Reverse, &[voucher]);
     assert!(
         request(
@@ -530,6 +585,11 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         .as_str()
         .unwrap();
     staff = save(prepare(staff, Purchase, &[supplier, item, "5", "80"]));
+    super::FAIL_READ.with(|slot| slot.set("purchase_orders"));
+    staff = staff.browse("purchase_orders", 0).unwrap();
+    assert!(staff.report.is_none());
+    staff = staff.retry_read().unwrap();
+    assert!(staff.page.iter().any(|line| line.contains("PO1") && line.contains("400")));
     let lines = rows(&staff, "purchase_order_items");
     let line = &lines[0];
     staff = save(prepare(

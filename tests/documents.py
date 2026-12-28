@@ -31,6 +31,19 @@ for name, width, height in [("daybook", 210, 297), ("A4", 210, 297), ("A5", 148,
                 assert "300.00" in compact
         print(name, len(pdf), "pages, 80 ordered rows verified")
 
+for kind, heads, total in [
+    ("interstate", ("200.00", "0.00", "0.00", "36.00"), "236.00"),
+    ("local", ("200.00", "18.00", "18.00", "0.00"), "236.00"),
+    ("mixed", ("300.00", "0.00", "0.00", "41.00"), "341.00"),
+]:
+    for size in ("A4", "A5", "55", "80"):
+        with pymupdf.open(root / f"{kind}-{size}.pdf") as pdf:
+            text = "".join("".join(page.get_text() for page in pdf).split()).replace("₹", "")
+            for label, value in zip(("Taxable", "CGST", "SGST", "IGST", "Grandtotal"), (*heads, total)):
+                assert label + value in text, (kind, size, text)
+            assert "18.00%" in text and ("5.00%" in text) == (kind == "mixed"), text
+            pdf[-1].get_pixmap(dpi=108).save(root / f"{kind}-{size}.png")
+
 for kind, expected in [("receipt", ["RCPT/70", "80.00", "Mira"]),
                        ("statement", ["16000.00", "Mira", "Hill"]),
                        ("order", ["PO/73", "32000.00", "Mill", "80.00"])]:

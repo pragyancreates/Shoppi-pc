@@ -48,7 +48,26 @@ pub struct Report {
     pub rows: Vec<Vec<String>>,
 }
 
+#[derive(Clone, Default, PartialEq)]
+pub struct Lookup {
+    pub table: &'static str,
+    pub offset: usize,
+    pub party: String,
+    pub search: String,
+    pub from: String,
+    pub to: String,
+    pub kind: String,
+}
+
+pub enum Retry {
+    Page { stale: bool },
+    #[cfg(feature = "rune")]
+    Debt(Vec<String>),
+}
+
 pub struct Account {
+    pub query: Lookup,
+    pub retry: Option<Retry>,
     pub row_ids: Vec<String>,
     pub report: Option<Report>,
     #[cfg(feature = "rune")]
@@ -130,6 +149,8 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         return Err(DENIED);
     }
     Ok(Account {
+        query: Lookup::default(),
+        retry: None,
         row_ids: vec![],
         #[cfg(feature = "rune")]
         submission: None,
@@ -170,7 +191,23 @@ fn origin() -> Result<String> {
     Err(FAILED)
 }
 
+#[cfg(test)]
+thread_local! {
+    static FAIL_READ: std::cell::Cell<&'static str> = const { std::cell::Cell::new("") };
+}
+
 pub fn request(path: &str, body: Option<Value>, token: Option<&str>) -> Result<Value> {
+    #[cfg(test)]
+    if body.is_none() && FAIL_READ.with(|slot| {
+        if !slot.get().is_empty() && path.starts_with(&format!("/rest/v1/{}?", slot.get())) {
+            slot.set("");
+            true
+        } else {
+            false
+        }
+    }) {
+        return Err(FAILED);
+    }
     send(&origin()?, path, body, token)
 }
 
@@ -610,16 +647,61 @@ impl Account {
         }
         self.state = current.state;
         self.company = current.company;
+        self.clear_listing();
+        self.retry = None;
+        Ok(())
+    }
+
+    fn clear_listing(&mut self) {
         self.listing = None;
         self.row_ids.clear();
         self.report = None;
         self.page.clear();
         self.archive.clear();
-        Ok(())
     }
 
-    pub fn browse(mut self, table: &'static str, offset: usize) -> Result<Self> {
+    pub fn retry_read(mut self) -> Result<Self> {
+        match self.retry.take() {
+            Some(Retry::Page { stale }) => {
+                let query = self.query.clone();
+                self.load_or_retry(query, stale)
+            }
+            #[cfg(feature = "rune")]
+            Some(Retry::Debt(fields)) => self.prepare(actions::Action::Payment, fields),
+            None => Err(DENIED),
+        }
+    }
+
+    pub fn browse(self, table: &'static str, offset: usize) -> Result<Self> {
+        self.lookup(Lookup { table, offset, ..Default::default() })
+    }
+
+    pub fn lookup(self, query: Lookup) -> Result<Self> {
+        let stale = self.listing.is_some() && self.query == query;
+        self.load_or_retry(query, stale)
+    }
+
+    fn load_or_retry(mut self, query: Lookup, stale: bool) -> Result<Self> {
+        self.query = query;
+        match self.load_page() {
+            Ok(()) => Ok(self),
+            Err(FAILED) => {
+                self.clear_listing();
+                self.retry = Some(Retry::Page { stale });
+                self.page.push(if stale {
+                    "Refresh failed. Previous results are stale and hidden."
+                } else {
+                    "Records unavailable. Retry this lookup."
+                }.into());
+                Ok(self)
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    fn load_page(&mut self) -> Result<()> {
         self.refresh()?;
+        let Lookup { table, offset, .. } = self.query;
         let fields = match table {
             "categories" => "name,slug",
             "purchase_order_items" => {
@@ -634,11 +716,41 @@ impl Account {
             _ => return Err(DENIED),
         };
         let fields = format!("id,{fields}");
-        let path = format!(
+        let mut path = format!(
             "/rest/v1/{table}?company_id=eq.{}&select=company_id,{fields}&order=id&limit=51&offset={offset}",
             self.id
         );
+        let q = &self.query;
+        if !q.party.is_empty() {
+            if table != "vouchers" || !safe(&q.party) { return Err(DENIED); }
+            path.push_str(&format!("&party_id=eq.{}", q.party));
+        }
+        let encode = |text: &str| text.bytes().map(|b| format!("%{b:02X}")).collect::<String>();
+        if !q.search.is_empty() {
+            let field = match table {
+                "invoices" => "invoice_no",
+                "parties" => "name",
+                "purchase_orders" => "po_number",
+                "vouchers" => "voucher_number",
+                _ => return Err(DENIED),
+            };
+            path.push_str(&format!("&{field}=ilike.*{}*", encode(&q.search)));
+        }
+        if table == "vouchers" || table == "invoices" {
+            let field = if table == "invoices" { "invoice_date" } else { "voucher_date" };
+            for (op, value) in [("gte", &q.from), ("lte", &q.to)] {
+                if !value.is_empty() {
+                    path.push_str(&format!("&{field}={op}.{}", encode(value)));
+                }
+            }
+        }
+        if table == "vouchers" && !q.kind.is_empty() {
+            path.push_str(&format!("&voucher_type=eq.{}", encode(&q.kind)));
+        }
         let rows = request(&path, None, Some(&self.token))?;
+        if !q.party.is_empty() {
+            self.page.push(format!("Customer ledger · {}", q.party));
+        }
         self.page.push(fields.replace(',', " · ").replace('_', " "));
         let rows = rows.as_array().ok_or(FAILED)?;
         self.listing = Some((table, offset, rows.len() > 50));
@@ -658,6 +770,16 @@ impl Account {
             if row["company_id"] != self.id {
                 return Err(DENIED);
             }
+            let amounts: &[&str] = match table {
+                "parties" => &["current_balance"],
+                "vouchers" => &["total_amount"],
+                "invoices" => &["grand_total", "balance_due"],
+                "purchase_orders" => &["total_cost"],
+                _ => &[],
+            };
+            if amounts.iter().any(|column| !row[*column].is_number()) {
+                return Err(FAILED);
+            }
             self.row_ids
                 .push(row["id"].as_str().filter(|s| safe(s)).ok_or(FAILED)?.into());
             let values: Vec<_> = fields
@@ -672,7 +794,7 @@ impl Account {
             report.rows.push(values.into_iter().skip(1).collect());
         }
         self.report = Some(report);
-        Ok(self)
+        Ok(())
     }
 
     pub fn review(mut self, local: u64, owner: String, password: &str) -> Result<Self> {

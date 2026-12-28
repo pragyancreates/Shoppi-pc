@@ -318,6 +318,10 @@ impl Startup {
                 "catalog",
             _ => return self.feedback("Page unavailable or access denied.", tx),
         };
+        if matches!(command, Command::Launch(_)) && self.shell.po.editing() {
+            self.dismiss(tx);
+            return self.feedback("Finish or cancel the current purchase first.", tx);
+        }
         if self.navigate(&format!("/app/{slug}"), tx) && !matches!(command, Command::Page(_)) {
             if matches!(command, Command::Item(..)) {
                 self.shell.inventory.search = TextEdit::new(self.shell.search.text.as_str());

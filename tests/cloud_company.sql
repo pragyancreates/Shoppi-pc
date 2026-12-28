@@ -15,7 +15,7 @@ alter table invoices add column id uuid primary key, add column invoice_no text,
   add column cgst_total numeric(15,2), add column sgst_total numeric(15,2), add unique(company_id,invoice_no);
 alter table invoice_items add column invoice_id uuid references invoices(id), add column quantity numeric;
 alter table vouchers add column id uuid primary key, add column voucher_number text, add column voucher_date date,
-  add column party_id uuid, add column party_name text, add column total_amount numeric(15,2);
+  add column party_id uuid, add column party_name text, add column total_amount numeric(15,2), add column voucher_type text;
 alter table purchase_orders add column id uuid primary key, add column po_number text, add column supplier_name text,
   add column total_cost numeric,add column status text;
 alter table purchase_order_items add column id uuid primary key,add column purchase_order_id uuid,
@@ -68,7 +68,7 @@ declare customer public.parties;
 begin
   update public.parties set current_balance=current_balance-(body->>'amount')::numeric
     where id=(body->>'party_id')::uuid returning * into strict customer;
-  insert into public.vouchers values(customer.company_id,voucher,'R1',(body->>'receipt_date')::date,customer.id,customer.name,(body->>'amount')::numeric);
+  insert into public.vouchers values(customer.company_id,voucher,'R1',(body->>'receipt_date')::date,customer.id,customer.name,(body->>'amount')::numeric,'Receipt');
   return jsonb_build_object('voucher_id',voucher);
 end $$;
 

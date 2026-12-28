@@ -283,7 +283,7 @@ pub(in crate::desktop::startup::shell) fn view(
             })
     };
     el = el
-        .child(caption("Find party, voucher number or particulars"))
+        .child(caption("Find party, voucher number, item or particulars"))
         .child(field(0, "Search Daybook", "day-search"));
     for options in [
         &["Today", "This month", "Custom", "All dates"][..],

@@ -138,14 +138,20 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
         s.last_payment(10, &buyer)?,
         Some(("RCPT/20261210/001".into(), 15000))
     );
+    s.save_customer(10, &buyer, "Mira North", "001", "")?;
     let receipts = s.daybook(10, ("2026-12-10", "2026-12-10"), "Receipt", "")?;
     assert_eq!(receipts.rows.len(), 1);
     let row = &receipts.rows[0];
     assert_eq!(row.key, key);
+    assert_eq!(row.party, "Mira");
     assert_eq!(row.number, "RCPT/20261210/001");
     assert_eq!(row.credit, 15000);
     assert_eq!((&*row.method, &*row.detail), ("UPI", "Deposit"));
     assert!(row.parts == payment.plan.parts);
+    let copy = s.receipt_document(10, &buyer, &key)?;
+    assert_eq!(copy.party, "Mira");
+    assert!(copy.parts == payment.plan.parts);
+    assert!(s.receipt_document(10, &early, &key).is_err());
     payment.note.clear();
     assert!(s.collect_payment(10, &payment).is_err());
     assert!(s.preview_payment(10, &buyer, 15100).is_err());
@@ -294,7 +300,42 @@ fn allocate(tx: &Transaction<'_>, company: &str, buyer: &str, amount: i64) -> Re
     Ok(plan)
 }
 
+impl Payment {
+    pub fn key(&self) -> String {
+        text_id(self.submission)
+    }
+}
+
 impl Session {
+    pub fn receipt_document(&self, id: u64, buyer: &str, key: &str) -> Result<super::accounts::Entry> {
+        let a = self.authorize(id, Operation::Export)?;
+        let entry = self.ledger(id, buyer)?.into_iter()
+            .find(|row| row.kind == "Receipt" && row.key == key)
+            .ok_or("Receipt unavailable")?;
+        // Legacy receipts may have no name snapshot. A current profile cannot prove the original.
+        let mut query = a.books.prepare(
+            "SELECT l.position,l.invoice,l.amount
+             FROM customer_receipts r JOIN receipt_allocations l
+             ON l.company=r.company AND l.receipt=r.id AND l.buyer=r.buyer
+             WHERE r.company=? AND r.id=? AND r.buyer=?
+             AND json_extract(cast(r.request as text),'$.customer_name')=?
+             ORDER BY l.position"
+        )?;
+        let mut rows = query.query((&a.slots.company, key, buyer, &entry.party))?;
+        for (position, part) in entry.parts.iter().enumerate() {
+            let row = rows.next()?.ok_or("Missing allocation")?;
+            if row.get::<_, usize>(0)? != position || row.get::<_, Option<String>>(1)? != part.invoice
+                || row.get::<_, i64>(2)? != part.amount
+            {
+                return Err("Inconsistent allocation".into());
+            }
+        }
+        if entry.parts.is_empty() || rows.next()?.is_some() {
+            return Err("Unbalanced receipt".into());
+        }
+        Ok(entry)
+    }
+
     pub fn reverse_payment(&self, id: u64, key: &str) -> Result<()> {
         self.reverse_with(id, key, || {})
     }
@@ -399,7 +440,7 @@ impl Session {
         }
         let company = &a.slots.company;
         let key = text_id(p.submission);
-        let request = serde_json::to_vec(p)?;
+        let mut request = serde_json::to_value(p)?;
         let tx = Transaction::new_unchecked(&a.books, TransactionBehavior::Immediate)?;
         prepare(&tx)?;
         let saved=tx.query_row("SELECT v.number,r.request,r.actor FROM customer_receipts r
@@ -412,7 +453,11 @@ impl Session {
             {
                 return Err("Receipt already reversed".into());
             }
-            if original != request || actor != a.name {
+            let mut saved: serde_json::Value = serde_json::from_slice(&original)?;
+            if let Some(fields) = saved.as_object_mut() {
+                fields.remove("customer_name");
+            }
+            if saved != request || actor != a.name {
                 return Err("Receipt submission already used".into());
             }
             return Ok(number);
@@ -421,6 +466,12 @@ impl Session {
         if allocate(&tx, company, buyer, p.plan.amount)? != p.plan {
             return Err("Balance changed. Preview again".into());
         }
+        let customer: String = tx.query_row(
+            "SELECT name FROM buyer_profiles WHERE company=? AND id=?",
+            (company, buyer), |row| row.get(0),
+        )?;
+        request["customer_name"] = customer.into();
+        let request = serde_json::to_vec(&request)?;
         let seq:i64=tx.query_row("SELECT coalesce(max(sequence),0)+1 FROM receipt_vouchers WHERE company=? AND business_date=?",(company,&date),|r|r.get(0))?;
         let number = format!("RCPT/{}/{seq:03}", date.replace('-', ""));
         tx.execute(

@@ -17,6 +17,7 @@ pub(super) struct State {
     action: Option<cloud::actions::Action>,
     fields: Vec<TextEdit>,
     choosing: Option<usize>,
+    filters: Vec<TextEdit>,
 }
 
 impl Drop for State {
@@ -155,13 +156,19 @@ impl Startup {
                 if !account.archive.is_empty() {
                     self.replacement = TextEdit::new("");
                 }
+                let q = &account.query;
+                self.connected.filters = [&q.search, &q.from, &q.to, &q.kind].into_iter()
+                    .map(|value| TextEdit::new(value)).collect();
+                let retry = account.retry.is_some();
                 self.connected.account = Some(account);
                 if self.connected.expires == 0. {
                     self.connected.expires = tx.clock() + 900.;
                 }
                 tx.wake_at(self.connected.expires);
                 tx.focus_when_shown(
-                    if self.connected.choosing.is_some() {
+                    if retry {
+                        "retry-read"
+                    } else if self.connected.choosing.is_some() {
                         "back-to-form"
                     } else {
                         "sign-out"
@@ -234,6 +241,23 @@ impl Startup {
             .child(button(p, "sign-out", "Sign out", |s, tx| {
                 s.go(Page::Cloud, tx)
             }));
+        if account.retry.is_some() {
+            for line in &account.page {
+                form = form.child(caption(line.clone()).wrap());
+            }
+            return form.child(button(p, "retry-read", "Retry lookup", |s, tx| {
+                if let Some(a) = s.connected.account.take() {
+                    s.connect(tx, move |_| a.retry_read());
+                }
+            })).child(button(p, "cancel-read", "Cancel lookup", |s, tx| {
+                if let Some(a) = &mut s.connected.account {
+                    a.page.clear();
+                    a.retry = None;
+                }
+                s.connected.choosing = None;
+                tx.focus_when_shown("sign-out", true);
+            }));
+        }
         if let Some(i) = self.connected.selected {
             form = form
                 .child(
@@ -421,6 +445,40 @@ impl Startup {
             }
         }
         if let Some((table, offset, more)) = account.listing {
+            if matches!(table, "invoices" | "parties" | "vouchers" | "purchase_orders") {
+                let count = match table { "vouchers" => 4, "invoices" => 3, _ => 1 };
+                for (index, label) in ["Find by name or number", "From YYYY-MM-DD", "To YYYY-MM-DD", "Voucher type"]
+                    .into_iter().take(count).enumerate()
+                {
+                    form = form.child(caption(label)).child(
+                        super::super::field(p, &self.connected.filters[index], label.into()).w_full()
+                            .key(format!("filter-{index}"))
+                            .on_edit(move |s: &mut Startup| &mut s.connected.filters[index]),
+                    );
+                }
+                form = form.child(button(p, "apply-cloud", "Apply filters", |s, tx| {
+                    if let Some(a) = s.connected.account.take() {
+                        let mut q = a.query.clone();
+                        q.offset = 0;
+                        [q.search, q.from, q.to, q.kind] = std::array::from_fn::<_, 4, _>(|i|
+                            s.connected.filters[i].text.trim().to_owned());
+                        s.connect(tx, move |_| a.lookup(q));
+                    }
+                }));
+                if table == "parties" {
+                    for (index, id) in account.row_ids.iter().enumerate() {
+                        let Some(row) = account.report.as_ref().and_then(|r| r.rows.get(index)) else { continue };
+                        if row[1] != "customer" { continue; }
+                        let party = id.clone();
+                        form = form.child(button(p, &format!("ledger-{index}"), &format!("Ledger · {}", row[0]), move |s, tx| {
+                            if let Some(a) = s.connected.account.take() {
+                                let q = cloud::Lookup { table: "vouchers", party: party.clone(), ..Default::default() };
+                                s.connect(tx, move |_| a.lookup(q));
+                            }
+                        }));
+                    }
+                }
+            }
             form = form
                 .child(caption("Save this page as PDF"))
                 .child(
@@ -514,11 +572,15 @@ impl Startup {
                 offset > 0,
             ),
             ("newer", "Next 50", offset + 50, more),
+            ("refresh-cloud", "Refresh records", offset, true),
         ] {
             if show {
                 form = form.child(button(p, key, label, move |s, tx| {
                     if let Some(a) = s.connected.account.take() {
-                        s.connect(tx, move |_| a.browse(table, target));
+                        let mut query = a.query.clone();
+                        query.table = table;
+                        query.offset = target;
+                        s.connect(tx, move |_| a.lookup(query));
                     }
                 }));
             }

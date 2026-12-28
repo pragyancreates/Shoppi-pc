@@ -31,11 +31,42 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     assert!(s.inbox(77)?.events[0].read);
     s.alert(77, Action::Dismiss(event.id))?;
     assert!(s.inbox(77)?.events.is_empty());
+    s.alert(77, Action::Toggle(4))?;
+    drop(s);
+    let s = store.unlock(owner)?;
+    assert_eq!(s.inbox(77)?.muted, 4);
+    assert!(s.inbox(77)?.events.is_empty());
+    s.adjust(77, &key, 12, "Restock")?;
+    assert!(s.inbox(77)?.events.is_empty());
+    s.adjust(77, &key, -15, "Count")?;
+    let zero = s.inbox(77)?.events.remove(0);
+    assert!(zero.label.starts_with("Out of Stock"));
+    s.alert(77, Action::Read(zero.id))?;
+    s.adjust(77, &key, 3, "Return")?;
+    let fresh = s.inbox(77)?.events.remove(0);
+    assert!(fresh.label.starts_with("Low Stock") && !fresh.read);
+    let mill = s.save_supplier(77, "", "Mill", "")?;
+    s.submit_order(77, None, &mill, "2024-01-01", &[orders::Line::new(&key, 2, 500)])?;
+    assert!(s.inbox(77)?.events.iter().any(|e| e.label.starts_with("PO Overdue")));
+    // Shadow the order table for this connection only.
+    s.authorize(77, Operation::Inventory)?.books.execute_batch(
+        "CREATE TEMP TABLE purchase_versions(broken TEXT);"
+    )?;
+    let partial = s.inbox(77)?;
+    assert!(partial.orders_unavailable);
+    assert_eq!(partial.events.len(), 1);
+    assert_eq!(partial.events[0].id, fresh.id);
     drop(s);
     let clerk = ("clerk", "synthetic clerk");
     store.enroll(owner, clerk)?;
     let staff = store.unlock(clerk)?;
+    assert_eq!(staff.inbox(77)?.muted, 0);
     assert!(!staff.inbox(77)?.events[0].read);
+    let other = super::super::Store::new(&std::env::temp_dir().join(new_id()?), 78)?;
+    other.setup(owner)?;
+    let separate = other.unlock(owner)?.inbox(78)?;
+    assert_eq!(separate.muted, 0);
+    assert!(separate.events.is_empty());
     assert!(staff.stock_report(77, 90).is_err());
     assert!(staff.spend(77).is_err());
     assert!(staff.change_plan(77, &key, Change::Apply).is_err());
@@ -51,6 +82,7 @@ pub struct Alert {
 pub struct Inbox {
     pub events: Vec<Alert>,
     pub muted: i64,
+    pub orders_unavailable: bool,
 }
 #[derive(Clone)]
 pub enum Action {
@@ -123,7 +155,10 @@ impl Session {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
-        for o in self.orders(id)? {
+        let Ok(orders) = self.orders(id) else {
+            return Ok(Inbox { events, muted, orders_unavailable: true });
+        };
+        for o in orders {
             if o.status == "Submitted" && !o.due.is_empty() && o.due <= soon {
                 let (bit, kind) = if o.due < today {
                     (8, "PO Overdue")
@@ -132,12 +167,12 @@ impl Session {
                 };
                 emit(
                     bit,
-                    format!("{}-{}", o.number, o.due),
+                    format!("{}-{}-{}", o.number, o.due, o.revision),
                     format!("{kind} · {} · {} · {}", o.number, o.party, o.due),
                 );
             }
         }
-        Ok(Inbox { events, muted })
+        Ok(Inbox { events, muted, orders_unavailable: false })
     }
     pub fn alert(&self, id: u64, action: Action) -> Result<()> {
         let a = self.authorize(id, Operation::Inventory)?;

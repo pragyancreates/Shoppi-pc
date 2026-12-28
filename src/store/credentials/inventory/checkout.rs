@@ -403,6 +403,66 @@ impl Session {
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn sales_search_matches_a_later_item_once() -> Result<()> {
+    assert_eq!(document_fixture("mixed")?.tax, [30000, 0, 0, 4100]);
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+pub(crate) fn document_fixture(kind: &str) -> Result<super::history::Invoice> {
+    use super::super::Store;
+    use super::billing::Contact;
+    let store = Store::new(&std::env::temp_dir().join(text_id(uuid()?)), 10)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let mut settings = s.settings(10)?;
+    settings.name = "North".into();
+    settings.state = "18".into();
+    s.save_settings(10, &settings)?;
+    let buyer = s.save_customer(10, "", "Mira", "001", "")?;
+    let mut d = Draft {
+        submission: uuid()?,
+        buyer: Some(Buyer::Existing { id: buyer.clone(), label: "Mira".into() }),
+        payment: "Unpaid".into(),
+        ..Default::default()
+    };
+    d.fields[1] = "2026-12-09".into();
+    d.fields[8] = if kind == "local" { "Assam" } else { "Delhi" }.into();
+    for (name, price, gst, units) in [("Desk", 11800, 1800, 2), ("Tea", 10500, 500, 1)] {
+        if name == "Tea" && kind != "mixed" { break; }
+        let mut product = Item {
+            name: name.into(), kind: "Tracked".into(), price, gst, opening: 5,
+            ..Default::default()
+        };
+        product.id = s.save_item(10, &product, &[])?;
+        d.lines.push(DraftLine { product, units, discount: None, note: String::new(), serials: vec![] });
+    }
+    let key = text_id(d.submission);
+    s.checkout(10, &d)?;
+    let saved = s.invoice(10, &key)?;
+    if kind == "mixed" {
+        let book = s.export_daybook(10, ("2026-12-09", "2026-12-09"), "Sales", "tEa")?;
+        assert_eq!((book.rows.len(), book.debit), (1, 34100));
+        assert_eq!(book.rows[0].detail, "Desk");
+        assert!(s.daybook(10, ("", ""), "Receipt", "Tea")?.rows.is_empty());
+    }
+    s.save_customer_profile(10, &buyer, "Mira", "001", "", &Contact {
+        state: if kind == "local" { "Delhi" } else { "Assam" }.into(),
+        ..Default::default()
+    })?;
+    let mut item = d.lines[0].product.clone();
+    item.gst = 1200;
+    s.save_item(10, &item, &[])?;
+    drop(s);
+    let reprint = store.unlock(owner)?.invoice(10, &key)?;
+    assert_eq!(saved.tax, reprint.tax);
+    assert_eq!(saved.amounts, reprint.amounts);
+    Ok(reprint)
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()> {
     use super::super::{Role, StaffChange, Store};
     let root = std::env::temp_dir().join(text_id(uuid()?));

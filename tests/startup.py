@@ -441,6 +441,8 @@ if group in ("all", "commands"):
         replay(f"create-{chord}", clerk + list(chord), f"Requested: {label}")
     for action in ("New Supplier", "Export Items CSV"):
         replay(action.replace(" ", "-"), clerk + [search, enter(action), "Enter"], f"Requested: {action}")
+    assert "focused" in control_states("create-np", "Find supplier")
+    assert "focused" in control_states("Export-Items-CSV", "Absolute file path")
     assert "focused" in control_states("create-ni", "Item name")
     assert "focused" in control_states("New-Supplier", "Supplier name")
     supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
@@ -733,6 +735,10 @@ if group in ("all", "commands"):
         assert len(report) == 2 and report[1][4:7] == ["Deposit", "0.00", "50.00"]
         receipt = clerk + ledger + ["Tab", "Enter"]
         replay("receipt-output", receipt, "A5 · selected", size="900x900")
+        for stage in ("payment-save-print", "receipt-output"):
+            tree = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+            for detail in ("RCPT/", "Deposit", "Cash", "Opening debt", "Received ₹50.00"):
+                assert detail in tree, (stage, detail)
         statement = clerk + ledger + ["Tab", "Tab", "Enter"]
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [

@@ -212,11 +212,12 @@ impl Editor {
                             s.save_receipt(tx);
                             if let Some(e) = &s.shell.bill.account
                                 && e.receipt.is_some()
+                                && let Some(payment) = &e.preview
                             {
                                 s.preview_document(
                                     preview::Source::SavedPayment(
                                         e.buyer.clone(),
-                                        e.receipt.clone().unwrap_or_default(),
+                                        payment.key(),
                                     ),
                                     tx,
                                 );

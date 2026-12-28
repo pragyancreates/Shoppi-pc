@@ -114,6 +114,13 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     std::fs::create_dir_all(&root)?;
     #[cfg(feature = "encrypted")]
     {
+        for kind in ["local", "interstate", "mixed"] {
+            let sale = crate::store::inventory::checkout::document_fixture(kind)?;
+            for (paper, size) in Paper::ALL.into_iter().zip(["A4", "A5", "55", "80"]) {
+                let doc = invoice(&sale, paper.roll());
+                std::fs::write(root.join(format!("{kind}-{size}.pdf")), paper::pdf(&doc.html(paper))?)?;
+            }
+        }
         let (historical, purchase, payment) = crate::store::inventory::tally::imported_fixture()?;
         for (name, doc) in [
             ("tally-sale", invoice(&historical, false)),

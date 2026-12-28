@@ -2,7 +2,7 @@ use super::*;
 use crate::store::inventory::receipts::Payment;
 
 pub(super) struct Editor {
-    buyer: String,
+    pub(super) buyer: String,
     heading: String,
 
     method: &'static str,
@@ -73,6 +73,7 @@ impl Startup {
         let Some(amount) = hundredths(&self.shell.bill.payment_fields[3].text)
             .filter(|_| !self.shell.bill.payment_fields[3].text.trim().is_empty())
         else {
+            tx.focus("pay-3", true);
             return self.feedback("Enter a valid opening debt.", tx);
         };
         let fields = &self.shell.bill.payment_fields;
@@ -95,11 +96,15 @@ impl Startup {
     }
 }
 
-pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i64, as_of: String, note: String) -> El {
-    button(
-        p,
-        &format!("payments-{key}"),
-        &format!("Receive payment · {heading}"),
+pub(super) fn customer(p: &theme::Palette, c: &crate::store::inventory::Customer, compact: bool, debt: bool) -> El {
+    let heading = format!("{} · Due {}", reports::identity(c), balance(c.due));
+    let key = c.id.clone();
+    let opening = c.opening;
+    let as_of = c.as_of.clone();
+    let note = c.note.clone();
+    let action = if debt { format!("debt-{key}") } else { format!("payments-{key}") };
+    let label = if debt { "Edit opening debt".to_owned() } else { format!("Receive payment · {heading}") };
+    let control = button(p, &action, if compact { "Pay" } else { &label },
         move |s, tx| {
             let Page::Open(session, i, ..) = &s.page else {
                 return;
@@ -126,6 +131,7 @@ pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i6
                 TextEdit::new(if as_of.is_empty() { &date } else { &as_of }),
                 TextEdit::new(&note),
             ];
+            s.shell.bill.debt = debt;
             s.shell.bill.account = Some(Editor {
                 buyer: key.clone(),
                 heading,
@@ -133,9 +139,10 @@ pub(super) fn open(p: &theme::Palette, key: String, heading: String, opening: i6
                 preview: None,
                 receipt: None,
             });
-            tx.focus_when_shown("pay-0", true);
+            tx.focus_when_shown(if debt { "pay-3" } else { "pay-0" }, true);
         },
-    )
+    );
+    if compact { control.w(72.).label(label) } else { control }
 }
 
 fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 6], n: usize, label: &'static str) -> El {
@@ -148,12 +155,17 @@ fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 6], n: usize, label: &'
 }
 
 impl Editor {
+    pub(super) fn saved(&self) -> bool { self.receipt.is_some() }
+
     pub(super) fn view(
         &self,
         mut el: El,
         p: &theme::Palette,
         admin: bool,
         fields: &[TextEdit; 6],
+        debt: bool,
+        session: &Session,
+        id: u64,
     ) -> El {
         if self.receipt.is_none() {
             el = el.child(caption(self.heading.clone()).wrap());
@@ -242,6 +254,7 @@ impl Editor {
                     ));
             }
         } else {
+            if !debt {
             for (n, label) in ["Payment amount (₹)", "Payment date", "Payment note"]
                 .into_iter()
                 .enumerate()
@@ -260,12 +273,15 @@ impl Editor {
                     }
                 }));
             }
-            el = el.child(button(
-                p,
-                "preview-payment",
-                "Preview payment",
-                Startup::preview_receipt,
-            ));
+            let valid = hundredths(&fields[0].text).is_some_and(|amount| amount > 0
+                && session.validate_date(id, &fields[1].text).is_ok()
+                && session.preview_payment(id, &self.buyer, amount).is_ok());
+            let preview = button(p, "preview-payment", "Preview payment", Startup::preview_receipt);
+            el = el.child(if valid || admin { preview } else { preview.disabled(true).focusable(false).fill(p.muted) });
+            if !valid && !fields[0].text.is_empty() {
+                el = el.child(caption("Enter a valid date and a positive amount within the outstanding balance.").wrap());
+            }
+            }
             if admin {
                 el = field(el, p, fields, 3, "Original opening debt (₹)");
                 el = field(el, p, fields, 4, "Opening as of (YYYY-MM-DD)");
@@ -277,7 +293,7 @@ impl Editor {
                 ));
             }
         }
-        el.child(button(p, "close-payment", "Back to customers", |s, tx| {
+        el.child(button(p, "close-payment", "Close payment", |s, tx| {
             s.dismiss_editor(tx);
         }))
     }

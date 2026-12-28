@@ -342,6 +342,9 @@ impl Startup {
                 tx.focus_when_shown("catalog-file", true);
             }
             self.shell.request = Some(command.clone());
+            if slug == "invoices" && !self.shell.bill.recovering() {
+                self.start_invoice(tx);
+            }
             if slug=="purchase-orders" { self.new_order(tx); }
             if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
                 self.new_record(tx);
@@ -387,7 +390,7 @@ impl Startup {
             return false;
         }
         if event.key == Key::Escape && self.dismiss_editor(tx) { return true; }
-        if self.shell.inventory.drawer(self.shell.current.slug) { return false; }
+        if self.shell.inventory.drawer(self.shell.current.slug) || self.shell.bill.modal(self.shell.current.slug) { return false; }
         if tx.text_focused() { return false; }
         if event.is_command('k') {
             self.show_panel(Panel::Search, tx);
@@ -474,13 +477,14 @@ impl Startup {
             tx.focus_when_shown("resume-draft",true);
             return false;
         }
-        if (self.shell.current.slug=="customers") != (destination.slug=="customers") {
+        if matches!(self.shell.current.slug, "customers" | "ledgers") != matches!(destination.slug, "customers" | "ledgers") {
             self.shell.bill.leave_editor();
             std::mem::swap(&mut self.shell.bill,&mut self.shell.customer_editor);
         }
         self.shell.bill.leave_editor();
         if destination.slug == "invoices" {
             self.shell.bill.start(session, self.companies[*i].id);
+            self.shell.bill.recent();
         }
         self.shell.stock_group=None;
         self.shell.stock_page=0;
@@ -509,9 +513,9 @@ impl Startup {
         } else if destination.slug == "daybook" {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("day-search", true);
-        } else if matches!(destination.slug, "customers" | "invoices") {
+        } else if matches!(destination.slug, "customers" | "ledgers" | "invoices") {
             tx.scroll_to("workspace", 0., 0.);
-            tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else {"bill-0"}, true);
+            tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else if destination.slug == "invoices" {"start-invoice"} else {"bill-0"}, true);
         } else if matches!(destination.slug,"tally-import"|"analytics"|"ai-insights") {
             let key=match destination.slug {
                 "analytics"=>"switch-report",
@@ -657,6 +661,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         body = col().size(width, height).absolute(0., 0.).inert();
         overlay = Some(inventory::drawer(s, p, session, company.id, width, height));
     }
+    if !active && shell.bill.modal(shell.current.slug) {
+        modal_root = Some(body);
+        body = col().size(width, height).absolute(0., 0.).inert();
+        overlay = Some(inventory::billing::dialog(s, p, session, company.id, width, height));
+    }
     let compact = width < 820.;
     let expanded = shell.expanded;
     let rail = if expanded { 248. } else if compact { 64. } else { 92. };
@@ -740,7 +749,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
         rune::Easing::EASE_OUT.eval(((shell.motion.now - start) / 0.18) as f32));
-    let fixed_meta = right - start >= 760. && matches!(shell.current.slug, "dashboard" | "suppliers" | "daybook");
+    let fixed_meta = right - start >= 760. && matches!(shell.current.slug, "dashboard" | "suppliers" | "daybook" | "invoices" | "customers" | "ledgers" | "catalog");
     if fixed_meta {
         body = body.child(caption(format!("{}  ·  {user}", company.label))
             .w(right - start - 490.).absolute(start + 470., 14.))
@@ -750,10 +759,16 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let mut page = col().key("workspace").absolute(page_left, 72. + 6. * (1. - progress)).opacity(progress)
         .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
         .py(20.).gap(12.).scroll(ScrollSpec::default());
-    let title = if shell.current.slug == "suppliers" { "Supplier Directory" } else { shell.current.label };
+    let title = match shell.current.slug {
+        "suppliers" => "Supplier Directory",
+        "customers" => "Customers Directory & Purchase History",
+        "ledgers" => "Customer Ledgers",
+        "catalog" => "Product Catalog",
+        _ => shell.current.label,
+    };
     let heading = if shell.current.slug == "dashboard" {
         rune::TextStyle::new(30., 700.).lh(36.).tracking(-0.75)
-    } else if shell.current.slug == "daybook" {
+    } else if matches!(shell.current.slug, "daybook" | "invoices" | "customers" | "ledgers" | "catalog") {
         rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
     } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
     if fixed_meta { page = page.gap(4.); }
@@ -780,7 +795,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         page = page.child(caption(message).role("status").label(message));
     }
     let mut content = col().w(page_width).gap(12.).padding(16.);
-    if !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers") {
+    if !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers" | "invoices" | "customers" | "ledgers" | "catalog") {
         content = content.fill(p.card.alpha(0.85)).border(1., p.border)
             .radius(16.).shadow(2., 6., Color::default().alpha(0.05));
     }
@@ -794,13 +809,10 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         "analytics"|"ai-insights"=>content=planning::view(content,p,session,company.id,&shell.planning,shell.current.slug=="ai-insights"),
         "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
         "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
-        "invoices" | "customers" => content = inventory::billing::view(content, s, p, session, company.id,page_width-34.),
+        "invoices" | "customers" | "ledgers" => content = inventory::billing::workspace(content, s, p, session, company.id,page_width-34.),
         "suppliers" => content = inventory::directory(content, s, p, session, company.id, page_width-34.),
-        "catalog" if shell.inventory.form.is_some() => {
-            content = inventory::view(content, s, p, session, company.id);
-        }
         "catalog" => {
-            content = inventory::view(content, s, p, session, company.id);
+            content = inventory::directory(content, s, p, session, company.id, page_width-34.);
             if let Some(Command::Item(item, _)) = &shell.request
                 && let Ok(Some(history)) = session.item_classification(company.id, item)
             {

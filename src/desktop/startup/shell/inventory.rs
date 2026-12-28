@@ -84,6 +84,8 @@ const LABELS: [&str; 19] = [
 pub(super) struct State {
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
+    product: Option<Item>,
+    picking: bool,
     export_path: TextEdit,
     opener: String,
     offset: usize,
@@ -99,6 +101,8 @@ impl Default for State {
         Self {
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
+            product: None,
+            picking: false,
             export_path: TextEdit::new(""),
             opener: String::new(),
             offset: 0,
@@ -121,6 +125,7 @@ pub(super) struct Form {
     inline_supplier: bool,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
+    tv: [TextEdit; 3],
     pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
@@ -141,6 +146,9 @@ fn hundredths(text: &str) -> Option<i64> {
     }
     format!("{whole}{part:0<2}").parse().ok()
 }
+
+// Shoppi web lib/presets/electronics-appliances.ts
+const TV_FIELDS: [&str; 3] = ["Size (in)", "Display", "Resolution"];
 
 impl Form {
     fn new(i: &Item) -> Self {
@@ -180,6 +188,7 @@ impl Form {
             inline_supplier: false,
             preset: i.preset.clone(),
             specs: vec![],
+            tv: [""; 3].map(TextEdit::new),
             picker: "",
             query: TextEdit::new(""),
         }
@@ -187,6 +196,16 @@ impl Form {
 
     fn item(&self) -> Option<Item> {
         let v = |n: usize| self.fields[n].text.trim().to_owned();
+        let mut specs = v(6);
+        if self.preset == "television" {
+            for (label, field) in TV_FIELDS.iter().zip(&self.tv) {
+                let value = field.text.trim();
+                if !value.is_empty() {
+                    if !specs.is_empty() { specs.push_str(" · "); }
+                    specs.push_str(&format!("{label}: {value}"));
+                }
+            }
+        }
         Some(Item {
             id: self.id.clone(),
             name: v(0),
@@ -195,7 +214,7 @@ impl Form {
             source: v(3),
             brand: v(4),
             model: v(5),
-            specs: v(6),
+            specs,
             price: hundredths(&v(7))?,
             cost: hundredths(&v(8))?,
             gst: hundredths(&v(9))?,
@@ -225,6 +244,9 @@ impl Form {
         } else {
             vec![]
         };
+        if key == "television" && self.id.is_empty() && self.kind != "Service" && self.fields[10].text.is_empty() {
+            self.fields[10] = TextEdit::new("8528");
+        }
         self.preset = key.into();
         true
     }
@@ -245,7 +267,7 @@ impl Startup {
             form.fields = SUPPLIER_FIELDS.iter().map(|_| TextEdit::new("")).collect();
         }
         self.shell.inventory.form = Some(form);
-        if self.shell.current.slug == "suppliers" {
+        if matches!(self.shell.current.slug, "suppliers" | "catalog") {
             self.shell.inventory.opener = "new-record".into();
         } else {
             tx.scroll_to("workspace", 0., 0.);
@@ -254,7 +276,13 @@ impl Startup {
     }
 
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
-        if matches!(self.shell.current.slug, "suppliers" | "dashboard") && self.shell.inventory.form.is_some() {
+        if self.shell.current.slug == "catalog" && self.shell.inventory.product.take().is_some() {
+            self.shell.inventory.tools.history = None;
+            tx.focus_when_shown(std::mem::take(&mut self.shell.inventory.opener), true);
+            return;
+        }
+        if matches!(self.shell.current.slug, "suppliers" | "dashboard" | "catalog") && self.shell.inventory.form.is_some() {
+            self.shell.inventory.picking = false;
             let state = &mut self.shell.inventory;
             state.form = None;
             self.shell.request = None;
@@ -357,6 +385,7 @@ fn action(p: &theme::Palette, key: &str, label: &str,
         Some("history") => "Details",
         Some("edit") => "Edit",
         Some("resume") => "Reactivate",
+        Some("archive") => "Archive",
         _ => "Deactivate",
     };
     let glyph = match short {
@@ -406,8 +435,8 @@ fn export_suppliers(session: &Session, id: u64, term: &str, inactive: bool, path
 pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32) -> El {
     let state = &s.shell.inventory;
     let suppliers = s.shell.current.slug == "suppliers";
-    if !suppliers && let Some(f) = &state.form {
-        return editor(el, f, p, session, id, suppliers || f.inline_supplier, false);
+    if !suppliers && s.shell.current.slug != "catalog" && let Some(f) = &state.form {
+        return editor(el, f, p, session, id, suppliers || f.inline_supplier, false, false);
     }
     let filter = FILTERS[state.filter];
     let inactive = filter == "Archived";
@@ -424,7 +453,13 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             .child(caption("+   New Supplier").font(rune::TextStyle::new(12., 600.)).color(p.primary_foreground)), p)
             .radius(12.)
     } else {
-        button(p, "new-record", "Add Item", Startup::new_record).w(284.)
+        super::glass::primary(button(p, "save", "+  New Item", |s, tx| {
+            s.new_record(tx);
+            let state = &mut s.shell.inventory;
+            state.picking = true;
+            state.form.as_mut().unwrap().picker = "preset";
+            tx.focus_when_shown("choice-search", true);
+        }).key("new-record").label("Add Item").w(148.), p).radius(10.)
     };
     let search = inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
@@ -455,7 +490,13 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 };
             },
         ).w(if suppliers { width.min(180.) } else { 284. });
-    let toolbar = if wide {
+    let toolbar = if !suppliers && width >= 920. && !state.tools.selected() {
+        rune::col().w(width).h(110.)
+            .child(create.absolute(width-148., 0.))
+            .child(caption(search_label).absolute(0., 52.).color(p.muted_foreground))
+            .child(search.absolute(0., 74.).border(1., p.input).radius(10.).placeholder("Search products, SKU, model…", p.muted_foreground))
+            .child(status_filter.absolute(300., 74.).w(184.))
+    } else if wide {
         rune::col().w(width).h(140.)
             .child(create.absolute(width - 148., 0.))
             .child(caption(search_label).absolute(0., 70.).font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
@@ -578,8 +619,8 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         }
         el = el.child(table);
     } else {
-        el = tools::toolbar(el.child(toolbar), state, p, session, id);
-        el = el.child(button(
+        let mut toolbar = tools::toolbar(toolbar, state, p, session, id, width);
+        let sort = button(
             p,
             "sort",
             if state.reverse {
@@ -591,66 +632,63 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 s.shell.inventory.reverse ^= true;
                 s.shell.inventory.offset = 0;
             },
-        ));
+        ).w(158.);
+        toolbar = toolbar.child(if width >= 920. && !state.tools.selected() { sort.absolute(500., 74.) } else { sort });
+        el = tools::selection(el.child(toolbar), state, p);
         let Ok(rows) = session.catalog(id, &state.search.text, filter, state.reverse, state.offset)
         else {
             return el.child(caption("Cannot load items."));
         };
         more = rows.len() > 10;
-        for row in rows.into_iter().take(10) {
-            let details = if row.needs { " · Needs Details" } else { "" };
-            let mut label = format!("{} · {}", row.name, row.kind);
-            if !row.sku.trim().is_empty() {
-                label.push_str(&format!(" · {}", row.sku));
-            }
-            label.push_str(details);
-            let mut pricing = format!("Sale price ₹{}", decimal(row.price));
-            if row.kind == "Tracked" {
-                pricing.push_str(&format!(" · Opening stock: {} units", row.opening));
-            }
-            el = el
-                .child(caption(label).wrap())
-                .child(caption(pricing).wrap());
-            el = tools::actions(el, state, p, &row, inactive);
-            if inactive {
-                continue;
-            }
-            let key = row.id.clone();
-            let record_name = row.name.clone();
-            el = el
-                .child(button(
-                    p,
-                    &format!("edit-{key}"),
-                    &format!("Edit {}", row.name),
-                    move |s, tx| {
-                        let Page::Open(session, ..) = &s.page else {
-                            return;
-                        };
-                        let mut form = Form::new(&row);
-                        if !form.select(session, id, &row.preset) {
-                            return s.feedback("Enable the preset before editing.", tx);
-                        }
-                        s.shell.inventory.form = Some(form);
-                        tx.focus_when_shown("record-0", true);
-                    },
-                ))
-                .child(button(
-                    p,
-                    &format!("archive-{key}"),
-                    &format!("Archive item {record_name}"),
-                    move |s, tx| {
-                        let Page::Open(session, ..) = &s.page else {
-                            return;
-                        };
-                        if session.archive_item(id, &key).is_ok() {
-                            s.close_record(tx);
-                            s.feedback("Item archived.", tx)
-                        } else {
-                            s.feedback("Unable to archive item.", tx)
-                        }
-                    },
-                ));
+        let inline = width >= 1090.;
+        let data = if inline { width - 304. } else { (width-2.).min(790.) };
+        let labels = ["Item Name", "Model", "Brand / Category", "HSN / SAC", "Stock Qty", "Rate / Price"];
+        let shares = [0.23, 0.15, 0.19, 0.11, 0.14, 0.18];
+        let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(12.);
+        if inline {
+            table = table.child(rune::row().center_y().fill(p.muted.alpha(0.5)).w_full()
+                .child(super::table_row(p, data, labels, labels.map(String::from), shares, 4, true))
+                .child(caption("Actions")));
         }
+        if rows.is_empty() { table = table.child(caption("No products found.").padding(16.)); }
+        for item in rows.into_iter().take(10) {
+            let status = if item.kind != "Tracked" { item.kind.clone() }
+                else if let Ok((units, _)) = session.history(id, &item.id) {
+                    let label = if units < 0 { "Negative" } else if units == 0 { "Out of stock" }
+                        else if units <= item.point.unwrap_or(0) { "Low stock" } else { "In stock" };
+                    format!("{units}\n{label}")
+                } else { "Unavailable".into() };
+            let details = if item.needs { " · Needs Details" } else { "" };
+            let values = [format!("{}\n{}{details}", item.name, item.sku), item.model.clone(),
+                format!("{}\n{}", item.brand, item.category), item.code.clone(), status,
+                format!("₹{}", billing::reports::money(item.price))];
+            let line = if inline { rune::row().center_y() } else { rune::col() };
+            let line = line.w_full().hover(p.muted.alpha(0.4))
+                .child(super::table_row(p, data, labels, values, shares, 4, false));
+            let mut actions = tools::actions(rune::row().gap(6.), state, p, &item, inactive);
+            if !inactive {
+                let key = item.id.clone();
+                let name = item.name.clone();
+                actions = actions.child(action(p, &format!("edit-{key}"), &format!("Edit {name}"), move |s, tx| {
+                    let Page::Open(session, ..) = &s.page else { return };
+                    let mut form = Form::new(&item);
+                    if !form.select(session, id, &item.preset) {
+                        return s.feedback("Enable the preset before editing.", tx);
+                    }
+                    s.shell.inventory.opener = format!("edit-{}", item.id);
+                    s.shell.inventory.form = Some(form);
+                    tx.focus_when_shown("record-0", true);
+                })).child(action(p, &format!("archive-{key}"), &format!("Archive item {name}"), move |s, tx| {
+                    let Page::Open(session, ..) = &s.page else { return };
+                    if session.archive_item(id, &key).is_ok() {
+                        s.close_record(tx);
+                        s.feedback("Item archived.", tx)
+                    } else { s.feedback("Unable to archive item.", tx) }
+                }));
+            }
+            table = table.child(rune::col().h(1.).w_full().fill(p.border)).child(line.child(actions));
+        }
+        el = el.child(table);
     }
     el = el.child(caption(format!("Page {}", state.offset / 10 + 1)));
     if state.offset > 0 {
@@ -674,11 +712,13 @@ fn editor(
     id: u64,
     suppliers: bool,
     paired: bool,
+    catalog: bool,
 ) -> El {
     if !f.picker.is_empty() {
         let picker = f.picker;
         el = el
             .child(button(p, "back-editor", "Back to item", |s, _| {
+                s.shell.inventory.picking = false;
                 s.inventory_form().picker = ""
             }))
             .child(caption(format!("Search {picker}")))
@@ -721,12 +761,17 @@ fn editor(
                     _ => form.fields[10] = TextEdit::new(&key),
                 }
                 form.picker = "";
-                tx.focus_when_shown(format!("choose-{picker}"), true);
+                if s.shell.inventory.picking {
+                    s.shell.inventory.picking = false;
+                    tx.focus_when_shown("record-0", true);
+                } else {
+                    tx.focus_when_shown(format!("choose-{picker}"), true);
+                }
             }));
         }
         return el;
     }
-    let paired = suppliers && !f.inline_supplier && paired;
+    let paired = (suppliers || catalog) && !f.inline_supplier && paired;
     let mut pair = rune::row().gap(12.);
     let labels: &[&str] = if suppliers {
         &SUPPLIER_FIELDS
@@ -736,6 +781,32 @@ fn editor(
     for (n, &label) in labels.iter().enumerate() {
         if n == 11 && (f.kind != "Tracked" || !f.id.is_empty()) {
             continue;
+        }
+        if !suppliers && catalog {
+            let heading = match n {
+                0 if f.preset == "television" => "Television",
+                0 => "Item Details",
+                7 => "Pricing & Tax",
+                12 => "Advanced Settings",
+                15 => "Reorder & Supplier Details",
+                _ => "",
+            };
+            if !heading.is_empty() {
+                el = el.child(caption(heading).font(rune::TextStyle::new(16., 600.)).py(6.));
+            }
+            if n == 6 && f.preset == "television" && f.id.is_empty() {
+                let mut group = if paired { rune::row() } else { rune::col() }.gap(8.);
+                for (index, label) in TV_FIELDS.into_iter().enumerate() {
+                    let hint = ["Inches", "LED, QLED, OLED", "1080p, 2K, 4K"][index];
+                    let cell = rune::col().gap(6.).child(caption(label))
+                        .child(inventory_field(p, &f.tv[index], label.into())
+                            .key(format!("tv-{index}")).w_full().border(1., p.input).radius(10.)
+                            .placeholder(hint, p.muted_foreground)
+                            .on_edit(move |s: &mut Startup| &mut s.inventory_form().tv[index]));
+                    group = group.child(if paired { cell.w(164.) } else { cell.w_full() });
+                }
+                el = el.child(group);
+            }
         }
         let label = if n == 10 && f.kind == "Service" {
             "SAC"
@@ -761,9 +832,9 @@ fn editor(
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),
         );
-        if paired && n < 8 {
+        if paired && ((suppliers && n < 8) || (catalog && matches!(n, 1..=4 | 7..=10 | 12..=17))) {
             pair = pair.child(field.w(246.));
-            if n % 2 == 1 {
+            if (suppliers || n >= 12) == (n % 2 == 1) {
                 el = el.child(pair);
                 pair = rune::row().gap(12.);
             }
@@ -861,7 +932,7 @@ fn editor(
             |s, _| s.inventory_form().supplier_active ^= true)
             .radius(12.).border(1., p.border).fill(if f.supplier_active { p.stock_healthy.alpha(0.12) } else { p.muted }));
     }
-    if suppliers && !f.inline_supplier {
+    if catalog || (suppliers && !f.inline_supplier) {
         return el;
     }
     el.child(button(p, "save", "Save", Startup::save_record))

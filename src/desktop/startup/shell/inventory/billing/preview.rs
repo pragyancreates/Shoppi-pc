@@ -103,7 +103,9 @@ impl Startup {
         self.shell.bill.queue =
             TextEdit::new(&thermal::read(&dir).map(|v| v.0).unwrap_or_default());
         self.shell.bill.path = TextEdit::new("");
-        tx.scroll_to("workspace", 0., 0.);
+        tx.scroll_to(if matches!(self.shell.current.slug, "ledgers" | "customers") || self.shell.bill.receipt {
+            "billing-body"
+        } else { "workspace" }, 0., 0.);
         tx.focus_when_shown("close-preview", true);
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {

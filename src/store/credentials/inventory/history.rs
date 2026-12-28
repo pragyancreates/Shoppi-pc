@@ -12,6 +12,10 @@ pub struct Summary {
     pub total: i64,
     pub due: i64,
     pub first: String,
+    pub taxable: i64,
+    pub gst: i64,
+    pub model: String,
+    pub lines: usize,
 }
 
 pub struct Invoice {
@@ -36,11 +40,13 @@ const SUMMARY: &str = "WITH summary AS (
  WHERE company=h.company AND buyer=s.buyer AND invoice=h.invoice),0) AS due,
  coalesce(json_extract(nullif(cast(s.request as text),''),'$.lines[0].product.name'),
     (SELECT description FROM billed_lines WHERE company=h.company AND invoice=h.invoice AND position=0),'') AS first,
- h.taxable,h.cgst,h.sgst,h.igst,h.supply,h.cashier,s.number AS sequence
+ h.taxable,h.cgst,h.sgst,h.igst,h.supply,h.cashier,s.number AS sequence,
+ coalesce(json_extract(nullif(cast(s.request as text),''),'$.lines[0].product.model'),''),
+ coalesce(json_array_length(nullif(cast(s.request as text),''),'$.lines'),0)
  FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
  JOIN sales_vouchers v ON v.company=h.company AND v.invoice=h.invoice
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer WHERE h.company=?1)
- SELECT *, count(*) OVER () FROM summary";
+ SELECT * FROM summary";
 
 fn header(r: &Row<'_>) -> rusqlite::Result<Summary> {
     Ok(Summary {
@@ -52,6 +58,10 @@ fn header(r: &Row<'_>) -> rusqlite::Result<Summary> {
         total: r.get(4)?,
         due: r.get(5)?,
         first: r.get(6)?,
+        taxable: r.get(7)?,
+        gst: r.get::<_, i64>(8)? + r.get::<_, i64>(9)? + r.get::<_, i64>(10)?,
+        model: r.get(14)?,
+        lines: r.get(15)?,
     })
 }
 
@@ -73,23 +83,24 @@ impl Session {
         } else {
             "business_date DESC, sequence DESC"
         };
-        let sql=format!("{SUMMARY} WHERE instr(lower(number||' '||business_date||' '||customer||' '||first),lower(?2))
+        let sql=format!("{SUMMARY} WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||first),lower(?2))
             ORDER BY {order} LIMIT ?3 OFFSET ?4");
         let mut q = a.books.prepare(&sql)?;
         let rows = q.query_map(
             params![
                 a.slots.company,
                 term.trim(),
-                PAGE,
+                PAGE + 1,
                 page.checked_mul(PAGE).ok_or("Invalid page")?
             ],
-            |r| {
-                let mut row = header(r)?;
-                row.more = r.get::<_, usize>(14)?.div_ceil(PAGE) > page + 1;
-                Ok(row)
-            },
+            header,
         )?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        let mut rows = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        if rows.len() > PAGE {
+            rows.pop();
+            rows[0].more = true;
+        }
+        Ok(rows)
     }
 
     pub fn invoice(&self, id: u64, key: &str) -> Result<Invoice> {

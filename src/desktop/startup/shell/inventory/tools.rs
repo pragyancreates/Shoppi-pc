@@ -8,9 +8,13 @@ pub(in crate::desktop::startup::shell) struct Tools {
     preview: Option<i64>,
     path: TextEdit,
     report: Vec<String>,
-    history: Option<(String, String, bool)>,
+    pub(super) history: Option<(String, String, bool)>,
     delta: TextEdit,
     reason: TextEdit,
+}
+
+impl Tools {
+    pub(super) fn selected(&self) -> bool { !self.selected.is_empty() }
 }
 
 impl Default for Tools {
@@ -35,25 +39,15 @@ pub(super) fn actions(
     row: &Item,
     inactive: bool,
 ) -> El {
-    if row.kind == "Tracked" {
-        let key = row.id.clone();
-        let name = row.name.clone();
-        el = el.child(button(
-            p,
-            &format!("history-{key}"),
-            &format!("Stock history · {name}"),
-            move |s, tx| {
-                s.shell.request = None;
-                let t = &mut s.shell.inventory.tools;
-                t.history = Some((key.clone(), name.clone(), inactive));
-                t.delta = TextEdit::new("");
-                t.reason = TextEdit::new("");
-                t.report.clear();
-                tx.scroll_to("workspace", 0., 0.);
-                tx.focus_when_shown(if inactive { "close-history" } else { "units" }, true);
-            },
-        ));
-    }
+    let item = row.clone();
+    el = el.child(button(p, &format!("details-{}", row.id), "Details", move |s, tx| {
+        let state = &mut s.shell.inventory;
+        state.opener = format!("details-{}", item.id);
+        state.product = Some(item.clone());
+        state.tools.delta = TextEdit::new("");
+        state.tools.reason = TextEdit::new("");
+        tx.focus_when_shown("overview-tab", true);
+    }).w(84.).label(format!("Details for {}", row.name)));
     if inactive {
         return el;
     }
@@ -66,7 +60,7 @@ pub(super) fn actions(
     el.child(button(
         p,
         &format!("select-{key}"),
-        &format!("{verb} {} {}", row.name, row.model),
+        verb,
         move |s, tx| {
             s.shell.request = None;
             let t = &mut s.shell.inventory.tools;
@@ -79,7 +73,7 @@ pub(super) fn actions(
                 tx.focus_when_shown("bulk-price", true);
             }
         },
-    ))
+    ).w(96.).label(format!("{verb} {} {}", row.name, row.model)))
 }
 
 pub(super) fn toolbar(
@@ -88,59 +82,12 @@ pub(super) fn toolbar(
     p: &theme::Palette,
     session: &Session,
     id: u64,
+    width: f32,
 ) -> El {
     let t = &state.tools;
-    for line in &t.report {
-        el = el.child(
-            caption(line.clone())
-                .role("status")
-                .label(line.clone())
-                .wrap(),
-        )
-    }
-    if let Some((key, name, inactive)) = &t.history {
-        let Ok((units, events)) = session.history(id, key) else {
-            return el.child(caption("History unavailable"));
-        };
-        el = el
-            .child(
-                caption(format!("{name} · On hand {units}"))
-                    .label(format!("On hand {units}"))
-                    .wrap(),
-            )
-            .child(button(p, "close-history", "Close history", |s, tx| {
-                if let Some((key, ..)) = s.shell.inventory.tools.history.take() {
-                    tx.focus_when_shown(format!("history-{key}"), true)
-                }
-            }));
-        if !inactive {
-            el = el
-                .child(caption("Change in whole units · use - for reductions"))
-                .child(
-                    inventory_field(p, &t.delta, "Quantity change".into())
-                        .key("units")
-                        .w_full()
-                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.delta),
-                )
-                .child(button(p, "quick", "Quick Entry", |s, tx| {
-                    s.change_stock(true, tx)
-                }))
-                .child(caption("Reason for adjustment"))
-                .child(
-                    inventory_field(p, &t.reason, "Adjustment reason".into())
-                        .key("reason")
-                        .w_full()
-                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.reason),
-                )
-                .child(button(p, "adjust", "Record adjustment", |s, tx| {
-                    s.change_stock(false, tx)
-                }));
-        }
-        for (reason, delta) in events {
-            el = el.child(caption(format!("{reason} · {delta:+}")).wrap())
-        }
-        return el;
-    }
+    let wide = width >= 920. && t.selected.is_empty();
+    let mut bar = if wide { rune::row().absolute(width - 704., 0.).center_y() } else { rune::col().w_full() };
+    bar = bar.gap(8.);
     if !t.selected.is_empty() {
         el = el
             .child(caption(format!(
@@ -167,12 +114,10 @@ pub(super) fn toolbar(
             }));
         }
     }
-    el = el
-        .child(caption("Local file · use a new path for exports and labels").wrap())
-        .child(
+    bar = bar.child(
             inventory_field(p, &t.path, "Absolute file path".into())
-                .key("catalog-file")
-                .w_full()
+                .key("catalog-file").placeholder("Absolute file path…", p.muted_foreground)
+                .border(1., p.input).radius(10.).w(if wide { 276. } else { width-10. })
                 .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.path),
         );
     for (key, label) in [
@@ -183,7 +128,7 @@ pub(super) fn toolbar(
         if key == "labels" && t.selected.is_empty() {
             continue;
         }
-        el = el.child(button(p, key, label, move |s, tx| {
+        bar = bar.child(button(p, key, label, move |s, tx| {
             let Page::Open(session, ..) = &s.page else {
                 return;
             };
@@ -219,7 +164,98 @@ pub(super) fn toolbar(
             t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
             tx.focus_when_shown("inventory-filter", true);
             tx.scroll_to("workspace", 0., 0.);
-        }));
+        }).w(if wide { 122. } else { width-10. }));
+    }
+    el.child(bar)
+}
+
+pub(super) fn selection(mut el: El, state: &State, _p: &theme::Palette) -> El {
+    let t = &state.tools;
+    for line in &t.report {
+        el = el.child(
+            caption(line.clone())
+                .role("status")
+                .label(line.clone())
+                .wrap(),
+        )
+    }
+    el
+}
+
+pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &Session, id: u64, item: &Item, width: f32) -> El {
+    let t = &state.tools;
+    let key = item.id.clone();
+    let name = item.name.clone();
+    let archived = item.archived;
+    let history = t.history.is_some();
+    let w = (width-12.)/2.;
+    el = el.child(caption(name.clone()).font(rune::TextStyle::new(18., 600.)).wrap())
+        .child(rune::row().gap(8.)
+            .child(button(p, "overview-tab", "Overview", |s, tx| {
+                s.shell.inventory.tools.history = None;
+                tx.focus_when_shown("overview-tab", true);
+            }).w(w).fill(if history { p.muted } else { p.accent }))
+            .child(button(p, "history-tab", "History", move |s, tx| {
+                s.shell.inventory.tools.history = Some((key.clone(), name.clone(), archived));
+                tx.focus_when_shown("history-tab", true);
+            }).w(w).fill(if history { p.accent } else { p.muted })));
+    if history && item.kind != "Tracked" {
+        return el.child(caption("Stock is not tracked for this item.").wrap());
+    }
+    if let Some((key, name, inactive)) = &t.history {
+        let Ok((units, events)) = session.history(id, key) else {
+            return el.child(caption("History unavailable"));
+        };
+        el = el
+            .child(
+                caption(format!("{name} · On hand {units}"))
+                    .label(format!("On hand {units}"))
+                    .wrap(),
+            );
+        if !inactive {
+            el = el
+                .child(caption("Change in whole units · use - for reductions"))
+                .child(
+                    inventory_field(p, &t.delta, "Quantity change".into())
+                        .key("units")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.delta),
+                )
+                .child(button(p, "quick", "Quick Entry", |s, tx| {
+                    s.change_stock(true, tx)
+                }))
+                .child(caption("Reason for adjustment"))
+                .child(
+                    inventory_field(p, &t.reason, "Adjustment reason".into())
+                        .key("reason")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.reason),
+                )
+                .child(button(p, "adjust", "Record adjustment", |s, tx| {
+                    s.change_stock(false, tx)
+                }));
+        }
+        if events.is_empty() { el = el.child(caption("No movements yet.")); }
+        let net = events.iter().map(|(_, delta)| i128::from(*delta)).sum::<i128>();
+        if net != i128::from(units) {
+            el = el.child(caption("Movement total differs from current balance.").role("status").wrap());
+        }
+        for (reason, delta) in events {
+            el = el.child(caption(format!("{reason} · {delta:+}")).wrap())
+        }
+        return el;
+    }
+    for (label, value) in [
+        ("SKU", item.sku.clone()), ("Model", item.model.clone()), ("Brand", item.brand.clone()),
+        ("Category", item.category.clone()), ("Tracking", item.kind.clone()),
+        ("Specifications", item.specs.clone()), ("Description", item.description.clone()),
+        ("Sale price", format!("₹{}", decimal(item.price))), ("GST", format!("{}%", decimal(item.gst))),
+        ("HSN / SAC", item.code.clone()), ("Supplier", session.inventory_supplier_name(id, &item.supplier).unwrap_or_default()),
+    ] {
+        if !value.is_empty() {
+            el = el.child(rune::col().gap(4.).w_full().padding(10.).fill(p.muted.alpha(0.4)).radius(10.)
+                .child(caption(label).color(p.muted_foreground)).child(caption(value).wrap()));
+        }
     }
     el
 }

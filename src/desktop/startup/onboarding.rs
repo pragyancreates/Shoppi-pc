@@ -179,7 +179,7 @@ impl Startup {
             if self.navigate("/app/catalog",tx) { self.new_record(tx); }
             return;
         }
-        self.navigate("/app/invoices", tx);
+        if self.navigate("/app/invoices", tx) { self.start_invoice(tx); }
     }
 
     pub(super) fn show_setup(&mut self, setup: Option<Setup>, tx: &mut Tx) {

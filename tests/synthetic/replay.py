@@ -124,6 +124,38 @@ def capture(replay, login, search, enter, output):
             recent = list("gv")
             controls = check("typical", "04", recent, "AV/002000", size)
             assert controls["start-invoice"]["focused"], size
+            draft = recent + ["Enter"]
+            assert check("typical", "05", draft, "Create GST Tax Invoice", size)["bill-0"]["focused"]
+            lower = draft + [dict(type="wheel", x=600, y=420, dy=-1800, precise=True)]
+            check("typical", "06", lower, "Save & Print", size)
+            receipt = draft + [dict(type="tap", key="mode-receipt")]
+            assert check("typical", "07", receipt, "Record Customer Receipt", size)["receipt-search"]["focused"]
+            customers = [search, enter("customers"), "Enter"]
+            zelora = customers + [enter("Zelora")]
+            check("typical", "08", customers, "1000 customers", size)
+            purchases = zelora + ["Tab"] * 5 + ["Enter"]
+            check("typical", "09", purchases, "AV/000001", size)
+            ledgers = [search, enter("/app/ledgers"), "Enter"]
+            check("typical", "19", ledgers, "customers with debt", size)
+            expanded = ledgers + [enter("Zelora"), "Tab", "Tab", "Enter"]
+            check("typical", "20", expanded, "Opening debt", size)
+            check("typical", "21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt", size)
+            check("typical", "22", expanded + ["Tab"]*3 + ["Enter"], "Total due", size)
+            debt = ledgers + [enter("Zelora"), "Tab", "Enter", "Tab", "Tab", "Enter"]
+            check("typical", "23", debt, "Outstanding bills", size)
+            check("typical", "24", debt + [dict(type="wheel", x=600, y=480, dy=-740, precise=True)],
+                  "Transaction history", size)
+            catalog = list("gc")
+            check("typical", "25", catalog, "Product Catalog", size)
+            picker = catalog + ["Enter"]
+            check("typical", "26", picker, "Search preset", size)
+            television = picker + [enter("Television"), "Tab", "Tab", "Enter"]
+            check("typical", "27", television, "Preset: Television", size)
+            bottom = [dict(type="wheel", x=int(size.split("x")[0])-260, y=440, dy=-2400, precise=True)]
+            check("typical", "28", television + bottom, "Supplier:", size)
+            item = catalog + ["Tab", enter("AV-01199")] + ["Tab"]*6 + ["Enter"]
+            check("typical", "29", item, "Overview", size)
+            check("typical", "30", item + ["Tab", "Enter"], "On hand", size)
             month = list("gb") + ["Tab", "Tab", "Enter"]
             all_dates = list("gb") + ["Tab"] * 4 + ["Enter"]
             for ref, start, tabs, label in [

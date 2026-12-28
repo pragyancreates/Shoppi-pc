@@ -1,0 +1,118 @@
+use super::*;
+use rune::{Color, ScrollSpec, TextStyle, col, row};
+
+impl Bill {
+    pub(in crate::desktop::startup::shell) fn modal(&self, route: &str) -> bool {
+        match route {
+            "invoices" => self.history.is_none() && !self.recovering(),
+            "customers" | "ledgers" => self.account.is_some() || self.preview.is_some()
+                || self.profile.is_some() || !self.directory.drawer.is_empty(),
+            _ => false,
+        }
+    }
+}
+
+pub(in crate::desktop::startup::shell) fn workspace(
+    mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32,
+) -> El {
+    let b = &s.shell.bill;
+    if s.shell.current.slug != "invoices" {
+        return reports::directory(el, s, p, session, id, width);
+    }
+    if b.recovering() || (b.history.is_some() && b.preview.is_some()) {
+        return view(el, s, p, session, id, width);
+    }
+    if !b.message.is_empty() && b.history.is_some() {
+        el = el.child(caption(b.message.clone()).role("status").label(b.message.clone()).wrap());
+    }
+    b.history.as_ref().unwrap_or(&b.parked).view(el, p, session, id, &b.history_query, width)
+}
+
+fn close(s: &mut Startup, tx: &mut Tx) { s.dismiss_editor(tx); }
+
+pub(in crate::desktop::startup::shell) fn dialog(
+    s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32, height: f32,
+) -> El {
+    let b = &s.shell.bill;
+    let drawer = !b.directory.drawer.is_empty() && b.account.is_none() && b.preview.is_none();
+    let (title, max_width, max_height) = if b.edit_line.is_some() {
+        ("Edit invoice line", 480., 460.)
+    } else if b.preview.is_some() {
+        ("Document preview", 896., height)
+    } else if b.account.is_some() {
+        if b.debt { ("Edit opening debt", 480., 478.) } else { ("Receive payment", 560., 720.) }
+    } else if drawer {
+        ("Purchase History", 672., height)
+    } else if b.profile.is_some() {
+        ("Customer details", 540., height)
+    } else if s.shell.inventory.form.is_some() {
+        ("New item", 560., height)
+    } else if b.receipt {
+        ("Record Customer Receipt", 560., if b.receipt_query.text.is_empty() { 346. } else { 610. })
+    } else {
+        ("Create GST Tax Invoice", 896., height)
+    };
+    let w = if drawer { width } else { width - 12. }.min(max_width);
+    let h = if drawer { height } else { (height * 0.92).min(max_height) };
+    let x = if drawer { width - w } else { (width - w) / 2. };
+    let pad = if w >= 540. { 24. } else { 16. };
+    let inner = w - 2. * pad;
+    let mut body = col().key("billing-body").w(inner).h(h - pad * 2. - 54.)
+        .padding(4.).gap(12.).scroll(ScrollSpec::default());
+    if let Some((message, _)) = s.shell.feedback {
+        body = body.child(caption(message).wrap().role("status"));
+    }
+    if let Some(preview) = &b.preview {
+        body = preview.view(body.fill(p.card), s, p, inner - 10.);
+    } else if let Some(editor) = &b.account {
+        body = editor.view(body, p, !b.receipt && session.shortcut(id, crate::store::Operation::EditOpeningDebt).is_ok(),
+            &b.payment_fields, b.debt, session, id);
+    } else if drawer {
+        body = reports::purchases(body, s, p, session, id);
+    } else if b.profile.is_some() || s.shell.inventory.form.is_some() || b.pairing.is_some()
+        || b.capture.is_some() || b.edit_line.is_some() {
+        body = view(body, s, p, session, id, inner - 10.);
+    } else {
+        let mut tabs = row().w_full().padding(4.).gap(4.).radius(10.).border(1., p.border).fill(p.muted);
+        for (key, label, receipt) in [("mode-sales", "Sales Invoice", false), ("mode-receipt", "Receipt", true)] {
+            let tab = button(p, key, label, move |s, tx| {
+                s.shell.bill.receipt = receipt;
+                tx.scroll_to("billing-body", 0., 0.);
+                tx.focus_when_shown(if receipt { "receipt-search" } else { "bill-0" }, true);
+            }).w((inner - 24.) / 2.);
+            tabs = tabs.child(if b.receipt == receipt { tab.fill(p.card).border(1., p.primary) }
+                else { tab.fill(p.muted) });
+        }
+        body = body.child(caption(if b.receipt {
+            "Record a payment against a customer's opening debt and unpaid invoices."
+        } else {
+            "Fill in customer details, electronics model number, serial number, and GST rates. Inventory stock will automatically decrement."
+        }).wrap().color(p.muted_foreground)).child(tabs);
+        body = if b.receipt { receipt_lookup(body, b, p, session, id) }
+            else { view(body, s, p, session, id, inner - 10.) };
+    }
+    let panel = col().role("dialog").label(title).absolute(x, (height-h)/2.).size(w, h)
+        .padding(pad).gap(10.).radius(if drawer { 0. } else { 12. }).fill(p.card)
+        .shadow(8., 32., Color::default().alpha(0.20))
+        .child(row().center_y().child(caption(title).font(TextStyle::new(20., 700.).lh(26.)).w(inner-82.).wrap())
+            .child(button(p, "close-dialog", "Close", close).w(82.)))
+        .child(body);
+    col().absolute(0., 0.).size(width, height).fill(Color::default().alpha(0.42)).child(panel)
+}
+
+fn receipt_lookup(mut el: El, b: &Bill, p: &theme::Palette, session: &Session, id: u64) -> El {
+    el = el.child(caption("Customer")).child(inventory_field(p, &b.receipt_query, "Find customer".into())
+        .key("receipt-search").placeholder("Search by name, phone or village…", p.muted_foreground)
+        .border(1., p.input).radius(10.).w_full().on_edit(|s: &mut Startup| &mut s.shell.bill.receipt_query));
+    if !b.receipt_query.text.trim().is_empty() {
+        let Ok(rows) = session.customers(id, &b.receipt_query.text) else {
+            return el.child(caption("Cannot load customers."));
+        };
+        if rows.is_empty() { el = el.child(caption("No customers found.")); }
+        for c in rows.into_iter().take(12) {
+            el = el.child(payment::customer(p, &c, false, false));
+        }
+    }
+    el.child(button(p, "receipt-submit", "Record payment", |_, _| {})
+        .disabled(true).focusable(false).fill(p.muted))
+}

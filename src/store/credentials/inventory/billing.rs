@@ -338,15 +338,27 @@ impl Session {
         db.execute_batch(PROFILES)?;
         let term = term.trim().to_lowercase();
         let mut rows = vec![];
-        let mut query=db.prepare("SELECT b.id,b.name,b.phone,b.village,count(i.id),coalesce(sum(i.grand_total),0),coalesce(sum(i.grand_total-s.collected),0)+coalesce(d.amount,0)
-            -coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id),0),
-            coalesce(d.amount,0),coalesce(d.amount,0)-coalesce((SELECT sum(amount) FROM receipt_allocations WHERE company=b.company AND buyer=b.id AND invoice IS NULL),0)
-            ,coalesce(c.email,''),coalesce(c.address,''),coalesce(c.state,''),coalesce(c.postal,''),coalesce(c.gstin,''),
+        // Aggregate each company history once. Joining sales by company alone
+        // otherwise scans all invoices again for every customer on every frame.
+        let mut query=db.prepare("WITH purchases AS (
+            SELECT s.buyer,count(i.id) AS visits,sum(i.grand_total) AS total,
+                   sum(i.grand_total-s.collected) AS unpaid
+            FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
+            WHERE s.company_id=?1 AND s.buyer<>'' GROUP BY s.buyer
+        ), paid AS (
+            SELECT buyer,sum(amount) AS total,sum(amount) FILTER (WHERE invoice IS NULL) AS opening
+            FROM receipt_allocations WHERE company=?1 GROUP BY buyer
+        )
+            SELECT b.id,b.name,b.phone,b.village,coalesce(p.visits,0),coalesce(p.total,0),
+            coalesce(p.unpaid,0)+coalesce(d.amount,0)-coalesce(a.total,0),
+            coalesce(d.amount,0),coalesce(d.amount,0)-coalesce(a.opening,0),
+            coalesce(c.email,''),coalesce(c.address,''),coalesce(c.state,''),coalesce(c.postal,''),coalesce(c.gstin,''),
             coalesce(o.as_of,''),coalesce(o.note,'')
             FROM buyer_profiles b LEFT JOIN buyer_contacts c ON c.company=b.company AND c.buyer=b.id
-            LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer LEFT JOIN sales s ON b.company=s.company_id AND b.id=s.buyer
-            LEFT JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
-            WHERE b.company=? GROUP BY b.company,b.id ORDER BY b.name COLLATE NOCASE,b.id")?;
+            LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id
+            LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer
+            LEFT JOIN purchases p ON p.buyer=b.id LEFT JOIN paid a ON a.buyer=b.id
+            WHERE b.company=?1 ORDER BY b.name COLLATE NOCASE,b.id")?;
         for row in query.query_map([&a.slots.company], |r| {
             Ok(Customer {
                 id: r.get(0)?,

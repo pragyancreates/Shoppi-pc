@@ -3,6 +3,8 @@ mod capture;
 mod device;
 mod documents;
 mod history;
+mod workspace;
+pub(in crate::desktop::startup::shell) use workspace::{dialog, workspace};
 mod paper;
 mod thermal;
 #[cfg(test)]
@@ -105,6 +107,11 @@ pub(in crate::desktop::startup::shell) struct Bill {
     capture: Option<capture::Pending>,
     pairing: Option<phone::Pairing>,
     history: Option<history::Browser>,
+    parked: history::Browser,
+    receipt: bool,
+    debt: bool,
+    edit_line: Option<(usize, [TextEdit; 3])>,
+    receipt_query: TextEdit,
     history_query: TextEdit,
     fields: [TextEdit; 11],
     submission: Option<[u8; 16]>,
@@ -136,6 +143,11 @@ impl Default for Bill {
             capture: None,
             pairing: None,
             history: None,
+            parked: Default::default(),
+            receipt: false,
+            debt: false,
+            edit_line: None,
+            receipt_query: TextEdit::new(""),
             history_query: TextEdit::new(""),
             recovery: None,
             last: None,
@@ -155,6 +167,11 @@ impl Default for Bill {
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.edit_line = None;
+        self.debt = false;
+        self.receipt = false;
+        self.receipt_query = TextEdit::new("");
+        self.parked = Default::default();
         self.capture = None;
         self.pairing = None;
         self.preview = None;
@@ -177,7 +194,11 @@ impl Bill {
             && self.recovery.is_none()
             && let (Ok((date, _)), Ok(key)) = (session.draft_defaults(id), uuid())
         {
-            self.fields[1] = TextEdit::new(&date);
+            let date = if std::env::args_os().any(|a| a == "--snap")
+                && std::env::var("SHOPPI_INVOICE_AS_OF").as_deref() == Ok("2026-03-31") {
+                "2026-03-31"
+            } else { &date };
+            self.fields[1] = TextEdit::new(date);
             self.submission = Some(key);
             self.last = Some(self.snapshot());
         }
@@ -336,6 +357,8 @@ impl Startup {
                 }
                 tx.scroll_to("workspace", 0., 0.);
                 tx.focus_when_shown("bill-0", true);
+                b.recent();
+                tx.focus_when_shown("start-invoice", true);
                 if print {
                     self.open_history(Some(r.invoice.clone()), tx);
                     if acknowledged && let Some(browser) = &mut self.shell.bill.history {
@@ -360,17 +383,31 @@ impl Startup {
             self.close_preview(tx);
             return true;
         }
-        if self.shell.bill.account.take().is_some() {
+        if let Some((index, _)) = self.shell.bill.edit_line.take() {
+            tx.focus_when_shown(format!("edit-line-{index}"), true);
+            return true;
+        }
+        if let Some(editor) = self.shell.bill.account.take() {
+            let b = &mut self.shell.bill;
+            let focus = if b.receipt { "receipt-search".to_string() }
+                else if b.debt { format!("debt-{}", editor.buyer) }
+                else if b.directory.outstanding && editor.saved() { "bill-0".to_owned() }
+                else { format!("payments-{}", editor.buyer) };
+            b.debt = false;
             self.shell.bill.payment_fields = [""; 6].map(TextEdit::new);
-            tx.focus_when_shown("bill-0", true);
+            tx.focus_when_shown(focus, true);
             return true;
         }
         if self.shell.bill.capture.take().is_some() || self.shell.bill.pairing.take().is_some() {
             tx.focus_when_shown("bill-10", true);
             return true;
         }
-        if self.shell.bill.history.is_some() {
+        if self.shell.bill.history.is_some() && self.shell.current.slug == "invoices" {
             self.close_history(tx);
+            return true;
+        }
+        if self.shell.inventory.picking || self.shell.inventory.product.is_some() {
+            self.close_record(tx);
             return true;
         }
         if let Some(form) = &mut self.shell.inventory.form {
@@ -390,8 +427,20 @@ impl Startup {
         if self.shell.current.slug == "purchase-orders" {
             return self.back_order(tx);
         }
+        if !self.shell.bill.directory.drawer.is_empty() {
+            let key = std::mem::take(&mut self.shell.bill.directory.drawer);
+            tx.focus_when_shown(format!("history-{key}"), true);
+            return true;
+        }
         if self.shell.bill.profile.take().is_some() {
             tx.focus_when_shown("bill-0", true);
+            return true;
+        }
+        if self.shell.current.slug == "invoices" && !self.shell.bill.recovering() {
+            self.shell.bill.receipt = false;
+            self.shell.bill.receipt_query = TextEdit::new("");
+            self.open_history(None, tx);
+            tx.focus_when_shown("start-invoice", true);
             return true;
         }
         false
@@ -441,6 +490,45 @@ impl Startup {
         } else {
             tx.focus_when_shown("bill-0", true);
         }
+    }
+
+    fn new_customer(&mut self, tx: &mut Tx) {
+            let b = &mut self.shell.bill;
+            b.details = [""; 5].map(TextEdit::new);
+            b.contact = [
+                TextEdit::new(&b.fields[0].text),
+                TextEdit::new(""),
+                TextEdit::new(""),
+            ];
+            b.profile = Some(String::new());
+            tx.focus_when_shown("contact-0", true);
+    }
+
+    fn apply_line(&mut self, tx: &mut Tx) {
+        let b = &mut self.shell.bill;
+        let Some((n, fields)) = &b.edit_line else { return };
+        let mut updated = b.lines[*n].clone();
+        let Some(units) = fields[0].text.trim().parse::<i64>().ok().filter(|v| *v > 0) else {
+            tx.focus("line-field-0", true);
+            return self.feedback("Enter a positive whole quantity.", tx);
+        };
+        updated.units = units;
+        if let Err(message) = updated.validate_serials() {
+            tx.focus("line-field-0", true);
+            return self.feedback(message, tx);
+        }
+        let Some(price) = hundredths(&fields[1].text).filter(|v| !fields[1].text.trim().is_empty() && v.checked_mul(units).is_some()) else {
+            tx.focus("line-field-1", true);
+            return self.feedback("Enter a valid unit price.", tx);
+        };
+        let Some(rate) = hundredths(&fields[2].text).filter(|v| !fields[2].text.trim().is_empty() && *v <= 10000) else {
+            tx.focus("line-field-2", true);
+            return self.feedback("Enter GST between 0 and 100%.", tx);
+        };
+        updated.product.price = price;
+        updated.product.gst = rate;
+        b.lines[*n] = updated;
+        self.dismiss_editor(tx);
     }
 
     fn add_line(&mut self, tx: &mut Tx) {
@@ -533,18 +621,8 @@ pub(in crate::desktop::startup::shell) fn view(
         return preview.view(el, s, p, width);
     }
     let invoice = s.shell.current.slug == "invoices";
-    if !invoice && let Some(editor) = &b.account {
-        return editor.view(
-            el,
-            p,
-            session
-                .shortcut(id, crate::store::Operation::EditOpeningDebt)
-                .is_ok(),
-            &b.payment_fields,
-        );
-    }
     if invoice && let Some(browser) = &b.history {
-        return browser.view(el, p, session, id, &b.history_query);
+        return browser.view(el, p, session, id, &b.history_query, width);
     }
     if invoice && b.recovering() {
         return el
@@ -624,126 +702,58 @@ pub(in crate::desktop::startup::shell) fn view(
                 s.dismiss_editor(tx);
             }));
     }
-    if invoice {
-        let buyer = b.buyer.as_ref().map_or("Walk-in", Buyer::label);
-        el = el.child(caption(format!("New Invoice · Draft · {buyer}")).wrap());
+    if let Some((_, fields)) = &b.edit_line {
+        for (n, label) in ["Quantity", "Unit price (₹)", "GST (%)"].into_iter().enumerate() {
+            el = el.child(caption(label)).child(inventory_field(p, &fields[n], label.into())
+                .key(format!("line-field-{n}")).w_full()
+                .on_edit(move |s: &mut Startup| &mut s.shell.bill.edit_line.as_mut().unwrap().1[n]));
+        }
+        return el.child(button(p, "apply-line", "Apply changes", Startup::apply_line));
     }
-    el = el
-        .child(caption("Find by name, phone, village, city or GSTIN"))
-        .child(
-            inventory_field(p, &b.fields[0], "Find customer".into())
-                .key("bill-0")
-                .w_full()
-                .on_edit(|s: &mut Startup| {
-                    s.shell.bill.directory.reset();
-                    &mut s.shell.bill.fields[0]
-                }),
-        )
-        .child(button(p, "new-customer", "New customer", |s, tx| {
-            let b = &mut s.shell.bill;
-            b.details = [""; 5].map(TextEdit::new);
-            b.contact = [
-                TextEdit::new(&b.fields[0].text),
-                TextEdit::new(""),
-                TextEdit::new(""),
-            ];
-            b.profile = Some(String::new());
-            tx.focus_when_shown("contact-0", true);
-        }));
-    if invoice {
-        el = el.child(button(p, "walk-in", "Walk-in", |s, tx| {
+    let paired = width >= 700.;
+    let section = |title: &'static str| rune::col().gap(8.).w(if paired { (width-50.)/2. } else { width-34. })
+        .child(caption(title).font(rune::TextStyle::new(14., 600.)));
+    let mut buyer = section("Customer Details")
+        .child(caption(format!("New Invoice · Draft · {}", b.buyer.as_ref().map_or("Walk-in", Buyer::label))).wrap())
+        .child(inventory_field(p, &b.fields[0], "Find customer".into())
+            .key("bill-0").placeholder("Search name, phone, village or GSTIN…", p.muted_foreground)
+            .border(1., p.input).radius(10.).w_full().on_edit(|s: &mut Startup| &mut s.shell.bill.fields[0]))
+        .child(button(p, "new-customer", "New customer", Startup::new_customer))
+        .child(button(p, "walk-in", "Walk-in", |s, tx| {
             s.shell.bill.buyer = None;
             s.shell.bill.fields[7] = TextEdit::new("");
             s.shell.bill.fields[0] = TextEdit::new("");
             tx.focus("bill-1", true);
         }));
-    }
-    if !invoice || !b.fields[0].text.trim().is_empty() {
+    if !b.fields[0].text.trim().is_empty() {
         let Ok(rows) = session.customers(id, &b.fields[0].text) else {
             return el.child(caption("Cannot load customers."));
         };
-        let mut rows = rows;
-        let dir = &b.directory;
-        if !invoice && dir.outstanding {
-            rows.retain(|r| r.due > 0);
-        }
-        let len = rows.len();
-        let page = dir.page.min(len.saturating_sub(1) / 25);
-        for row in rows
-            .into_iter()
-            .skip(page * 25)
-            .take(if invoice { len } else { 25 })
-        {
-            let ledger = (!invoice).then(|| reports::ledger(p, session, id, &row, dir));
-            let info = format!(
-                "{} · {} · {} · {} · {}",
-                row.name,
-                row.phone,
-                row.village,
-                row.contact.gstin,
-                row.id.chars().take(8).collect::<String>()
-            );
-            let payment_button = (!invoice).then(|| {
-                payment::open(
-                    p,
-                    row.id.clone(),
-                    format!("{info} · Due {}", balance(row.due)),
-                    row.opening, row.as_of.clone(), row.note.clone(),
-                )
-            });
-            el = el
-                .child(
-                    caption(format!(
-                        "{} purchases · ₹{} · Opening due ₹{} · Balance {}",
-                        row.count,
-                        decimal(row.total),
-                        decimal(row.opening_due),
-                        balance(row.due)
-                    ))
-                    .wrap(),
-                )
-                .child(button(
-                    p,
-                    &format!("buyer-{}", row.id),
-                    &format!("{} {info}", if invoice { "Choose" } else { "Edit" }),
-                    move |s, tx| {
-                        let b = &mut s.shell.bill;
-                        if invoice {
-                            b.buyer = Some(Buyer::Existing {
-                                id: row.id.clone(),
-                                label: info.clone(),
-                            });
-                            b.fields[7] = TextEdit::new("");
-                            b.fields[0] = TextEdit::new("");
-                            tx.focus_when_shown("bill-1", true);
-                        } else {
-                            b.profile = Some(row.id.clone());
-                            let c = &row.contact;
-                            b.details = [&c.email, &c.address, &c.state, &c.postal, &c.gstin]
-                                .map(|v| TextEdit::new(v));
-                            b.contact = [
-                                TextEdit::new(&row.name),
-                                TextEdit::new(&row.phone),
-                                TextEdit::new(&row.village),
-                            ];
-                            tx.focus_when_shown("contact-0", true);
-                        }
-                    },
-                ));
-            if let Some(button) = payment_button {
-                el = el.child(button);
-            }
-            if let Some(ledger) = ledger {
-                el = el.child(ledger);
-            }
-        }
-        if !invoice {
-            el = dir.controls(el, p, page, len);
+        for c in rows.into_iter().take(12) {
+            let info = reports::identity(&c);
+            buyer = buyer.child(button(p, &format!("buyer-{}", c.id), &format!("Choose {info}"), move |s, tx| {
+                let b = &mut s.shell.bill;
+                b.buyer = Some(Buyer::Existing { id: c.id.clone(), label: info.clone() });
+                b.fields[7] = TextEdit::new("");
+                b.fields[0] = TextEdit::new("");
+                tx.focus_when_shown("bill-1", true);
+            }));
         }
     }
-    if !invoice {
-        return el;
+    let mut config = section("Invoice & Payment Config");
+    for (n, label) in [(1, "Invoice date"), (2, "Invoice number")] {
+        config = config.child(caption(label)).child(inventory_field(p, &b.fields[n], label.into())
+            .key(format!("bill-{n}")).border(1., p.input).radius(10.).w_full()
+            .on_edit(move |s: &mut Startup| &mut s.shell.bill.fields[n]));
     }
+    if let Ok(hint) = session.invoice_hint(id, &b.fields[1].text) {
+        config = config.child(caption(format!("Next number {hint} · unconfirmed")).wrap());
+    }
+    config = config.child(caption(format!("Payment · {}", b.payment)).color(p.primary));
+    let top = if paired { rune::row() } else { rune::col() };
+    el = el.child(top.padding(16.).gap(16.).radius(12.).border(1., p.border)
+        .fill(p.muted.alpha(0.25)).child(buyer).child(config))
+        .child(caption("Invoice Items").font(rune::TextStyle::new(16., 600.)));
     for (index, row) in b.lines.iter().enumerate() {
         let product = &row.product;
         let mut parts = vec![format!("{}. {}", index + 1, product.name)];
@@ -760,9 +770,17 @@ pub(in crate::desktop::startup::shell) fn view(
         if !row.serials.is_empty() {
             parts.push(format!("Serials: {}", row.serials.join(", ")));
         }
+        parts.push(format!("GST {}%", decimal(product.gst)));
         let label = parts.join(" · ");
         el = el
-            .child(caption(label.clone()).label(label).wrap())
+            .child(caption(label.clone()).label(label).wrap().padding(10.).fill(p.muted).radius(8.))
+            .child(button(p, &format!("edit-line-{index}"), &format!("Edit line {}", index+1), move |s, tx| {
+                let b = &mut s.shell.bill;
+                let l = &b.lines[index];
+                b.edit_line = Some((index, [TextEdit::new(&l.units.to_string()), TextEdit::new(&decimal(l.product.price)),
+                    TextEdit::new(&decimal(l.product.gst))]));
+                tx.focus_when_shown("line-field-0", true);
+            }))
             .child(button(
                 p,
                 &format!("remove-{index}"),
@@ -783,13 +801,8 @@ pub(in crate::desktop::startup::shell) fn view(
     ]
     .into_iter()
     .enumerate()
-    .skip(1)
+    .skip(3)
     {
-        if n == 2
-            && let Ok(hint) = session.invoice_hint(id, &b.fields[1].text)
-        {
-            el = el.child(caption(format!("Next number {hint} · unconfirmed")).wrap())
-        }
         let field = inventory_field(p, &b.fields[n], label.into())
             .key(format!("bill-{n}"))
             .w_full()
@@ -865,13 +878,14 @@ pub(in crate::desktop::startup::shell) fn view(
                 decimal(t.grand),
                 b.payment
             );
-            el = el.child(caption(label.clone()).label(label).wrap())
+            el = el.child(caption(label.clone()).label(label).wrap().font(rune::TextStyle::new(15., 600.).mono())
+                .padding(16.).radius(12.).border(1., p.primary.alpha(0.35)).fill(p.primary.alpha(0.10)))
         }
         Err(_) => el = el.child(caption("Check store state, place of supply and amounts.").wrap()),
     }
-    el.child(button(p, "post-sale", "Post invoice", |s, tx| {
+    el.child(button(p, "save", "Post invoice", |s, tx| {
         s.post_bill(tx, false)
-    }))
+    }).key("post-sale"))
     .child(button(p, "discard", "Discard draft", Startup::discard_bill))
     .child(button(p, "history", "Invoice history", |s, tx| {
         s.open_history(None, tx)

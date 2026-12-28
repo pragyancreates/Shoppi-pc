@@ -131,6 +131,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
                "--scale", str(scale), "--snap", output / f"{stage}.png"]
     if stage.startswith("dataset-"):
+        if stage.startswith("dataset-typical-0"):
+            env["SHOPPI_INVOICE_AS_OF"] = "2026-03-31"
         if stage.startswith("dataset-directory-1"):
             env["SHOPPI_DAYBOOK_AS_OF"] = "2026-04-01"
         from synthetic.replay import measure
@@ -536,8 +538,8 @@ if "commands" in groups:
                         add = "Add supplier" if state == "directory" else "Add Item"
                         assert "focused" in control_states(stage, add), stage
                         if state == "catalog":
-                            assert "Sale price ₹0.00 · Opening stock: 12 units" in captions, stage
-                            assert "Sale price ₹0.00" in captions, stage
+                            assert any("12\nIn stock" in t or "12\nLow stock" in t for t in captions), stage
+                            assert sum("₹0.00" in t for t in captions) >= 2, stage
                             assert not any("·  ·" in t for t in captions), stage
                     if state in ("supplier", "tracked", "service", "untracked"):
                         focus = {"supplier": "Supplier name", "tracked": "Item name",
@@ -554,9 +556,10 @@ if "commands" in groups:
     replay("csv-export", exchange + [enter(str(csv_path)), "Tab", "Enter"], "Catalog exported.")
     assert "North Leaf" in csv_path.read_text(encoding="utf-8")
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
-    # From file path through Export, Import, Sort and the three service actions.
-    stock = exchange + ["Tab"] * 7
-    replay("stock-quick", stock + ["Enter", enter("3"), "Tab", "Enter"], "On hand 15")
+    # From file path through Export, Import, Sort and all four service actions.
+    stock = exchange + ["Tab"] * 8
+    movements = stock + ["Enter", "Tab", "Enter", "Tab"]
+    replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
     selected = stock + ["Tab", "Enter"]
     preview = selected + [enter("11.20"), "Tab", "Enter"]
     replay("bulk-preview", preview, "Apply selected prices")
@@ -657,7 +660,7 @@ if "commands" in groups:
     mixed = goods_line + ["Tab"] * 5 + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     cases = [
         ("bulk", preview, "Apply selected prices"),
-        ("stock", stock + ["Enter", enter("3")], "Quick Entry"),
+        ("stock", movements + [enter("3")], "Quick Entry"),
         ("exchange", exchange, "Absolute file path"),
         ("buyer", clerk + [search, enter("customers"), "Enter", enter("mra")], "Edit Mira"),
         ("invoice", invoice, "Find customer"),

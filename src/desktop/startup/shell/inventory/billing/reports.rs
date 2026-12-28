@@ -282,7 +282,7 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     let d = &s.shell.day;
     let field = |n: usize, label: &'static str, key: &'static str| {
-        inventory_field(p, &d.fields[n], label.into())
+        inventory_field(p, &d.fields[n], label.into()).border(1., p.input).radius(18.)
             .key(key)
             .w_full()
             .on_edit(move |s: &mut Startup| {
@@ -337,7 +337,7 @@ pub(in crate::desktop::startup::shell) fn view(
                             true,
                         );
                     })
-                    .w(((width + 6.) / count as f32 - 6.).min(152.))
+                    .radius(20.).w(((width + 6.) / count as f32 - 6.).min(140.))
                     .border(1., if selected { p.primary } else { p.border })
                     .fill(if selected { p.primary.alpha(0.12) } else { p.card }),
                 );
@@ -360,8 +360,18 @@ pub(in crate::desktop::startup::shell) fn view(
         Some((a, b)) if !a.is_empty() => format!("{a} – {b}"),
         _ => "All dates".into(),
     };
-    el = el.child(caption(format!("Daily Transactions · {} in range · {range}", book.rows.len()))
-        .font(rune::TextStyle::new(17., 600.)).wrap());
+    let parent = el;
+    let mut el = super::super::super::glass::card(col().w(width).py(14.).gap(10.), p).radius(16.);
+    let width = width - 2.;
+    let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
+    let total = book.rows.len();
+    let first = (page * 25 + 1).min(total);
+    let last = (page * 25 + 25).min(total);
+    el = el.child(col().gap(4.).px(20.)
+        .child(caption("Daily Transactions").font(rune::TextStyle::new(16., 600.)))
+        .child(caption(format!("Showing {first} to {last} of {total} vouchers in the loaded range"))
+            .font(rune::TextStyle::new(12., 400.)).color(p.muted_foreground).wrap())
+        .child(caption(range).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground).wrap()));
     if book.rows.is_empty() {
         el = el.child(caption("No matching transactions. Try another type, search or date range.").wrap());
         if d.period != "All dates" {
@@ -372,29 +382,30 @@ pub(in crate::desktop::startup::shell) fn view(
             }));
         }
     }
-    el = el.child(preview::open(
+    el = el.child(col().px(16.).child(preview::open(
         p,
         preview::Source::Daybook,
         "Preview & export all matches · CSV or A4 PDF",
-    ).w(width.min(398.)));
-    let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
+    ).w((width - 32.).min(398.))));
     el = el.child(
         caption(format!(
             "Debit ₹{} · Credit ₹{}",
             money(book.debit),
             money(book.credit)
         ))
-        .wrap(),
+        .font(rune::TextStyle::new(14., 600.).mono()).px(16.).wrap(),
     );
-    let labels = ["Date", "Voucher", "Party", "Particulars", "Debit", "Credit"];
+    let mut table = col().w_full();
+    let labels = ["Date", "Voucher type", "Voucher no", "Party / Account", "Particulars", "Debit (₹)", "Credit (₹)"];
     let line = |values, header| super::super::super::table_row(
-        p, width, labels, values, [0.14, 0.15, 0.17, 0.20, 0.17, 0.17], 4, header);
+        p, width, labels, values, [0.12, 0.12, 0.13, 0.16, 0.17, 0.15, 0.15], 5, header);
     if width >= 840. {
-        el = el.child(line(labels.map(String::from), true));
+        table = table.child(line(labels.map(String::from), true));
     }
     for v in book.rows.iter().skip(page * 25).take(25) {
+        table = table.child(col().w_full().h(1.).fill(p.border));
         if v.reference {
-            el = el.child(preview::open(
+            table = table.child(preview::open(
                 p,
                 preview::Source::Reference(v.key.clone()),
                 &format!("Reference copy · {}", v.number),
@@ -404,13 +415,13 @@ pub(in crate::desktop::startup::shell) fn view(
             "—".to_owned()
         } else { format!("₹{}", money(n)) };
         let debit = matches!(v.kind.as_str(), "Sales" | "Payment");
-        el = el.child(line([
-            v.date.clone(), format!("{} {}", v.kind, v.number), v.party.clone(),
+        table = table.child(line([
+            v.date.clone(), v.kind.clone(), v.number.clone(), v.party.clone(),
             format!("{} {}", v.detail, v.method), amount(v.debit, v.credit, debit),
             amount(v.credit, v.debit, !debit),
         ], false));
     }
-    pages(el, p, page, book.rows.len(), "Daybook", |s, tx, n| {
+    pages(parent.child(el.child(table)), p, page, book.rows.len(), "Daybook", |s, tx, n| {
         s.shell.day.page = n;
         tx.scroll_to("workspace", 0., 0.);
         tx.focus("day-search", true);

@@ -1,5 +1,6 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
 mod icons;
+mod glass;
 use inventory::billing::reports;
 mod inventory;
 pub(super) use inventory::report_pdf;
@@ -661,11 +662,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let rail = if expanded { 248. } else if compact { 64. } else { 92. };
     let inset = if compact { 10. } else { (rail - 44.) / 2. };
     let green = rune::oklch_mapped(0.48, 0.14, 162.);
-    if !dark {
-        body = body.fill(rune::oklch_mapped(0.986, 0.006, 162.));
-    }
-    let mut body = body.radial_gradient([0.21, 0.], width * 0.65,
-        [(0., green.alpha(0.025)), (1., green.alpha(0.))]);
+    let mut body = glass::canvas(body, p, width, height);
     let utility = |el: El, glyph, label: &'static str| {
         pill(p, el.help(label).help_side(rune::Side::Right), glyph, 44.)
     };
@@ -728,7 +725,9 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let start = if compact { 68. } else { rail + 12. };
     if right - start >= 360. {
         search = search.w((right - start - 12.).min(448.))
-            .child(caption("Search items, pages and actions     Ctrl+K").color(p.muted_foreground)
+            .child(caption("Ctrl+K").font(rune::TextStyle::new(11., 500.)).color(p.muted_foreground)
+                .border(1., p.border).radius(10.).px(6.).py(2.).absolute((right - start - 12.).min(448.) - 58., (size - 20.) / 2.))
+            .child(caption("Search items, pages and actions").color(p.muted_foreground)
                 .absolute(40., (size - 18.) / 2.));
     }
     let menu = if expanded { "Collapse navigation" } else { "Expand navigation" };
@@ -736,7 +735,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
             &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
     let page_left = if compact { 64. } else { rail };
-    let max = if shell.current.slug == "tally-import" { 1024. } else { 1400. };
+    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else { 1400. };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
@@ -752,7 +751,10 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .size(available, (height - 72.).max(1.)).px((available - page_width) / 2.)
         .py(20.).gap(12.).scroll(ScrollSpec::default());
     let title = if shell.current.slug == "suppliers" { "Supplier Directory" } else { shell.current.label };
-    page = page.child(text(title).font(theme::TITLE).wrap().w(page_width).px(16.)
+    let heading = if shell.current.slug == "dashboard" {
+        rune::TextStyle::new(30., 700.).tracking(-0.75)
+    } else { theme::TITLE };
+    page = page.child(text(title).font(heading).wrap().w(page_width).px(16.)
         .label(format!("Workspace: {}", shell.current.label)));
     let account = format!("Signed in to local books: {} · Account: {user}", company.label);
     if fixed_meta {
@@ -896,7 +898,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             .size(if expanded { 232. } else { 44. }, 44.).center()
             .radius(22.).shadow(1., 3., Color::default().alpha(0.08)).child(item);
         link = if active {
-            let selected = link.label(format!("Current page: {}", route.label));
+            let selected = link.label(format!("Current page: {}", route.label))
+                .shadow(4., 12., green.alpha(0.26));
             if dark {
                 selected.fill(p.accent).border(1., p.border).hover(p.muted).press(p.sidebar_border)
             } else {
@@ -929,15 +932,23 @@ fn table_row<const N: usize>(
 ) -> El {
     let wide = width >= 794.;
     let mut line = if wide { row() } else { col() };
-    line = line.w(width).padding(10.).gap(8.)
-        .fill(if header { p.muted } else { p.card }).border(1., p.border).radius(8.);
+    line = line.w(width).px(12.).py(12.).gap(8.);
+    if header { line = line.fill(p.muted.alpha(0.5)); }
     for (n, value) in values.into_iter().enumerate() {
         let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
-        let mut cell = caption(value).wrap();
+        let mut cell = if header {
+            caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground)
+        } else if N == 7 && (n == 0 || n == 2) {
+            caption(value).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground)
+        } else if N == 7 && n == 1 {
+            caption(value).font(rune::TextStyle::new(12., 500.)).radius(12.).px(8.).py(2.)
+                .fill(p.primary.alpha(0.08)).color(p.primary)
+        } else { caption(value) }.wrap();
         if wide {
             cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
             if n >= numeric {
-                cell = cell.align(rune::Align::End).font(theme::FIGURE);
+                cell = cell.align(rune::Align::End);
+                if !header { cell = cell.font(theme::FIGURE); }
             }
         }
         line = line.child(cell);

@@ -56,6 +56,9 @@ def capture(replay, login, search, enter, output):
                 assert f"{label} · {count}" in content, (stage, label, count)
             assert fixture["timings"]["latest"] in content, (stage, fixture["timings"]["latest"])
             assert "Needs Attention" in content and "Recent Activity" in content, stage
+            if profile == "established":
+                assert "28% of SKUs in stock" in content and "View Daybook" in content, stage
+                assert all(value in content for value in ("5,000", "1,399", "1,384", "1,594")), stage
         if screen in ("10", "11", "12", "13", "14", "15", "16", "17", "18"):
             content = json.dumps(tree, ensure_ascii=False)
             assert ("This month ✓" if int(screen) < 14 else "All dates ✓") in content, stage

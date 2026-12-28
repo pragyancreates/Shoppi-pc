@@ -426,6 +426,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         .child(
             inventory_field(p, &state.search, search_label.into())
                 .key("inventory-search")
+                .border(1., p.input).radius(18.)
                 .w(if suppliers { width.min(300.) } else { 284. })
                 .on_edit(|s: &mut Startup| {
                     s.shell.inventory.offset = 0;
@@ -465,7 +466,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         more = rows.len() > state.offset + 10;
         let export_bar = if width >= 840. { rune::row().center_y() } else { rune::col() };
         let export_bar = export_bar.gap(8.).child(caption("CSV path")).child(inventory_field(p, &state.export_path, "Supplier CSV path".into())
-            .key("supplier-file").w(width.min(360.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
+            .key("supplier-file").border(1., p.input).radius(18.).w(width.min(360.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
             .child(button(p, "export-suppliers", "Export filtered suppliers CSV", move |s, tx| {
                 let Page::Open(session, ..) = &s.page else { return };
                 let state = &s.shell.inventory;
@@ -477,27 +478,35 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                     s.feedback("Enter a new absolute .csv path outside local books.", tx);
                 }
             }).w(width.min(260.)));
-        el = el.child(export_bar).gap(5.);
-        el = el.child(caption(format!("{} suppliers", rows.len())).font(theme::TITLE));
+        el = el.child(export_bar).gap(14.);
+        el = el.child(caption(format!("{} suppliers", rows.len())).font(rune::TextStyle::new(14., 500.)).color(p.muted_foreground));
+        let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(16.);
+        let width = width - 2.;
         let inline = width >= 1160.;
         let data_width = if inline { width - 360. } else { width };
         let labels = ["Supplier", "Contact", "Payment terms", "Lead time", "Linked items"];
         let widths = [0.29, 0.22, 0.21, 0.13, 0.15];
         if width >= 840. {
-            el = el.child(super::table_row(p, data_width, labels, labels.map(String::from), widths, 4, true));
+            let heading = super::table_row(p, data_width, labels, labels.map(String::from), widths, 4, true);
+            table = table.child(if inline {
+                rune::row().center_y().w_full().fill(p.muted.alpha(0.5)).child(heading)
+                    .child(caption("STATUS       ACTIONS").font(rune::TextStyle::new(12., 600.)).color(p.muted_foreground))
+            } else { heading });
         }
         for row in rows.into_iter().skip(state.offset).take(10) {
             let status = if inactive { "Inactive" } else { "Active" };
             let blank = |v: &String| if v.is_empty() { "—".to_owned() } else { v.clone() };
             let line = if inline { rune::row().center_y() } else { rune::col() };
-            let line = line.gap(6.).fill(p.card).radius(8.).child(super::table_row(p, data_width, labels, [
+            table = table.child(rune::col().w_full().h(1.).fill(p.border.alpha(0.6)));
+            let line = line.gap(6.).w_full().hover(p.muted.alpha(0.4)).child(super::table_row(p, data_width, labels, [
                 row.name.clone(), format!("{}\n{}", blank(&row.contact), blank(&row.terms.phone)), blank(&row.terms.payment),
                 row.terms.lead_days.map_or("—".into(), |d| format!("{d} days")),
                 links.get(&row.id).unwrap_or(&0).to_string(),
             ], widths, 4, false));
             let mut actions = if width >= 840. { rune::row().center_y() } else { rune::col() };
-            actions = actions.gap(8.).child(caption(status).px(12.).py(5.).radius(16.)
-                .fill(if inactive { p.muted } else { p.primary.alpha(0.13) }));
+            actions = actions.gap(6.).child(caption(status).font(rune::TextStyle::new(12., 500.)).px(9.).py(3.).radius(16.)
+                .border(1., if inactive { p.border } else { p.stock_healthy.alpha(0.3) })
+                .fill(if inactive { p.muted } else { p.stock_healthy.alpha(0.15) }));
             let supplier = row.id.clone();
             let name = row.name.clone();
             let history = action(p, &format!("history-{supplier}"), &format!("History for {name}"), move |s, tx| {
@@ -516,7 +525,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                             s.feedback("Unable to reactivate supplier.", tx)
                         }
                     })).child(history);
-                el = el.child(line.child(actions));
+                table = table.child(line.child(actions));
                 continue;
             }
             let key = row.id.clone();
@@ -554,9 +563,9 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                         }
                     },
                 )).child(history);
-            el = el.child(line.child(actions));
+            table = table.child(line.child(actions));
         }
-
+        el = el.child(table);
     } else {
         el = el.child(button(
             p,
@@ -721,7 +730,7 @@ fn editor(
         } else {
             label
         };
-        let mut field = rune::col().gap(4.).child(caption(label).wrap());
+        let mut field = rune::col().gap(6.).child(caption(label).font(rune::TextStyle::new(12., 500.)).wrap());
         if suppliers {
             let invalid = match n {
                 6 if optional_count(&f.fields[n].text).is_none() =>
@@ -735,7 +744,7 @@ fn editor(
             }
         }
         field = field.child(
-            inventory_field(p, &f.fields[n], label.into())
+            inventory_field(p, &f.fields[n], label.into()).border(1., p.input).radius(12.)
                 .w_full()
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),

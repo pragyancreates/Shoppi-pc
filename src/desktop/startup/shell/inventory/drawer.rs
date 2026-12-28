@@ -38,11 +38,14 @@ pub(in crate::desktop::startup::shell) fn drawer(
     } else { return col() };
     let mut panel = col().key("record-drawer").role("dialog").label(title)
         .absolute(width - w, 0.).size(w, height).padding(20.).gap(12.).fill(p.card)
-        .child(caption(title).font(theme::TITLE)).child(body);
+        .box_shadow(rune::Shadow { x: -8., blur: 32., spread: -8.,
+            color: Color::default().alpha(0.20), ..rune::Shadow::default() })
+        .child(caption(title).font(rune::TextStyle::new(18., 600.)))
+        .child(col().w_full().h(1.).fill(p.border)).child(body);
     if editing {
         panel = panel.child(row().gap(12.)
-            .child(button(p, "save", "Save", Startup::save_record).w((inner - 12.) / 2.))
-            .child(button(p, "cancel", "Cancel", Startup::close_record).w((inner - 12.) / 2.)));
+            .child(super::super::glass::primary(button(p, "save", "Save", Startup::save_record).w((inner - 12.) / 2.), p))
+            .child(button(p, "cancel", "Cancel", Startup::close_record).radius(20.).w((inner - 12.) / 2.)));
     }
     col().absolute(0., 0.).size(width, height).fill(Color::default().alpha(0.42)).child(panel)
 }

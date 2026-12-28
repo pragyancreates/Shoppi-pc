@@ -305,7 +305,13 @@ if group in ("all", "setup"):
                "Signed in to local books: North", theme=theme)
         with Image.open(output / f"{stage}.png") as image:
             corner = image.convert("RGB").getpixel((5, 5))
-            assert max(corner) < 60 if theme == "dark" else min(corner) > 235, stage
+            # The light workspace has a mint glow at the upper left.
+            if theme == "dark":
+                assert max(corner) < 60, stage
+            else:
+                red, green, blue = corner
+                assert min(corner) > 195 and green > red and green >= blue, (stage, corner)
+                assert min(image.convert("RGB").getpixel((image.width - 6, image.height - 6))) > 235, stage
     assert "Sign out or switch company" in (output / "active-company-tree.json").read_text(encoding="utf-8")
 switch = north + ["Enter"]
 if group in ("all", "setup"):

@@ -467,6 +467,7 @@ fn state_picker(
             })
             .collect(),
     )
+    .gap(0.)
 }
 pub(super) fn upper(
     mut el: El,
@@ -590,9 +591,14 @@ pub(super) fn upper(
     let store = seller.clone();
     buyer=buyer.child(grid(wide,8.).child(labelled("Phone / Contact",phone,half)).child(labelled("GSTIN / UIN (Optional)",gstin,half)))
         .child(labelled("Address / Village / Town",address,w))
-        .child(grid(wide,8.).child(state_picker(b,p,"buyer-state","Buyer state",state,half))
-            .child(col().w(half).gap(4.).child(state_picker(b,p,"delivery-state","Place of supply / delivery state",supply,half))
-            .child(caption("Where the goods are delivered. For a counter sale, choose your store's state.").w(half).wrap().font(SMALL).color(p.muted_foreground))))
+        .child(col().w(w).child(
+            grid(wide,8.)
+                .child(state_picker(b,p,"buyer-state","Buyer state",state,half))
+                .child(col().w(half).gap(4.)
+                    .child(state_picker(b,p,"delivery-state","Place of supply / delivery state",supply,half))
+                    .child(caption("Where the goods are delivered. For a counter sale, choose your store's state.")
+                        .w(half).wrap().font(SMALL).color(p.muted_foreground))))
+            .child(col().h(if wide {4.} else {8.})))
         .child(control(p,"counter","Counter sale - same as my store",move |s,_|{
             let b=&mut s.shell.bill;b.counter=true;b.fields[8]=TextEdit::new(&store);
         }).min_h(17.).child(caption("Counter sale - same as my store").w(w).font(XS).color(p.primary)))

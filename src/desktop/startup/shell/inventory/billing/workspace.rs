@@ -311,10 +311,10 @@ fn invoice_dialog(
         .child(panel);
     let [offset, max] = b.invoice_scroll;
     if !small && !b.receipt && max > 0. && h > 80. {
-        let track = h - 34.;
+        let track = h - 38.;
         let thumb = (track * h / (h + max)).max(24.);
         let travel = track - thumb;
-        let y = 17. + travel * (offset / max).clamp(0., 1.);
+        let y = 19. + travel * (offset / max).clamp(0., 1.);
         let arrow = |up: bool| {
             let target = if up { offset - 44. } else { offset + 44. };
             col()
@@ -340,7 +340,7 @@ fn invoice_dialog(
                 .child(
                     col()
                         .key("invoice-thumb")
-                        .absolute(3., y)
+                        .absolute(2., y)
                         .size(9., thumb)
                         .radius(5.)
                         .fill(p.foreground.alpha(0.48))
@@ -417,7 +417,7 @@ fn receipt_lookup(
     el.child(
         row()
             .gap(8.)
-            .child(col().w((width - 246.).max(0.)))
+            .child(col().w((width - 238.).max(0.)))
             .child(
                 button(p, "cancel-receipt", "Cancel", close)
                     .w(80.)
@@ -445,7 +445,7 @@ fn receipt_lookup(
                     )
                     .disabled(true)
                     .focusable(false)
-                    .opacity(0.55),
+                    .opacity(0.50),
             ),
     )
 }

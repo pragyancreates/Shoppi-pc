@@ -3,6 +3,46 @@ use csv::StringRecord;
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> Result<()> {
+    use super::super::{Store, uuid};
+    let root = std::env::temp_dir().join(format!("catalog-roundtrip-{:x?}", uuid()?));
+    let owner = ("owner", "synthetic owner");
+    let source = Store::new(&root, 106)?;
+    let target = Store::new(&root, 107)?;
+    source.setup(owner)?;
+    target.setup(owner)?;
+    let s = source.unlock(owner)?;
+    let supplier = s.save_supplier(106, "", "Mill", "")?;
+    s.save_item(106, &Item {
+        name: "=茶,\"leaf\"\n新".into(), barcode: "00123".into(),
+        sku: "'literal".into(), brand: "+Brand".into(), model: "@Model".into(),
+        source: "-description".into(), supplier, kind: "Tracked".into(),
+        opening: 7, price: 11370, cost: 5000, gst: 0, code: "0902".into(),
+        ..Item::default()
+    }, &[])?;
+    let data = s.export_items(106)?;
+    let t = target.unlock(owner)?;
+    let supplier = t.save_supplier(107, "", "Mill", "")?;
+    for _ in 0..2 {
+        let report = t.import_items(107, &data)?;
+        assert!(report.iter().all(|r| r.contains("Saved")), "{report:?}");
+    }
+    drop(t);
+    let t = target.unlock(owner)?;
+    let items = t.catalog(107, "", "Active", false, 0)?;
+    assert_eq!(items.len(), 1);
+    let item = &items[0];
+    assert_eq!((&item.name, &item.barcode, &item.sku, &item.brand, &item.model),
+        (&"=茶,\"leaf\"\n新".to_string(), &"00123".to_string(),
+         &"'literal".to_string(), &"+Brand".to_string(), &"@Model".to_string()));
+    assert_eq!(item.supplier, supplier);
+    assert_eq!((item.gst, item.price, item.cost), (0, 11370, 5000));
+    assert_eq!(t.history(107, &item.id)?.1, vec![("Opening".into(), 7)]);
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn quoted_rows_retry_without_copying_successes() -> Result<()> {
     use super::super::{Store, uuid};
     let root = std::env::temp_dir().join(format!("exchange-{:x?}", uuid()?));

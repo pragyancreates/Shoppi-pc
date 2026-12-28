@@ -321,8 +321,8 @@ fn invoice_dialog(
                 .size(15., 16.)
                 .absolute(0., if up { 0. } else { h - 16. })
                 .center()
-                .on_press(move |_: &mut Startup, tx| {
-                    tx.scroll_bar_to("billing-body", 0., target.clamp(0., max))
+                .on_press(move |_: &mut Startup, tx: &mut Tx| {
+                    tx.scroll_bar_to("billing-body", 0., target.clamp(0., max));
                 })
                 .child(
                     caption(if up { "▲" } else { "▼" })

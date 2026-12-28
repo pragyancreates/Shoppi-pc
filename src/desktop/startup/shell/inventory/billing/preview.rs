@@ -219,6 +219,11 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
                 && preview.source.surface() == surface
             {
                 preview.paper = paper;
+                if surface == Surface::Statement {
+                    preview.formats = false;
+                    tx.focus_when_shown("statement-size", true);
+                    return;
+                }
             }
             tx.focus_when_shown(key.clone(), true);
         }));

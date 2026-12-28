@@ -18,7 +18,7 @@ search = {"type": "key", "name": "k", "cmd": True}
 customers = login + [search, {"paste": "customers"}, "Enter"]
 ledgers = login + [search, {"paste": "/app/ledgers"}, "Enter"]
 buyer = [{"paste": "Zelora"}]
-expanded = ledgers + buyer + ["Tab", "Tab", "Enter"]
+expanded = ledgers + ["Tab", "Tab", "Enter"]
 debt = ledgers + buyer + ["Tab", "Enter", "Tab", "Tab", "Enter"]
 catalog = login + ["g", "c"]
 picker = catalog + ["Enter"]
@@ -38,7 +38,7 @@ for size in ("1910x980", "1366x768", "1920x1080"):
         ("06", draft + [scroll(x, 433 if size == "1910x980" else 3500)]),
         ("07", draft + [dict(type="tap", key="mode-receipt")]),
         ("08", customers),
-        ("09", customers + buyer + ["Tab"] * 5 + ["Enter"]),
+        ("09", customers + ["Tab"] * 5 + ["Enter"]),
         ("19", ledgers),
         ("20", expanded),
         ("21", expanded + ["Tab", "Tab", "Enter"]),

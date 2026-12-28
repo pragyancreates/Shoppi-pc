@@ -183,11 +183,11 @@ pub(super) fn directory(
         let Some(total) = total else {
             return el.child(caption("Outstanding total too large."));
         };
-        let summary = if wide { row().center_y() } else { col() };
+        let summary = if wide { row() } else { col() };
         el = el.child(summary.gap(12.)
             .child(caption("Imported history is shown for reference. Only new credit sales, receipts, and opening debt affect the debt total.")
                 .w(if wide { width-198. } else { width }).wrap().color(p.muted_foreground))
-            .child(col().padding(12.).gap(3.).w(width.min(186.)).radius(12.).fill(p.card.alpha(0.66))
+            .child(col().px(12.).py(6.).gap(1.).w(width.min(186.)).radius(12.).fill(p.card.alpha(0.66))
                 .child(caption("TOTAL OUTSTANDING").font(rune::TextStyle::new(11., 500.)).color(p.muted_foreground))
                 .child(caption(format!("₹{}", money(total))).font(rune::TextStyle::new(18., 600.).mono()).wrap())
                 .child(caption(format!("{count} {} with debt", if count == 1 { "customer" } else { "customers" })))));
@@ -533,7 +533,8 @@ pub(super) fn purchases(
                 ))
                 .child(card("Current Outstanding Balance", balance(c.due))),
         );
-    let mut actions = pair()
+    let mut actions = (if width >= 610. { row() } else { col() })
+        .gap(8.)
         .child(payment::receive_button(p, &c))
         .child(preview::open(p, preview::Source::Statement(c.id.clone()), "Statement").w(116.));
     if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
@@ -654,7 +655,7 @@ pub(super) fn ledger(
                         .label("Outstanding bills")
                         .font(Font::new(14., 600.)),
                 );
-            if c.opening > 0 {
+            if c.opening_due > 0 {
                 debt = debt.child(
                     col()
                         .w_full()
@@ -801,6 +802,11 @@ pub(super) fn ledger(
                 .wrap(),
             );
         }
+        let mut receipt_actions = if width >= 520. {
+            row().gap(8.)
+        } else {
+            col().gap(6.)
+        };
         let receipt = v.key.clone();
         let focus = format!("ledger-{}", c.id);
         if admin && d.confirm == receipt {
@@ -834,22 +840,31 @@ pub(super) fn ledger(
                     s.feedback("Receipt reversed. Dues restored.", tx);
                 }));
         } else if admin {
-            el = el.child(button(
-                p,
-                &format!("reverse-{receipt}"),
-                &format!("Reverse {}", v.number),
-                move |s, tx| {
-                    s.shell.bill.directory.confirm = receipt.clone();
-                    tx.focus_when_shown("cancel-reverse", true);
-                    tx.scroll_center("cancel-reverse");
-                },
-            ));
+            receipt_actions = receipt_actions.child(
+                button(
+                    p,
+                    &format!("reverse-{receipt}"),
+                    &format!("Reverse {}", v.number),
+                    move |s, tx| {
+                        s.shell.bill.directory.confirm = receipt.clone();
+                        tx.focus_when_shown("cancel-reverse", true);
+                        tx.scroll_center("cancel-reverse");
+                    },
+                )
+                .w(232.),
+            );
         }
-        el = el.child(preview::open(
-            p,
-            preview::Source::Receipt(c.id.clone(), v.key.clone()),
-            &format!("Preview {}", v.number),
-        ));
+        el = el.child(
+            receipt_actions.child(
+                preview::open(
+                    p,
+                    preview::Source::Receipt(c.id.clone(), v.key.clone()),
+                    "Print receipt",
+                )
+                .w(164.)
+                .label(format!("Preview {}", v.number)),
+            ),
+        );
     }
     if !dedicated {
         el = el.child(preview::open(

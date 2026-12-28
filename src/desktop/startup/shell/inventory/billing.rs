@@ -453,6 +453,27 @@ impl Startup {
             self.close_history(tx);
             return true;
         }
+        if std::mem::take(&mut self.shell.inventory.confirm_archive) {
+            tx.focus_when_shown("archive-product", true);
+            return true;
+        }
+        if let Some(n) = self
+            .shell
+            .inventory
+            .form
+            .as_mut()
+            .and_then(|form| form.tv_menu.take())
+        {
+            tx.focus_when_shown(format!("tv-{n}"), true);
+            return true;
+        }
+        if self.shell.inventory.form.is_none()
+            && self.shell.inventory.product.is_none()
+            && let Some(n) = self.shell.inventory.facet_menu.take()
+        {
+            tx.focus_when_shown(format!("facet-{n}"), true);
+            return true;
+        }
         if self.shell.inventory.picking || self.shell.inventory.product.is_some() {
             self.close_record(tx);
             return true;

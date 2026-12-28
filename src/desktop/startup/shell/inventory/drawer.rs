@@ -22,7 +22,6 @@ pub(in crate::desktop::startup::shell) fn drawer(
 ) -> El {
     let state = &s.shell.inventory;
     let w = width.min(560.);
-    let inner = w - 40.;
     let supplier = s.shell.current.slug == "suppliers";
     let catalog = s.shell.current.slug == "catalog";
     let chooser = catalog && state.form.as_ref().is_some_and(|f| f.picker == "preset");
@@ -32,6 +31,12 @@ pub(in crate::desktop::startup::shell) fn drawer(
             .as_ref()
             .is_some_and(|f| f.preset == "television" && f.id.is_empty() && f.picker.is_empty());
     let editing = (supplier || catalog) && state.form.as_ref().is_some_and(|f| f.picker.is_empty());
+    let inset = if (tv || chooser) && w >= 560. {
+        48.
+    } else {
+        20.
+    };
+    let inner = w - 2. * inset;
     let mut body = col()
         .key("drawer-body")
         .w(inner)
@@ -80,7 +85,8 @@ pub(in crate::desktop::startup::shell) fn drawer(
         .label(title)
         .absolute(width - w, 0.)
         .size(w, height)
-        .padding(20.)
+        .px(inset)
+        .py(20.)
         .gap(12.)
         .fill(if catalog { p.background } else { p.card })
         .box_shadow(rune::Shadow {
@@ -92,7 +98,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
         })
         .child(
             caption(title.to_owned())
-                .w(inner - 92.)
+                .w(inner - if state.product.is_some() { 136. } else { 92. })
                 .font(rune::TextStyle::new(18., 600.).lh(26.))
                 .wrap(),
         );
@@ -138,6 +144,79 @@ pub(in crate::desktop::startup::shell) fn drawer(
                 .radius(13.)
                 .child(rune::icon(&super::super::icons::CROSS, 16.).color(p.muted_foreground)),
         );
+    }
+    if let Some(item) = &state.product
+        && !item.archived
+    {
+        let product = item.clone();
+        let edit = action(p, "edit-product", "Edit product", move |s, tx| {
+            let Page::Open(session, ..) = &s.page else {
+                return;
+            };
+            let mut form = Form::new(&product);
+            if !form.select(session, id, &product.preset) {
+                return s.feedback("Enable the preset before editing.", tx);
+            }
+            let state = &mut s.shell.inventory;
+            state.product = None;
+            state.confirm_archive = false;
+            state.tools.history = None;
+            state.form = Some(form);
+            tx.scroll_to("drawer-body", 0., 0.);
+            tx.focus_when_shown("record-0", true);
+        });
+        let archive = action(p, "archive-product", "Archive product", |s, tx| {
+            s.shell.inventory.confirm_archive = true;
+            tx.focus_when_shown("keep-product", true);
+        });
+        panel = panel.child(
+            row()
+                .gap(4.)
+                .absolute(w - 142., 18.)
+                .child(edit)
+                .child(archive),
+        );
+        if state.confirm_archive {
+            let key = item.id.clone();
+            panel = panel.child(
+                col()
+                    .absolute(12., 12.)
+                    .w(w - 24.)
+                    .padding(16.)
+                    .gap(10.)
+                    .fill(p.card)
+                    .radius(12.)
+                    .border(1., p.border)
+                    .child(caption(format!("Archive {}?", item.name)).wrap())
+                    .child(
+                        row()
+                            .gap(8.)
+                            .child(
+                                button(p, "keep-product", "Cancel", |s, tx| {
+                                    s.shell.inventory.confirm_archive = false;
+                                    tx.focus_when_shown("archive-product", true);
+                                })
+                                .w(108.),
+                            )
+                            .child(
+                                button(p, "archive-confirm", "Archive", move |s, tx| {
+                                    let Page::Open(session, ..) = &s.page else {
+                                        return;
+                                    };
+                                    if session.archive_item(id, &key).is_ok() {
+                                        s.shell.inventory.opener = "inventory-search".into();
+                                        s.close_record(tx);
+                                        s.feedback("Item archived.", tx);
+                                    } else {
+                                        s.shell.inventory.confirm_archive = false;
+                                        s.feedback("Unable to archive item.", tx);
+                                    }
+                                })
+                                .w(110.),
+                            ),
+                    ),
+            );
+        }
     }
     if tv {
         panel = panel.child(
@@ -228,7 +307,7 @@ pub(super) fn television(
             .child(caption(title).font(Font::new(14., 500.).lh(20.)))
             .child(input);
         if half && wide {
-            group.w(248.)
+            group.w(220.)
         } else {
             group.w_full()
         }
@@ -271,30 +350,118 @@ pub(super) fn television(
             ),
         )
         .child(heading("TELEVISION DETAILS"));
-    for (n, label) in TV_FIELDS.into_iter().enumerate() {
-        body = body.child(
-            col()
-                .w_full()
+    body = body.child(
+        col()
+            .w_full()
+            .gap(6.)
+            .child(caption("Size").font(Font::new(14., 500.).lh(20.)))
+            .child(
+                inventory_field(p, &f.tv[0], TV_FIELDS[0].into())
+                    .key("tv-0")
+                    .w_full()
+                    .radius(10.)
+                    .border(1., p.input)
+                    .placeholder("in", p.muted_foreground)
+                    .on_edit(|s: &mut Startup| &mut s.inventory_form().tv[0]),
+            ),
+    );
+    let select =
+        |n: usize, title: &'static str, hint: &'static str, options: &'static [&'static str]| {
+            let gst = n == 9;
+            let value = if gst {
+                f.fields[9].text.trim()
+            } else {
+                f.tv[n].text.trim()
+            };
+            let display = if value.is_empty() {
+                hint.to_owned()
+            } else if gst {
+                format!("{value}%")
+            } else {
+                value.to_owned()
+            };
+            let key = format!("tv-{n}");
+            let mut group = col()
                 .gap(6.)
+                .child(caption(title).font(Font::new(14., 500.).lh(20.)))
                 .child(
-                    caption(["Size", "Display", "Resolution"][n])
-                        .font(Font::new(14., 500.).lh(20.)),
-                )
-                .child(
-                    inventory_field(p, &f.tv[n], label.into())
-                        .key(format!("tv-{n}"))
-                        .w_full()
-                        .fill(p.background)
-                        .border(1., p.input)
-                        .radius(10.)
-                        .placeholder(
-                            ["Inches", "Select display", "Select resolution"][n],
-                            p.muted_foreground,
-                        )
-                        .on_edit(move |s: &mut Startup| &mut s.inventory_form().tv[n]),
-                ),
-        );
-    }
+                    super::super::control(p, &key, title, move |s, tx| {
+                        let form = s.inventory_form();
+                        form.tv_menu = if form.tv_menu == Some(n) {
+                            None
+                        } else {
+                            Some(n)
+                        };
+                        if form.tv_menu.is_some() {
+                            tx.focus_when_shown("tv-choice-0", true);
+                        }
+                    })
+                    .w_full()
+                    .min_h(36.)
+                    .center_y()
+                    .border(1., p.input)
+                    .fill(p.background)
+                    .hover(p.muted)
+                    .radius(10.)
+                    .px(12.)
+                    .child(caption(display).color(if value.is_empty() {
+                        p.muted_foreground
+                    } else {
+                        p.foreground
+                    }))
+                    .child(
+                        rune::icon(&super::super::icons::DOWN, 14.)
+                            .absolute(
+                                if gst && wide {
+                                    192.
+                                } else if wide {
+                                    426.
+                                } else {
+                                    204.
+                                },
+                                11.,
+                            )
+                            .color(p.muted_foreground),
+                    ),
+                );
+            if f.tv_menu == Some(n) {
+                for (j, &option) in options.iter().enumerate() {
+                    group = group.child(button(
+                        p,
+                        &format!("tv-choice-{j}"),
+                        if option.is_empty() { "Clear" } else { option },
+                        move |s, tx| {
+                            let form = s.inventory_form();
+                            if gst {
+                                form.fields[9] = TextEdit::new(option);
+                            } else {
+                                form.tv[n] = TextEdit::new(option);
+                            }
+                            form.tv_menu = None;
+                            tx.focus_when_shown(format!("tv-{n}"), true);
+                        },
+                    ));
+                }
+            }
+            if gst && wide {
+                group.w(220.)
+            } else {
+                group.w_full()
+            }
+        };
+    body = body
+        .child(select(
+            1,
+            "Display",
+            "Select display",
+            &["LED", "QLED", "OLED", ""],
+        ))
+        .child(select(
+            2,
+            "Resolution",
+            "Select resolution",
+            &["1080p", "2K", "4K", ""],
+        ));
     body = body
         .child(heading("PRICING"))
         .child(
@@ -305,7 +472,12 @@ pub(super) fn television(
         .child(heading("TAX & UNIT"))
         .child(
             pair()
-                .child(field(9, "GST Rate", "18", true))
+                .child(select(
+                    9,
+                    "GST Slab",
+                    "Select rate",
+                    &["0", "5", "12", "18", "28"],
+                ))
                 .child(field(12, "Unit", "Nos", true)),
         )
         .child(field(10, "HSN / SAC Code", "8528", false));

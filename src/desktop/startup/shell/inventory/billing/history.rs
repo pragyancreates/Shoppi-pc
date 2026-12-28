@@ -1,7 +1,7 @@
 use super::*;
 use crate::store::inventory::history::Invoice;
 
-use super::super::super::{glass, table_row};
+use super::super::super::{control, glass, icons, table_row};
 use reports::money;
 use rune::{TextStyle, col, row};
 
@@ -128,7 +128,7 @@ impl Browser {
                 Err(_) => el.child(caption("Saved invoice unavailable.")),
             };
         }
-        let wide = width >= 960.;
+        let wide = width >= 1080.;
         let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
             return el.child(caption("Unable to read invoices."));
         };
@@ -139,9 +139,14 @@ impl Browser {
         };
         let last = self.page * 50 + rows.len();
         el = el.gap(24.);
+        let range = if let Some(head) = rows.first() {
+            format!("Showing {first}–{last} of {} invoices", head.matches)
+        } else {
+            "No matching invoices".into()
+        };
         let callout = if wide { row().center_y() } else { col() };
         let intro = col().gap(4.).w(if wide { width - 262. } else { width - 42. })
-            .child(caption("Ready to Bill a Customer?").font(TextStyle::new(16., 600.).lh(24.)))
+            .child(row().center_y().gap(8.).child(rune::icon(&icons::RECEIPT,20.).color(p.primary)).child(caption("Ready to Bill a Customer?").font(TextStyle::new(16., 600.).lh(24.))))
             .child(caption("Fast GST billing with automatic stock deduction, HSN summary, and a print-ready Tally A4 tax invoice.")
                 .font(TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground).wrap());
         el = el.child(
@@ -170,9 +175,18 @@ impl Browser {
             .padding(16.)
             .gap(8.)
             .child(
-                col().gap(3.).w(if wide{width-680.}else{width-36.})
-                    .child(caption("Recent Invoices").font(TextStyle::new(20.,700.)))
-                    .child(caption(format!("Showing {first}–{last} invoices. Open an invoice to view, print or download a PDF.")).font(TextStyle::new(12.,400.)).color(p.muted_foreground).wrap()),
+                col()
+                    .gap(3.)
+                    .w(if wide { width - 680. } else { width - 36. })
+                    .child(caption("Recent Invoices").font(TextStyle::new(20., 700.)))
+                    .child(
+                        caption(format!(
+                            "{range}. Open an invoice to view, print or download a PDF."
+                        ))
+                        .font(TextStyle::new(12., 400.))
+                        .color(p.muted_foreground)
+                        .wrap(),
+                    ),
             )
             .child(
                 inventory_field(p, query, "Search invoices".into())
@@ -221,9 +235,9 @@ impl Browser {
             "GST",
             "Total Amount",
         ];
-        let fractions = [0.12, 0.12, 0.19, 0.21, 0.13, 0.10, 0.13];
+        let fractions = [0.14, 0.09, 0.15, 0.25, 0.12, 0.11, 0.14];
         let data = if wide {
-            width - 156.
+            width - 218.
         } else {
             (width - 2.).min(790.)
         };
@@ -242,7 +256,7 @@ impl Browser {
                         true,
                     ))
                     .child(
-                        caption("STATUS      ACTIONS")
+                        caption("STATUS                 ACTIONS")
                             .font(TextStyle::new(12., 600.))
                             .color(p.muted_foreground),
                     ),
@@ -252,6 +266,12 @@ impl Browser {
             table = table.child(caption("No invoices found.").padding(24.));
         }
         let more = rows.first().is_some_and(|row| row.more);
+        let can_delete = session
+            .shortcut(id, crate::store::Operation::DeleteInvoice)
+            .is_ok();
+        let can_print = session
+            .shortcut(id, crate::store::Operation::Export)
+            .is_ok();
         for row in rows {
             let label = format!(
                 "{} · {} · {} · {} · ₹{} · Due ₹{}",
@@ -281,6 +301,23 @@ impl Browser {
             } else {
                 p.destructive
             };
+            let mut buyer = row.buyer.replacen(" · ", "\n", 1);
+            if !row.phone.is_empty() && !buyer.contains(&row.phone) {
+                buyer.push_str(&format!("\n{}", row.phone));
+            }
+            let [central, state, integrated] = row.tax_parts;
+            let tax = if integrated > 0 {
+                format!("₹{}\nIGST", money(integrated))
+            } else if central > 0 || state > 0 {
+                format!(
+                    "₹{}\nCGST {}\nSGST {}",
+                    money(row.gst),
+                    money(central),
+                    money(state)
+                )
+            } else {
+                format!("₹{}", money(row.gst))
+            };
             let cells = table_row(
                 p,
                 data,
@@ -288,10 +325,10 @@ impl Browser {
                 [
                     row.number,
                     row.date,
-                    row.buyer.replacen(" · ", "\n", 1),
+                    buyer,
                     items,
                     format!("₹{}", money(row.taxable)),
-                    format!("₹{}", money(row.gst)),
+                    tax,
                     if row.due > 0 {
                         format!("₹{}\n₹{} due", money(row.total), money(row.due))
                     } else {
@@ -303,15 +340,65 @@ impl Browser {
                 false,
             );
             let line = if wide { rune::row().center_y() } else { col() };
-            let open = button(p, &format!("open-{}", row.key), "View", move |s, tx| {
+            let print_key = row.key.clone();
+            let delete_key = row.key.clone();
+            let open = control(p, &format!("open-{}", row.key), "View", move |s, tx| {
                 if let Some(h) = &mut s.shell.bill.history {
                     h.key = Some(row.key.clone());
                     tx.scroll_to("workspace", 0., 0.);
                     tx.focus_when_shown("back-history", true);
                 }
             })
-            .w(72.)
+            .size(36., 36.)
+            .radius(18.)
+            .center()
+            .hover(p.muted)
+            .help("View invoice")
+            .child(rune::icon(&icons::BOOK, 16.).color(p.primary))
             .label(label);
+            let mut actions = rune::row().gap(6.).center_y().child(open);
+            if can_print {
+                actions = actions.child(
+                    control(
+                        p,
+                        &format!("print-{print_key}"),
+                        "Preview and print invoice",
+                        move |s, tx| {
+                            if let Some(h) = &mut s.shell.bill.history {
+                                h.key = Some(print_key.clone());
+                                s.preview_document(preview::Source::Invoice(print_key.clone()), tx);
+                            }
+                        },
+                    )
+                    .size(36., 36.)
+                    .center()
+                    .hover(p.muted)
+                    .radius(18.)
+                    .child(rune::icon(&icons::PRINT, 16.).color(p.foreground)),
+                );
+            }
+            if can_delete {
+                actions = actions.child(
+                    control(
+                        p,
+                        &format!("delete-{delete_key}"),
+                        "Review invoice deletion",
+                        move |s, tx| {
+                            if let Some(h) = &mut s.shell.bill.history {
+                                h.key = Some(delete_key.clone());
+                                h.confirm = true;
+                                tx.focus_when_shown("cancel-delete", true);
+                                tx.scroll_center("cancel-delete");
+                            }
+                        },
+                    )
+                    .size(36., 36.)
+                    .center()
+                    .hover(p.muted)
+                    .radius(18.)
+                    .child(rune::icon(&icons::ARCHIVE, 16.).color(p.muted_foreground)),
+                );
+            }
             table = table.child(col().w_full().h(1.).fill(p.border)).child(
                 line.hover(p.muted.alpha(0.5)).child(cells).child(
                     rune::row()
@@ -327,7 +414,7 @@ impl Browser {
                                 .fill(tone.alpha(0.10))
                                 .color(tone),
                         )
-                        .child(open),
+                        .child(actions),
                 ),
             );
         }

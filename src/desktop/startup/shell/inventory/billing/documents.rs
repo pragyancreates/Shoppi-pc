@@ -163,6 +163,9 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     let mut sale = Invoice {
         header: Summary {
             more: false,
+            matches: 1,
+            phone: String::new(),
+            tax_parts: [1800, 1800, 0],
             key: "test".into(),
             number: "INV-61".into(),
             date: "2024-01-05".into(),

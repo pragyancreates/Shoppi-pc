@@ -48,6 +48,7 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         opening: 12,
         price: 12345,
         model: "Spring".into(),
+        brand: "Mountain".into(),
         ..Item::default()
     };
     let key = session.save_item(id, &item, &[])?;
@@ -55,6 +56,18 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         session.catalog(id, "Grocery & Staples", "Active", false, 0)?[0].id,
         key
     );
+    let categories=session.catalog_choices(id,0)?;
+    let category=categories.first().ok_or("Missing tea category")?.0.as_str();
+    assert_eq!(session.catalog_counts(id)?,(1,0));
+    let filters=[category,"Mountain",current_supplier.as_str()];
+    assert_eq!(session.catalog_filtered(id,"spring","Active",false,0,None,filters)?[0].id,key);
+    assert!(session.export_filtered_catalog(id,"spring","Active",&[],filters)?.contains("Leaf"));
+    for n in 0..3{
+        let mut mismatch=filters;
+        mismatch[n]="missing";
+        assert!(session.catalog_filtered(id,"","Active",false,0,None,mismatch)?.is_empty());
+        assert!(!session.export_filtered_catalog(id,"","Active",&[],mismatch)?.contains("Leaf"));
+    }
     session.deactivate_supplier(id, &current_supplier)?;
     item.supplier.clear();
     item.preset.clear();
@@ -191,6 +204,12 @@ fn ensure_suppliers(db: &Connection) -> Result<()> {
 }
 
 impl Session {
+    pub fn preset_group(key:&str)->&'static str {
+        super::registry::PRESETS.iter().find(|entry|entry.0==key)
+            .and_then(|entry|super::registry::GROUPS.iter().find(|group|group.0==entry.3))
+            .map_or("Custom preset",|group|group.1)
+    }
+
     pub fn inventory_supplier_name(&self, company: u64, key: &str) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         if key.is_empty() {

@@ -558,7 +558,7 @@ if "commands" in groups:
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
     # From the file path through Export, Import, Sort, the three catalog filters and four service actions.
     stock = exchange + ["Tab"] * 11
-    movements = stock + ["Enter", "Tab", "Enter", "Tab"]
+    movements = stock + ["Enter", "Tab", "Enter", "Tab", "Enter"]
     replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
     selected = stock + ["Tab", "Enter"]
     preview = selected + [enter("11.20"), "Tab", "Enter"]
@@ -641,8 +641,9 @@ if "commands" in groups:
         replay("tv-invalid", invalid, "Enter a model", size="1366x768")
         assert control_node("tv-invalid", "Item name")["value"] == "North TV"
         assert "focused" in control_states("tv-invalid", "Model")
-        save_tv = invalid + [enter("Leaf42"), "Tab", "Tab", enter("42"), "Tab", enter("OLED"),
-                             "Tab", enter("4K"), dict(type="tap", key="save")]
+        save_tv = invalid + [enter("Leaf42"), "Tab", "Tab", enter("42"),
+                             "Tab", "Enter", "Tab", "Tab", "Enter",
+                             "Tab", "Enter", "Tab", "Tab", "Enter", dict(type="tap", key="save")]
         replay("tv-saved", save_tv, "Saved to local books.", size="1366x768")
         find_tv = clerk + ["g", "c", "Tab", enter("TEST-TV-42")]
         replay("tv-reopen", find_tv + ["Tab"]*9 + ["Enter"], "Resolution: 4K", size="1366x768")

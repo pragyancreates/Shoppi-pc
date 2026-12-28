@@ -768,12 +768,28 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     };
     let heading = if shell.current.slug == "dashboard" {
         rune::TextStyle::new(30., 700.).lh(36.).tracking(-0.75)
-    } else if matches!(shell.current.slug, "daybook" | "invoices" | "customers" | "ledgers" | "catalog") {
+    } else if shell.current.slug=="invoices" {
+        rune::TextStyle::new(18.,600.).lh(28.)
+    } else if matches!(shell.current.slug, "daybook" | "customers" | "ledgers" | "catalog") {
         rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
     } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
     if fixed_meta { page = page.gap(4.); }
-    page = page.child(text(title).font(heading).wrap().w(page_width).px(16.)
+    let list_header=fixed_meta && matches!(shell.current.slug,"invoices"|"customers"|"ledgers");
+    if !matches!(shell.current.slug,"customers"|"ledgers"|"invoices"){
+        page=page.child(text(title).font(heading).wrap().w(page_width).px(16.).label(format!("Workspace: {}",shell.current.label)));
+    }else{
+    let mut title_row=row().w(page_width).px(16.).center_y().gap(8.);
+    if shell.current.slug=="invoices"{title_row=title_row.child(rune::icon(&icons::RECEIPT,24.).color(p.muted_foreground));}
+    title_row=title_row.child(text(title).font(heading).wrap().w(page_width-if list_header{330.}else if shell.current.slug=="invoices"{68.}else{34.})
         .label(format!("Workspace: {}", shell.current.label)));
+    if list_header{
+        title_row=title_row.child(caption(shell.updated.clone()).w(164.).font(rune::TextStyle::new(12.,400.)).color(p.muted_foreground))
+            .child(control(p,"refresh-list","Refresh",Startup::refresh).center().min_h(30.).w(88.).radius(10.).hover(p.muted)
+            .child(row().gap(5.).center_y().child(rune::icon(&icons::REFRESH,14.).color(p.muted_foreground))
+            .child(caption("Refresh").font(rune::TextStyle::new(12.,500.)).color(p.muted_foreground))));
+    }
+    page=page.child(title_row);
+    }
     let account = format!("Signed in to local books: {} · Account: {user}", company.label);
     if fixed_meta {
         if shell.current.slug == "dashboard" {
@@ -960,14 +976,41 @@ fn table_row<const N: usize>(
 ) -> El {
     let wide = width >= 794.;
     let mut line = if wide { row() } else { col() };
-    line = line.w(width).px(12.).py(12.).gap(8.);
+    let invoices=N==7 && numeric==4;
+    let catalog=N==6 && numeric==4 && labels[0]=="Item Name";
+    let ledger=N==4 && numeric==1;
+    let history=N==6 && numeric==4 && labels[0]=="Date";
+    if wide && (invoices||catalog||ledger||history){line=line.center_y();}
+    let vpad=if ledger || catalog {8.}else{12.};
+    line = line.w(width).px(12.).py(vpad).gap(8.);
     if header { line = line.fill(p.muted.alpha(0.5)); }
     for (n, value) in values.into_iter().enumerate() {
         let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
-        let mut cell = if header && matches!(numeric,1|7) {
+        let cell_width=(width - 24. - 8. * (N-1) as f32) * fractions[n];
+        if wide && !header && (invoices || catalog || ledger) && value.contains('\n'){
+            let (top,second)=value.split_once('\n').unwrap();
+            let right=n>=numeric;
+            let mut header_font=rune::TextStyle::new(14.,if ledger{500.}else{600.}).lh(20.);
+            if right{header_font=header_font.mono();}
+            let align=if right{rune::Align::End}else{rune::Align::Start};
+            let mut detail=rune::TextStyle::new(11.,400.).lh(15.);
+            if invoices || catalog && n==0 {detail=detail.mono();}
+            line=line.child(col().w(cell_width).gap(2.)
+                .child(caption(top.to_owned()).font(header_font).w(cell_width).align(align).wrap())
+                .child(caption(second.to_owned()).font(detail).color(p.muted_foreground).w(cell_width).align(align).wrap()));
+            continue;
+        }
+        let mut cell = if header && (matches!(numeric,1|7)||catalog||history) {
             caption(value).font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground)
         } else if header {
             caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.).lh(16.)).color(p.muted_foreground)
+        } else if invoices && n==0 {
+            caption(value).font(rune::TextStyle::new(13.,600.).mono()).color(p.primary)
+        } else if invoices && n==1 || catalog && matches!(n,1|5) || history && matches!(n,0|2) {
+            caption(value).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground)
+        } else if catalog && n==3 {
+            let ink=if value.contains("Out of stock") || value.contains("Negative"){p.destructive}else if value.contains("In stock"){p.primary}else{p.foreground};
+            caption(value).font(rune::TextStyle::new(12.,500.)).color(ink)
         } else if numeric==1 && n==0 {
             caption(value).font(rune::TextStyle::new(14.,500.).lh(18.))
         }else if numeric==3 && n==0{
@@ -996,7 +1039,11 @@ fn table_row<const N: usize>(
             cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
             if n >= numeric {
                 cell = cell.align(rune::Align::End);
-                if !header { cell = cell.font(rune::TextStyle::new(if numeric==1 || (numeric==3 && n!=4){12.}else{14.}, if numeric==3 && n==4{600.}else{500.}).lh(20.).mono()); }
+                if !header {
+                    let small=ledger || history || (numeric==3 && n!=4) || (catalog && n==5) || (invoices && n!=6);
+                    let bold=(numeric==3 && n==4) || (invoices && n==6);
+                    cell=cell.font(rune::TextStyle::new(if small{12.}else{14.},if bold{600.}else{500.}).lh(20.).mono());
+                }
             }
         }
         line = line.child(cell);

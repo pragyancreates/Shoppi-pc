@@ -85,6 +85,7 @@ pub(super) struct State {
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
     product: Option<Item>,
+    confirm_archive:bool,
     facets:[(String,String);3],
     facet_menu:Option<usize>,
     picking: bool,
@@ -104,6 +105,7 @@ impl Default for State {
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
             product: None,
+            confirm_archive:false,
             facets:Default::default(),facet_menu:None,
             picking: false,
             export_path: TextEdit::new(""),
@@ -131,6 +133,7 @@ pub(super) struct Form {
     tv: [TextEdit; 3],
     no_model: bool,
     advanced:bool,
+    tv_menu:Option<usize>,
     pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
@@ -194,7 +197,7 @@ impl Form {
             preset: i.preset.clone(),
             specs: vec![],
             tv: [""; 3].map(TextEdit::new),
-            no_model: false, advanced:false,
+            no_model: false, advanced:false,tv_menu:None,
             picker: "",
             query: TextEdit::new(""),
         }
@@ -253,6 +256,7 @@ impl Form {
         if key == "television" && self.id.is_empty() && self.kind != "Service" && self.fields[10].text.is_empty() {
             self.fields[10] = TextEdit::new("8528");
         }
+        self.tv_menu=None;
         self.preset = key.into();
         true
     }
@@ -282,6 +286,7 @@ impl Startup {
     }
 
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
+        self.shell.inventory.confirm_archive=false;
         if self.shell.current.slug == "catalog" && self.shell.inventory.product.take().is_some() {
             self.shell.inventory.tools.history = None;
             tx.focus_when_shown(std::mem::take(&mut self.shell.inventory.opener), true);
@@ -688,7 +693,7 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         };
         more = rows.len() > 10;
         let inline = width >= 1090.;
-        let data = if inline { width - 304. } else { (width-2.).min(790.) };
+        let data = if inline { width - 174. } else { (width-2.).min(790.) };
         let labels = ["Item Name", "Model Number", "Brand / Preset", "Stock Qty", "Rate / Price (₹)", "HSN Code"];
         let shares = [0.26,0.15,0.20,0.15,0.14,0.10];
         let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(12.);
@@ -789,13 +794,16 @@ fn editor(
         }
         .unwrap_or_default();
         if picker == "preset" {
-            choices.retain(|(_, name)| name.to_lowercase().contains(query.trim()));
+            choices.retain(|(key, name)| name.to_lowercase().contains(query.trim())
+                || Session::preset_group(key).to_lowercase().contains(query.trim())
+                || key=="television" && matches!(query.trim(),"tv"|"led tv"|"smart tv")
+                || key=="refrigerator" && query.trim()=="fridge");
         }
         if presets{
             el=el.child(caption("ENABLED FOR YOUR STORE").font(rune::TextStyle::new(12.,600.).tracking(0.4)).color(p.muted_foreground));
         }else{choices.insert(0, (String::new(), format!("Clear {picker}")));}
         for (key, name) in choices.into_iter().take(if presets{usize::MAX}else{12}) {
-            let custom=key.starts_with("custom:");
+            let group=Session::preset_group(&key);
             let select=super::control(p, &format!("choice-{key}"), &name, move |s, tx| {
                 let Page::Open(session, ..) = &s.page else {
                     return;
@@ -830,7 +838,7 @@ fn editor(
             });
             let mut choice=select.w_full().padding(12.).gap(2.).radius(10.).border(1.,p.border).fill(p.card).hover(p.muted)
                 .child(caption(name).font(rune::TextStyle::new(14.,500.).lh(20.)).wrap());
-            if presets{choice=choice.child(caption(if custom{"Custom preset"}else{"Home Appliances · Firm Electrical & Electronics"}).font(rune::TextStyle::new(11.,400.)).color(p.muted_foreground).wrap());}
+            if presets{choice=choice.child(caption(group).font(rune::TextStyle::new(11.,400.)).color(p.muted_foreground).wrap());}
             el=el.child(choice);
         }
         if presets{el=el.child(button(p,"back-editor","Continue without a preset",|s,tx|{

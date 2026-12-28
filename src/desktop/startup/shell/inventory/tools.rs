@@ -9,6 +9,7 @@ pub(in crate::desktop::startup::shell) struct Tools {
     path: TextEdit,
     report: Vec<String>,
     pub(super) history: Option<(String, String, bool)>,
+    adjusting: bool,
     delta: TextEdit,
     reason: TextEdit,
 }
@@ -28,6 +29,7 @@ impl Default for Tools {
             path: TextEdit::new(""),
             report: vec![],
             history: None,
+            adjusting: false,
             delta: TextEdit::new(""),
             reason: TextEdit::new(""),
         }
@@ -43,7 +45,7 @@ pub(super) fn actions(
 ) -> El {
     let item = row.clone();
     el = el.child(
-        button(
+        super::super::control(
             p,
             &format!("details-{}", row.id),
             "Details",
@@ -56,7 +58,12 @@ pub(super) fn actions(
                 tx.focus_when_shown("overview-tab", true);
             },
         )
-        .w(84.)
+        .size(36., 36.)
+        .help("Details")
+        .center()
+        .radius(18.)
+        .hover(p.muted)
+        .child(rune::icon(&super::super::icons::BOX, 16.).color(p.muted_foreground))
         .label(format!("Details for {}", row.name)),
     );
     if inactive {
@@ -69,7 +76,7 @@ pub(super) fn actions(
         "Select"
     };
     el.child(
-        button(p, &format!("select-{key}"), verb, move |s, tx| {
+        super::super::control(p, &format!("select-{key}"), verb, move |s, tx| {
             s.shell.request = None;
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
@@ -81,7 +88,22 @@ pub(super) fn actions(
                 tx.focus_when_shown("bulk-price", true);
             }
         })
-        .w(96.)
+        .size(36., 36.)
+        .help(verb)
+        .center()
+        .radius(18.)
+        .hover(p.muted)
+        .child(
+            rune::icon(
+                if verb == "Select" {
+                    &super::super::icons::PLUS
+                } else {
+                    &super::super::icons::CHECK
+                },
+                16.,
+            )
+            .color(p.primary),
+        )
         .label(format!("{verb} {} {}", row.name, row.model)),
     )
 }
@@ -146,7 +168,12 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                 s.shell.request = None;
                 let term = s.shell.inventory.search.text.clone();
                 let filter = FILTERS[s.shell.inventory.filter];
-                let facets=s.shell.inventory.facets.each_ref().map(|(key,_)|key.as_str());
+                let facets = s
+                    .shell
+                    .inventory
+                    .facets
+                    .each_ref()
+                    .map(|(key, _)| key.as_str());
                 let t = &mut s.shell.inventory.tools;
                 t.preview = None;
                 let path = Path::new(t.path.text.trim());
@@ -163,7 +190,13 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                         "export" => {
                             output::save(
                                 path,
-                                &session.export_filtered_catalog(id, &term, filter, &t.selected,facets)?,
+                                &session.export_filtered_catalog(
+                                    id,
+                                    &term,
+                                    filter,
+                                    &t.selected,
+                                    facets,
+                                )?,
                             )?;
                             Ok(vec!["Catalog exported.".into()])
                         }
@@ -227,6 +260,7 @@ pub(super) fn product(
             )
             .child(
                 button(p, "history-tab", "History", move |s, tx| {
+                    s.shell.inventory.tools.adjusting = false;
                     s.shell.inventory.tools.history = Some((key.clone(), name.clone(), archived));
                     tx.focus_when_shown("history-tab", true);
                 })
@@ -247,7 +281,13 @@ pub(super) fn product(
                 .wrap(),
         );
         let mut adjust = rune::col().w_full().gap(10.);
-        if !inactive {
+        if !inactive && !t.adjusting {
+            adjust = adjust.child(button(p, "show-adjust", "Adjust stock", |s, tx| {
+                s.shell.inventory.tools.adjusting = true;
+                tx.focus_when_shown("units", true);
+                tx.scroll_center("units");
+            }));
+        } else if !inactive {
             adjust = adjust
                 .child(caption("Change in whole units · use - for reductions"))
                 .child(

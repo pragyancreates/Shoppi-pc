@@ -5,6 +5,9 @@ pub const PAGE: usize = 50;
 
 pub struct Summary {
     pub more: bool,
+    pub matches: usize,
+    pub phone: String,
+    pub tax_parts: [i64; 3],
     pub key: String,
     pub number: String,
     pub date: String,
@@ -42,15 +45,19 @@ const SUMMARY: &str = "WITH summary AS (
     (SELECT description FROM billed_lines WHERE company=h.company AND invoice=h.invoice AND position=0),'') AS first,
  h.taxable,h.cgst,h.sgst,h.igst,h.supply,h.cashier,s.number AS sequence,
  coalesce(json_extract(nullif(cast(s.request as text),''),'$.lines[0].product.model'),''),
- coalesce(json_array_length(nullif(cast(s.request as text),''),'$.lines'),0)
+ coalesce(json_array_length(nullif(cast(s.request as text),''),'$.lines'),0),
+ coalesce(json_extract(nullif(cast(s.request as text),''),'$.buyer.New.phone'),b.phone,'') AS phone
  FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
  JOIN sales_vouchers v ON v.company=h.company AND v.invoice=h.invoice
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer WHERE h.company=?1)
- SELECT * FROM summary";
+ SELECT *,count(*) OVER () FROM summary";
 
 fn header(r: &Row<'_>) -> rusqlite::Result<Summary> {
     Ok(Summary {
         more: false,
+        matches: r.get(17)?,
+        phone: r.get(16)?,
+        tax_parts: [r.get(8)?, r.get(9)?, r.get(10)?],
         key: r.get(0)?,
         number: r.get(1)?,
         date: r.get(2)?,
@@ -83,7 +90,7 @@ impl Session {
         } else {
             "business_date DESC, sequence DESC"
         };
-        let sql=format!("{SUMMARY} WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||first),lower(?2))
+        let sql=format!("{SUMMARY} WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||phone||' '||first),lower(?2))
             ORDER BY {order} LIMIT ?3 OFFSET ?4");
         let mut q = a.books.prepare(&sql)?;
         let rows = q.query_map(
@@ -164,9 +171,13 @@ impl Session {
             let mut snapshot: Draft = serde_json::from_slice(&bytes)?;
             if let Some(entry) = snapshot.entry {
                 for value in [entry.phone, entry.address, entry.gstin] {
-                    if !value.is_empty() { result.header.buyer.push_str(&format!(" · {value}")); }
+                    if !value.is_empty() {
+                        result.header.buyer.push_str(&format!(" · {value}"));
+                    }
                 }
-                if !entry.terms.is_empty() { snapshot.payment.push_str(&format!(" · {}", entry.terms)); }
+                if !entry.terms.is_empty() {
+                    snapshot.payment.push_str(&format!(" · {}", entry.terms));
+                }
             }
             result.lines = snapshot.lines;
             result.payment = snapshot.payment;
@@ -235,7 +246,10 @@ impl Session {
         )?;
         tx.execute_batch(GUARDS)?;
         let args = (&a.slots.company, key);
-        if tx.prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?.exists(args)? {
+        if tx
+            .prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?
+            .exists(args)?
+        {
             return Ok(());
         }
         if tx
@@ -304,8 +318,13 @@ impl Session {
 }
 
 pub(super) fn protect(db: &Connection) -> Result<()> {
-    db.execute_batch(super::super::backup::known_table("invoice_seals").ok_or("Missing invoice schema")?)?;
-    db.execute("INSERT OR IGNORE INTO invoice_seals SELECT company,invoice FROM posted_invoices", [])?;
+    db.execute_batch(
+        super::super::backup::known_table("invoice_seals").ok_or("Missing invoice schema")?,
+    )?;
+    db.execute(
+        "INSERT OR IGNORE INTO invoice_seals SELECT company,invoice FROM posted_invoices",
+        [],
+    )?;
     for (table, company, invoice) in [
         ("invoices", "company_id", "row.id"),
         ("invoice_items", "company_id", "row.invoice_id"),
@@ -314,12 +333,22 @@ pub(super) fn protect(db: &Connection) -> Result<()> {
         ("billed_lines", "company", "row.invoice"),
         ("sales_vouchers", "company", "row.invoice"),
         ("invoice_context", "company", "row.invoice"),
-        ("billed_serials", "company", "(SELECT invoice FROM billed_lines WHERE company=row.company AND line=row.line)"),
-        ("stock_issues", "company_id", "(SELECT invoice_id FROM invoice_items WHERE company_id=row.company_id AND id=row.item_id)"),
+        (
+            "billed_serials",
+            "company",
+            "(SELECT invoice FROM billed_lines WHERE company=row.company AND line=row.line)",
+        ),
+        (
+            "stock_issues",
+            "company_id",
+            "(SELECT invoice_id FROM invoice_items WHERE company_id=row.company_id AND id=row.item_id)",
+        ),
     ] {
         let sealed = |row: &str| {
             let key = invoice.replace("row.", &format!("{row}."));
-            format!("EXISTS(SELECT 1 FROM invoice_seals WHERE company={row}.{company} AND invoice={key})")
+            format!(
+                "EXISTS(SELECT 1 FROM invoice_seals WHERE company={row}.{company} AND invoice={key})"
+            )
         };
         let old = sealed("old");
         let new = sealed("new");

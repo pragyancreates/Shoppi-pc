@@ -115,7 +115,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
     let x = if drawer { width - w } else { (width - w) / 2. };
     let debt = b.account.is_some() && b.debt && b.preview.is_none();
     let statement = title == "Statement of Account";
-    let pad = if w >= 540. || debt { 24. } else { 16. };
+    let pad = if statement {12.} else if w >= 540. || debt { 24. } else { 16. };
     let inner = w - 2. * pad;
     let mut body = col()
         .key("billing-body")

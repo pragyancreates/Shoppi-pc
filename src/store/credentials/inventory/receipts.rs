@@ -138,6 +138,14 @@ fn receipts_settle_opening_then_oldest_sale_once() -> Result<()> {
         s.last_payment(10, &buyer)?,
         Some(("RCPT/20261210/001".into(), 15000))
     );
+    let receipts = s.daybook(10, ("2026-12-10", "2026-12-10"), "Receipt", "")?;
+    assert_eq!(receipts.rows.len(), 1);
+    let row = &receipts.rows[0];
+    assert_eq!(row.key, key);
+    assert_eq!(row.number, "RCPT/20261210/001");
+    assert_eq!(row.credit, 15000);
+    assert_eq!((&*row.method, &*row.detail), ("UPI", "Deposit"));
+    assert!(row.parts == payment.plan.parts);
     payment.note.clear();
     assert!(s.collect_payment(10, &payment).is_err());
     assert!(s.preview_payment(10, &buyer, 15100).is_err());

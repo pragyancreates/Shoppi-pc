@@ -121,6 +121,9 @@ def capture(replay, login, search, enter, output):
             for ref, distance in [("02", 560), ("03", 980)]:
                 check("established", ref, [dict(type="wheel", x=400, y=400, dy=-distance, precise=True)],
                       "Suggested Orders & Restock", size)
+            recent = list("gv")
+            controls = check("typical", "04", recent, "AV/002000", size)
+            assert controls["start-invoice"]["focused"], size
             month = list("gb") + ["Tab", "Tab", "Enter"]
             all_dates = list("gb") + ["Tab"] * 4 + ["Enter"]
             for ref, start, tabs, label in [

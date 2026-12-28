@@ -139,3 +139,23 @@ impl Session {
         Ok(())
     }
 }
+
+impl CompanySettings {
+    pub fn states() -> &'static [&'static str] {
+        super::onboarding::STATES
+    }
+}
+
+impl Session {
+    pub fn book_counts(&self, company:u64) -> Result<[usize;5]> {
+        let a=self.authorize(company,Operation::Settings)?;
+        let count=|table:&str,column:&str,extra:&str|->Result<usize>{
+            if !a.books.table_exists(None,table)? {return Ok(0);}
+            Ok(a.books.query_row(&format!("SELECT count(*) FROM {table} WHERE {column}=? {extra}"),
+                [&a.slots.company],|r|r.get(0))?)
+        };
+        Ok([count("stock_items","company_id","AND NOT archived")?,
+            count("buyer_profiles","company","")?,count("suppliers","company","AND active")?,
+            count("posted_invoices","company","")?,self.daybook(company,("",""),"","")?.rows.len()])
+    }
+}

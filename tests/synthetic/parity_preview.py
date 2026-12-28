@@ -14,12 +14,23 @@ if windows:
     env["RUNE_CPU_FIRST"] = "only"
 login = ["Tab", "Enter", {"paste": "owner"}, "Tab", {"paste": "synthetic-pass"}, "Enter"]
 tally = login + [dict(type="key", name="k", cmd=True), {"paste": "/app/tally-import"}, "Enter"]
+def tap(key):
+    return dict(type="tap", key=key)
+
+settings = login + [tap("settings")]
 orders = login + ["g", "p"]
 history = orders + [dict(type="tap", key="po-history")]
 drawer = history + [dict(type="tap", key="new-order")]
 selected = drawer + [{"paste": "Veltrix"}, "Tab", "Enter", {"paste": "AV-00003"}, "Enter"]
 for size in ("1910x980", "1366x768", "1920x1080"):
     for ref, profile, keys, expected in [
+        ("40", "typical", settings, "Seller Profile"),
+        ("41", "typical", settings + [dict(type="wheel", x=740,y=440,dy=-2400,precise=True)], "Account number"),
+        ("42", "typical", settings + [tap("settings-tab-1")], "Add Category"),
+        ("43", "typical", settings + [tap("settings-tab-2")], "Reset to Defaults"),
+        ("44", "typical", settings + [tap("settings-tab-3")], "Primary Owner"),
+        ("handoff", "typical", settings + [tap("settings-tab-4")], "WhatsApp status in browser"),
+        ("50", "typical", settings + [tap("settings-tab-5")], "System Information"),
         ("39", "typical", tally, "Choose Tally files"),
         ("35", "imports", orders, "No purchase orders created"),
         ("36", "imports", history, "IMP/300"),

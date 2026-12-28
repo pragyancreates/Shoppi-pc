@@ -75,3 +75,10 @@ impl Session {
         Ok(())
     }
 }
+
+impl Session {
+    pub fn owner_name(&self,company:u64)->Result<String>{
+        let a=self.authorize(company,Operation::Users)?;
+        Ok(a.slots.db.query_row("SELECT name FROM slots WHERE owner=1 AND staged=0",[],|r|r.get(0))?)
+    }
+}

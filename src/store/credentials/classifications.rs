@@ -136,3 +136,73 @@ impl Session {
         Ok(Some(format!("{name} · {label}")))
     }
 }
+
+impl Session {
+    pub fn company_categories(&self,company:u64)->Result<Vec<(String,String,usize)>> {
+        let a=self.authorize(company,Operation::Settings)?;
+        let db=&a.books;
+        if !db.table_exists(None,"categories")? {return Ok(vec![]);}
+        let mut rows=db.prepare("SELECT slug,name FROM categories ORDER BY rowid")?
+            .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,0usize)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if db.table_exists(None,"stock_items")? {
+            let sql=if super::custom::has_preset_column(db)? {
+                "SELECT category,preset_key,count(*) FROM stock_items WHERE company_id=? GROUP BY category,preset_key"
+            }else{
+                "SELECT category,NULL,count(*) FROM stock_items WHERE company_id=? GROUP BY category"
+            };
+            let mut q=db.prepare(sql)?;
+            let mut items=q.query([&a.slots.company])?;
+            while let Some(r)=items.next()? {
+                let category:String=r.get(0)?;
+                let preset:Option<String>=r.get(1)?;
+                let linked=PRESETS.iter().find(|p|Some(p.0)==preset.as_deref());
+                if let Some(row)=rows.iter_mut().find(|(slug,name,_)|linked.map_or_else(
+                    || name.eq_ignore_ascii_case(&category) || slug==&category,|p|slug==p.2)) {
+                    row.2+=r.get::<_,usize>(2)?;
+                }
+            }
+        }
+        Ok(rows)
+    }
+
+    pub fn change_category(&self,company:u64,key:Option<&str>,value:Option<&str>)->Result<()> {
+        let a=self.authorize(company,Operation::Settings)?;
+        let tx=a.books.unchecked_transaction()?;
+        onboarding::ensure_catalog(&tx)?;
+        let name=value.map(str::trim);
+        if let Some(name)=name {
+            if name.is_empty() || name.chars().count()>100 || name.chars().any(char::is_control)
+                || tx.prepare("SELECT 1 FROM categories WHERE name=? COLLATE NOCASE AND slug IS NOT ?")?.exists((name,key))? {
+                return Err("Invalid or duplicate category".into());
+            }
+        }
+        if let Some(key)=key {
+            let (_,old,linked)=self.company_categories(company)?.into_iter().find(|r|r.0==key).ok_or("Unknown category")?;
+            if key=="uncategorized" {return Err("Reserved category".into());}
+            if let Some(name)=name {
+                tx.execute("UPDATE categories SET name=? WHERE slug=?",[name,key])?;
+                if tx.table_exists(None,"stock_items")? {
+                    tx.execute("UPDATE stock_items SET category=? WHERE company_id=? AND category=? COLLATE NOCASE",
+                        (name,&a.slots.company,&old))?;
+                    if super::custom::has_preset_column(&tx)? {
+                        for &(preset,label,slug,_) in PRESETS.iter().filter(|p|p.2==key) {
+                            let original=CATEGORIES.iter().find(|c|c.0==slug).map_or(slug,|c|c.1);
+                            tx.execute("UPDATE stock_items SET category=? WHERE company_id=? AND preset_key=?",
+                                (format!("{label} {slug} {original} {name}"),&a.slots.company,preset))?;
+                        }
+                    }
+                }
+            }else{
+                if linked>0 || tx.prepare("SELECT 1 FROM company_presets WHERE category_slug=?")?.exists([key])? {
+                    return Err("Category is in use".into());
+                }
+                tx.execute("DELETE FROM categories WHERE slug=?",[key])?;
+            }
+        }else{
+            tx.execute("INSERT INTO categories VALUES('local-'||lower(hex(randomblob(16))),?)",[name.ok_or("Missing category")?])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}

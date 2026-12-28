@@ -1,6 +1,7 @@
 use super::{El, Page, ScrollSpec, Startup, TextEdit, Tx, col, control, text, theme};
 use crate::store::CompanySettings;
-use rune::{Color, row};
+use rune::{Color, row, TextStyle, Align, icon};
+use super::{caption, shell::{glass,icons}, onboarding::button};
 
 #[derive(Clone, Copy)]
 enum Section {
@@ -50,6 +51,11 @@ impl Section {
 
 #[derive(Default)]
 pub(super) struct Editor {
+    tab: usize,
+    states: bool,
+    query: Option<TextEdit>,
+    category: Option<(String,TextEdit,bool)>,
+    confirm_cache: bool,
     custom_key: Option<String>,
     custom_offset: usize,
     library: Option<(&'static str, usize)>,
@@ -324,3 +330,361 @@ pub(super) fn view(body: El, s: &Startup, p: &theme::Palette, w: f32, company: &
         .scroll(ScrollSpec::default()).py(24.)
         .child(row().child(col().w(((w - width) / 2.).max(0.))).child(card))
 }
+
+const TABS:[&str;7]=["Shop Owner Info","Categories","Reorder Defaults","Users","WhatsApp Business","System","Presets"];
+
+impl Startup {
+    pub(super) fn open_settings_tab(&mut self,tab:usize,tx:&mut Tx) {
+        let Page::Open(session,i,..)=&self.page else{return};
+        let id=self.companies[*i].id;
+        self.notice="";
+        self.editor=Editor{tab,query:Some(TextEdit::new("")),..Default::default()};
+        let Ok(shop)=session.settings(id) else {self.notice="Unable to read company settings.";return};
+        if tab==0 {
+            self.editor.fields=[Shop,Contact,Bank].into_iter().flat_map(|section|section.fields(&shop)).collect();
+            self.editor.section=Some(Shop);
+        }else if tab==2 {
+            self.editor.fields=Reorder.fields(&shop);
+            self.editor.section=Some(Reorder);
+        }
+        tx.scroll_to("workspace",0.,0.);
+        tx.focus_when_shown(format!("settings-tab-{tab}"),true);
+    }
+
+    pub(super) fn settings_key(&mut self,event:&rune::KeyEvent,tx:&mut Tx)->bool {
+        use rune::Key;
+        if event.key==Key::Escape {
+            if self.editor.states {self.editor.states=false;tx.focus("setting-2",true);return true;}
+            if self.editor.category.take().is_some() {tx.focus("add-category",true);return true;}
+            if self.editor.confirm_cache {self.editor.confirm_cache=false;tx.focus("clear-cache",true);return true;}
+            if self.editor.library.is_some(){self.open_settings_tab(6,tx);return true;}
+        }
+        if tx.focused().is_some_and(|key|key.starts_with("settings-tab-")) && matches!(event.key,Key::Left|Key::Right){
+            let next=(self.editor.tab+if event.key==Key::Left {6}else{1})%7;
+            self.open_settings_tab(next,tx);
+            return true;
+        }
+        false
+    }
+
+    fn save_profile(&mut self,tx:&mut Tx){
+        let Page::Open(session,i,..)=&self.page else{return};
+        let id=self.companies[*i].id;
+        let Ok(mut shop)=session.settings(id) else {self.notice="Unable to read company settings.";return};
+        let tab=self.editor.tab;
+        let result=if tab==2 {
+            self.editor.apply(Reorder,&mut shop)
+        }else{
+            let values=|i:usize|self.editor.fields[i].1.text.trim().to_owned();
+            [shop.name,shop.gstin,shop.state,shop.prefix,shop.phone,shop.email,shop.address,shop.address_line2,
+             shop.city,shop.pincode,shop.holder,shop.bank,shop.account,shop.branch_ifsc]=std::array::from_fn(values);
+            shop.validate()
+        };
+        if let Err((name,message))=result {
+            self.notice=message;
+            if let Some(index)=self.editor.fields.iter().position(|(label,_)|*label==name){
+                let key=format!("setting-{index}");
+                tx.focus(key.clone(),true);
+                tx.scroll_center(&key);
+            }
+            return;
+        }
+        if session.save_settings(id,&shop).is_err(){self.notice="Unable to save company settings.";return;}
+        self.open_settings_tab(tab,tx);
+        self.notice=if tab==2 {"Reorder defaults saved"}else{"Shop details saved"};
+    }
+}
+
+fn muted(p:&theme::Palette,value:impl Into<String>)->El {
+    caption(value.into()).font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap()
+}
+fn hint(p:&theme::Palette,value:impl Into<String>)->El {
+    muted(p,value).font(TextStyle::new(12.,400.).lh(16.))
+}
+fn title(value:impl Into<String>)->El {
+    caption(value.into()).font(TextStyle::new(18.,700.).lh(28.)).wrap()
+}
+fn panel(p:&theme::Palette,w:f32)->El {
+    glass::card(col().w(w).padding(24.).gap(24.),p).radius(16.)
+}
+fn action(p:&theme::Palette,key:&str,name:&str,handler:impl Fn(&mut Startup,&mut Tx)+Clone+'static)->El {
+    control(p,key,name,handler).min_h(32.).px(12.).center().radius(12.).fill(p.card).border(1.,p.border)
+        .hover(p.muted).child(caption(name.to_owned()).font(TextStyle::new(12.,500.)))
+}
+
+fn profile(s:&Startup,p:&theme::Palette,width:f32)->El {
+    let e=&s.editor;
+    let reorder=e.tab==2;
+    if e.fields.len()!=if reorder {4}else{14} {return caption("Unable to load settings.");}
+    let w=width-50.;
+    let two=w>=540.;
+    let half=if two {(w-16.)/2.}else{w};
+    let pair=|a:El,b:El| (if two {row()}else{col()}).gap(16.).child(a).child(b);
+    let field=|i:usize,label:&str,placeholder:&str,width:f32|{
+        let (name,edit)=&e.fields[i];
+        let mono=reorder || matches!(i,1|3|4|9|12|13);
+        let font=TextStyle::new(14.,400.).lh(20.);
+        let input=crate::desktop::field(p,edit,(*name).to_owned()).key(format!("setting-{i}"))
+            .w(width).h(36.).px(12.).py(6.).radius(10.).border(1.,p.border).fill(p.background)
+            .font(if mono {font.mono()}else{font}).placeholder(placeholder.to_owned(),p.muted_foreground)
+            .shadow(1.,2.,Color::default().alpha(0.09))
+            .on_edit(move |s:&mut Startup|&mut s.editor.fields[i].1);
+        col().w(width).gap(4.).child(caption(label.to_owned()).font(TextStyle::new(14.,500.).lh(20.)).wrap()).child(input)
+    };
+    let save=|name:&str|glass::primary(control(p,"save-profile",name,Startup::save_profile),p)
+        .radius(12.).h(36.).px(16.).center().child(caption(name.to_owned()).font(TextStyle::new(14.,600.)).color(p.primary_foreground));
+    if reorder {
+        return panel(p,width)
+            .child(col().gap(4.).child(caption("Reorder Defaults").font(TextStyle::new(16.,600.).lh(20.)))
+                .child(muted(p,"Global defaults applied to new items unless overridden.")))
+            .child(col().gap(16.).child(pair(field(0,"Default Reorder Point","",half),field(2,"Default Lead Time (days)","",half)))
+                .child(pair(field(3,"Safety Stock Multiplier","",half),field(1,"Default Order Quantity","",half))))
+            .child(row().gap(12.).child(save("Save")).child(control(p,"reset-defaults","Reset to Defaults",|s,tx|{
+                for (field,value) in s.editor.fields.iter_mut().zip(["10","25","7","1.5"]) {field.1=TextEdit::new(value);}
+                s.save_profile(tx);
+            }).center().h(36.).px(12.).child(caption("Reset to Defaults"))));
+    }
+    let value=|i:usize|e.fields[i].1.text.trim();
+    let state=value(2).parse::<usize>().ok().and_then(|n|CompanySettings::states().get(n)).copied().unwrap_or(value(2));
+    let mut choose=col().gap(4.).w(half).child(caption("State").font(theme::BODY.lh(20.)))
+        .child(control(p,"setting-2","State or GST code",|s,_|s.editor.states^=true)
+            .min_h(36.).w(half).center().radius(10.).border(1.,p.border).fill(p.card)
+            .child(row().center_y().child(caption(state.to_owned()).w(half-42.).wrap()).child(icon(&icons::DOWN,16.))));
+    if e.states {
+        let mut menu=col().key("states").h(200.).scroll(ScrollSpec::default()).fill(p.card);
+        for (n,&name) in CompanySettings::states().iter().enumerate(){
+            if name.is_empty() && n!=0 {continue;}
+            let label=if n==0 {"Select state"}else{name};
+            menu=menu.child(control(p,&format!("state-{n}"),label,move |s,tx|{
+                let code=if n==0 {String::new()}else{format!("{n:02}")};
+                s.editor.fields[2].1=TextEdit::new(&code);
+                s.editor.states=false;tx.focus("setting-2",true);
+            }).min_h(32.).w(half).hover(p.muted).child(caption(label).wrap()));
+        }
+        choose=choose.child(menu);
+    }
+    let code=col().w(half).gap(4.).child(caption("State code").font(theme::BODY.lh(20.)))
+        .child(caption(value(2).to_owned()).font(theme::FIGURE).w(half).h(36.).px(12.).py(8.).fill(p.muted).radius(10.))
+        .child(hint(p,"Filled from State.").py(4.));
+    let fields=col().gap(16.)
+        .child(field(0,"Store Name *","Store name",w))
+        .child(pair(field(1,"GSTIN / UIN (optional)","",half).child(hint(p,"Leave blank if you are not registered. Blank prints no GSTIN line.").py(4.)),field(4,"Phone","",half)))
+        .child(field(6,"Address line 1","",w)).child(field(7,"Address line 2","Shop / building",w))
+        .child(pair(field(8,"City / District","",half),field(9,"Pincode","",half)))
+        .child(pair(choose,code))
+        .child(pair(field(5,"E-mail","",half),field(3,"Invoice prefix","INV",half).child(hint(p,"1–6 letters/digits. Numbers print as PREFIX/YYYYMMDD/NNN.").py(4.))));
+    let mut preview=col().w(w).padding(16.).gap(4.).border(1.,p.border).radius(12.).fill(p.muted.alpha(0.3))
+        .child(hint(p,"LIVE INVOICE HEADER PREVIEW"))
+        .child(caption(value(0).to_owned()).font(TextStyle::new(14.,700.)).wrap())
+        .child(caption([value(6),value(7),value(8),state,value(9)].into_iter().filter(|v|!v.is_empty()).collect::<Vec<_>>().join(", ")).wrap());
+    if !value(1).is_empty(){preview=preview.child(caption(format!("GSTIN/UIN: {}",value(1))).wrap());}
+    panel(p,width)
+        .child(col().gap(6.).child(row().gap(8.).center_y().child(icon(&icons::STORE,20.).color(p.primary)).child(title("Shop Owner & Seller Profile").w(w-28.)))
+            .child(muted(p,"These details appear as the \"Billed By (Seller)\" on GST invoices and PDF printouts. A blank GSTIN prints no GSTIN line.").w(w)))
+        .child(fields).child(preview)
+        .child(col().gap(16.).child(col().h(1.).w(w).fill(p.border))
+            .child(row().center_y().gap(8.).child(icon(&icons::CARD,16.).color(p.primary))
+                .child(caption("Bank account details (printed on the invoice)").font(TextStyle::new(14.,600.)).wrap().w(w-24.)))
+            .child(pair(field(10,"Account Holder","",half),field(11,"Bank Name","",half)))
+            .child(pair(field(12,"Account Number","",half),field(13,"Branch & IFSC","",half))))
+        .child(row().child(col().w((w-172.).max(0.))).child(save("Save shop details").w(172.)))
+}
+
+impl Startup {
+    fn category_change(&mut self,tx:&mut Tx) {
+        let Page::Open(session,i,..)=&self.page else{return};
+        let Some((key,name,remove))=&self.editor.category else{return};
+        let result=session.change_category(self.companies[*i].id,(!key.is_empty()).then_some(key.as_str()),(!remove).then_some(name.text.as_str()));
+        if result.is_ok() {
+            self.editor.category=None;
+            self.notice="Categories updated";
+            tx.focus_when_shown("add-category",true);
+        }else{
+            self.notice=if *remove {"Cannot delete a category used by items or presets."}else{"Choose a unique category name."};
+            tx.focus_when_shown("category-name",true);
+        }
+    }
+}
+fn categories(s:&Startup,p:&theme::Palette,w:f32)->El {
+    let Page::Open(session,i,..)=&s.page else{return col()};
+    let Ok(rows)=session.company_categories(s.companies[*i].id) else{return caption("Categories unavailable")};
+    let mut body=col().w(w).gap(16.).child(row().center_y()
+        .child(muted(p,format!("{} categories",rows.len())).w(w-130.))
+        .child(action(p,"add-category","+   Add Category",|s,tx|{
+            s.editor.category=Some((String::new(),TextEdit::new(""),false));
+            s.notice="";tx.focus_when_shown("category-name",true);
+        }).w(130.)));
+    let editor=|name:&TextEdit,remove:bool| {
+        let mut form=col().padding(12.).w(w-2.).gap(8.);
+        if remove {form=form.child(caption(format!("Delete “{}”?",name.text)).wrap());}
+        else {form=form.child(crate::desktop::field(p,name,"Category name".into()).key("category-name").w(w-26.)
+            .on_edit(|s:&mut Startup|&mut s.editor.category.as_mut().unwrap().1)
+            .on_submit(Startup::category_change));}
+        form.child(row().gap(8.).child(action(p,"confirm-category",if remove {"Delete"}else{"Confirm"},Startup::category_change))
+            .child(action(p,"cancel-category","Cancel",|s,tx|{s.editor.category=None;s.notice="";tx.focus_when_shown("add-category",true);})))
+    };
+    if let Some((key,name,_))=&s.editor.category && key.is_empty(){body=body.child(editor(name,false));}
+    let mut table=glass::card(col().w(w),p).radius(16.);
+    for (i,(key,name,count)) in rows.into_iter().enumerate() {
+        if let Some((id,value,remove))=&s.editor.category && *id==key {
+            table=table.child(editor(value,*remove));continue;
+        }
+        let mut line=row().center_y().min_h(52.).px(12.).w(w-2.)
+            .child(row().w(w-90.).center_y().gap(8.)
+                .child(caption(name.clone()).font(TextStyle::new(14.,500.)).wrap())
+                .child(caption(format!("{count} {}",if count==1{"item"}else{"items"})).font(TextStyle::new(12.,500.).mono())
+                    .px(10.).py(3.).radius(12.).border(1.,p.border)));
+        if key!="uncategorized" {
+            for (verb,glyph,remove) in [("Edit",&icons::EDIT,false),("Delete",&icons::TRASH,true)] {
+                let (key,name)=(key.clone(),name.clone());
+                line=line.child(control(p,&format!("category-{verb}-{i}"),&format!("{verb} {name}"),move |s,tx|{
+                    s.editor.category=Some((key.clone(),TextEdit::new(&name),remove));
+                    s.notice="";
+                    tx.focus_when_shown(if remove {"cancel-category"}else{"category-name"},true);
+                }).size(32.,32.).center().hover(p.muted).child(icon(glyph,16.).color(if remove {p.destructive}else{p.foreground})));
+            }
+        }
+        table=table.child(line).child(col().w(w-2.).h(1.).fill(p.border));
+    }
+    body.child(table)
+}
+
+fn users(s:&Startup,p:&theme::Palette,w:f32)->El {
+    let Page::Open(session,i,current)=&s.page else{return col()};
+    let id=s.companies[*i].id;
+    let (Ok(owner),Ok(mut staff))=(session.owner_name(id),session.staff(id)) else{return caption("Access denied.")};
+    staff.insert(0,(owner,crate::store::Role::Admin,true));
+    let Some(query)=&s.editor.query else{return col()};
+    let q=query.text.trim().to_lowercase();
+    let mut header=if w>650. {row().center_y()}else{col().gap(8.)};
+    header=header.child(col().w(if w>650. {w-133.}else{w})
+        .child(row().gap(8.).center_y().child(icon(&icons::PEOPLE,20.).color(p.primary)).child(title(format!("Store Team & Roles ({})",staff.len()))))
+        .child(hint(p,"Manage your store’s authenticated team members. Each user signs in using their username.")))
+        .child(glass::primary(control(p,"add-user","Add Store User",|s,tx|s.team(true,tx)),p)
+            .size(133.,32.).radius(12.).center().child(caption("+  Add Store User").font(TextStyle::new(12.,600.)).color(p.primary_foreground)));
+    let mut table=glass::card(col().w(w),p).radius(16.);
+    let wide=w>=820.;
+    let widths=[0.24,0.15,0.2,0.11,0.2,0.1];
+    let names=["User / Name","Username","Assignment","Assigned Role","Permissions","Actions"];
+    if wide {
+        let mut head=row().min_h(40.).center_y().fill(p.card);
+        for (name,ratio) in names.iter().zip(widths) {head=head.child(hint(p,*name).w((w-2.)*ratio).px(8.));}
+        table=table.child(head);
+    }
+    let mut found=false;
+    for (n,(name,role,enabled)) in staff.into_iter().enumerate() {
+        let admin=matches!(role,crate::store::Role::Admin);
+        let role=if admin {"Store Admin"}else{"Inventor"};
+        let state=if n==0 {"Primary Owner"}else if enabled {"Active"}else{"Disabled"};
+        if !format!("{name} {role} {state}").to_lowercase().contains(&q){continue;}
+        found=true;
+        let mut line=if wide {row().center_y()} else {col().gap(6.)};
+        for (j,value) in [format!("{name}\n{state}"),format!("@{name}"),s.companies[*i].label.clone(),role.into(),
+            if !enabled {"No access"}else if admin {"Full Store Access (Invoicing, Catalog, Daybook, Settings, Tally Import)"}else{"Invoicing, Catalog, Daybook"}.into()].into_iter().enumerate(){
+            let value=if wide {value}else{format!("{}   {value}",names[j])};
+            line=line.child(caption(value).font(TextStyle::new(if j==0 {14.}else{12.},500.).lh(17.)).wrap()
+                .color(if j==4 {p.primary}else{p.foreground}).w(if wide {(w-2.)*widths[j]}else{w-2.}).px(8.));
+        }
+        let manage=if n==0 || &name==current {hint(p,"Protected")}else{
+            control(p,&format!("staff-{n}"),&format!("Manage {name}"),move |s,tx|{
+                s.team(true,tx);s.name=TextEdit::new(&name);
+            }).size(32.,32.).center().child(icon(&icons::EDIT,16.))
+        };
+        table=table.child(col().w(w-2.).h(1.).fill(p.border)).child(line.min_h(64.).py(12.).child(manage));
+    }
+    if !found {table=table.child(muted(p,"No matching users").padding(16.));}
+    col().gap(24.).child(header).child(crate::desktop::field(p,query,"Search users".into()).key("staff-query")
+        .placeholder("Search by name, username, or role…",p.muted_foreground).w(w.min(384.)).h(36.).radius(10.)
+        .on_edit(|s:&mut Startup|s.editor.query.as_mut().unwrap())).child(table)
+}
+
+fn system(s:&Startup,p:&theme::Palette,width:f32,id:u64)->El {
+    let Page::Open(session,..)=&s.page else{return col()};
+    let (Ok(counts),Ok(current))=(session.book_counts(id),session.timeout(id)) else{return caption("Database information unavailable.")};
+    let w=width-50.;
+    let wide=w>=640.;
+    let mut metrics=if wide {row()}else{col()};
+    metrics=metrics.gap(12.);
+    for (label,count) in ["Stock Items","Customers","Suppliers","Tax Invoices","Daybook"].into_iter().zip(counts){
+        let mut number=count.to_string();
+        let mut i=number.len().saturating_sub(3);
+        while i>0 {number.insert(i,',');i=i.saturating_sub(3);}
+        metrics=metrics.child(col().w(if wide {(w-48.)/5.}else{w}).h(76.).radius(16.).fill(p.card).border(1.,p.border).center()
+            .child(caption(number).font(TextStyle::new(24.,700.).mono().lh(32.))).child(hint(p,label)));
+    }
+    let mut cache=if wide {row().center_y()}else{col()};
+    cache=cache.w(w).gap(8.).padding(16.).border(1.,p.border).radius(16.)
+        .child(col().w(if wide {w-340.}else{w-34.}).gap(4.).child(caption("Refresh Local Cache").font(TextStyle::new(14.,600.)))
+            .child(hint(p,"Clear local cached data and reload this company’s records. Database records are not deleted.")));
+    if s.editor.confirm_cache {
+        cache=cache.child(action(p,"cancel-cache","Cancel",|s,tx|{s.editor.confirm_cache=false;tx.focus_when_shown("clear-cache",true);}))
+            .child(action(p,"confirm-cache","Confirm clear",move |s,_|{
+                let Page::Open(session,..)=&s.page else{return};
+                s.notice=if session.clear_cache(id).is_ok(){s.shell.discard_summary();"Local cache cleared."}else{"Unable to clear local cache."};
+                s.editor.confirm_cache=false;
+            }));
+    }else{
+        cache=cache.child(action(p,"clear-cache","Clear cached data",|s,tx|{s.editor.confirm_cache=true;tx.focus_when_shown("cancel-cache",true);}))
+            .child(action(p,"refresh-books","Refresh local books",Startup::refresh));
+    }
+    let database=panel(p,width).child(col().child(row().center_y().gap(8.).child(icon(&icons::DATABASE,20.).color(p.primary))
+        .child(title("Store Database & Maintenance").w(w-28.))).child(muted(p,"Overview of active business records in this company’s local books.")))
+        .child(metrics).child(cache);
+    let mut info=panel(p,width).child(caption("System Information").font(TextStyle::new(16.,600.).lh(24.)));
+    let mut grid=col().gap(12.);
+    for group in [("Application","Shoppi ERP & Invoicing"),("Version",env!("CARGO_PKG_VERSION")),
+        ("Database","SQLCipher · local books"),("Tax Compliance","Indian GST (CGST + SGST / IGST)")].chunks(2){
+        let mut line=if wide {row()}else{col()};
+        for &(name,value) in group {
+            line=line.child(col().w(if wide {(w-12.)/2.}else{w}).padding(10.).border(1.,p.border).radius(12.)
+                .child(hint(p,name)).child(caption(value).font(TextStyle::new(12.,600.)).wrap()));
+        }
+        grid=grid.child(line.gap(12.));
+    }
+    info=info.child(grid);
+    let mut idle=if w>=380. {row()}else{col()};
+    for minutes in [5,15,30,60,0] {
+        let short=if minutes==0 {"Never".into()}else{format!("{minutes}m")};
+        idle=idle.child(control(p,&format!("idle-{minutes}"),&short,move |s,tx|{
+            let Page::Open(session,..)=&mut s.page else{return};
+            s.notice=if session.set_timeout(id,minutes).is_ok() {"Saved"}else{"Unable to save the inactivity timeout."};
+            s.check_idle(true,tx);
+        }).size(64.,32.).center().radius(10.).fill(if minutes==current {p.primary}else{p.card})
+            .child(caption(short).color(if minutes==current {p.primary_foreground}else{p.foreground})));
+    }
+    let duration=if current==0 {"Never".into()}else{format!("{current} minutes")};
+    col().gap(24.).child(database).child(info).child(panel(p,width).child(caption(format!("Lock after inactivity · Current: {duration}"))).child(idle.gap(8.)))
+}
+
+pub(super) fn workspace(mut el:El,s:&Startup,p:&theme::Palette,company:&super::Company,w:f32)->El {
+    let Page::Open(session,..)=&s.page else{return el};
+    if session.shortcut(company.id,super::Operation::Settings).is_err(){return el.child(caption("Access denied."));}
+    let tab=s.editor.tab;
+    el=el.gap(24.).child(col().child(caption("Settings").font(TextStyle::new(24.,600.).lh(32.)).label("Workspace: Settings"))
+        .child(muted(p,"System configuration and management")));
+    let mut tabs=row().w(w).padding(4.).gap(0.).fill(p.muted).radius(12.);
+    if w<750. {tabs=tabs.h(48.).scroll(ScrollSpec::default());}
+    for (i,name) in TABS.into_iter().enumerate(){
+        let mut t=control(p,&format!("settings-tab-{i}"),name,move |s,tx|s.open_settings_tab(i,tx))
+            .h(if w<750.{40.}else{28.}).w([133.,95.,135.,61.,155.,73.,74.][i]).center().radius(10.);
+        if tab==i {t=t.fill(p.background).shadow(1.,2.,Color::default().alpha(0.12)).label(format!("{name} · selected"));}
+        tabs=tabs.child(t.child(caption(name).font(TextStyle::new(14.,500.)).color(if i==tab {p.foreground}else{p.muted_foreground})));
+    }
+    el=el.child(tabs);
+    if !s.notice.is_empty(){el=el.child(caption(s.notice).role("status").wrap());}
+    if s.editor.library.is_some() || (s.editor.section.is_none() && !s.editor.fields.is_empty()) {
+        return el.child(view(col().w(w),s,p,w,company,0));
+    }
+    el.child(match tab {
+        0|2=>profile(s,p,w),
+        1=>categories(s,p,w),
+        3=>users(s,p,w),
+        4=>panel(p,w).child(title("WhatsApp Business")).child(muted(p,"Manage WhatsApp Business in Shoppi web. Sign in separately in your browser."))
+            .child(action(p,"whatsapp-browser","WhatsApp status in browser",|s,_|{
+                s.notice=crate::cloud::site("/app/settings?tab=whatsapp").err().unwrap_or_default();
+            })),
+        5=>system(s,p,w,company.id),
+        _=>action(p,"classifications","Categories and presets",|s,tx|s.library("Preset groups",0,tx)),
+    })
+}
+

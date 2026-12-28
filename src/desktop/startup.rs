@@ -381,13 +381,6 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
         Page::Open(..) if wizard => onboarding::view(body, s, p, cx.window_size().0),
-        Page::Open(session, index, _) if s.settings => {
-            let company = &s.companies[*index];
-            let Ok(current) = session.timeout(company.id) else {
-                return standard(body).child(caption("Access denied.")).child(picker());
-            };
-            settings::view(body, s, p, cx.window_size().0, company, current)
-        }
         Page::Open(session, index, _) if s.managing => {
             let body = standard(body);
             let Ok(rows) = session.staff(s.companies[*index].id) else {

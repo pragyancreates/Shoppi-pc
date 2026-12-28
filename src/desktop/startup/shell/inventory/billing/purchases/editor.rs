@@ -73,7 +73,7 @@ fn lines(mut el:El,po:&Purchases,p:&theme::Palette,session:&Session,id:u64,w:f32
             .child(col().gap(4.).child(muted("Unit cost")).child(cost))
             .child(col().gap(4.).w(89.).child(muted("Total")).child(caption(amount).font(TextStyle::new(12.,500.).mono().lh(20.)).wrap()))
             .child(remove);
-        group=group.gap(8.).padding(12.).border(1.,p.border).radius(10.).w(w).child(item).child(numbers);
+        group=group.min_h(98.).gap(8.).padding(12.).border(1.,p.border).radius(10.).w(w).child(item).child(numbers);
         el=el.child(group);
     }
     if !po.rows.is_empty() {
@@ -132,13 +132,13 @@ pub(in crate::desktop::startup::shell) fn drawer(s:&Startup,p:&theme::Palette,se
     let title=if edit {format!("Edit {}",po.number)} else {"New Purchase Order".into()};
     let panel=width.min(600.);
     let pad=if panel<540. {16.}else{24.};
-    let w=panel-pad*2.;
-    let mut body=col().key("order-editor").w(panel).h((height-85.).max(1.)).padding(pad)
+    let w=panel-pad*2.-1.;
+    let mut body=col().key("order-editor").w(panel).h((height-85.).max(1.)).px(pad+0.5).py(pad)
         .scroll(ScrollSpec::default()).gap(16.)
         .child(col().gap(8.).child(caption(title.clone()).font(TextStyle::new(18.,600.).lh(28.)))
             .child(caption(if edit {"Update purchase order details."} else {"Create a new purchase order for a supplier."})
                 .color(p.muted_foreground).font(theme::BODY.lh(20.)).wrap()))
-        .child(col().h(8.));
+        .child(col().h(10.));
     if let Some((message,_))=s.shell.feedback {body=body.child(caption(message).role("alert").wrap());}
     if !b.message.is_empty() && po.scanner {body=body.child(caption(b.message.clone()).wrap().role("status"));}
     if busy {
@@ -147,7 +147,7 @@ pub(in crate::desktop::startup::shell) fn drawer(s:&Startup,p:&theme::Palette,se
         body=supplier(body,po,p,session,id,w).child(col().w(w).h(1.).fill(p.border))
             .child(items(po,p,session,id,w))
             .child(col().gap(2.).child(label("Expected Delivery")).child(input(p,&po.due,"po-date","Expected date","dd-mm-yyyy",w)
-                .on_edit(|s:&mut Startup|&mut s.shell.po.due)))
+                .on_edit(|s:&mut Startup|&mut s.shell.po.due)).child(rune::icon(&icons::CALENDAR,14.).absolute(124.,34.)))
             .child(col().gap(2.).child(label("Notes")).child(input(p,&po.notes,"po-notes","Additional notes","Additional notes…",w)
                 .h(60.).on_edit(|s:&mut Startup|&mut s.shell.po.notes)));
     }else {body=body.child(caption("Purchase access unavailable.").role("alert"));}

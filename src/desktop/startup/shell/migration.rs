@@ -268,11 +268,11 @@ fn heading(p:&theme::Palette,state:&State,width:f32)->El {
 fn files(el:El,p:&theme::Palette,id:u64,state:&State,width:f32)->El {
     let pad=if width<480. {12.}else{24.};
     let inner=width-pad*2.-2.;
-    let mut card=glass::card(col().padding(pad).w(width).gap(16.),p).radius(16.)
+    let mut card=glass::card(col().padding(pad+1.).w(width).gap(16.),p).radius(16.)
         .child(col().gap(6.).child(caption("Choose Tally files").font(TextStyle::new(16.,600.).lh(24.)))
             .child(caption("Select your Master.xml export and one or multiple DayBook exports (for example a file per year or month). Files can also be added in more than one selection.")
                 .font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap().w(inner)))
-        .child(col().py(4.).child(control(p,"browse-xml","Browse files",|s,tx|{
+        .child(col().py(5.).child(control(p,"browse-xml","Browse files",|s,tx|{
             let state=&mut s.shell.migration;
             if state.picker.is_none() {
                 state.picker=Some(std::thread::spawn(browse));
@@ -323,7 +323,7 @@ fn files(el:El,p:&theme::Palette,id:u64,state:&State,width:f32)->El {
         }
     })}else{col().role("button").label("Parse files · disabled").opacity(0.5).inert()};
     let mut footer=if width<400. {col()}else{row().center_y()};
-    footer=footer.px(12.).py(8.).gap(12.).w(width).radius(16.).border(1.,p.border).fill(p.background)
+    footer=footer.px(13.).py(9.).gap(12.).w(width).radius(16.).border(1.,p.border).fill(p.background)
         .child(control(p,"manual-xml","Enter Master and DayBook paths",|s,tx|{
             s.shell.migration.manual=true;
             tx.focus_when_shown("xml-0",true);

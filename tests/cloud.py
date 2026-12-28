@@ -80,6 +80,22 @@ with tempfile.TemporaryDirectory() as data:
     exercise("stage")
     subprocess.run(["cargo","build","--locked","--features","verifier"], check=True)
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        with db.transaction(force_rollback=True):
+            db.execute("""insert into invoices(company_id,id,grand_total)
+                          select company_id,gen_random_uuid(),123 from user_profiles where id=%s""", (users["admin"],))
+            db.execute("insert into invoice_items select company_id,id,1 from invoices where grand_total=123")
+            db.execute("set local role authenticated")
+            for actor in ("admin", "clerk"):
+                db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users[actor],))
+                for table, column in (("invoices", "grand_total"), ("invoice_items", "quantity")):
+                    assert db.execute(f"select {column} from {table}").fetchone()
+                    for statement in (f"update {table} set {column}=0", f"delete from {table}"):
+                        try:
+                            with db.transaction():
+                                db.execute(statement)
+                        except psycopg.errors.InsufficientPrivilege:
+                            continue
+                        raise AssertionError((actor, statement))
         transfer, = db.execute("select transfer from pc_stage.transfers").fetchone()
         report = reconcile(db, "target/debug/shoppi", transfer)
         assert report["invoices"][0]["total"] == 23600

@@ -1,5 +1,8 @@
 -- Disposable installation. Use the caller's grants and web RLS for all business operations.
 begin;
+-- Posting uses INSERT. Direct edits and deletes bypass accounting cleanup.
+revoke update, delete, truncate on public.invoices, public.invoice_items
+  from public, anon, authenticated;
 create table public.pc_submissions (
   company_id uuid not null references public.companies,
   actor uuid not null default auth.uid(),

@@ -22,7 +22,12 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
         category: "Tea".into(), point: Some(0), quantity: Some(0),
         ..Item::default()
     }, &[])?;
-    let data = s.export_items(106)?;
+    let key = s.catalog(106, "00123", "Active", false, 0)?[0].id.clone();
+    s.save_item(106, &Item {
+        name: "Other".into(), barcode: "00124".into(), kind: "Tracked".into(),
+        price: 100, ..Item::default()
+    }, &[])?;
+    let data = s.export_catalog(106, "0012", "Tracked", std::slice::from_ref(&key))?;
     let t = target.unlock(owner)?;
     let supplier = t.save_supplier(107, "", "Mill", "")?;
     for _ in 0..2 {
@@ -42,6 +47,16 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
     assert_eq!((item.unit.as_str(), item.description.as_str(), item.category.as_str(),
         item.point, item.quantity), ("001", "quoted \"description\"\n新", "Tea", Some(0), Some(0)));
     assert_eq!(t.history(107, &item.id)?.1, vec![("Opening".into(), 7)]);
+    s.archive_item(106, &key)?;
+    assert!(t.import_items(107, &s.export_catalog(106, "00123", "Active", &[])?)?.is_empty());
+    let archived = s.export_catalog(106, "00123", "Archived", &[])?;
+    let report = t.import_items(107, &archived.replace("'Mill", "'Missing"))?;
+    assert!(report[0].contains("Warning"), "{report:?}");
+    let saved = t.catalog(107, "", "Archived", false, 0)?;
+    assert_eq!(saved.len(), 1);
+    assert_eq!(saved[0].id, item.id);
+    assert!(saved[0].supplier.is_empty());
+    assert_eq!(t.history(107, &item.id)?.1.len(), 1);
     Ok(())
 }
 

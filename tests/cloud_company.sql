@@ -13,6 +13,7 @@ alter table stock_movements add column id uuid primary key, add column item_id u
 alter table invoices add column id uuid primary key, add column invoice_no text, add column invoice_date date,
   add column grand_total numeric(15,2), add column balance_due numeric(15,2), add column taxable_subtotal numeric(15,2),
   add column cgst_total numeric(15,2), add column sgst_total numeric(15,2), add unique(company_id,invoice_no);
+alter table invoice_items add column invoice_id uuid references invoices(id), add column quantity numeric;
 alter table vouchers add column id uuid primary key, add column voucher_number text, add column voucher_date date,
   add column party_id uuid, add column party_name text, add column total_amount numeric(15,2);
 alter table purchase_orders add column id uuid primary key, add column po_number text, add column supplier_name text,
@@ -26,7 +27,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['parties','stock_items','stock_movements','categories','invoices','vouchers','purchase_orders','purchase_order_items'] loop
+  foreach t in array array['parties','stock_items','stock_movements','categories','invoices','invoice_items','vouchers','purchase_orders','purchase_order_items'] loop
     execute format('grant select,insert,update,delete on public.%I to authenticated',t);
     execute format('create policy tenant on public.%I to authenticated using(company_id=public.get_auth_company_id()) with check(company_id=public.get_auth_company_id())',t);
   end loop;
@@ -56,6 +57,8 @@ begin
   end if;
   insert into public.invoices values(public.get_auth_company_id(),invoice,header->>'invoice_no',(header->>'invoice_date')::date,
     (header->>'grand_total')::numeric,due,(header->>'taxable_subtotal')::numeric,(header->>'cgst_total')::numeric,(header->>'sgst_total')::numeric);
+  insert into public.invoice_items select public.get_auth_company_id(),invoice,(value->>'quantity')::numeric
+    from jsonb_array_elements(lines);
   perform public.record_stock_movement_v2((line->>'item_id')::uuid,'shipped',-(line->>'quantity')::numeric,'Sale',ref,invoice);
   return jsonb_build_object('invoice_id',invoice);
 end $$;

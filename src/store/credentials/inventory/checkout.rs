@@ -152,6 +152,18 @@ fn inclusive_odd_paise_tax_keeps_the_price_and_assigns_remainder_to_sgst() -> Re
         Totals { taxable: 10829, cgst: 270, sgst: 271, igst: 0, grand: 11400 });
     assert_eq!(quote(&lines, "18", "07", "", false)?,
         Totals { taxable: 10829, cgst: 0, sgst: 0, igst: 541, grand: 11400 });
+    let mixed = [500, 1800, 0].map(|gst| DraftLine {
+        product: Item { price: 11370, gst, ..Item::default() },
+        units: 2, discount: Some(5000), note: String::new(), serials: vec![],
+    });
+    for line in &mixed {
+        let tax = line.tax(false)?;
+        assert_eq!(tax.taxable + tax.cgst + tax.sgst, 11370);
+    }
+    let total = quote(&mixed, "18", "18", "", false)?;
+    assert_eq!(total, quote(&mixed, "18", "18", "", false)?);
+    assert_eq!(total.taxable + total.cgst + total.sgst, 34110);
+    assert_eq!(total.grand, 34100);
     Ok(())
 }
 
@@ -594,6 +606,8 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
         "UPDATE invoice_items SET quantity=99 WHERE invoice_id=?",
         "UPDATE posted_invoices SET taxable=1 WHERE invoice=?",
         "UPDATE billed_lines SET price=1 WHERE invoice=?",
+        "UPDATE billed_serials SET serial='changed' WHERE line IN (SELECT line FROM billed_lines WHERE invoice=?)",
+        "DELETE FROM stock_issues WHERE item_id IN (SELECT id FROM invoice_items WHERE invoice_id=?)",
         "DELETE FROM invoice_items WHERE invoice_id=?",
         "DELETE FROM invoices WHERE id=?",
     ] {

@@ -286,21 +286,32 @@ pub(super) fn protect(db: &Connection) -> Result<()> {
     db.execute_batch(super::super::backup::known_table("invoice_seals").ok_or("Missing invoice schema")?)?;
     db.execute("INSERT OR IGNORE INTO invoice_seals SELECT company,invoice FROM posted_invoices", [])?;
     for (table, company, invoice) in [
-        ("invoices","company_id","id"), ("invoice_items","company_id","invoice_id"),
-        ("sales","company_id","invoice_id"), ("posted_invoices","company","invoice"),
-        ("billed_lines","company","invoice"), ("sales_vouchers","company","invoice"),
-        ("invoice_context","company","invoice"),
+        ("invoices", "company_id", "row.id"),
+        ("invoice_items", "company_id", "row.invoice_id"),
+        ("sales", "company_id", "row.invoice_id"),
+        ("posted_invoices", "company", "row.invoice"),
+        ("billed_lines", "company", "row.invoice"),
+        ("sales_vouchers", "company", "row.invoice"),
+        ("invoice_context", "company", "row.invoice"),
+        ("billed_serials", "company", "(SELECT invoice FROM billed_lines WHERE company=row.company AND line=row.line)"),
+        ("stock_issues", "company_id", "(SELECT invoice_id FROM invoice_items WHERE company_id=row.company_id AND id=row.item_id)"),
     ] {
+        let sealed = |row: &str| {
+            let key = invoice.replace("row.", &format!("{row}."));
+            format!("EXISTS(SELECT 1 FROM invoice_seals WHERE company={row}.{company} AND invoice={key})")
+        };
+        let old = sealed("old");
+        let new = sealed("new");
+        let key = invoice.replace("row.", "old.");
         db.execute_batch(&format!(
             "CREATE TRIGGER IF NOT EXISTS immutable_{table} BEFORE UPDATE ON {table}
-             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=old.{company} AND invoice=old.{invoice})
+             WHEN {old} OR {new}
              BEGIN SELECT RAISE(ABORT,'Posted invoices are read-only'); END;
              CREATE TRIGGER IF NOT EXISTS guarded_delete_{table} BEFORE DELETE ON {table}
-             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=old.{company} AND invoice=old.{invoice})
-               AND NOT EXISTS(SELECT 1 FROM deleted_invoices WHERE company=old.{company} AND invoice=old.{invoice})
+             WHEN {old} AND NOT EXISTS(SELECT 1 FROM deleted_invoices WHERE company=old.{company} AND invoice={key})
              BEGIN SELECT RAISE(ABORT,'Use eligible Admin deletion'); END;
              CREATE TRIGGER IF NOT EXISTS sealed_insert_{table} BEFORE INSERT ON {table}
-             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=new.{company} AND invoice=new.{invoice})
+             WHEN {new}
              BEGIN SELECT RAISE(ABORT,'Posted invoices are read-only'); END;"
         ))?;
     }

@@ -501,7 +501,7 @@ if "commands" in groups:
     replay("supplier-inactive", inactive, "Reactivate supplier Mill")
     replay("supplier-reactivate", inactive + ["Tab"] * 3 + ["Enter"], "Edit Mill")
     goods = clerk + ["n", "i", enter("North Leaf")]
-    for tabs, target in [(8, "Sale price"), (24, "Save")]:
+    for tabs, target in [(8, "Sale price"), (24, "Save item")]:
         stage = f"inventory-tab-{tabs}"
         replay(stage, goods + ["Tab"] * tabs, target, size="420x680")
         assert "focused" in control_states(stage, target), target
@@ -534,7 +534,10 @@ if "commands" in groups:
                         tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
                         captions = [e.get("text", "") for e in tree["elements"] if e.get("role") == "text"]
                         prompt = "Search suppliers" if state == "directory" else "Search stock"
-                        assert prompt in captions, stage
+                        if state == "catalog":
+                            assert control_node(stage, "inventory-search", "key")["name"] == prompt, stage
+                        else:
+                            assert prompt in captions, stage
                         add = "Add supplier" if state == "directory" else "Add Item"
                         assert "focused" in control_states(stage, add), stage
                         if state == "catalog":
@@ -545,7 +548,7 @@ if "commands" in groups:
                         focus = {"supplier": "Supplier name", "tracked": "Item name",
                                  "service": "Type: Service", "untracked": "Type: Untracked"}[state]
                         assert "focused" in control_states(stage, focus), stage
-                        control_node(stage, "Save")
+                        control_node(stage, "Save" if state == "supplier" else "Save item")
                         control_node(stage, "Cancel")
     replay("inventory-invalid", clerk + ["n","i"] + ["Tab"]*24 + ["Enter"], "Enter a name.")
     replay("supplier-long", supplier + [enter("contact " * 20)], "Supplier name")

@@ -105,12 +105,14 @@ pub(in crate::desktop::startup::shell) fn drawer(
             color: Color::default().alpha(0.20),
             ..rune::Shadow::default()
         })
-        .child(
+        .child(if catalog {
             caption(title.to_owned())
                 .w(inner - if state.product.is_some() { 136. } else { 92. })
                 .font(rune::TextStyle::new(18., 600.).lh(26.))
-                .wrap(),
-        );
+                .wrap()
+        } else {
+            caption(title.to_owned()).font(rune::TextStyle::new(18., 600.))
+        });
     if tv {
         panel = panel.child(
             caption("Category: Televisions (automatic)")
@@ -143,17 +145,6 @@ pub(in crate::desktop::startup::shell) fn drawer(
         );
     }
     panel = panel.child(col().w_full().h(1.).fill(p.border)).child(body);
-    if catalog {
-        panel = panel.child(
-            super::super::control(p, "close-product", "Close", Startup::close_record)
-                .absolute(w - 38., 12.)
-                .size(26., 26.)
-                .center()
-                .hover(p.muted)
-                .radius(13.)
-                .child(rune::icon(&super::super::icons::CROSS, 16.).color(p.muted_foreground)),
-        );
-    }
     if let Some(item) = &state.product
         && !item.archived
     {
@@ -286,6 +277,18 @@ pub(in crate::desktop::startup::shell) fn drawer(
                         .radius(20.)
                         .w((inner - 12.) / 2.),
                 ),
+        );
+    }
+    // Keep Save and Cancel next in the keyboard sequence after the last field.
+    if catalog {
+        panel = panel.child(
+            super::super::control(p, "close-product", "Close", Startup::close_record)
+                .absolute(w - 38., 12.)
+                .size(26., 26.)
+                .center()
+                .hover(p.muted)
+                .radius(13.)
+                .child(rune::icon(&super::super::icons::CROSS, 16.).color(p.muted_foreground)),
         );
     }
     col()

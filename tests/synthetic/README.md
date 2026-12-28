@@ -13,7 +13,7 @@ records as inputs. The generator is compiled only into encrypted Rust tests.
    For other screens use established for dense lists, typical for individual
    workflows and empty for onboarding or an additional empty state.
 2. If the scenario is missing, add it to `capture` in replay.py. The startup
-   harness already assigns it to Windows workspace and sequential all.
+   harness assigns it to workspace on both platforms and to all on release.
    Check an actual populated value or action outcome. A successful login
    alone cannot verify the changed screen. Keep the same profile and record
    identifiers for before and after captures.
@@ -40,7 +40,11 @@ From the repo root use the hosted dispatcher once per candidate.
 Do not build or run these checks on the owner's computer. Check **Generate and
 reopen synthetic books**, **Verify native startup** and **compare-fixtures**.
 Each desktop worker creates its own books. The workspace group owns populated
-Windows replays. Linux and release include them in the sequential all group.
+Windows replays. Full Linux desktop runs setup, workspace and help together.
+The second Linux job runs commands independently in the same network isolation.
+Collect both startup-Linux-<SHA> and startup-Linux-<SHA>-commands. Each platform
+must complete every group exactly once. Release runs all groups sequentially
+on each installed package.
 The original North/South isolation and onboarding scenarios run separately.
 
 | Profile | Products | Categories | Customers | Suppliers | Sales | Purchase orders | Calendar window |
@@ -118,7 +122,7 @@ assertions when the corresponding tickets land.
 
 ## Visual review and comparison
 
-The workspace group (Linux and release use all) indexes 01–03, 10–18 and
+The workspace group (release uses all) indexes 01–03, 10–18 and
 31–34 in dataset-index.json. Native Rune renders the entire offscreen client
 at the requested logical size and scale. The PNG and accessibility root
 must both match. References 01–03 and 31–34 use established. Daybook uses

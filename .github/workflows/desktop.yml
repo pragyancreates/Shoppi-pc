@@ -26,9 +26,10 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         profile: ${{ fromJSON(inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
-        # The regular Windows desktop job runs setup and all non-UI probes.
+        # Full splits the longest replay (commands) off Linux desktop.
+        # Windows desktop runs setup. Both desktop jobs retain non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.
-        include: ${{ fromJSON((inputs.suite == 'full' || !inputs.suite) && '[{"os":"windows-latest","profile":"ui","group":"workspace"},{"os":"windows-latest","profile":"ui","group":"commands"},{"os":"windows-latest","profile":"ui","group":"help"}]' || '[]') }}
+        include: ${{ fromJSON((inputs.suite == 'full' || !inputs.suite) && '[{"os":"windows-latest","profile":"ui","group":"workspace"},{"os":"windows-latest","profile":"ui","group":"commands"},{"os":"windows-latest","profile":"ui","group":"help"},{"os":"ubuntu-latest","profile":"ui","group":"commands"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     env:
       BOOKS_PROFILE: ${{ matrix.profile == 'release' && 'release' || 'quick' }}
@@ -204,9 +205,12 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core strace
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
+            groups=(setup workspace help)
+            if [[ "${{ matrix.profile }}" == release ]]; then groups=(all); fi
+            if [[ "${{ matrix.profile }}" == ui ]]; then groups=("${{ matrix.group }}"); fi
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
               env SHOPPI_OFFLINE=1 SHOPPI_PACKAGE_CYCLE="${SHOPPI_PACKAGE_CYCLE:-}" PYTHONPATH="$pillow" RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
-              dbus-run-session -- xvfb-run -a "$(which python)" tests/startup.py
+              dbus-run-session -- xvfb-run -a "$(which python)" tests/startup.py --group "${groups[@]}"
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
             MSYS2_ARG_CONV_EXCL='*' auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
@@ -249,7 +253,7 @@ jobs:
           dbus-run-session -- python tests/wayland.py
 
       - name: Fetch separately approved synthetic images
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && (runner.os == 'Linux' || matrix.group == 'workspace' || matrix.profile == 'release') && vars.VISUAL_BASELINE != ''
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && ((runner.os == 'Linux' && matrix.profile == 'desktop') || matrix.group == 'workspace' || matrix.profile == 'release') && vars.VISUAL_BASELINE != ''
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ vars.VISUAL_BASELINE }}
@@ -257,7 +261,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: visual
       - name: Compare synthetic client images
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && (runner.os == 'Linux' || matrix.group == 'workspace' || matrix.profile == 'release')
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && ((runner.os == 'Linux' && matrix.profile == 'desktop') || matrix.group == 'workspace' || matrix.profile == 'release')
         env:
           VISUAL_BASELINE: ${{ vars.VISUAL_BASELINE }}
           SUITE: ${{ inputs.suite }}
@@ -298,7 +302,14 @@ jobs:
           import json, pathlib
           roots = list(pathlib.Path('evidence').glob('startup-*'))
           release = '${{ inputs.suite }}' == 'release'
-          assert len(roots) == (2 if release else 5), roots
+          expected = ['commands', 'help', 'setup', 'workspace']
+          for os in ('Linux', 'Windows'):
+              jobs = [r for r in roots if r.name.startswith('startup-' + os + '-')]
+              assert len(jobs) == (1 if release else {'Linux': 2, 'Windows': 4}[os]), jobs
+              completed = [g for job in jobs for g in json.loads((job / 'completed-groups.json').read_text())]
+              assert sorted(completed) == expected, (os, completed)
+              assert sum((job / 'dataset-index.json').exists() for job in jobs) == 1, jobs
+              print(os, 'completed once each:', sorted(completed))
           for name in ['empty', 'typical', 'directory', 'recent', 'established'] + (['stress'] if release else []):
               rows = [json.loads((r / 'datasets' / (name+'.json')).read_text()) for r in roots]
               assert len({r['sha256'] for r in rows}) == 1, name

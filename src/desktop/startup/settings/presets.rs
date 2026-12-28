@@ -16,12 +16,13 @@ struct Draft{
     edits:[TextEdit;4],
     template:Template,
     fields:Vec<([TextEdit;3],usize)>,
+    manual_keys:Vec<bool>,
 }
 
 impl Draft{
     fn new(key:Option<String>,label:&str,t:Template)->Self{
         let fields=t.fields.iter().map(|a|([a.label.as_str(),&a.key,&a.detail].map(TextEdit::new),a.kind)).collect();
-        Self{key,edits:[label,&t.hsn,&t.gst,&t.unit].map(TextEdit::new),template:t,fields}
+        Self{key,manual_keys:vec![true;t.fields.len()],edits:[label,&t.hsn,&t.gst,&t.unit].map(TextEdit::new),template:t,fields}
     }
 }
 
@@ -86,7 +87,7 @@ pub(super) fn workspace(s:&Startup,p:&theme::Palette,w:f32,session:&Session,id:u
     let Ok(rows)=session.classifications(id) else{return caption("Presets could not be loaded.")};
     let Ok(counts)=session.preset_counts(id) else{return caption("Item counts unavailable.")};
     let wide=w>=740.;
-    let mut header=if wide{row().center_y()}else{col()};
+    let mut header=if wide{row()}else{col()};
     header=header.gap(8.).child(col().w(if wide{w-430.}else{w}).child(title("Presets")).child(muted(p,"What you sell and how items are classified.")))
         .child(control(p,"preset-library","Add preset from library",|s,tx|{
             s.editor.presets.library=Some(TextEdit::new(""));tx.focus_when_shown("library-query",true);
@@ -97,7 +98,7 @@ pub(super) fn workspace(s:&Startup,p:&theme::Palette,w:f32,session:&Session,id:u
             tx.focus_when_shown("template-label",true);
         }),p).size(202.,36.).center().radius(12.).child(row().center_y().gap(12.).child(icon(&icons::PLUS,16.).color(p.primary_foreground))
             .child(label("Create custom preset").color(p.primary_foreground))));
-    let mut body=col().w(w).gap(16.).child(header);
+    let mut body=col().w(w).gap(16.).child(col().child(header).child(col().h(4.)));
     let count=|key:&str|counts.get(key.strip_prefix("preset:").unwrap_or(key)).copied().unwrap_or_default();
     for (target,group,on) in rows.iter().filter(|r|r.0.starts_with("group:")){
         let group=group.split(" (").next().unwrap_or(group);
@@ -159,7 +160,7 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
             .child(muted(p,"All 73 presets. Adding one makes it available in Add Item and on the homepage.")))
             .child(col().w(inner).child(crate::desktop::field(p,search,"Search preset library".into())
                 .placeholder("Search presets… e.g. charger, rice, pen",p.muted_foreground)
-                .key("library-query").h(44.).w(inner).px(36.).py(12.).radius(10.).fill(p.background)
+                .key("library-query").focus_ring(1.,0.,p.ring).h(44.).w(inner).px(36.).py(12.).radius(10.).fill(p.background)
                 .on_edit(|s:&mut Startup|s.editor.presets.library.as_mut().unwrap())
                 .on_input_change(|_:&mut Startup,tx|tx.scroll_to("template-results",0.,0.)))
                 .child(icon(&icons::LENS,16.).color(p.muted_foreground).absolute(12.,14.)));
@@ -198,7 +199,7 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
         .child(muted(p,if edit{"Changes apply to new items. Existing items keep their values."}else{"Define the fields your shop asks for. Every field stays optional."})));
     if !state.error.is_empty(){panel=panel.child(caption(state.error).role("status").color(p.destructive));}
     let field=|i:usize,name:&str,key:&str,placeholder:&str,width:f32|{
-        col().w(width).gap(4.).child(label(name)).child(crate::desktop::field(p,&d.edits[i],name.into()).key(key.to_owned())
+        col().w(width).gap(4.).child(label(name)).child(crate::desktop::field(p,&d.edits[i],name.into()).key(key.to_owned()).focus_ring(1.,0.,p.ring)
             .placeholder(placeholder.to_owned(),p.muted_foreground).w(width).fill(p.background).radius(10.).border(1.,p.border)
             .shadow(1.,2.,Color::default().alpha(0.09)).on_edit(move|s:&mut Startup|&mut s.draft().edits[i]))
     };
@@ -226,7 +227,7 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
                     if i==0{d.template.category=k.clone();}
                     else if let Some(t)=Template::system(&k){
                         *d=Draft::new(None,&format!("Copy of {text}"),t.clone());d.template.base=k.clone();
-                    }else{d.fields.clear();d.edits[0]=TextEdit::new("");d.template.base.clear();}
+                    }else{d.fields.clear();d.manual_keys.clear();d.edits[0]=TextEdit::new("");d.template.base.clear();}
                     s.editor.presets.menu=None;s.editor.presets.error="";tx.focus_when_shown(key,true);
                 }).w(inner-14.).hover(p.muted).padding(6.).child(label(n)));
             }
@@ -240,7 +241,7 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
     panel=panel.child((if wide{row()}else{col()}).gap(12.)
         .child(field(1,"Default HSN (optional)","template-hsn","8541",third))
         .child(field(2,"GST % *","template-gst","",third)).child(field(3,"Default unit *","template-unit","Nos",third)));
-    let mut toggles=col().w(inner).padding(12.).border(1.,p.border).radius(12.).gap(8.);
+    let mut toggles=col().w(inner).px(12.).py(14.).border(1.,p.border).radius(12.).gap(8.);
     for (n,name,desc,value) in [(0,"Track stock","Turn off for services. A sale then creates no stock movement.",d.template.track),
         (1,"Show model number","Optional field. Custom presets never require a model number.",d.template.model)]{
         toggles=toggles.child(row().center_y().child(col().w(inner-62.).child(label(name)).child(hint(p,desc)))
@@ -251,7 +252,7 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
     panel=panel.child(toggles).child(row().center_y().child(col().w(inner-104.).child(label("Fields"))
         .child(hint(p,format!("{}/12 fields · every field stays optional",d.fields.len()))))
         .child(action(p,"add-field","+   Add field",|s,_|{
-            if s.draft().fields.len()<12{s.draft().fields.push((["";3].map(TextEdit::new),0));s.editor.presets.error="";s.editor.presets.menu=None;}
+            if s.draft().fields.len()<12{s.draft().manual_keys.push(false);s.draft().fields.push((["";3].map(TextEdit::new),0));s.editor.presets.error="";s.editor.presets.menu=None;}
         }).w(104.).disabled(d.fields.len()>=12)));
     if d.fields.is_empty(){panel=panel.child(col().size(inner,70.).center().radius(12.).border(1.,p.border)
         .child(muted(p,"Add at least one field, such as Wattage or Panel type."))).child(col().h(0.));}
@@ -262,18 +263,19 @@ pub(in crate::desktop::startup) fn dialog(s:&Startup,p:&theme::Palette,session:&
                 .on_edit(move|s:&mut Startup|&mut s.draft().fields[n].0[i])
                 .on_input_change(move|s:&mut Startup,_|{
                     s.editor.presets.error="";
-                    if i==0{
+                    if i==1{s.draft().manual_keys[n]=true;}
+                    if i==0 && !s.draft().manual_keys[n]{
                         let row=&mut s.draft().fields[n].0;
-                        if row[1].text.is_empty(){row[1]=TextEdit::new(&normalize(&row[0].text));}
+                        row[1]=TextEdit::new(&normalize(&row[0].text));
                     }
                 }));
         let types=["Text","Number","Select","Yes / No"];
-        let mut field=col().w(inner).padding(12.).gap(12.).radius(12.).border(1.,p.border)
+        let mut field=col().w(inner).padding(12.).gap(16.).radius(12.).border(1.,p.border)
             .child((if wide{row().center_y()}else{col()}).gap(8.)
                 .child(input(0,"Field label","label","e.g. Wattage",if wide{inner-202.}else{inner-26.}))
                 .child(col().gap(4.).child(hint(p,"Type")).child(picker(p,&format!("type-{n}"),types[*kind],n+2,128.,state.menu)))
                 .child(control(p,&format!("remove-field-{n}"),"Remove field",move|s,_|{
-                    s.draft().fields.remove(n);s.editor.presets.menu=None;s.editor.presets.error="";
+                    s.draft().fields.remove(n);s.draft().manual_keys.remove(n);s.editor.presets.menu=None;s.editor.presets.error="";
                 }).size(32.,32.).center().child(icon(&icons::TRASH,16.).color(p.destructive))));
         if state.menu==Some(n+2){
             for (k,name) in types.into_iter().enumerate(){

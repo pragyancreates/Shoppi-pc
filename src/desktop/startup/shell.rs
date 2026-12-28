@@ -142,6 +142,7 @@ impl Command {
 
     fn label(&self) -> &str {
         match self {
+            Self::Page(route) if route.slug=="catalog"=>"Catalog",
             Self::Page(route) => route.label,
             Self::Launch(action) => action.label,
             Self::Item(_, label) => label,
@@ -158,7 +159,12 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
     if let Ok(items) = session.search_items(company, &q) {
         rows.extend(items.into_iter().map(|(id, label)| Command::Item(id, label)));
     }
-    for route in ROUTES {
+    let movements=route("movements","Movements",Inventory,Some(2));
+    let order=["dashboard","catalog","movements","suppliers","purchase-orders","settings"];
+    let mut pages=ROUTES.to_vec();
+    pages.push(movements);
+    pages.sort_by_key(|route|order.iter().position(|&slug|slug==route.slug).unwrap_or(order.len()));
+    for route in &pages {
         if route.visible() && route.label.to_ascii_lowercase().contains(&q) && route.allowed(session, company) {
             rows.push(Command::Page(*route));
         }
@@ -324,6 +330,13 @@ impl Startup {
         let Page::Open(session, i, _) = &self.page else { return };
         let id = self.companies[*i].id;
         let slug = match command {
+            Command::Page(route) if route.slug=="movements" && route.allowed(session,id)=>{
+                if self.navigate("/app/dashboard",tx) {
+                    tx.scroll_center("stock-movements");
+                    tx.focus_when_shown("activity-0",true);
+                }
+                return;
+            }
             Command::Page(route) => route.slug,
             Command::Launch(a) if session.shortcut(id, a.operation).is_ok() => a.slug,
             Command::Item(item, _) if session.search_items(id, self.shell.search.text.as_str())
@@ -641,6 +654,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     }
                     let name=command.label().to_owned();
                     let glyph=match &command {
+                        Command::Page(route) if route.slug=="movements"=>&icons::ARROWS,
+                        Command::Page(route) if route.slug=="purchase-orders"=>&icons::CART,
                         Command::Page(route)=>route.glyph(),
                         Command::Launch(_)=>&icons::PLUS,
                         Command::Item(..)=>&icons::BOX,
@@ -650,8 +665,8 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                     if let Command::Item(key,_)=&command && let Ok((title,sku,units,point))=session.search_stock(company.id,key){
                         let color=if units<=0 {p.destructive}else if units<=point {rune::oklch_mapped(0.77,0.19,70.)}else{rune::oklch_mapped(0.7,0.17,162.)};
                         line=line.child(col().size(8.,8.).radius(4.).fill(color))
-                            .child(caption(title).font(rune::TextStyle::new(14.,400.)).w((width-232.).max(40.)))
-                            .child(caption(sku).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground).w(115.))
+                            .child(caption(title).font(rune::TextStyle::new(14.,400.)).w((width-207.).max(40.)))
+                            .child(caption(sku).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground).w(106.))
                             .child(caption(units.to_string()).font(rune::TextStyle::new(12.,400.).mono()).px(6.).py(2.).fill(p.muted).radius(4.));
                     }else{
                         line=line.child(caption(&name).font(rune::TextStyle::new(14.,400.)).w(width-94.));

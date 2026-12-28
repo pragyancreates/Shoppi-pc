@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        profile: ${{ fromJSON(endsWith(inputs.suite, '-preview') && '["ui"]' || inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
+        profile: ${{ fromJSON(inputs.suite == 'parity-preview' && '["1910x980","1366x768","1920x1080"]' || endsWith(inputs.suite, '-preview') && '["ui"]' || inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
         # Full splits the longest replay (commands) off Linux desktop.
         # Windows desktop runs setup. Both desktop jobs retain non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.
@@ -71,7 +71,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
-          shared-key: desktop-${{ runner.os }}-${{ matrix.profile == 'ui' && 'desktop' || matrix.profile }}
+          shared-key: desktop-${{ runner.os }}-${{ (matrix.profile == 'ui' || inputs.suite == 'parity-preview') && 'desktop' || matrix.profile }}
           save-if: ${{ matrix.profile != 'ui' }}
           cache-on-failure: true
 
@@ -134,7 +134,7 @@ jobs:
           python packaging/sign_update.py generate
 
       - name: Build and collect desktop binaries
-        if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui'
+        if: matrix.profile == 'desktop' || matrix.profile == 'release' || matrix.profile == 'ui' || inputs.suite == 'parity-preview'
         id: build
         run: |
           cargo build --locked --workspace --profile "$BOOKS_PROFILE" --features rune/tooling --message-format=json-render-diagnostics > "$RUNNER_TEMP/build.jsonl"
@@ -186,7 +186,7 @@ jobs:
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         env:
           SHOPPI_FIXTURES: ${{ runner.temp }}/fixture-books
-          SHOPPI_PROFILES: ${{ inputs.suite == 'parity-preview' && 'imports,typical' || inputs.suite == 'invoice-preview' && 'typical' || matrix.profile == 'release' && 'empty,typical,directory,recent,established,stress' || 'empty,typical,directory,recent,established' }}
+          SHOPPI_PROFILES: ${{ inputs.suite == 'parity-preview' && 'imports,typical,directory,established' || inputs.suite == 'invoice-preview' && 'typical' || matrix.profile == 'release' && 'empty,imports,typical,directory,recent,established,stress' || 'empty,imports,typical,directory,recent,established' }}
         run: |
           export SHOPPI_COMMIT_DAY="$(git show -s --format=%cs HEAD)"
           cargo test --locked --profile quick --no-default-features --features encrypted --bin shoppi generate_synthetic_books -- --ignored
@@ -205,10 +205,10 @@ jobs:
             sudo apt-get install -y libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core
             sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
               env SHOPPI_OFFLINE=1 RUNNER_TEMP="$RUNNER_TEMP" HOME="$HOME" \
-              dbus-run-session -- xvfb-run -a "$(which python)" tests/synthetic/${{ inputs.suite == 'parity-preview' && 'parity' || 'invoice' }}_preview.py
+              dbus-run-session -- xvfb-run -a "$(which python)" tests/synthetic/${{ inputs.suite == 'parity-preview' && 'parity' || 'invoice' }}_preview.py "${{ matrix.profile }}"
           else
             pwsh -NoProfile -Command 'New-NetFirewallRule -DisplayName ShoppiOffline -Direction Outbound -Action Block -Program (Join-Path $env:RUNNER_TEMP "desktop-binaries\shoppi.exe") -ErrorAction Stop'
-            python tests/synthetic/${{ inputs.suite == 'parity-preview' && 'parity' || 'invoice' }}_preview.py
+            python tests/synthetic/${{ inputs.suite == 'parity-preview' && 'parity' || 'invoice' }}_preview.py "${{ matrix.profile }}"
           fi
 
       - name: Verify native startup
@@ -293,7 +293,7 @@ jobs:
         if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: startup-${{ runner.os }}-${{ github.sha }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
+          name: startup-${{ runner.os }}-${{ github.sha }}${{ inputs.suite == 'parity-preview' && format('-{0}', matrix.profile) || '' }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
           path: startup/
 
       - name: Upload executables for manual checks
@@ -328,7 +328,7 @@ jobs:
               assert sorted(completed) == expected, (os, completed)
               assert sum((job / 'dataset-index.json').exists() for job in jobs) == 1, jobs
               print(os, 'completed once each:', sorted(completed))
-          for name in ['empty', 'typical', 'directory', 'recent', 'established'] + (['stress'] if release else []):
+          for name in ['empty', 'imports', 'typical', 'directory', 'recent', 'established'] + (['stress'] if release else []):
               rows = [json.loads((r / 'datasets' / (name+'.json')).read_text()) for r in roots]
               assert len({r['sha256'] for r in rows}) == 1, name
               print(name, rows[0]['sha256'])

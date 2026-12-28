@@ -619,6 +619,10 @@ fn generate_synthetic_books() -> Result<()> {
             let tx = a.books.unchecked_transaction()?;
             populate(&tx, &a.slots.company, &p, &as_of)?;
             if name == "imports" {
+                tx.execute_batch("UPDATE stock_items SET preset_key=CASE category
+                    WHEN 'Televisions' THEN 'television' WHEN 'Refrigeration' THEN 'refrigerator'
+                    WHEN 'Washing Machines' THEN 'washing_machine' WHEN 'Air Conditioners' THEN 'air_conditioner'
+                    WHEN 'Fans & Air' THEN 'fan' WHEN 'Power & Electrical' THEN 'stabilizer' END")?;
                 for n in 0..30 {
                     tx.execute(
                         "INSERT INTO reference_vouchers VALUES(?,?,date(?,?), 'Purchase',?,?,?,'',?,0)",
@@ -629,6 +633,9 @@ fn generate_synthetic_books() -> Result<()> {
                 }
             }
             tx.commit()?;
+            if name=="imports" {
+                s.alert(id,planning::Action::Preferences(15))?;
+            }
             for i in [0, 25, 50, 75, 100] {
                 let plan = s.preview_payment(id, &key(2, i), if i == 0 { 6000 } else { 1000 })?;
                 s.collect_payment(

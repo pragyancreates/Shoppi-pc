@@ -112,7 +112,15 @@ def capture(replay, login, search, enter, output):
         (output / "dataset-index.json").write_text(json.dumps(index, indent=2))
         return {e["key"]: e for e in tree["elements"] if e.get("key")}
 
+    from .parity_cases import cases
+
     try:
+        for size, scale, theme in [
+                ("1366x768", 1, "light"), ("1920x1080", 1, "light"),
+                ("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
+                ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
+            for ref, profile, keys, expected in cases(size):
+                check(profile, ref, keys, expected, size, theme, scale)
         check("empty", "onboarding", [], "Step 1 of 4: Welcome")
         check("typical", "dashboard", [], "Workspace: Dashboard")
         for size in ("1366x768", "1920x1080"):

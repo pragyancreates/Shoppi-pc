@@ -131,7 +131,7 @@ pub(in crate::desktop::startup::shell) fn view(
     let left = if paired { (width - 24.) * 5. / 9. } else { width };
     let right = if paired { width - 24. - left } else { width };
     let needs = attention(glass::card(col().w(left).gap(8.).padding(if left >= 400. { 24. } else { 16. }), p), p, &board, group, id, s.shell.stock_page, left);
-    let mut activity = panel(p, right, "Recent Activity").gap(3.);
+    let mut activity = panel(p, right, "Recent Activity").key("stock-movements").gap(3.);
     if board.activity.is_empty() {
         activity = activity.child(caption("No stock changes yet."));
     }

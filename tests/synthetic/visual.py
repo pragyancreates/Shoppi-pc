@@ -45,7 +45,7 @@ def load(folder, row):
 
 
 actual = read(root)
-for number in range(1, 35):
+for number in [*range(1, 45), *range(50, 62)]:
     for size in ("1366x768", "1920x1080"):
         assert (f"{number:02}", size, "light", 1) in actual, (number, size)
 sample = actual["01", "1366x768", "light", 1]

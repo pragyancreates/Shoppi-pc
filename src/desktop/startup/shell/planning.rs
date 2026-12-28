@@ -46,7 +46,7 @@ pub(super) fn close(s:&mut Startup,tx:&mut Tx){
 pub(super) fn inbox(s:&Startup,p:&theme::Palette,id:u64,data:Option<Inbox>,width:f32,height:f32)->El{
     use rune::TextStyle;
     let state=&s.shell.planning;
-    let dismiss=control(p,"close-alerts","Close notifications",close).size(24.,24.).center().radius(12.)
+    let dismiss=control(p,"close-alerts","Close notifications",close).size(24.,24.).center().radius(12.).focus_ring(2.,0.,p.ring)
         .hover(p.muted).child(icon(&icons::CROSS,16.).color(p.muted_foreground));
     let layer=col().absolute(0.,0.).size(width,height);
     let small=TextStyle::new(12.,400.).lh(16.);
@@ -69,8 +69,8 @@ pub(super) fn inbox(s:&Startup,p:&theme::Palette,id:u64,data:Option<Inbox>,width
             let on=mask&bit==0;
             rows=rows.child(control(p,&format!("pref-{bit}"),&format!("{name} · {}",if on{"On"}else{"Off"}),move |s,_|{
                 if let Some(value)=&mut s.shell.planning.draft {*value^=bit;}
-            }).role("switch").radius(12.).border(1.,p.border).padding(12.).w(inner).min_h(66.).center_y()
-                .child(row().center_y().gap(16.).child(col().w(inner-78.).child(caption(name).font(TextStyle::new(14.,500.).lh(22.)))
+            }).role("switch").radius(12.).border(1.,p.border).padding(13.).w(inner).min_h(66.).center_y()
+                .child(row().center_y().gap(16.).child(col().w(inner-80.).child(caption(name).font(TextStyle::new(14.,500.).lh(22.)))
                     .child(caption(description).font(small).color(p.muted_foreground).wrap()))
                     .child(toggle(p,on))));
         }
@@ -105,7 +105,7 @@ pub(super) fn inbox(s:&Startup,p:&theme::Palette,id:u64,data:Option<Inbox>,width
     }
     let muted=inbox.muted;
     header=header.child(control(p,"preferences","Notification Preferences",move |s,tx|{
-        s.shell.planning.draft=Some(muted);s.shell.planning.error=false;tx.focus_when_shown("pref-1",true);
+        s.shell.planning.draft=Some(muted);s.shell.planning.error=false;tx.focus_when_shown("pref-1",false);
     }).size(32.,32.).center().hover(p.muted).child(icon(&icons::SLIDERS,16.)));
     let mut tabs=row().w(inner-32.).padding(4.).radius(12.).fill(p.muted);
     for (i,name) in ["All","Unread","Stock","PO"].into_iter().enumerate(){

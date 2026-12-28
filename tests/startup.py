@@ -873,7 +873,8 @@ if "commands" in groups:
     for heading in ('"Pages"', '"Actions"', '"Selected: Dashboard"'):
         assert heading in palette, heading
     assert "Tally XML Import" not in palette
-    replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Create Invoice")
+    replay("palette-next", clerk + [search, "Down", "Enter"], "Workspace: Stock Catalog")
+    replay("palette-invoice", clerk + [search, enter("Create Invoice"), "Enter"], "Workspace: Create Invoice")
     replay("palette-rapid", clerk + [search, "Escape", search, "Down", enter("catalog"), "Enter"],
            "Workspace: Stock Catalog", rapid=6)
     replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
@@ -961,10 +962,16 @@ if "workspace" in groups:
     assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("staff-boundary", other + clerk[2:], "Unable to sign in")
 if "commands" in groups:
-    settings = north + ["Tab"] * 3 + ["Enter"]
+    def tap(key):
+        return dict(type="tap", key=key)
+
+    profile = north + [tap("settings")]
+    settings = profile + [tap("settings-tab-5")]
     replay("timeout-default", settings, "Current: 15 minutes")
-    replay("clear-cache", settings + ["Tab"] * 9 + ["Enter"], "Local cache cleared.")
-    library = settings + ["Tab"] * 10 + ["Enter"]
+    replay("cache-cancel", settings + [tap("clear-cache"), tap("cancel-cache")], "Clear cached data")
+    replay("clear-cache", settings + [tap("clear-cache"), tap("confirm-cache")], "Local cache cleared.")
+    presets = profile + [tap("settings-tab-6")]
+    library = presets + [tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]
     replay("group-enable", commercial, "Disable General & Commercial (3/3)")
     assert "focused" in control_states("group-enable", "Disable General & Commercial (3/3)")
@@ -1002,56 +1009,54 @@ if "commands" in groups:
     replay("custom-restore", toggle, "Disable Blends")
     replay("custom-staff", clerk + ["g", "c"], "Blends")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
-    replay("timeout-save", settings + ["Enter"], "Current: 5 minutes")
+    replay("timeout-save", settings + [tap("idle-5")], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
-    shop = settings + ["Tab"] * 5 + ["Enter"]
+    shop = profile + [tap("setting-0")]
     replay("shop-details", shop, "North Market", size="420x680")
     assert "focused" in control_states("shop-details", "Store name")
-    replay("shop-invalid", shop + ["Tab", enter("invalid")] + ["Tab"] * 3 + ["Enter"],
-           "15-character GSTIN")
+    save = [tap("save-profile")]
+    replay("shop-invalid", shop + [tap("setting-1"), enter("invalid")] + save, "15-character GSTIN")
     assert "focused" in control_states("shop-invalid", "GSTIN")
-    replay("shop-save", shop + ["Tab", enter("07ABCDE1234F1Z5"), "Tab", "Tab", "End",
-           "Backspace", "Backspace", "Backspace", enter("nw"), "Tab", "Enter"],
-           "Shop details saved")
-    assert "focused" in control_states("shop-save", "Shop details")
+    replay("shop-save", shop + [tap("setting-1"), enter("07ABCDE1234F1Z5"), tap("setting-3"), "End",
+           "Backspace", "Backspace", "Backspace", enter("nw")] + save, "Shop details saved")
+    assert "focused" in control_states("shop-save", "Shop Owner Info · selected")
     replay("shop-restart", shop, "07ABCDE1234F1Z5", theme="dark", size="1920x990")
     assert control_node("shop-restart", "Invoice prefix")["value"] == "NW"
-    contact = settings + ["Tab"] * 6 + ["Enter"]
-    replay("contact-save", contact + ["Tab", enter("north@example.test"), "Tab",
-           enter("Test Lane"), "Tab", "Tab", enter("Delhi"), "Tab", enter("110001"),
-           "Tab", "Enter"], "Contact and address saved", theme="light")
+    contact = profile + [tap("setting-4")]
+    replay("contact-save", contact + [tap("setting-5"), enter("north@example.test"), tap("setting-6"),
+           enter("Test Lane"), tap("setting-8"), enter("Delhi"), tap("setting-9"), enter("110001")]
+           + save, "Shop details saved", theme="light")
     replay("contact-restart", contact, "north@example.test", theme="light", size="420x680", scale=1.25)
     assert control_node("contact-restart", "Pincode")["value"] == "110001"
     assert not control_node("contact-restart", "Address line 2").get("value")
-    banking = settings + ["Tab"] * 7 + ["Enter"]
+    banking = profile + [dict(type="wheel", x=300, y=400, dy=-2200, precise=True), tap("setting-10")]
     replay("bank-save", banking + [enter("North Market"), "Tab", enter("Test Bank"),
-           "Tab", enter("001234"), "Tab", enter("Test Branch"), "Tab", "Enter"],
-           "Banking saved")
+           "Tab", enter("001234"), "Tab", enter("Test Branch")] + save, "Shop details saved")
     replay("bank-restart", banking, "001234")
     replay("bank-lock", banking, "Sign in to North", idle=301)
     assert "001234" not in (output / "bank-lock-tree.json").read_text(encoding="utf-8")
-    reorder = settings + ["Tab"] * 8 + ["Enter"]
-    replay("reorder-save", reorder + ["End", "Backspace", "Backspace", enter("0"),
-           "Tab", "End", "Backspace", "Backspace", enter("0")] + ["Tab"] * 3 + ["Enter"],
+    reorder = profile + [tap("settings-tab-2")]
+    zero = ["End", "Backspace", "Backspace", enter("0")]
+    replay("reorder-save", reorder + [tap("setting-0")] + zero + [tap("setting-1")] + zero + save,
            "Reorder defaults saved")
     replay("reorder-restart", reorder, "Safety multiplier")
     for field in ("Reorder point", "Order quantity"):
         assert control_node("reorder-restart", field)["value"] == "0"
-    south_settings = other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"]
-    replay("reorder-south", south_settings + ["Tab"] * 8 + ["Enter"], "Safety multiplier",
+    south_settings = other + login("south-pass")[2:] + [tap("settings")]
+    replay("reorder-south", south_settings + [tap("settings-tab-2")], "Safety multiplier",
            theme="light", size="1920x990", scale=1.5)
     assert control_node("reorder-south", "Reorder point")["value"] == "10"
     assert control_node("reorder-south", "Order quantity")["value"] == "25"
     replay("shop-timeout", settings, "Current: 5 minutes")
     replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
     assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
-    replay("timeout-south", other + login("south-pass")[2:] + ["Tab"] * 3 + ["Enter"],
+    replay("timeout-south", south_settings + [tap("settings-tab-5")],
            "Current: 15 minutes")
     replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],
            "Sign in to North", idle=301)
     locked = (output / "timeout-lock-tree.json").read_text(encoding="utf-8")
     assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
-    replay("timeout-never", settings + ["Tab"] * 4 + ["Enter"], "Current: Never", idle=3601)
+    replay("timeout-never", settings + [tap("idle-0")], "Current: Never", idle=3601)
     replay("timeout-logout", north + ["Enter"], "Choose a company")
     toggle = clerk + ["Tab"] * 5 + ["Enter"]
     replay("theme-dark", toggle, "Switch to light mode", theme="light")

@@ -514,7 +514,7 @@ fn users(s:&Startup,p:&theme::Palette,w:f32)->El {
             .size(133.,32.).radius(12.).center().child(caption("+  Add Store User").font(TextStyle::new(12.,600.)).color(p.primary_foreground)));
     let mut table=glass::card(col().w(w),p).radius(16.);
     let wide=w>=820.;
-    let widths=[0.24,0.15,0.2,0.11,0.2,0.1];
+    let widths=[0.24,0.15,0.25,0.09,0.19,0.08];
     let names=["User / Name","Username","Assignment","Assigned Role","Permissions","Actions"];
     if wide {
         let mut head=row().min_h(40.).center_y().fill(p.card);
@@ -531,6 +531,14 @@ fn users(s:&Startup,p:&theme::Palette,w:f32)->El {
         let mut line=if wide {row().center_y()} else {col().gap(6.)};
         for (j,value) in [format!("{name}\n{state}"),format!("@{name}"),s.companies[*i].label.clone(),role.into(),
             if !enabled {"No access"}else if admin {"Full Store Access (Invoicing, Catalog, Daybook, Settings, Tally Import)"}else{"Invoicing, Catalog, Daybook"}.into()].into_iter().enumerate(){
+            if wide && (j==3 || j==0){
+                let mut cell=col().w((w-2.)*widths[j]).px(8.).gap(6.);
+                if j==0{cell=cell.child(caption(name.clone()).font(TextStyle::new(14.,600.)).wrap());}
+                let badge=if j==0{state}else{role};
+                cell=cell.child(caption(badge).font(TextStyle::new(11.,600.).mono()).wrap().px(8.).py(4.)
+                    .border(1.,p.primary.alpha(0.25)).radius(6.).fill(p.primary.alpha(0.1)));
+                line=line.child(cell);continue;
+            }
             let value=if wide {value}else{format!("{}   {value}",names[j])};
             line=line.child(caption(value).font(TextStyle::new(if j==0 {14.}else{12.},500.).lh(17.)).wrap()
                 .color(if j==4 {p.primary}else{p.foreground}).w(if wide {(w-2.)*widths[j]}else{w-2.}).px(8.));
@@ -540,7 +548,7 @@ fn users(s:&Startup,p:&theme::Palette,w:f32)->El {
                 s.team(true,tx);s.name=TextEdit::new(&name);
             }).size(32.,32.).center().child(icon(&icons::EDIT,16.))
         };
-        table=table.child(col().w(w-2.).h(1.).fill(p.border)).child(line.min_h(64.).py(12.).child(manage));
+        table=table.child(col().w(w-2.).h(1.).fill(p.border)).child(line.min_h(if n==0 && wide {106.}else{64.}).py(12.).child(manage));
     }
     if !found {table=table.child(muted(p,"No matching users").padding(16.));}
     col().gap(24.).child(header).child(col().child(crate::desktop::field(p,query,"Search users".into()).key("staff-query").px(34.)

@@ -2,7 +2,7 @@ use rune::Icon;
 
 macro_rules! glyph {
     ($name:ident, $path:literal) => {
-        pub(super) const $name: Icon = Icon::svg(stringify!($name), concat!(
+        pub(in crate::desktop::startup) const $name: Icon = Icon::svg(stringify!($name), concat!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d=""#,
             $path, r#""/></svg>"#
         ));

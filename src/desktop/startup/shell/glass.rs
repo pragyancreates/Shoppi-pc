@@ -25,7 +25,7 @@ pub(super) fn canvas(mut root: El, p: &Palette, w: f32, h: f32) -> El {
     root
 }
 
-pub(super) fn card(el: El, p: &Palette) -> El {
+pub(in crate::desktop::startup) fn card(el: El, p: &Palette) -> El {
     let dark = p.background.r < p.foreground.r;
     let el = el.radius(20.).box_shadow(Shadow {
         inset: true, y: 1., color: Color::WHITE.alpha(if dark { 0.04 } else { 0.65 }),
@@ -43,7 +43,7 @@ pub(super) fn card(el: El, p: &Palette) -> El {
         .box_shadow(Shadow { y: 28., blur: 56., spread: -20., color: ink.alpha(0.28), ..Shadow::default() })
 }
 
-pub(super) fn primary(el: El, p: &Palette) -> El {
+pub(in crate::desktop::startup) fn primary(el: El, p: &Palette) -> El {
     let dark = p.background.r < p.foreground.r;
     let ends = if dark { [p.primary, p.primary.mix(p.card, 0.16)] }
         else { [rune::oklch_mapped(0.5418, 0.12344, 161.76), rune::oklch_mapped(0.4512, 0.1316, 162.)] };

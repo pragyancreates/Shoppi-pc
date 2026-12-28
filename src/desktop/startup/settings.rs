@@ -367,7 +367,7 @@ impl Startup {
         false
     }
 
-    fn save_profile(&mut self,tx:&mut Tx){
+    fn save_shop_profile(&mut self,tx:&mut Tx){
         let Page::Open(session,i,..)=&self.page else{return};
         let id=self.companies[*i].id;
         let Ok(mut shop)=session.settings(id) else {self.notice="Unable to read company settings.";return};
@@ -431,7 +431,7 @@ fn profile(s:&Startup,p:&theme::Palette,width:f32)->El {
             .on_edit(move |s:&mut Startup|&mut s.editor.fields[i].1);
         col().w(width).gap(4.).child(caption(label.to_owned()).font(TextStyle::new(14.,500.).lh(20.)).wrap()).child(input)
     };
-    let save=|name:&str|glass::primary(control(p,"save-profile",name,Startup::save_profile),p)
+    let save=|name:&str|glass::primary(control(p,"save-profile",name,Startup::save_shop_profile),p)
         .radius(12.).h(36.).px(16.).center().child(caption(name.to_owned()).font(TextStyle::new(14.,600.)).color(p.primary_foreground));
     if reorder {
         return panel(p,width)
@@ -441,7 +441,7 @@ fn profile(s:&Startup,p:&theme::Palette,width:f32)->El {
                 .child(pair(field(3,"Safety Stock Multiplier","",half),field(1,"Default Order Quantity","",half))))
             .child(row().gap(12.).child(save("Save")).child(control(p,"reset-defaults","Reset to Defaults",|s,tx|{
                 for (field,value) in s.editor.fields.iter_mut().zip(["10","25","7","1.5"]) {field.1=TextEdit::new(value);}
-                s.save_profile(tx);
+                s.save_shop_profile(tx);
             }).center().h(36.).px(12.).child(caption("Reset to Defaults"))));
     }
     let value=|i:usize|e.fields[i].1.text.trim();

@@ -55,14 +55,15 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
         ("wrong", "A", false),
         ("secret", "A\nB\nC", false),
         ("secret", "A\na", false),
-        ("secret", "A\nB", true),
-        ("secret", "A\nB", true),
+        ("secret", r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#, true),
+        ("secret", r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#, true),
         ("secret", "C", false),
     ] {
         let conn =
             rustls::ClientConnection::new(client.clone(), "localhost".try_into().unwrap()).unwrap();
         let mut stream = StreamOwned::new(conn, TcpStream::connect(addr).unwrap());
-        write!(stream,"POST /serials HTTP/1.1\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
+        let content = if body.starts_with('{') { "Content-Type: application/json\r\n" } else { "" };
+        write!(stream,"POST /serials HTTP/1.1\r\nAuthorization: Bearer {token}\r\n{content}Content-Length: {}\r\n\r\n{body}",body.len()).unwrap();
         stream.flush().unwrap();
         let mut response = String::new();
         stream.read_to_string(&mut response).unwrap();
@@ -70,7 +71,8 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
         assert!(response.ends_with("\r\n\r\n"));
     }
     worker.join().unwrap();
-    assert_eq!(rx.recv().unwrap(), ["A", "B"]);
+    assert_eq!(serde_json::to_value(rx.recv().unwrap()).unwrap(),
+        serde_json::json!({"model":"  Desk  lamp ","serials":["A","B"]}));
     assert!(rx.try_recv().is_err());
 }
 

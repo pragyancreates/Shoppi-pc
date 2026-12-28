@@ -229,7 +229,14 @@ impl Startup {
         tx.scroll_to("workspace", 0., 0.);
     }
 
-    pub(super) fn scan_order(&mut self, tx: &mut Tx) {
+    pub(super) fn accept_order_code(&mut self, code:&str, tx:&mut Tx) {
+        if !self.shell.po.drawer_open(self) {return;}
+        self.shell.po.search=TextEdit::new(code);
+        self.shell.po.scanner=false;
+        self.scan_order(tx);
+    }
+
+    fn scan_order(&mut self, tx: &mut Tx) {
         let Page::Open(session, i, ..) = &self.page else {
             return;
         };

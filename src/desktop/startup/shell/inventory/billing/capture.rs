@@ -87,8 +87,7 @@ impl Startup {
             .unwrap_or(Err("Capture failed. Enter manually."))
         {
             Ok(serial) if self.shell.current.slug=="purchase-orders" => {
-                self.shell.po.search=TextEdit::new(&serial);
-                self.scan_order(tx);
+                self.accept_order_code(&serial,tx);
             }
             Ok(serial) if model => {
                 b.sale.model = TextEdit::new(&serial);

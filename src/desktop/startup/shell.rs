@@ -521,7 +521,7 @@ impl Startup {
                 "analytics"=>"switch-report",
                 "ai-insights"=>"lead",
                 _ if session.has_stage(self.companies[*i].id).unwrap_or(false)=>"resume",
-                _=>"xml-0"
+                _=>"browse-xml"
             };
             tx.scroll_to("workspace",0.,0.);
             tx.focus_when_shown(key,true);
@@ -749,7 +749,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
             &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
     let page_left = if compact { 64. } else { rail };
-    let max = if shell.current.slug == "tally-import" { 1024. } else if shell.current.slug == "dashboard" { 1474. } else if matches!(shell.current.slug,"suppliers"|"customers"|"catalog"|"invoices"|"ledgers"|"purchase-orders") { 1434. } else { 1400. };
+    let max = if shell.current.slug == "tally-import" { 1058. } else if shell.current.slug == "dashboard" { 1474. } else if matches!(shell.current.slug,"suppliers"|"customers"|"catalog"|"invoices"|"ledgers"|"purchase-orders") { 1434. } else { 1400. };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
     let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
@@ -779,7 +779,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
     } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
     let order_list = shell.current.slug == "purchase-orders" && shell.po.list_visible(s);
-    if order_list { page = page.py(8.).gap(0.); } else {
+    if order_list || shell.current.slug=="tally-import" { page = page.py(8.).gap(0.); } else {
     if fixed_meta { page = page.gap(4.); }
     let list_header=fixed_meta && matches!(shell.current.slug,"invoices"|"customers"|"ledgers");
     if !matches!(shell.current.slug,"customers"|"ledgers"|"invoices"){
@@ -824,7 +824,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         page = page.child(caption(message).role("status").label(message));
     }
     let mut content = col().w(page_width).gap(12.).padding(16.);
-    if !order_list && !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers" | "invoices" | "customers" | "ledgers" | "catalog") {
+    if !order_list && shell.current.slug!="tally-import" && !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers" | "invoices" | "customers" | "ledgers" | "catalog") {
         content = content.fill(p.card.alpha(0.85)).border(1., p.border)
             .radius(16.).shadow(2., 6., Color::default().alpha(0.05));
     }
@@ -834,7 +834,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     }
     if shell.planning.open {content=planning::inbox(content,p,company.id,inbox.ok());}
     match shell.current.slug {
-        "tally-import"=>content=migration::view(content,p,session,company.id,&shell.migration),
+        "tally-import"=>content=migration::view(content,p,session,company.id,&shell.migration,page_width-34.),
         "analytics"|"ai-insights"=>content=planning::view(content,p,session,company.id,&shell.planning,shell.current.slug=="ai-insights"),
         "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
         "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),

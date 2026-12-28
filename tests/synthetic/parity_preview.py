@@ -13,12 +13,14 @@ env["SHOPPI_INVOICE_AS_OF"] = "2026-03-31"
 if windows:
     env["RUNE_CPU_FIRST"] = "only"
 login = ["Tab", "Enter", {"paste": "owner"}, "Tab", {"paste": "synthetic-pass"}, "Enter"]
+tally = login + [dict(type="key", name="k", cmd=True), {"paste": "/app/tally-import"}, "Enter"]
 orders = login + ["g", "p"]
 history = orders + [dict(type="tap", key="po-history")]
 drawer = history + [dict(type="tap", key="new-order")]
 selected = drawer + [{"paste": "Veltrix"}, "Tab", "Enter", {"paste": "AV-00003"}, "Enter"]
 for size in ("1910x980", "1366x768", "1920x1080"):
     for ref, profile, keys, expected in [
+        ("39", "typical", tally, "Choose Tally files"),
         ("35", "imports", orders, "No purchase orders created"),
         ("36", "imports", history, "IMP/300"),
         ("35-live", "typical", orders, "Submitted"),

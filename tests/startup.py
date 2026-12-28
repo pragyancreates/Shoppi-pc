@@ -407,7 +407,14 @@ if "help" in groups:
                    '<STOCKITEMNAME>Tea</STOCKITEMNAME><BILLEDQTY>2 pcs</BILLEDQTY><AMOUNT>100</AMOUNT>'
                    '</ALLINVENTORYENTRIES.LIST></VOUCHER></ENVELOPE>', encoding="utf-8")
     tally = north + [search, enter("/app/tally-import"), "Enter"]
-    review = tally + [enter(str(master)), "Tab", enter(str(day)), "Tab", "Tab", "Enter"] + ["Left"] * 6
+    manual = tally + [dict(type="tap",key="manual-xml")]
+    one_file = manual + [enter(str(master))]
+    replay("tally-missing", one_file, "Select Master and DayBook XML files.")
+    replay("tally-clear", one_file + [dict(type="tap",key="clear-files")], "No files selected yet.")
+    parse_files = [dict(type="tap",key="parse")] + ["Left"] * 6
+    day_field = dict(type="tap",key="xml-1")
+    replay("tally-invalid", one_file + [day_field, enter(str(master))] + parse_files, "Check local XML paths")
+    review = one_file + [day_field, enter(str(day))] + parse_files
     replay("tally-review", review, "Stage reviewed records")
     assert "focused" in control_states("tally-review", "Return to files")
     replay("tally-cancel", review + ["Enter"], "Master XML")
@@ -428,12 +435,12 @@ if "help" in groups:
             for theme in ("light", "dark"):
                 suffix = f"{size}-{scale}-{theme}"
                 for route, expected in (("analytics", "1 below reorder"), ("ai-insights", "low confidence"),
-                                        ("tally-import", "Master XML")):
+                                        ("tally-import", "Browse files")):
                     replay(f"{route}-{suffix}", north + [search, enter("/app/" + route), "Enter"],
                            expected, size=size, scale=scale, theme=theme)
                     if size == "420x680" and scale == 1:
                         name = {"analytics": "Show suppliers", "ai-insights": "Urgent only",
-                                "tally-import": "Add DayBook"}[route]
+                                "tally-import": "Browse files"}[route]
                         x, _, width, _ = control_node(f"{route}-{suffix}", name)["bounds"]
                         assert x + width <= 404, (route, x, width)
                 replay(f"notifications-{suffix}", alerts, "Low Stock Alerts · Off",
@@ -912,7 +919,7 @@ if "help" in groups:
         replay(f"{role}-help", keys + [search, enter("help"), "Enter"], "Tab: move focus")
         replay(f"{role}-analytics", keys + [search, enter("/app/analytics"), "Enter"],
                "Analytics" if role == "admin" else "Page unavailable or access denied.")
-    for slug, label in (("ai-insights", "Lead time in days"), ("tally-import", "Master XML")):
+    for slug, label in (("ai-insights", "Lead time in days"), ("tally-import", "Browse files")):
         replay("admin-" + slug, north + [search, enter("/app/" + slug), "Enter"], label)
         replay("clerk-" + slug, clerk + [search, enter("/app/" + slug), "Enter"], "Page unavailable or access denied.")
     replay("legacy-parties", clerk + [search, enter("/app/parties"), "Enter"], "Workspace: Customers")

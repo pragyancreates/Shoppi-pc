@@ -334,8 +334,7 @@ impl Startup {
         if self.shell.current.slug=="purchase-orders" {
             let Some(code)=pair.serials.first().cloned() else {return};
             b.pairing=None;
-            self.shell.po.search=TextEdit::new(&code);
-            self.scan_order(tx);
+            self.accept_order_code(&code,tx);
             return;
         }
         if !pair.model.text.trim().is_empty() {

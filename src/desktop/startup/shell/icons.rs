@@ -41,3 +41,6 @@ glyph!(MENU, "M3 4h18v16H3zM9 4v16");
 glyph!(BELL, "M3 17q3-3 3-8a6 6 0 0 1 12 0q0 5 3 8zM10 21h4");
 glyph!(REFRESH, "M20 10a8 8 0 1 0 0 5M20 4v6h-6");
 glyph!(CLIPBOARD, "M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 2h6v4H9zM8 11h.1M12 11h4M8 16h.1M12 16h4");
+glyph!(XML, "M14 2H6a2 2 0 0 0-2 2v9m0 7v1m10-19 6 6v12a2 2 0 0 1-2 2h-4M14 2v6h6M6 15l-3 3 3 3m4-6 3 3-3 3");
+glyph!(COMBINE, "M3 3h7v7H3zM14 14h7v7h-7zM14 3h2v7h-2m5-7h2v7h-2M6 14v3h5m-3-3 3 3-3 3");
+glyph!(PLAY, "M5 3l15 9-15 9z");

@@ -1,8 +1,9 @@
-mod list;
+mod calendar;
 mod editor;
-pub(in crate::desktop::startup::shell) use editor::drawer;
+mod list;
 use super::*;
 use crate::store::inventory::orders::{Line, Order};
+pub(in crate::desktop::startup::shell) use editor::drawer;
 
 struct Row {
     key: String,
@@ -42,6 +43,7 @@ pub(in crate::desktop::startup::shell) struct Purchases {
     due: TextEdit,
     notes: TextEdit,
     scanner: bool,
+    calendar: Option<(usize, i32)>,
     supplier_query: TextEdit,
     rows: Vec<Row>,
     token: String,
@@ -62,6 +64,7 @@ impl Default for Purchases {
             due: TextEdit::new(""),
             notes: TextEdit::new(""),
             scanner: false,
+            calendar: None,
             supplier_query: TextEdit::new(""),
             rows: vec![],
             token: String::new(),
@@ -83,19 +86,27 @@ struct OrderFilters {
 
 impl Purchases {
     pub(in crate::desktop::startup::shell) fn drawer_open(&self, s: &Startup) -> bool {
-        s.shell.current.slug=="purchase-orders" && self.mode==Mode::Edit && s.shell.inventory.form.is_none()
+        s.shell.current.slug == "purchase-orders"
+            && self.mode == Mode::Edit
+            && s.shell.inventory.form.is_none()
             && s.shell.bill.preview.is_none()
     }
 
     pub(in crate::desktop::startup::shell) fn list_visible(&self, s: &Startup) -> bool {
-        matches!(self.mode,Mode::List|Mode::Edit) && s.shell.inventory.form.is_none() && s.shell.bill.preview.is_none()
+        matches!(self.mode, Mode::List | Mode::Edit)
+            && s.shell.inventory.form.is_none()
+            && s.shell.bill.preview.is_none()
     }
     pub(in crate::desktop::startup::shell) fn editing(&self) -> bool {
         matches!(self.mode, Mode::Edit | Mode::Receive)
     }
 
     pub(in crate::desktop::startup::shell) fn entry_focus(&self) -> &'static str {
-        if self.supplier.is_empty() { "po-supplier" } else { "po-scan" }
+        if self.supplier.is_empty() {
+            "po-supplier"
+        } else {
+            "po-scan"
+        }
     }
 
     pub(in crate::desktop::startup::shell) fn choose_supplier(&mut self, key: &str, name: &str) {
@@ -172,8 +183,12 @@ impl Startup {
     }
     pub(in crate::desktop::startup::shell) fn back_order(&mut self, tx: &mut Tx) -> bool {
         let po = &mut self.shell.po;
+        if let Some((field, _)) = po.calendar.take() {
+            tx.focus_when_shown(calendar::key(field), true);
+            return true;
+        }
         if std::mem::take(&mut po.scanner) {
-            tx.focus_when_shown("po-scan",true);
+            tx.focus_when_shown("po-scan", true);
             return true;
         }
         if let Some(previous) = po.previous_supplier.take() {
@@ -187,7 +202,11 @@ impl Startup {
         }
         if po.mode == Mode::Detail || po.number.is_empty() {
             let list = self.shell.po.take_filters();
-            self.shell.po = Purchases { search: TextEdit::new(&list.search), list, ..Default::default() };
+            self.shell.po = Purchases {
+                search: TextEdit::new(&list.search),
+                list,
+                ..Default::default()
+            };
             tx.focus_when_shown("new-order", true);
         } else {
             let number = po.number.clone();
@@ -198,9 +217,14 @@ impl Startup {
     }
 
     fn change_order(&mut self, o: &Order, receive: bool, tx: &mut Tx) {
-        let Page::Open(session, i, ..) = &self.page else { return };
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
         let id = self.companies[*i].id;
-        if session.shortcut(id, crate::store::Operation::Inventory).is_err() {
+        if session
+            .shortcut(id, crate::store::Operation::Inventory)
+            .is_err()
+        {
             return self.feedback("Reopen the company to continue.", tx);
         }
         let Ok(token) = uuid() else {
@@ -229,10 +253,12 @@ impl Startup {
         tx.scroll_to("workspace", 0., 0.);
     }
 
-    pub(super) fn accept_order_code(&mut self, code:&str, tx:&mut Tx) {
-        if !self.shell.po.drawer_open(self) {return;}
-        self.shell.po.search=TextEdit::new(code);
-        self.shell.po.scanner=false;
+    pub(super) fn accept_order_code(&mut self, code: &str, tx: &mut Tx) {
+        if !self.shell.po.drawer_open(self) {
+            return;
+        }
+        self.shell.po.search = TextEdit::new(code);
+        self.shell.po.scanner = false;
         self.scan_order(tx);
     }
 
@@ -261,27 +287,29 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let po = &self.shell.po;
-        if po.mode==Mode::Edit {
+        if po.mode == Mode::Edit {
             if po.supplier.is_empty() {
-                tx.focus_when_shown("po-supplier",true);
-                return self.feedback("Select a supplier.",tx);
+                tx.focus_when_shown("po-supplier", true);
+                return self.feedback("Select a supplier.", tx);
             }
             if po.rows.is_empty() {
-                tx.focus_when_shown("po-scan",true);
-                return self.feedback("Add at least one item.",tx);
+                tx.focus_when_shown("po-scan", true);
+                return self.feedback("Add at least one item.", tx);
             }
-            if session.order_filter_date(id,&po.due.text).is_err() {
-                tx.focus_when_shown("po-date",true);
-                return self.feedback("Enter a valid expected delivery date.",tx);
+            if session.order_filter_date(id, &po.due.text).is_err() {
+                tx.focus_when_shown("po-date", true);
+                return self.feedback("Enter a valid expected delivery date.", tx);
             }
-            for (i,row) in po.rows.iter().enumerate() {
-                if !row.qty.text.trim().parse::<i64>().is_ok_and(|q|q>0) {
-                    tx.focus_when_shown(format!("qty-{i}"),true);
-                    return self.feedback("Quantity must be a positive whole number.",tx);
+            for (i, row) in po.rows.iter().enumerate() {
+                if !row.qty.text.trim().parse::<i64>().is_ok_and(|q| q > 0) {
+                    tx.focus_when_shown(format!("qty-{i}"), true);
+                    return self.feedback("Quantity must be a positive whole number.", tx);
                 }
-                if row.cost.text.trim().is_empty() || !hundredths(&row.cost.text).is_some_and(|n|n>=0) {
-                    tx.focus_when_shown(format!("cost-{i}"),true);
-                    return self.feedback("Enter a non-negative unit cost.",tx);
+                if row.cost.text.trim().is_empty()
+                    || !hundredths(&row.cost.text).is_some_and(|n| n >= 0)
+                {
+                    tx.focus_when_shown(format!("cost-{i}"), true);
+                    return self.feedback("Enter a non-negative unit cost.", tx);
                 }
             }
         }
@@ -297,7 +325,14 @@ impl Startup {
                 .map(|_| po.number.clone())
         } else {
             let edit = (!po.number.is_empty()).then_some((po.number.as_str(), po.revision));
-            session.submit_order_with_notes(id, edit, &po.supplier, &po.due.text, &lines,Some(&po.notes.text))
+            session.submit_order_with_notes(
+                id,
+                edit,
+                &po.supplier,
+                &po.due.text,
+                &lines,
+                Some(&po.notes.text),
+            )
         };
         match result{
             Ok(number)=>self.show_order(&number,tx),
@@ -314,8 +349,14 @@ pub(in crate::desktop::startup::shell) fn view(
     id: u64,
     width: f32,
 ) -> El {
-    if session.shortcut(id, crate::store::Operation::Inventory).is_err()
-        || s.shell.po.receiving_company.is_some_and(|company| company != id) {
+    if session
+        .shortcut(id, crate::store::Operation::Inventory)
+        .is_err()
+        || s.shell
+            .po
+            .receiving_company
+            .is_some_and(|company| company != id)
+    {
         return el.child(caption("Purchase access unavailable. Reopen the company."));
     }
     if let Some(v) = &s.shell.bill.preview {
@@ -325,7 +366,9 @@ pub(in crate::desktop::startup::shell) fn view(
         return super::super::view(el, s, p, session, id);
     }
     let po = &s.shell.po;
-    if po.mode == Mode::Edit { return list::workspace(el,po,p,session,id,width); }
+    if po.mode == Mode::Edit {
+        return list::workspace(el, po, p, session, id, width);
+    }
     if po.mode == Mode::List {
         return list::workspace(el, po, p, session, id, width);
     }
@@ -346,7 +389,9 @@ pub(in crate::desktop::startup::shell) fn view(
             return el.child(caption("Order unavailable"));
         };
         el = el.child(caption(format!("{} · {} · {}", o.number, o.party, o.status)).wrap());
-        if !o.notes.is_empty() { el=el.child(caption(o.notes.clone()).wrap()); }
+        if !o.notes.is_empty() {
+            el = el.child(caption(o.notes.clone()).wrap());
+        }
         if !o.due.is_empty() {
             el = el.child(caption(format!("Expected {}", o.due)))
         }
@@ -438,7 +483,9 @@ pub(in crate::desktop::startup::shell) fn view(
         return el;
     }
 
-    el = el.child(caption(po.party.clone()).wrap()).child(caption("Enter delivered units and actual unit costs. Use 0 to skip.").wrap());
+    el = el
+        .child(caption(po.party.clone()).wrap())
+        .child(caption("Enter delivered units and actual unit costs. Use 0 to skip.").wrap());
     for (n, row) in po.rows.iter().enumerate() {
         el = el
             .child(caption(format!("{} · Quantity / unit cost (₹)", row.name)).wrap())
@@ -454,12 +501,22 @@ pub(in crate::desktop::startup::shell) fn view(
                     .w_full()
                     .on_edit(move |s: &mut Startup| &mut s.shell.po.rows[n].cost),
             );
-        if let Some(amount) = row.qty.text.trim().parse::<i64>().ok().filter(|q| *q >= 0)
-            .and_then(|q| q.checked_mul(hundredths(&row.cost.text)?)) {
+        if let Some(amount) = row
+            .qty
+            .text
+            .trim()
+            .parse::<i64>()
+            .ok()
+            .filter(|q| *q >= 0)
+            .and_then(|q| q.checked_mul(hundredths(&row.cost.text)?))
+        {
             el = el.child(caption(format!("Line total ₹{}", decimal(amount))));
         }
     }
-    if let Some(total) = po.lines().and_then(|lines| crate::store::inventory::orders::total(&lines).ok()) {
+    if let Some(total) = po
+        .lines()
+        .and_then(|lines| crate::store::inventory::orders::total(&lines).ok())
+    {
         let label = "Delivery";
         el = el.child(caption(format!("{label} total ₹{}", decimal(total))));
     }

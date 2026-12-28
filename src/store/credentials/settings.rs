@@ -28,32 +28,53 @@ impl CompanySettings {
             return Err(("Store name", "Enter a store name (1–120 characters)."));
         }
         let gst = self.gstin.trim().to_ascii_uppercase();
-        if !gst.is_empty() && (gst.len() != 15 || !gst.bytes().enumerate().all(|(i, c)| match i {
-            0..=1 | 7..=10 => c.is_ascii_digit(),
-            2..=6 | 11 => c.is_ascii_uppercase(),
-            12 => c.is_ascii_alphanumeric() && c != b'0',
-            13 => c == b'Z',
-            _ => c.is_ascii_alphanumeric(),
-        })) {
+        if !gst.is_empty()
+            && (gst.len() != 15
+                || !gst.bytes().enumerate().all(|(i, c)| match i {
+                    0..=1 | 7..=10 => c.is_ascii_digit(),
+                    2..=6 | 11 => c.is_ascii_uppercase(),
+                    12 => c.is_ascii_alphanumeric() && c != b'0',
+                    13 => c == b'Z',
+                    _ => c.is_ascii_alphanumeric(),
+                }))
+        {
             return Err(("GSTIN", "Enter a 15-character GSTIN or leave it blank."));
         }
         if state_code(&self.state).is_err() {
             return Err(("State or GST code", "Enter a state name or GST state code."));
         }
-        if self.prefix.chars().filter(char::is_ascii_alphanumeric).count() > 6 {
-            return Err(("Invoice prefix", "Use up to six letters or digits for the invoice prefix."));
+        if self
+            .prefix
+            .chars()
+            .filter(char::is_ascii_alphanumeric)
+            .count()
+            > 6
+        {
+            return Err((
+                "Invoice prefix",
+                "Use up to six letters or digits for the invoice prefix.",
+            ));
         }
         let phone = self.phone.trim();
-        if !phone.is_empty() && (!(6..=20).contains(&phone.len())
-            || !phone.bytes().all(|b| b.is_ascii_digit() || b"+()- ".contains(&b))) {
+        if !phone.is_empty()
+            && (!(6..=20).contains(&phone.len())
+                || !phone
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || b"+()- ".contains(&b)))
+        {
             return Err(("Phone", "Enter a valid phone number or leave it blank."));
         }
         let email = self.email.trim();
-        if !email.is_empty() && (email.contains(char::is_whitespace)
-            || !email.split_once('@').is_some_and(|(user, host)| {
-                !user.is_empty() && !host.contains('@')
-                    && host.rsplit_once('.').is_some_and(|(a, b)| !a.is_empty() && !b.is_empty())
-            })) {
+        if !email.is_empty()
+            && (email.contains(char::is_whitespace)
+                || !email.split_once('@').is_some_and(|(user, host)| {
+                    !user.is_empty()
+                        && !host.contains('@')
+                        && host
+                            .rsplit_once('.')
+                            .is_some_and(|(a, b)| !a.is_empty() && !b.is_empty())
+                }))
+        {
             return Err(("Email", "Enter a valid email address or leave it blank."));
         }
         let pin = self.pincode.trim();
@@ -77,31 +98,61 @@ impl Session {
             return Ok(db.query_row(
                 "SELECT name,gstin,state_code,invoice_prefix,phone,email,address,address_line2,
                         city,pincode,holder,bank,account,branch_ifsc,point,quantity,days,safety
-                 FROM company_settings WHERE id=1", [], |row| {
+                 FROM company_settings WHERE id=1",
+                [],
+                |row| {
                     Ok(CompanySettings {
-                        name: row.get(0)?, gstin: row.get(1)?, state: row.get(2)?,
-                        prefix: row.get(3)?, phone: row.get(4)?, email: row.get(5)?,
-                        address: row.get(6)?, address_line2: row.get(7)?, city: row.get(8)?,
-                        pincode: row.get(9)?, holder: row.get(10)?, bank: row.get(11)?,
-                        account: row.get(12)?, branch_ifsc: row.get(13)?, point: row.get(14)?,
-                        quantity: row.get(15)?, days: row.get(16)?, safety: row.get(17)?,
+                        name: row.get(0)?,
+                        gstin: row.get(1)?,
+                        state: row.get(2)?,
+                        prefix: row.get(3)?,
+                        phone: row.get(4)?,
+                        email: row.get(5)?,
+                        address: row.get(6)?,
+                        address_line2: row.get(7)?,
+                        city: row.get(8)?,
+                        pincode: row.get(9)?,
+                        holder: row.get(10)?,
+                        bank: row.get(11)?,
+                        account: row.get(12)?,
+                        branch_ifsc: row.get(13)?,
+                        point: row.get(14)?,
+                        quantity: row.get(15)?,
+                        days: row.get(16)?,
+                        safety: row.get(17)?,
                     })
                 },
             )?);
         }
         // Picker labels are public aliases, never a fallback for seller identity.
         let (name, gstin, state) = if db.table_exists(None, "onboarding")? {
-            db.query_row("SELECT name,coalesce(gstin,''),state FROM onboarding WHERE id=1",
-                [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+            db.query_row(
+                "SELECT name,coalesce(gstin,''),state FROM onboarding WHERE id=1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )?
         } else {
             Default::default()
         };
         Ok(CompanySettings {
-            name, gstin, state, prefix: "INV".into(),
-            phone: String::new(), email: String::new(), address: String::new(),
-            address_line2: String::new(), city: String::new(), pincode: String::new(),
-            holder: String::new(), bank: String::new(), account: String::new(),
-            branch_ifsc: String::new(), point: 10, quantity: 25, days: 7, safety: 1.5,
+            name,
+            gstin,
+            state,
+            prefix: "INV".into(),
+            phone: String::new(),
+            email: String::new(),
+            address: String::new(),
+            address_line2: String::new(),
+            city: String::new(),
+            pincode: String::new(),
+            holder: String::new(),
+            bank: String::new(),
+            account: String::new(),
+            branch_ifsc: String::new(),
+            point: 10,
+            quantity: 25,
+            days: 7,
+            safety: 1.5,
         })
     }
 
@@ -110,8 +161,12 @@ impl Session {
         shop.validate().map_err(|(_, message)| message)?;
         let state = state_code(&shop.state)?;
         let gstin = shop.gstin.trim().to_ascii_uppercase();
-        let prefix: String = shop.prefix.chars().filter(char::is_ascii_alphanumeric)
-            .map(|c| c.to_ascii_uppercase()).collect();
+        let prefix: String = shop
+            .prefix
+            .chars()
+            .filter(char::is_ascii_alphanumeric)
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
         let name = shop.name.trim();
         let tx = db.unchecked_transaction()?;
         tx.execute_batch(
@@ -129,11 +184,26 @@ impl Session {
              (id,name,gstin,state_code,invoice_prefix,phone,email,address,address_line2,
               city,pincode,holder,bank,account,branch_ifsc,point,quantity,days,safety)
              VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            params![name, gstin, state, if prefix.is_empty() { "INV" } else { &prefix },
-                shop.phone.trim(), shop.email.trim(), shop.address.trim(), shop.address_line2.trim(),
-                shop.city.trim(), shop.pincode.trim(), shop.holder.trim(), shop.bank.trim(),
-                shop.account.trim(), shop.branch_ifsc.trim(), shop.point, shop.quantity,
-                shop.days, shop.safety],
+            params![
+                name,
+                gstin,
+                state,
+                if prefix.is_empty() { "INV" } else { &prefix },
+                shop.phone.trim(),
+                shop.email.trim(),
+                shop.address.trim(),
+                shop.address_line2.trim(),
+                shop.city.trim(),
+                shop.pincode.trim(),
+                shop.holder.trim(),
+                shop.bank.trim(),
+                shop.account.trim(),
+                shop.branch_ifsc.trim(),
+                shop.point,
+                shop.quantity,
+                shop.days,
+                shop.safety
+            ],
         )?;
         tx.commit()?;
         Ok(())
@@ -147,15 +217,24 @@ impl CompanySettings {
 }
 
 impl Session {
-    pub fn book_counts(&self, company:u64) -> Result<[usize;5]> {
-        let a=self.authorize(company,Operation::Settings)?;
-        let count=|table:&str,column:&str,extra:&str|->Result<usize>{
-            if !a.books.table_exists(None,table)? {return Ok(0);}
-            Ok(a.books.query_row(&format!("SELECT count(*) FROM {table} WHERE {column}=? {extra}"),
-                [&a.slots.company],|r|r.get(0))?)
+    pub fn book_counts(&self, company: u64) -> Result<[usize; 5]> {
+        let a = self.authorize(company, Operation::Settings)?;
+        let count = |table: &str, column: &str, extra: &str| -> Result<usize> {
+            if !a.books.table_exists(None, table)? {
+                return Ok(0);
+            }
+            Ok(a.books.query_row(
+                &format!("SELECT count(*) FROM {table} WHERE {column}=? {extra}"),
+                [&a.slots.company],
+                |r| r.get(0),
+            )?)
         };
-        Ok([count("stock_items","company_id","AND NOT archived")?,
-            count("buyer_profiles","company","")?,count("suppliers","company","AND active")?,
-            count("posted_invoices","company","")?,self.daybook(company,("",""),"","")?.rows.len()])
+        Ok([
+            count("stock_items", "company_id", "AND NOT archived")?,
+            count("buyer_profiles", "company", "")?,
+            count("suppliers", "company", "AND active")?,
+            count("posted_invoices", "company", "")?,
+            self.daybook(company, ("", ""), "", "")?.rows.len(),
+        ])
     }
 }

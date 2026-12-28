@@ -10,27 +10,27 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 type Login<'a> = (&'a str, &'a str);
-pub(super) mod sales;
 mod backup;
-pub mod portable;
-mod recovery;
-mod staff;
-#[cfg(any(feature = "rune", test))]
-pub mod onboarding;
-#[cfg(any(feature = "rune", test))]
-pub mod settings;
-#[cfg(any(feature = "rune", test))]
-mod registry;
 #[cfg(any(feature = "rune", test))]
 mod classifications;
 #[cfg(any(feature = "rune", test))]
 pub mod custom;
 #[cfg(any(feature = "rune", test))]
 pub mod inventory;
-pub use staff::{Role, StaffChange};
-use staff::Access;
-pub use sales::{Line, Sale, uuid};
+#[cfg(any(feature = "rune", test))]
+pub mod onboarding;
+pub mod portable;
+mod recovery;
+#[cfg(any(feature = "rune", test))]
+mod registry;
+pub(super) mod sales;
+#[cfg(any(feature = "rune", test))]
+pub mod settings;
+mod staff;
 pub(super) use sales::sale_probe;
+pub use sales::{Line, Sale, uuid};
+use staff::Access;
+pub use staff::{Role, StaffChange};
 const DENIED: &str = "company access denied";
 
 fn random<const N: usize>() -> Result<[u8; N]> {
@@ -65,7 +65,10 @@ impl Slots {
         if staged {
             tx.execute("UPDATE slots SET staged=0", [])?;
             if tx.table_exists(None, "cashier_ids")? {
-                tx.execute("DELETE FROM cashier_ids WHERE name NOT IN (SELECT name FROM slots)", [])?;
+                tx.execute(
+                    "DELETE FROM cashier_ids WHERE name NOT IN (SELECT name FROM slots)",
+                    [],
+                )?;
             }
         }
         tx.commit()?;
@@ -108,7 +111,13 @@ impl Slots {
         format!("shoppi:v1:{}:{tag}:{name}", self.company)
     }
 
-    fn insert(&self, (name, password): Login, owner: Access, key: &Key, staged: bool) -> Result<()> {
+    fn insert(
+        &self,
+        (name, password): Login,
+        owner: Access,
+        key: &Key,
+        staged: bool,
+    ) -> Result<()> {
         if name.trim().is_empty() || password.trim().is_empty() {
             return Err(DENIED.into());
         }
@@ -190,7 +199,7 @@ pub enum Operation {
 pub struct Session(Option<Active>);
 
 struct Active {
-    account: [u8;16],
+    account: [u8; 16],
     timeout: u64,
     last_input: Option<Duration>,
     books: Connection,
@@ -205,7 +214,9 @@ fn read_timeout(db: &Connection) -> Result<u64> {
     if !db.table_exists(None, "inactivity")? {
         return Ok(15);
     }
-    match db.query_row("SELECT minutes FROM inactivity WHERE id=1", [], |r| r.get(0))? {
+    match db.query_row("SELECT minutes FROM inactivity WHERE id=1", [], |r| {
+        r.get(0)
+    })? {
         minutes @ (0 | 5 | 15 | 30 | 60) => Ok(minutes),
         _ => Err("invalid inactivity timeout".into()),
     }
@@ -225,14 +236,20 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     let db = &session.authorize(id, Operation::Inventory)?.books;
     db.execute_batch("CREATE TABLE stock_items(company_id TEXT,id TEXT,name TEXT,sku TEXT,barcode TEXT,preset_key TEXT);
         INSERT INTO stock_items VALUES ('other','2','Tea','T%1','788','tea_coffee');")?;
-    db.execute("INSERT INTO stock_items VALUES (?,'1','Tea','T%1','788','tea_coffee')", [id.to_string()])?;
+    db.execute(
+        "INSERT INTO stock_items VALUES (?,'1','Tea','T%1','788','tea_coffee')",
+        [id.to_string()],
+    )?;
     session.set_classification(id, "group:grocery", true)?;
     assert_eq!(session.available_presets(id)?.len(), 10);
     session.set_classification(id, "category:grocery-staples", false)?;
     drop(session);
     let session = store.unlock(owner)?;
     assert!(session.available_presets(id)?.is_empty());
-    assert_eq!(session.item_classification(id, "1")?.as_deref(), Some("Grocery & Staples · Tea / Coffee"));
+    assert_eq!(
+        session.item_classification(id, "1")?.as_deref(),
+        Some("Grocery & Staples · Tea / Coffee")
+    );
     assert_eq!(session.item_classification(id, "2")?, None);
     session.set_classification(id, "category:grocery-staples", true)?;
     session.set_classification(id, "preset:tea_coffee", false)?;
@@ -242,20 +259,52 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
         session.set_classification(id, "group:grocery", true)?;
         assert_eq!(session.available_presets(id)?.len(), 10);
     }
-    assert!(session.set_classification(id + 1, "group:grocery", false).is_err());
+    assert!(
+        session
+            .set_classification(id + 1, "group:grocery", false)
+            .is_err()
+    );
     for term in ["TEA", "t%", "788"] {
-        assert_eq!(session.search_items(id, term)?, [("1".to_string(), "Tea · T%1".to_string())]);
+        assert_eq!(
+            session.search_items(id, term)?,
+            [("1".to_string(), "Tea · T%1".to_string())]
+        );
     }
     assert!(session.search_items(id.wrapping_add(1), "tea").is_err());
     let key = session.save_custom(id, None, "Blend", "chai, brew", "Origin", "Grade")?;
-    assert!(session.save_custom(id + 1, None, "Blend", "", "", "").is_err());
-    assert!(session.save_custom(id, None, "Other", "CHAI", "", "").is_err());
-    assert!(session.save_custom(id, None, "Other", "", "Origin", "origin").is_err());
-    assert!(session.save_specs(id, "2", &key, &[("Origin", "Assam")]).is_err());
-    assert!(session.save_specs(id, "1", &key, &[("Origin", " ")]).is_err());
+    assert!(
+        session
+            .save_custom(id + 1, None, "Blend", "", "", "")
+            .is_err()
+    );
+    assert!(
+        session
+            .save_custom(id, None, "Other", "CHAI", "", "")
+            .is_err()
+    );
+    assert!(
+        session
+            .save_custom(id, None, "Other", "", "Origin", "origin")
+            .is_err()
+    );
+    assert!(
+        session
+            .save_specs(id, "2", &key, &[("Origin", "Assam")])
+            .is_err()
+    );
+    assert!(
+        session
+            .save_specs(id, "1", &key, &[("Origin", " ")])
+            .is_err()
+    );
     session.save_specs(id, "1", &key, &[("Origin", "Assam"), ("Grade", "A")])?;
-    assert_eq!(session.spec_fields(id, "1", &key)?,
-        [("Origin".into(), true, "Assam".into()), ("Grade".into(), false, "A".into())]);
+    assert_eq!(
+        session.spec_fields(id, "1", &key)?,
+        [
+            ("Origin".into(), true, "Assam".into()),
+            ("Grade".into(), false, "A".into())
+        ]
+    );
     assert_eq!(session.search_items(id, "CHAI")?.len(), 1);
     session.save_custom(id, Some(&key), "Leaf", "loose", "Origin", "")?;
     assert!(session.search_items(id, "chai")?.is_empty());
@@ -263,10 +312,20 @@ fn item_lookup_is_scoped_and_literal() -> Result<()> {
     drop(session);
     let mut session = store.unlock(owner)?;
     assert_eq!(session.available_presets(id)?.len(), 10);
-    assert!(session.save_specs(id, "1", &key, &[("Origin", "New")]).is_err());
-    assert_eq!(session.item_classification(id, "1")?.as_deref(), Some("Leaf · Origin: Assam · Grade: A"));
+    assert!(
+        session
+            .save_specs(id, "1", &key, &[("Origin", "New")])
+            .is_err()
+    );
+    assert_eq!(
+        session.item_classification(id, "1")?.as_deref(),
+        Some("Leaf · Origin: Assam · Grade: A")
+    );
     session.set_classification(id, &key, true)?;
-    assert_eq!(session.available_presets(id)?.last().map(String::as_str), Some("Leaf"));
+    assert_eq!(
+        session.available_presets(id)?.last().map(String::as_str),
+        Some("Leaf")
+    );
     assert_eq!(session.search_items(id, "loose")?.len(), 1);
     session.logout();
     assert!(session.search_items(id, "tea").is_err());
@@ -280,7 +339,8 @@ impl Session {
         let active = self.authorize(company, Operation::Billing)?;
         Ok(active.books.query_row(
             "SELECT count(*) FROM invoices WHERE company_id=?",
-            [&active.slots.company], |row| row.get(0),
+            [&active.slots.company],
+            |row| row.get(0),
         )?)
     }
 
@@ -300,20 +360,27 @@ impl Session {
             return Ok(Vec::new());
         }
         if db.table_exists(None, "opening_movements")? {
-            return Ok(self.catalog(company, term, "Active", false, 0)?.into_iter().take(8)
-                .map(|i| (i.id, format!("{} · {} · {}", i.name,i.sku,i.kind))).collect());
+            return Ok(self
+                .catalog(company, term, "Active", false, 0)?
+                .into_iter()
+                .take(8)
+                .map(|i| (i.id, format!("{} · {} · {}", i.name, i.sku, i.kind)))
+                .collect());
         }
-        let lookup = if db.table_exists(None, "custom_presets")?
-            && custom::has_preset_column(db)? {
+        let lookup = if db.table_exists(None, "custom_presets")? && custom::has_preset_column(db)? {
             "OR EXISTS (SELECT 1 FROM custom_names n WHERE n.key=stock_items.preset_key
                 AND instr(lower(n.name),lower(?2)))"
-        } else { "" };
+        } else {
+            ""
+        };
         let mut query = db.prepare(&format!(
             "SELECT id,name || ' · ' || sku FROM stock_items WHERE company_id=?1 AND
              (instr(lower(name),lower(?2)) OR instr(lower(sku),lower(?2)) OR instr(barcode,?2) {lookup})
              ORDER BY name, id LIMIT 8",
         ))?;
-        let rows = query.query_map(params![active.slots.company, term.trim()], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        let rows = query.query_map(params![active.slots.company, term.trim()], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -324,10 +391,12 @@ impl Session {
     pub fn set_timeout(&mut self, company: u64, minutes: u64) -> Result<()> {
         let active = self.authorize(company, Operation::Settings)?;
         let tx = active.books.unchecked_transaction()?;
-        tx.execute_batch("CREATE TABLE IF NOT EXISTS inactivity(
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS inactivity(
             id INTEGER PRIMARY KEY CHECK(id=1),
             minutes INTEGER NOT NULL CHECK(minutes IN (0,5,15,30,60))
-        ) STRICT;")?;
+        ) STRICT;",
+        )?;
         tx.execute("INSERT OR REPLACE INTO inactivity VALUES (1,?)", [minutes])?;
         tx.commit()?;
         self.0.as_mut().ok_or(DENIED)?.timeout = minutes;
@@ -345,7 +414,9 @@ impl Session {
             self.logout();
             return true;
         }
-        if let Some(active) = &mut self.0 && (input || active.last_input.is_none()) {
+        if let Some(active) = &mut self.0
+            && (input || active.last_input.is_none())
+        {
             active.last_input = Some(now);
         }
         false
@@ -399,9 +470,9 @@ impl Session {
 
     pub fn export(&self, company: u64) -> Result<Vec<(String, i64)>> {
         let active = self.authorize(company, Operation::Export)?;
-        let mut query = active.books.prepare(
-            "SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY id",
-        )?;
+        let mut query = active
+            .books
+            .prepare("SELECT id,grand_total FROM invoices WHERE company_id=? ORDER BY id")?;
         let rows = query.query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -409,8 +480,11 @@ impl Session {
 
 impl Slots {
     fn nonce(&self, name: &str) -> Result<[u8; 24]> {
-        Ok(self.db.query_row("SELECT nonce FROM slots WHERE name=? AND staged=0",
-            [name], |r| r.get(0))?)
+        Ok(self.db.query_row(
+            "SELECT nonce FROM slots WHERE name=? AND staged=0",
+            [name],
+            |r| r.get(0),
+        )?)
     }
 }
 
@@ -438,7 +512,9 @@ impl Store {
 
     fn slots(&self, create: bool, exclusive: bool) -> Result<Slots> {
         let slots = self.open_slots(create, exclusive)?;
-        if slots.db.table_exists(None, "cutover")? && slots.db.prepare("SELECT 1 FROM cutover")?.exists([])? {
+        if slots.db.table_exists(None, "cutover")?
+            && slots.db.prepare("SELECT 1 FROM cutover")?.exists([])?
+        {
             return Err("Cloud cutover pending or complete. Check the transfer online.".into());
         }
         Ok(slots)
@@ -461,7 +537,11 @@ impl Store {
             .and_then(|s| s.to_str())
             .ok_or(DENIED)?
             .to_owned();
-        Ok(Slots { db, company, _guard: guard })
+        Ok(Slots {
+            db,
+            company,
+            _guard: guard,
+        })
     }
 
     pub fn setup(&self, owner: Login) -> Result<Zeroizing<Key>> {
@@ -495,7 +575,11 @@ impl Store {
     pub fn unlock(&self, login: Login) -> Result<Session> {
         let slots = self.slots(false, false)?;
         // Rotation cannot stage a new generation while a session is open.
-        if slots.db.prepare("SELECT 1 FROM slots WHERE staged=1")?.exists([])? {
+        if slots
+            .db
+            .prepare("SELECT 1 FROM slots WHERE staged=1")?
+            .exists([])?
+        {
             slots.authenticate(self, login, true)?;
         }
         let tx = slots.db.unchecked_transaction()?;
@@ -503,8 +587,13 @@ impl Store {
         let nonce = slots.nonce(login.0)?;
         // Keep the cashier identity stable across password and book-key changes.
         tx.execute_batch("CREATE TABLE IF NOT EXISTS cashier_ids(name TEXT PRIMARY KEY, id BLOB NOT NULL UNIQUE) STRICT;")?;
-        tx.execute("INSERT OR IGNORE INTO cashier_ids VALUES(?,?)", (login.0, uuid()?.as_slice()))?;
-        let account = tx.query_row("SELECT id FROM cashier_ids WHERE name=?", [login.0], |r|r.get(0))?;
+        tx.execute(
+            "INSERT OR IGNORE INTO cashier_ids VALUES(?,?)",
+            (login.0, uuid()?.as_slice()),
+        )?;
+        let account = tx.query_row("SELECT id FROM cashier_ids WHERE name=?", [login.0], |r| {
+            r.get(0)
+        })?;
         tx.commit()?;
         Ok(Session(Some(Active {
             account,
@@ -562,11 +651,16 @@ impl Store {
             }
             slots.insert(login, access, &next, true)?;
         }
-        tx.execute("INSERT INTO slots SELECT name,1,owner,salt,nonce,sealed FROM slots
-                    WHERE staged=0 AND owner<0 AND name IS NOT ?", [remove])?;
-        let count: usize = tx.query_row("SELECT count(*) FROM slots WHERE staged=0 AND owner>=0", [], |r| {
-            r.get(0)
-        })?;
+        tx.execute(
+            "INSERT INTO slots SELECT name,1,owner,salt,nonce,sealed FROM slots
+                    WHERE staged=0 AND owner<0 AND name IS NOT ?",
+            [remove],
+        )?;
+        let count: usize = tx.query_row(
+            "SELECT count(*) FROM slots WHERE staged=0 AND owner>=0",
+            [],
+            |r| r.get(0),
+        )?;
         if count != retained.len() + 1 + usize::from(remove.is_some())
             || (remove.is_some()
                 && !tx

@@ -1,11 +1,11 @@
 use super::{AppSpec, Cx, El, ScrollSpec, TextEdit, Tx, caption, col, text, theme};
 use crate::store::{Operation, PendingCompany, Role, Session, StaffChange, Store};
-mod output;
-mod onboarding;
-mod shell;
-mod settings;
-mod signin;
 mod connected;
+mod onboarding;
+mod output;
+mod settings;
+mod shell;
+mod signin;
 mod updates;
 const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
@@ -95,7 +95,8 @@ impl Startup {
         Self {
             updates: Default::default(),
             connected: Default::default(),
-            dark: Store::local_root().ok()
+            dark: Store::local_root()
+                .ok()
                 .and_then(|root| fs::read(root.join("Shoppi/theme")).ok())
                 .and_then(|value| match value.as_slice() {
                     b"dark" => Some(true),
@@ -157,9 +158,13 @@ impl Startup {
     }
 
     fn check_idle(&mut self, input: bool, tx: &mut Tx) -> bool {
-        if self.cloud_idle(input, tx) { return true; }
+        if self.cloud_idle(input, tx) {
+            return true;
+        }
         self.flush_bill();
-        let Page::Open(session, index, _) = &mut self.page else { return false };
+        let Page::Open(session, index, _) = &mut self.page else {
+            return false;
+        };
         let now = std::time::Duration::from_secs_f64(tx.clock());
         if session.lock_if_idle(now, input) {
             let login = Page::Login(*index);
@@ -174,7 +179,11 @@ impl Startup {
 
     fn prepare(&mut self, tx: &mut Tx) {
         let label = self.name.text.trim();
-        if self.companies.iter().any(|c| c.label.eq_ignore_ascii_case(label)) {
+        if self
+            .companies
+            .iter()
+            .any(|c| c.label.eq_ignore_ascii_case(label))
+        {
             self.notice = "Choose a different company name.";
             return;
         }
@@ -186,7 +195,9 @@ impl Startup {
     }
 
     fn deliver(&mut self, print: bool) {
-        let Page::Recovery(company, label) = &self.page else { return };
+        let Page::Recovery(company, label) = &self.page else {
+            return;
+        };
         let sheet = output::sheet(label, company.key());
         let result = if print {
             output::print(&sheet)
@@ -203,7 +214,9 @@ impl Startup {
     }
 
     fn confirm(&mut self, tx: &mut Tx) {
-        let Page::Recovery(company, label) = &mut self.page else { return };
+        let Page::Recovery(company, label) = &mut self.page else {
+            return;
+        };
         if !self.delivered {
             self.notice = "Save or print your key first.";
             return;
@@ -213,7 +226,13 @@ impl Startup {
             return;
         }
         let index = self.companies.partition_point(|c| c.label < *label);
-        self.companies.insert(index, Company { id: company.id(), label: label.clone() });
+        self.companies.insert(
+            index,
+            Company {
+                id: company.id(),
+                label: label.clone(),
+            },
+        );
         self.go(Page::Login(index), tx);
     }
 
@@ -232,12 +251,15 @@ impl Startup {
                 };
                 self.go(Page::Open(session, index, self.name.text.to_string()), tx);
                 self.show_setup(setup, tx);
-                if self.setup.is_none() { self.offer_recovery(tx); }
+                if self.setup.is_none() {
+                    self.offer_recovery(tx);
+                }
             }
             Err(error) => {
                 self.notice = match error.downcast_ref::<std::fs::TryLockError>() {
-                    Some(std::fs::TryLockError::WouldBlock) =>
-                        "This company is already open. Close it in the other window and try again.",
+                    Some(std::fs::TryLockError::WouldBlock) => {
+                        "This company is already open. Close it in the other window and try again."
+                    }
                     _ => "Unable to sign in. Check your credentials and try again.",
                 };
                 self.password = TextEdit::new("");
@@ -247,8 +269,14 @@ impl Startup {
     }
 
     fn team(&mut self, open: bool, tx: &mut Tx) {
-        let Page::Open(session, i, _) = &self.page else { return };
-        if open && session.shortcut(self.companies[*i].id, Operation::Users).is_err() {
+        let Page::Open(session, i, _) = &self.page else {
+            return;
+        };
+        if open
+            && session
+                .shortcut(self.companies[*i].id, Operation::Users)
+                .is_err()
+        {
             return;
         }
         self.managing = open;
@@ -256,11 +284,22 @@ impl Startup {
         self.admin = TextEdit::new("");
         self.password = TextEdit::new("");
         self.notice = "";
-        tx.focus_when_shown(if open { "staff-name" } else if self.settings {"add-user"} else { "logout" }, true);
+        tx.focus_when_shown(
+            if open {
+                "staff-name"
+            } else if self.settings {
+                "add-user"
+            } else {
+                "logout"
+            },
+            true,
+        );
     }
 
     fn save_staff(&mut self, action: StaffAction, tx: &mut Tx) {
-        let Page::Open(session, i, username) = &self.page else { return };
+        let Page::Open(session, i, username) = &self.page else {
+            return;
+        };
         let name = self.name.text.trim();
         let password = self.password.text.as_str();
         let new_name = self.admin.text.trim();
@@ -275,7 +314,8 @@ impl Startup {
         };
         if name == username.as_str() || session.manage(self.companies[*i].id, change).is_err() {
             self.password = TextEdit::new("");
-            self.notice = "Check the username and password. Owner and current account are protected.";
+            self.notice =
+                "Check the username and password. Owner and current account are protected.";
             tx.focus("staff-name", true);
         } else {
             self.team(true, tx);
@@ -298,7 +338,7 @@ impl Startup {
         });
         if result.is_ok() {
             self.go(Page::Login(index), tx);
-                self.notice = PASSWORD_CHANGED;
+            self.notice = PASSWORD_CHANGED;
         } else {
             self.password = TextEdit::new("");
             self.replacement = TextEdit::new("");
@@ -308,26 +348,49 @@ impl Startup {
     }
 }
 
-fn button(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+fn button(
+    p: &theme::Palette,
+    key: &str,
+    label: &str,
+    action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
+) -> El {
     let primary = matches!(key, "login" | "save-password");
     control(p, key, label, action)
         .border(1.0, if primary { p.primary } else { p.border })
         .fill(if primary { p.primary } else { p.card })
-        .radius(theme::RADIUS - 2.0).px(16.0).py(10.0)
+        .radius(theme::RADIUS - 2.0)
+        .px(16.0)
+        .py(10.0)
         .w(340.0)
         .child(if key == "login" {
             signin::action_label(p, label)
         } else if key.starts_with("company-") {
-            text(label.to_owned()).font(theme::BODY.lh(20.)).color(p.card_foreground).wrap()
+            text(label.to_owned())
+                .font(theme::BODY.lh(20.))
+                .color(p.card_foreground)
+                .wrap()
         } else {
-            caption(label.to_owned()).color(if primary { p.primary_foreground } else { p.card_foreground })
+            caption(label.to_owned()).color(if primary {
+                p.primary_foreground
+            } else {
+                p.card_foreground
+            })
         })
 }
 
-fn control(p: &theme::Palette, key: &str, label: &str, action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+fn control(
+    p: &theme::Palette,
+    key: &str,
+    label: &str,
+    action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
+) -> El {
     let press = action.clone();
-    col().key(key.to_owned()).role("button").label(label.to_owned())
-        .focusable(true).focus_ring(2.0, 2.0, p.ring)
+    col()
+        .key(key.to_owned())
+        .role("button")
+        .label(label.to_owned())
+        .focusable(true)
+        .focus_ring(2.0, 2.0, p.ring)
         .on_key(move |s: &mut Startup, event, tx| {
             if event.key == rune::Key::Enter {
                 action(s, tx);
@@ -347,24 +410,33 @@ enum StaffAction {
 }
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
-    let wizard = matches!(s.page, Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud)
-        || s.setup.is_some() || matches!(s.after_setup, Some(onboarding::AfterSetup::Done));
-    let dark = s.dark.unwrap_or(cx.env().system_dark) && !wizard
+    let wizard = matches!(
+        s.page,
+        Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud
+    ) || s.setup.is_some()
+        || matches!(s.after_setup, Some(onboarding::AfterSetup::Done));
+    let dark = s.dark.unwrap_or(cx.env().system_dark)
+        && !wizard
         && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()
-        .on_any_press(|s: &mut Startup, _, _, tx| { s.check_idle(true, tx); })
-        .on_pointer_move_local(|s: &mut Startup, _, tx| { s.check_idle(true, tx); })
+        .on_any_press(|s: &mut Startup, _, _, tx| {
+            s.check_idle(true, tx);
+        })
+        .on_pointer_move_local(|s: &mut Startup, _, tx| {
+            s.check_idle(true, tx);
+        })
         .on_wheel(|s: &mut Startup, _, tx| s.check_idle(true, tx))
         .w_full()
         .h_full()
         .fill(p.background);
-    let standard = |body: El| body
-        .padding(32.0)
-        .gap(16.0)
-        .scroll(ScrollSpec::default())
-        .child(text("Shoppi").font(theme::TITLE).color(p.foreground));
+    let standard = |body: El| {
+        body.padding(32.0)
+            .gap(16.0)
+            .scroll(ScrollSpec::default())
+            .child(text("Shoppi").font(theme::TITLE).color(p.foreground))
+    };
     let body = if wizard || matches!(s.page, Page::Open(..)) {
         body
     } else {
@@ -376,8 +448,9 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         })
     };
     match &s.page {
-        Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud =>
-            onboarding::creation(body, s, p, cx.window_size().0),
+        Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud => {
+            onboarding::creation(body, s, p, cx.window_size().0)
+        }
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
         Page::Open(..) if wizard => onboarding::view(body, s, p, cx.window_size().0),
@@ -386,7 +459,10 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             let Ok(rows) = session.staff(s.companies[*index].id) else {
                 return body.child(caption("Access denied.")).child(picker());
             };
-            let mut body = body.child(caption(format!("Manage staff · {}", s.companies[*index].label)));
+            let mut body = body.child(caption(format!(
+                "Manage staff · {}",
+                s.companies[*index].label
+            )));
             for (name, role, enabled) in rows {
                 let state = if enabled { "Active" } else { "Disabled" };
                 body = body.child(caption(format!("{name} · {role:?} · {state}")));
@@ -396,34 +472,77 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             };
             use StaffAction::*;
             body.child(caption("Staff username"))
-                .child(field(&s.name, "Staff username".into()).key("staff-name").w(340.0)
-                    .on_edit(|s: &mut Startup| &mut s.name))
-                .child(caption("New staff password · Required to create, edit or re-enable"))
-                .child(field(&s.password, "New staff password".into()).secure()
-                    .key("staff-password").w(340.0).on_edit(|s: &mut Startup| &mut s.password))
+                .child(
+                    field(&s.name, "Staff username".into())
+                        .key("staff-name")
+                        .w(340.0)
+                        .on_edit(|s: &mut Startup| &mut s.name),
+                )
+                .child(caption(
+                    "New staff password · Required to create, edit or re-enable",
+                ))
+                .child(
+                    field(&s.password, "New staff password".into())
+                        .secure()
+                        .key("staff-password")
+                        .w(340.0)
+                        .on_edit(|s: &mut Startup| &mut s.password),
+                )
                 .child(caption(s.notice))
-                .child(action("add-inventor", "Create Inventor", Create(Role::Inventor)))
+                .child(action(
+                    "add-inventor",
+                    "Create Inventor",
+                    Create(Role::Inventor),
+                ))
                 .child(action("add-admin", "Create Admin", Create(Role::Admin)))
-                .child(button(p, "team-back", "Back to books", |s, tx| s.team(false, tx)))
+                .child(button(p, "team-back", "Back to books", |s, tx| {
+                    s.team(false, tx)
+                }))
                 .child(action("disable", "Disable staff access", Disable))
                 .child(action("remove", "Remove staff permanently", Remove))
-                .child(caption("New username · Leave blank to keep the current name"))
-                .child(field(&s.admin, "New username".into()).key("rename").w(340.0)
-                    .on_edit(|s: &mut Startup| &mut s.admin))
-                .child(action("edit-inventor", "Save and enable as Inventor", Edit(Role::Inventor)))
-                .child(action("edit-admin", "Save and enable as Admin", Edit(Role::Admin)))
+                .child(caption(
+                    "New username · Leave blank to keep the current name",
+                ))
+                .child(
+                    field(&s.admin, "New username".into())
+                        .key("rename")
+                        .w(340.0)
+                        .on_edit(|s: &mut Startup| &mut s.admin),
+                )
+                .child(action(
+                    "edit-inventor",
+                    "Save and enable as Inventor",
+                    Edit(Role::Inventor),
+                ))
+                .child(action(
+                    "edit-admin",
+                    "Save and enable as Admin",
+                    Edit(Role::Admin),
+                ))
         }
         Page::Open(..) => {
-            cx.help_look(rune::HelpLook::system(dark).fill(p.card).ink(p.foreground)
-                .ring(1., p.sidebar_border).radius(16.).padding(12., 4.).gap(12.)
-                .font(rune::TextStyle::new(12., 500.).lh(16.)).on_focus(true).delay(0.));
-            let reduced = cx.system_reduced_motion()
-                || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
+            cx.help_look(
+                rune::HelpLook::system(dark)
+                    .fill(p.card)
+                    .ink(p.foreground)
+                    .ring(1., p.sidebar_border)
+                    .radius(16.)
+                    .padding(12., 4.)
+                    .gap(12.)
+                    .font(rune::TextStyle::new(12., 500.).lh(16.))
+                    .on_focus(true)
+                    .delay(0.),
+            );
+            let reduced =
+                cx.system_reduced_motion() || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
             cx.reduced_motion(reduced);
             shell::view(body, s, p, cx.window_size(), dark, reduced)
         }
         Page::ChangePassword(i, _) => body
-            .child(caption(format!("Change password for {}", s.companies[*i].label)))
+            .child(caption(format!(
+                "Change password for {}",
+                s.companies[*i].label
+            )))
             .child(caption("Current password"))
             .child(
                 field(&s.password, "Current password".into())
@@ -442,7 +561,12 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                     .on_edit(|s: &mut Startup| &mut s.replacement)
                     .on_submit(Startup::change_password),
             )
-            .child(button(p, "save-password", "Save password", Startup::change_password))
+            .child(button(
+                p,
+                "save-password",
+                "Save password",
+                Startup::change_password,
+            ))
             .child(picker())
             .child(caption(s.notice)),
         Page::Unavailable => body.child(caption(
@@ -470,9 +594,7 @@ pub(super) fn run() {
     });
     theme::fonts(&mut spec);
     rune::App::new(spec)
-        .on_key_capture(|s, event, tx| {
-            s.check_idle(true, tx) || s.shell_key(event, tx)
-        })
+        .on_key_capture(|s, event, tx| s.check_idle(true, tx) || s.shell_key(event, tx))
         .run();
 }
 
@@ -487,7 +609,11 @@ fn returning_owner_must_select_a_company_and_gets_fresh_login_fields() {
     rt.click("company-0");
     rt.frame(0.1);
     let tree = rt.accessibility_tree();
-    assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Username")));
+    assert!(
+        tree.nodes
+            .iter()
+            .any(|(id, n)| *id == tree.focus && n.label() == Some("Username"))
+    );
     for label in ["Username", "Password", "Sign in", "Choose another company"] {
         assert!(
             tree.nodes.iter().any(|(_, n)| n.label() == Some(label)),
@@ -515,21 +641,48 @@ fn clean_launch_names_both_storage_choices() {
     rt.click("offline");
     rt.frame(0.1);
     let tree = rt.accessibility_tree();
-    assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Company name")));
+    assert!(
+        tree.nodes
+            .iter()
+            .any(|(id, n)| *id == tree.focus && n.label() == Some("Company name"))
+    );
     for label in ["Admin username", "Admin password", "Continue to recovery"] {
-        assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+        assert!(
+            tree.nodes.iter().any(|(_, n)| n.label() == Some(label)),
+            "{label}"
+        );
     }
-    for (key, expected) in [("back", "Create offline company"), ("cloud", "Registered email"),
-                            ("back", "Sign in to cloud")] {
+    for (key, expected) in [
+        ("back", "Create offline company"),
+        ("cloud", "Registered email"),
+        ("back", "Sign in to cloud"),
+    ] {
         rt.click(key);
         rt.frame(0.1);
         let tree = rt.accessibility_tree();
-        assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some(expected)), "{expected}");
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(id, n)| *id == tree.focus && n.label() == Some(expected)),
+            "{expected}"
+        );
         if key == "cloud" {
-            assert!(tree.nodes.iter().any(|(_, n)| n.author_id() == Some("cloud-password")
-                && n.label() == Some("Cloud password")));
-            for label in ["Cloud password", "Sign in", "Continue with linked Google", "Back to storage choices"] {
-                assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some(label)), "{label}");
+            assert!(
+                tree.nodes
+                    .iter()
+                    .any(|(_, n)| n.author_id() == Some("cloud-password")
+                        && n.label() == Some("Cloud password"))
+            );
+            for label in [
+                "Cloud password",
+                "Sign in",
+                "Continue with linked Google",
+                "Back to storage choices",
+            ] {
+                assert!(
+                    tree.nodes.iter().any(|(_, n)| n.label() == Some(label)),
+                    "{label}"
+                );
             }
         }
     }

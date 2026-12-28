@@ -367,7 +367,8 @@ if "workspace" in groups:
                 tree_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
                 assert "Signed in to local books: North" in tree_text
                 assert ("Manage staff" in tree_text) == (role == "admin")
-                assert "New purchase order" in tree_text and "Search order or supplier" in tree_text
+                assert "New purchase order" in tree_text and "No purchase orders created" in tree_text
+                assert "Create PO" in tree_text
 
 
 def rail_state(stage):
@@ -603,6 +604,14 @@ if "commands" in groups:
         purchase = clerk + ["n", "p", enter("Mill"), "Tab", "Enter", enter(barcode.text), "Enter"]
         replay("order-scan", purchase, "Quantity for North Leaf", size="900x900")
         assert "focused" in control_states("order-scan", "Search or scan item")
+        date_picker = purchase + [dict(type="tap", key="po-date"), enter("2028-02-01"),
+                                  dict(type="tap", key="calendar-2")]
+        replay("order-calendar", date_picker + [dict(type="tap", key="day-29")], "Expected date", size="900x1100")
+        assert control_node("order-calendar", "po-date", "key")["value"] == "29-02-2028"
+        replay("order-invalid", purchase + [dict(type="tap", key="qty-0"), "End", "Backspace", enter("0"),
+               dict(type="tap", key="submit-order")], "Quantity must be a positive whole number.", size="900x1100")
+        assert "focused" in control_states("order-invalid", "Quantity for North Leaf")
+        replay("order-cancel", purchase + ["Escape"], "No purchase orders created")
         submit = purchase + [enter(barcode.text), "Enter", dict(type="tap",key="po-notes"), enter("Dock 3"), dict(type="tap",key="submit-order")]
         changed = purchase + [{"type": "tap", "key": "po-date"}, enter("2027-02-01"),
                               {"type": "tap", "key": "change-party"}, enter("Second mill"),
@@ -934,7 +943,7 @@ if "help" in groups:
     # Commands posts one sale before this check when both groups share a fixture.
     expected_invoices = int("commands" in groups)
     assert f"Invoices: {expected_invoices}" in (output / "refresh-tree.json").read_text(encoding="utf-8")
-    replay("notifications", header + ["Tab", "Enter"], "Mark all read")
+    replay("notifications", header + ["Tab", "Enter"], "Notification Preferences")
     expanded = header + ["Tab"] * 4 + ["Enter"]
     replay("collapse", expanded + ["Tab", "Enter"], "Expand Overview")
     replay("rail-focus", expanded + ["Enter", "Tab"], "Current page: Dashboard")
@@ -1009,6 +1018,22 @@ if "commands" in groups:
     replay("custom-restore", toggle, "Disable Blends")
     replay("custom-staff", clerk + ["g", "c"], "Blends")
     assert "Settings" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
+    # Typed templates and legacy aliases share the same chooser and permission boundary.
+    create = presets + [tap("create-template")]
+    replay("typed-invalid", create + [tap("save-template")], "Enter a label", size="1366x900")
+    replay("typed-remove", create + [tap("add-field"), tap("remove-field-0")], "0/12 fields", size="1366x900")
+    replay("typed-cancel", create + [enter("Solar kit"), "Escape"], "What you sell", size="1366x900")
+    typed = create + [enter("Solar kit"), tap("template-category"), tap("template-category-0"),
+                      tap("add-field"), tap("field-label-0"), enter("Wattage"), tap("type-0"),
+                      tap("field-type-0-1"), tap("field-detail-0"), enter("W")]
+    replay("typed-save", typed + [tap("save-template")], "Preset saved.", size="1366x1080")
+    replay("typed-chooser", clerk + ["g", "c", "Enter", enter("Solar kit")], "Solar kit", size="1366x900")
+    replay("typed-restart", presets, "Solar kit")
+    tree = json.loads((output / "typed-restart-tree.json").read_text(encoding="utf8"))
+    edit_key = [e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("edit-custom:")][-1]
+    replay("typed-reopen", presets + [tap(edit_key)], "Edit custom preset", size="1366x1080")
+    assert control_node("typed-reopen", "field-key-0", "key")["value"] == "wattage"
+    assert control_node("typed-reopen", "field-detail-0", "key")["value"] == "W"
     replay("timeout-save", settings + [tap("idle-5")], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
     shop = profile + [tap("setting-0")]

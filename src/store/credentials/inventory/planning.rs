@@ -46,12 +46,23 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     let fresh = s.inbox(77)?.events.remove(0);
     assert!(fresh.label.starts_with("Low Stock") && !fresh.read);
     let mill = s.save_supplier(77, "", "Mill", "")?;
-    s.submit_order(77, None, &mill, "2024-01-01", &[orders::Line::new(&key, 2, 500)])?;
-    assert!(s.inbox(77)?.events.iter().any(|e| e.label.starts_with("PO Overdue")));
-    // Shadow the order table for this connection only.
-    s.authorize(77, Operation::Inventory)?.books.execute_batch(
-        "CREATE TEMP TABLE purchase_versions(broken TEXT);"
+    s.submit_order(
+        77,
+        None,
+        &mill,
+        "2024-01-01",
+        &[orders::Line::new(&key, 2, 500)],
     )?;
+    assert!(
+        s.inbox(77)?
+            .events
+            .iter()
+            .any(|e| e.label.starts_with("PO Overdue"))
+    );
+    // Shadow the order table for this connection only.
+    s.authorize(77, Operation::Inventory)?
+        .books
+        .execute_batch("CREATE TEMP TABLE purchase_versions(broken TEXT);")?;
     let partial = s.inbox(77)?;
     assert!(partial.orders_unavailable);
     assert_eq!(partial.events.len(), 1);
@@ -89,7 +100,8 @@ pub enum Action {
     Read(String),
     ReadAll,
     Dismiss(String),
-    Toggle(i64), Preferences(i64),
+    Toggle(i64),
+    Preferences(i64),
 }
 const ALERTS: &str = "CREATE TABLE IF NOT EXISTS alert_state(
  account BLOB,event TEXT,state INTEGER NOT NULL,PRIMARY KEY(account,event)) STRICT;";
@@ -156,7 +168,11 @@ impl Session {
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
         let Ok(orders) = self.orders(id) else {
-            return Ok(Inbox { events, muted, orders_unavailable: true });
+            return Ok(Inbox {
+                events,
+                muted,
+                orders_unavailable: true,
+            });
         };
         for o in orders {
             if o.status == "Submitted" && !o.due.is_empty() && o.due <= soon {
@@ -172,7 +188,11 @@ impl Session {
                 );
             }
         }
-        Ok(Inbox { events, muted, orders_unavailable: false })
+        Ok(Inbox {
+            events,
+            muted,
+            orders_unavailable: false,
+        })
     }
     pub fn alert(&self, id: u64, action: Action) -> Result<()> {
         let a = self.authorize(id, Operation::Inventory)?;
@@ -186,7 +206,9 @@ impl Session {
             )
         };
         match &action {
-            Action::Preferences(mask) if (0..=15).contains(mask) => {save("preferences",*mask)?;}
+            Action::Preferences(mask) if (0..=15).contains(mask) => {
+                save("preferences", *mask)?;
+            }
             Action::Toggle(bit) if matches!(bit, 1 | 2 | 4 | 8) => {
                 save("preferences", inbox.muted ^ bit)?;
             }

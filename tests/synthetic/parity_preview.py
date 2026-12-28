@@ -68,7 +68,7 @@ def earlier():
 
 
 env["SHOPPI_DAYBOOK_AS_OF"] = "2026-04-01"
-for ref, profile, steps, expected in [*cases(size), *earlier()]:
+for ref, profile, steps, expected in [*cases(size, interactions=True), *earlier()]:
     keys = login + steps
     env["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(root / "fixture-books" / profile)
     print(f"Rendering {ref} at {size}", flush=True)

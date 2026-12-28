@@ -242,7 +242,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             dbus-run-session -- xvfb-run -a python tests/billing.py
@@ -251,15 +251,15 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
-        if: steps.build.outputs.binaries == 'true' && matrix.profile != 'ui'
+        if: steps.build.outputs.binaries == 'true' && !endsWith(inputs.suite, '-preview')
         run: |
           cargo build --locked --profile "$BOOKS_PROFILE" --no-default-features --features rune/tooling
           python tests/books.py

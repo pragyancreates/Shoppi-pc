@@ -56,17 +56,32 @@ fn supplier_history_and_stock_survive_reopening() -> Result<()> {
         session.catalog(id, "Grocery & Staples", "Active", false, 0)?[0].id,
         key
     );
-    let categories=session.catalog_choices(id,0)?;
-    let category=categories.first().ok_or("Missing tea category")?.0.as_str();
-    assert_eq!(session.catalog_counts(id)?,(1,0));
-    let filters=[category,"Mountain",current_supplier.as_str()];
-    assert_eq!(session.catalog_filtered(id,"spring","Active",false,0,None,filters)?[0].id,key);
-    assert!(session.export_filtered_catalog(id,"spring","Active",&[],filters)?.contains("Leaf"));
-    for n in 0..3{
-        let mut mismatch=filters;
-        mismatch[n]="missing";
-        assert!(session.catalog_filtered(id,"","Active",false,0,None,mismatch)?.is_empty());
-        assert!(!session.export_filtered_catalog(id,"","Active",&[],mismatch)?.contains("Leaf"));
+    let categories = session.catalog_choices(id, 0)?;
+    let category = categories.first().ok_or("Missing tea category")?.0.as_str();
+    assert_eq!(session.catalog_counts(id)?, (1, 0));
+    let filters = [category, "Mountain", current_supplier.as_str()];
+    assert_eq!(
+        session.catalog_filtered(id, "spring", "Active", false, 0, None, filters)?[0].id,
+        key
+    );
+    assert!(
+        session
+            .export_filtered_catalog(id, "spring", "Active", &[], filters)?
+            .contains("Leaf")
+    );
+    for n in 0..3 {
+        let mut mismatch = filters;
+        mismatch[n] = "missing";
+        assert!(
+            session
+                .catalog_filtered(id, "", "Active", false, 0, None, mismatch)?
+                .is_empty()
+        );
+        assert!(
+            !session
+                .export_filtered_catalog(id, "", "Active", &[], mismatch)?
+                .contains("Leaf")
+        );
     }
     session.deactivate_supplier(id, &current_supplier)?;
     item.supplier.clear();
@@ -204,10 +219,16 @@ fn ensure_suppliers(db: &Connection) -> Result<()> {
 }
 
 impl Session {
-    pub fn preset_group(key:&str)->&'static str {
-        super::registry::PRESETS.iter().find(|entry|entry.0==key)
-            .and_then(|entry|super::registry::GROUPS.iter().find(|group|group.0==entry.3))
-            .map_or("Custom preset",|group|group.1)
+    pub fn preset_group(key: &str) -> &'static str {
+        super::registry::PRESETS
+            .iter()
+            .find(|entry| entry.0 == key)
+            .and_then(|entry| {
+                super::registry::GROUPS
+                    .iter()
+                    .find(|group| group.0 == entry.3)
+            })
+            .map_or("Custom preset", |group| group.1)
     }
 
     pub fn inventory_supplier_name(&self, company: u64, key: &str) -> Result<String> {
@@ -228,9 +249,12 @@ impl Session {
         if !db.table_exists(None, "stock_items")? {
             return Ok(Default::default());
         }
-        let mut query = db.prepare("SELECT supplier,count(*) FROM stock_items
-            WHERE company_id=? AND supplier IS NOT NULL GROUP BY supplier")?;
-        Ok(query.query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
+        let mut query = db.prepare(
+            "SELECT supplier,count(*) FROM stock_items
+            WHERE company_id=? AND supplier IS NOT NULL GROUP BY supplier",
+        )?;
+        Ok(query
+            .query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?)
     }
 
@@ -253,38 +277,72 @@ impl Session {
             }))?.collect::<rusqlite::Result<Vec<_>>>()?;
         if db.table_exists(None, "supplier_terms")? {
             use rusqlite::OptionalExtension;
-            let mut query = db.prepare("SELECT coalesce(phone,''),coalesce(email,''),coalesce(address,''),
+            let mut query = db.prepare(
+                "SELECT coalesce(phone,''),coalesce(email,''),coalesce(address,''),
                 coalesce(notes,''),coalesce(payment,''),minimum_milliunits
-                FROM supplier_terms WHERE company=? AND supplier=?")?;
+                FROM supplier_terms WHERE company=? AND supplier=?",
+            )?;
             for row in &mut rows {
-                row.terms = query.query_row((&active.slots.company, &row.id), |r| Ok(SupplierTerms {
-                    phone: r.get(0)?, email: r.get(1)?, address: r.get(2)?, notes: r.get(3)?,
-                    payment: r.get(4)?, lead_days: None, minimum_milliunits: r.get(5)?,
-                })).optional()?.unwrap_or_default();
+                row.terms = query
+                    .query_row((&active.slots.company, &row.id), |r| {
+                        Ok(SupplierTerms {
+                            phone: r.get(0)?,
+                            email: r.get(1)?,
+                            address: r.get(2)?,
+                            notes: r.get(3)?,
+                            payment: r.get(4)?,
+                            lead_days: None,
+                            minimum_milliunits: r.get(5)?,
+                        })
+                    })
+                    .optional()?
+                    .unwrap_or_default();
             }
         }
         if db.table_exists(None, "lead_times")? {
             use rusqlite::OptionalExtension;
-            let mut query = db.prepare("SELECT days FROM lead_times WHERE company=? AND supplier=?")?;
+            let mut query =
+                db.prepare("SELECT days FROM lead_times WHERE company=? AND supplier=?")?;
             for row in &mut rows {
-                row.terms.lead_days = query.query_row((&active.slots.company, &row.id),
-                    |r| r.get(0)).optional()?.flatten();
+                row.terms.lead_days = query
+                    .query_row((&active.slots.company, &row.id), |r| r.get(0))
+                    .optional()?
+                    .flatten();
             }
         }
         Ok(rows)
     }
 
-    pub fn save_supplier(&self, company: u64, id: &str, name: &str, contact: &str) -> Result<String> {
+    pub fn save_supplier(
+        &self,
+        company: u64,
+        id: &str,
+        name: &str,
+        contact: &str,
+    ) -> Result<String> {
         self.write_supplier(company, id, name, contact, None)
     }
 
-    pub fn save_profile(&self, company: u64, id: &str, name: &str, contact: &str,
-                        terms: &SupplierTerms, enabled: bool) -> Result<String> {
+    pub fn save_profile(
+        &self,
+        company: u64,
+        id: &str,
+        name: &str,
+        contact: &str,
+        terms: &SupplierTerms,
+        enabled: bool,
+    ) -> Result<String> {
         self.write_supplier(company, id, name, contact, Some((terms, enabled)))
     }
 
-    fn write_supplier(&self, company: u64, id: &str, name: &str, contact: &str,
-                      terms: Option<(&SupplierTerms, bool)>) -> Result<String> {
+    fn write_supplier(
+        &self,
+        company: u64,
+        id: &str,
+        name: &str,
+        contact: &str,
+        terms: Option<(&SupplierTerms, bool)>,
+    ) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         let name = name.trim();
         if name.is_empty() {
@@ -312,11 +370,21 @@ impl Session {
         };
         if let Some((t, enabled)) = terms {
             if !enabled {
-                tx.execute("UPDATE suppliers SET active=0 WHERE company=? AND id=?", (owner, &key))?;
+                tx.execute(
+                    "UPDATE suppliers SET active=0 WHERE company=? AND id=?",
+                    (owner, &key),
+                )?;
             }
-            tx.execute_batch(super::backup::known_table("supplier_terms").ok_or("Missing supplier schema")?)?;
-            tx.execute_batch(super::backup::known_table("lead_times").ok_or("Missing planning schema")?)?;
-            tx.execute("DELETE FROM lead_times WHERE company=? AND supplier=?", (owner, &key))?;
+            tx.execute_batch(
+                super::backup::known_table("supplier_terms").ok_or("Missing supplier schema")?,
+            )?;
+            tx.execute_batch(
+                super::backup::known_table("lead_times").ok_or("Missing planning schema")?,
+            )?;
+            tx.execute(
+                "DELETE FROM lead_times WHERE company=? AND supplier=?",
+                (owner, &key),
+            )?;
             if let Some(days) = t.lead_days {
                 if !(0..=i64::from(i32::MAX)).contains(&days) {
                     return Err("Invalid lead time".into());
@@ -357,12 +425,12 @@ impl Session {
 // Prices are paise and GST is in basis points. Codes retain leading zeros.
 mod billing;
 pub use billing::{Contact, Customer};
-pub mod receipts;
 pub mod accounts;
 pub mod checkout;
 pub mod draft;
-pub mod history;
 mod exchange;
+pub mod history;
+pub mod receipts;
 
 #[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Item {
@@ -410,33 +478,79 @@ fn new_item_defaults_are_snapshots_and_zero_overrides_survive_reopening() -> Res
     store.setup(owner)?;
     let s = store.unlock(owner)?;
     let mut settings = s.settings(107)?;
-    settings.name = "North".into(); settings.state = "18".into();
-    settings.point = 17; settings.quantity = 31; settings.days = 12; settings.safety = 2.;
+    settings.name = "North".into();
+    settings.state = "18".into();
+    settings.point = 17;
+    settings.quantity = 31;
+    settings.days = 12;
+    settings.safety = 2.;
     s.save_settings(107, &settings)?;
-    let first = s.save_item(107, &Item { name: "First".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
-    let zero = s.save_item(107, &Item { name: "Zero".into(), kind: "Tracked".into(),
-        point: Some(0), quantity: Some(0), ..Item::default() }, &[])?;
-    settings.point = 5; settings.quantity = 9; settings.days = 2; settings.safety = 1.;
+    let first = s.save_item(
+        107,
+        &Item {
+            name: "First".into(),
+            kind: "Tracked".into(),
+            ..Item::default()
+        },
+        &[],
+    )?;
+    let zero = s.save_item(
+        107,
+        &Item {
+            name: "Zero".into(),
+            kind: "Tracked".into(),
+            point: Some(0),
+            quantity: Some(0),
+            ..Item::default()
+        },
+        &[],
+    )?;
+    settings.point = 5;
+    settings.quantity = 9;
+    settings.days = 2;
+    settings.safety = 1.;
     s.save_settings(107, &settings)?;
     drop(s);
     store.enroll(owner, ("clerk", "synthetic clerk"))?;
     let s = store.unlock(("clerk", "synthetic clerk"))?;
     assert!(s.save_settings(107, &settings).is_err());
-    let second = s.save_item(107, &Item { name: "Second".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
+    let second = s.save_item(
+        107,
+        &Item {
+            name: "Second".into(),
+            kind: "Tracked".into(),
+            ..Item::default()
+        },
+        &[],
+    )?;
     let a = s.catalog_item(107, &first)?;
-    assert_eq!((a.point,a.quantity,a.lead,a.safety), (Some(17),Some(31),Some(12),Some(2.)));
+    assert_eq!(
+        (a.point, a.quantity, a.lead, a.safety),
+        (Some(17), Some(31), Some(12), Some(2.))
+    );
     let mut z = s.catalog_item(107, &zero)?;
     z.name = "Zero edited".into();
     s.save_item(107, &z, &[])?;
     let z = s.catalog_item(107, &zero)?;
-    assert_eq!((z.point,z.quantity), (Some(0),Some(0)));
+    assert_eq!((z.point, z.quantity), (Some(0), Some(0)));
     let b = s.catalog_item(107, &second)?;
-    assert_eq!((b.point,b.quantity,b.lead,b.safety), (Some(5),Some(9),Some(2),Some(1.)));
+    assert_eq!(
+        (b.point, b.quantity, b.lead, b.safety),
+        (Some(5), Some(9), Some(2), Some(1.))
+    );
     let other = super::Store::new(&root, 108)?;
     other.setup(owner)?;
     let t = other.unlock(owner)?;
     assert!(s.catalog_item(108, &first).is_err());
-    let key = t.save_item(108, &Item { name: "Other".into(), kind: "Tracked".into(), ..Item::default() }, &[])?;
+    let key = t.save_item(
+        108,
+        &Item {
+            name: "Other".into(),
+            kind: "Tracked".into(),
+            ..Item::default()
+        },
+        &[],
+    )?;
     assert_eq!(t.catalog_item(108, &key)?.point, Some(10));
     Ok(())
 }
@@ -464,8 +578,13 @@ impl Session {
         self.save_catalog_item(company, i, values, None)
     }
 
-    fn save_catalog_item(&self, company: u64, i: &Item, values: &[(&str, &str)],
-                         source: Option<(&str, &str)>) -> Result<String> {
+    fn save_catalog_item(
+        &self,
+        company: u64,
+        i: &Item,
+        values: &[(&str, &str)],
+        source: Option<(&str, &str)>,
+    ) -> Result<String> {
         let active = self.authorize(company, Operation::Inventory)?;
         let owner = &active.slots.company;
         if i.name.trim().is_empty()
@@ -481,8 +600,11 @@ impl Session {
         tx.execute_batch(SCHEMA)?;
         tx.execute_batch(super::backup::known_table("item_details").ok_or("Missing item schema")?)?;
         tx.execute_batch(planning::PLANS)?;
-        if i.point.is_some_and(|v| v < 0) || i.quantity.is_some_and(|v| v < 0)
-            || i.lead == Some(0) || i.safety.is_some_and(|v| !v.is_finite() || v < 1.) {
+        if i.point.is_some_and(|v| v < 0)
+            || i.quantity.is_some_and(|v| v < 0)
+            || i.lead == Some(0)
+            || i.safety.is_some_and(|v| !v.is_finite() || v < 1.)
+        {
             return Err("Invalid reorder values".into());
         }
         let creating = i.id.is_empty();
@@ -560,19 +682,37 @@ impl Session {
         }
         let (point, quantity, lead, safety): (i64, i64, u32, f64) =
             if tx.table_exists(None, "company_settings")? {
-                tx.query_row("SELECT point,quantity,days,safety FROM company_settings WHERE id=1", [],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
-            } else { (10, 25, 7, 1.5) };
-        tx.execute("INSERT INTO item_details(company,item,unit,description,lead,safety)
+                tx.query_row(
+                    "SELECT point,quantity,days,safety FROM company_settings WHERE id=1",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+                )?
+            } else {
+                (10, 25, 7, 1.5)
+            };
+        tx.execute(
+            "INSERT INTO item_details(company,item,unit,description,lead,safety)
             VALUES(?,?,?,?,?,?) ON CONFLICT(company,item) DO UPDATE SET
             unit=excluded.unit,description=excluded.description,
             lead=coalesce(?7,item_details.lead),safety=coalesce(?8,item_details.safety)",
-            params![owner,id,i.unit,i.description,i.lead.unwrap_or(lead),i.safety.unwrap_or(safety),i.lead,i.safety])?;
+            params![
+                owner,
+                id,
+                i.unit,
+                i.description,
+                i.lead.unwrap_or(lead),
+                i.safety.unwrap_or(safety),
+                i.lead,
+                i.safety
+            ],
+        )?;
         tx.execute("INSERT INTO plans(company,item,point,qty) VALUES(?,?,?,?)
             ON CONFLICT(company,item) DO UPDATE SET point=coalesce(?5,plans.point),qty=coalesce(?6,plans.qty)",
             params![owner,id,i.point.unwrap_or(point),i.quantity.unwrap_or(quantity),i.point,i.quantity])?;
-        tx.execute("UPDATE stock_items SET archived=? WHERE company_id=? AND id=?",
-            params![i.archived,owner,id])?;
+        tx.execute(
+            "UPDATE stock_items SET archived=? WHERE company_id=? AND id=?",
+            params![i.archived, owner, id],
+        )?;
         if creating && i.opening > 0 {
             tx.execute(
                 "INSERT INTO opening_movements VALUES(?,?,?)",
@@ -580,9 +720,13 @@ impl Session {
             )?;
         }
         if let Some((source, source_item)) = source {
-            tx.execute_batch(super::backup::known_table("catalog_imports").ok_or("Missing import schema")?)?;
-            tx.execute("INSERT INTO catalog_imports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
-                (owner,source,source_item,&id))?;
+            tx.execute_batch(
+                super::backup::known_table("catalog_imports").ok_or("Missing import schema")?,
+            )?;
+            tx.execute(
+                "INSERT INTO catalog_imports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+                (owner, source, source_item, &id),
+            )?;
         }
         tx.commit()?;
         Ok(id)
@@ -611,27 +755,47 @@ impl Session {
         self.catalog_page(company, term, filter, descending, offset, None)
     }
 
-    fn catalog_page(&self,company:u64,term:&str,filter:&str,descending:bool,offset:usize,key:Option<&str>)->Result<Vec<Item>>{
-        self.catalog_filtered(company,term,filter,descending,offset,key,["";3])
+    fn catalog_page(
+        &self,
+        company: u64,
+        term: &str,
+        filter: &str,
+        descending: bool,
+        offset: usize,
+        key: Option<&str>,
+    ) -> Result<Vec<Item>> {
+        self.catalog_filtered(company, term, filter, descending, offset, key, [""; 3])
     }
 
-    pub fn catalog_choices(&self,company:u64,facet:usize)->Result<Vec<(String,String)>>{
-        let active=self.authorize(company,Operation::Inventory)?;
-        let db=&active.books;
-        if !db.table_exists(None,"stock_items")? {return Ok(Vec::new());}
-        let sql=match facet{
-            0=>"SELECT DISTINCT category,category FROM stock_items WHERE company_id=?1 AND category<>'' ORDER BY category COLLATE NOCASE",
-            1=>"SELECT DISTINCT brand,brand FROM stock_items WHERE company_id=?1 AND brand<>'' ORDER BY brand COLLATE NOCASE",
-            2 if db.table_exists(None,"suppliers")?=>"SELECT id,name FROM suppliers WHERE company=?1 ORDER BY name COLLATE NOCASE,id",
-            _=>return Ok(Vec::new()),
+    pub fn catalog_choices(&self, company: u64, facet: usize) -> Result<Vec<(String, String)>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        if !db.table_exists(None, "stock_items")? {
+            return Ok(Vec::new());
+        }
+        let sql = match facet {
+            0 => {
+                "SELECT DISTINCT category,category FROM stock_items WHERE company_id=?1 AND category<>'' ORDER BY category COLLATE NOCASE"
+            }
+            1 => {
+                "SELECT DISTINCT brand,brand FROM stock_items WHERE company_id=?1 AND brand<>'' ORDER BY brand COLLATE NOCASE"
+            }
+            2 if db.table_exists(None, "suppliers")? => {
+                "SELECT id,name FROM suppliers WHERE company=?1 ORDER BY name COLLATE NOCASE,id"
+            }
+            _ => return Ok(Vec::new()),
         };
-        let mut stmt=db.prepare(sql)?;
-        Ok(stmt.query_map([&active.slots.company],|r|Ok((r.get(0)?,r.get(1)?)))?.collect::<rusqlite::Result<_>>()?)
+        let mut stmt = db.prepare(sql)?;
+        Ok(stmt
+            .query_map([&active.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?)
     }
 
-    pub fn catalog_counts(&self,company:u64)->Result<(usize,usize)>{
-        let active=self.authorize(company,Operation::Inventory)?;
-        if !active.books.table_exists(None,"stock_items")? {return Ok((0,0));}
+    pub fn catalog_counts(&self, company: u64) -> Result<(usize, usize)> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        if !active.books.table_exists(None, "stock_items")? {
+            return Ok((0, 0));
+        }
         Ok(active.books.query_row("SELECT count(*),coalesce(sum(needs),0) FROM stock_items WHERE company_id=?1 AND archived=0",[&active.slots.company],|r|Ok((r.get(0)?,r.get(1)?)))?)
     }
 
@@ -643,7 +807,7 @@ impl Session {
         descending: bool,
         offset: usize,
         key: Option<&str>,
-        facets:[&str;3],
+        facets: [&str; 3],
     ) -> Result<Vec<Item>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;
@@ -671,7 +835,16 @@ impl Session {
         let mut items: Vec<Item> = db
             .prepare(&sql)?
             .query_map(
-                (&active.slots.company, filter, term.trim(), offset, key, facets[0],facets[1],facets[2]),
+                (
+                    &active.slots.company,
+                    filter,
+                    term.trim(),
+                    offset,
+                    key,
+                    facets[0],
+                    facets[1],
+                    facets[2],
+                ),
                 |r| {
                     Ok(Item {
                         id: r.get(0)?,
@@ -699,7 +872,9 @@ impl Session {
         for item in &mut items {
             (item.category, item.archived) = db.query_row(
                 "SELECT category,archived FROM stock_items WHERE company_id=? AND id=?",
-                (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?)))?;
+                (&active.slots.company, &item.id),
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?;
             if db.table_exists(None, "item_details")? {
                 use rusqlite::OptionalExtension;
                 if let Some((unit,description,lead,safety)) = db.query_row(
@@ -710,10 +885,16 @@ impl Session {
             }
             if db.table_exists(None, "plans")? {
                 use rusqlite::OptionalExtension;
-                if let Some((point,quantity)) = db.query_row(
-                    "SELECT point,qty FROM plans WHERE company=? AND item=?",
-                    (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?))).optional()? {
-                    item.point=point; item.quantity=quantity;
+                if let Some((point, quantity)) = db
+                    .query_row(
+                        "SELECT point,qty FROM plans WHERE company=? AND item=?",
+                        (&active.slots.company, &item.id),
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?
+                {
+                    item.point = point;
+                    item.quantity = quantity;
                 }
             }
         }
@@ -875,8 +1056,8 @@ impl Session {
         Ok((units, events))
     }
 }
-pub mod orders;
 pub mod dashboard;
+pub mod orders;
 pub mod planning;
 pub mod tally;
 
@@ -894,26 +1075,45 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     neighbor.setup(owner)?;
     let other = neighbor.unlock(owner)?;
     other.save_supplier(43, "", "Mill", "Mira")?;
-    let item = s.save_item(42, &Item {
-        name: "Leaf".into(), kind: "Tracked".into(), ..Item::default()
-    }, &[])?;
+    let item = s.save_item(
+        42,
+        &Item {
+            name: "Leaf".into(),
+            kind: "Tracked".into(),
+            ..Item::default()
+        },
+        &[],
+    )?;
     let lines = [orders::Line::new(&item, 5, 8000)];
     let number = s.submit_order(42, None, &first, "", &lines)?;
     let original = s.order(42, &number)?.party;
     let mut terms = SupplierTerms {
-        phone: "00123".into(), email: "m@example.org".into(),
-        address: "North".into(), notes: "Gate 2".into(),
-        payment: "Net 30".into(), lead_days: Some(0), minimum_milliunits: None,
+        phone: "00123".into(),
+        email: "m@example.org".into(),
+        address: "North".into(),
+        notes: "Gate 2".into(),
+        payment: "Net 30".into(),
+        lead_days: Some(0),
+        minimum_milliunits: None,
     };
-    assert!(s.save_profile(43, &first, "Mill", "Mira", &terms, true).is_err());
+    assert!(
+        s.save_profile(43, &first, "Mill", "Mira", &terms, true)
+            .is_err()
+    );
     s.save_profile(42, &first, "Mill", "Mira", &terms, true)?;
     terms.minimum_milliunits = Some(-1);
-    assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
+    assert!(
+        s.save_profile(42, &first, "Wrong", "", &terms, true)
+            .is_err()
+    );
     terms.minimum_milliunits = None;
     s.deactivate_supplier(42, &first)?;
     assert!(s.submit_order(42, None, &first, "", &lines).is_err());
     assert_eq!(s.order(42, &number)?.party, original);
-    assert_eq!(other.suppliers(43, "Mira", false, 0)?[0].terms, SupplierTerms::default());
+    assert_eq!(
+        other.suppliers(43, "Mira", false, 0)?[0].terms,
+        SupplierTerms::default()
+    );
     drop(other);
     drop(s);
     let s = store.unlock(owner)?;
@@ -927,7 +1127,10 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
     assert_eq!(s.suppliers(42, "Ina", true, 0)?[0].id, inactive);
     assert!(s.suppliers(42, "Ina", false, 0)?.is_empty());
     terms.lead_days = Some(-1);
-    assert!(s.save_profile(42, &first, "Wrong", "", &terms, true).is_err());
+    assert!(
+        s.save_profile(42, &first, "Wrong", "", &terms, true)
+            .is_err()
+    );
     terms.lead_days = None;
     terms.minimum_milliunits = Some(2075);
     s.save_profile(42, &first, "New name", "Mira", &terms, true)?;
@@ -939,16 +1142,23 @@ fn supplier_terms_follow_the_id_across_restart_and_reactivation() -> Result<()> 
 }
 
 impl Session {
-    pub fn search_stock(&self,company:u64,key:&str)->Result<(String,String,i64,i64)> {
-        let a=self.authorize(company,Operation::Inventory)?;
-        let db=&a.books;
-        let point=if db.table_exists(None,"company_settings")?{
-            db.query_row("SELECT point FROM company_settings WHERE id=1",[],|r|r.get::<_,i64>(0))?
-        }else{10};
-        Ok(db.query_row("SELECT i.name,i.sku,coalesce(b.units,i.opening),coalesce(p.point,?3)
+    pub fn search_stock(&self, company: u64, key: &str) -> Result<(String, String, i64, i64)> {
+        let a = self.authorize(company, Operation::Inventory)?;
+        let db = &a.books;
+        let point = if db.table_exists(None, "company_settings")? {
+            db.query_row("SELECT point FROM company_settings WHERE id=1", [], |r| {
+                r.get::<_, i64>(0)
+            })?
+        } else {
+            10
+        };
+        Ok(db.query_row(
+            "SELECT i.name,i.sku,coalesce(b.units,i.opening),coalesce(p.point,?3)
             FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
             LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id
             WHERE i.company_id=?1 AND i.id=?2 AND NOT i.archived",
-            (&a.slots.company,key,point),|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?)
+            (&a.slots.company, key, point),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )?)
     }
 }

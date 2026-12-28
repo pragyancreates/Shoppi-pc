@@ -8,8 +8,8 @@ pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String
 pub(super) mod billing;
 pub(in crate::desktop::startup) use billing::report_pdf;
 pub(super) mod dashboard;
-mod tools;
 mod drawer;
+mod tools;
 pub(super) use drawer::drawer;
 
 const FILTERS: [&str; 6] = [
@@ -21,8 +21,15 @@ const FILTERS: [&str; 6] = [
     "Archived",
 ];
 const SUPPLIER_FIELDS: [&str; 9] = [
-    "Supplier name", "Contact person", "Phone", "Email", "Address", "Notes",
-    "Lead time (days)", "Payment terms", "Minimum order quantity",
+    "Supplier name",
+    "Contact person",
+    "Phone",
+    "Email",
+    "Address",
+    "Notes",
+    "Lead time (days)",
+    "Payment terms",
+    "Minimum order quantity",
 ];
 
 #[test]
@@ -42,17 +49,31 @@ fn minimum_order(text: &str) -> Option<Option<i64>> {
         return Some(None);
     }
     let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
-    if whole.is_empty() || fraction.len() > 3
-        || !whole.bytes().chain(fraction.bytes()).all(|b| b.is_ascii_digit()) {
+    if whole.is_empty()
+        || fraction.len() > 3
+        || !whole
+            .bytes()
+            .chain(fraction.bytes())
+            .all(|b| b.is_ascii_digit())
+    {
         return None;
     }
-    format!("{whole}{fraction:0<3}").parse::<i64>().ok()
-        .filter(|n| *n <= 999_999_999_999_999).map(Some)
+    format!("{whole}{fraction:0<3}")
+        .parse::<i64>()
+        .ok()
+        .filter(|n| *n <= 999_999_999_999_999)
+        .map(Some)
 }
 
 fn show_minimum(quantity: Option<i64>) -> String {
-    quantity.map(|n| format!("{}.{:03}", n / 1000, n % 1000)
-        .trim_end_matches('0').trim_end_matches('.').to_owned()).unwrap_or_default()
+    quantity
+        .map(|n| {
+            format!("{}.{:03}", n / 1000, n % 1000)
+                .trim_end_matches('0')
+                .trim_end_matches('.')
+                .to_owned()
+        })
+        .unwrap_or_default()
 }
 
 fn optional_count(text: &str) -> Option<Option<i64>> {
@@ -60,7 +81,10 @@ fn optional_count(text: &str) -> Option<Option<i64>> {
     if text.is_empty() {
         Some(None)
     } else {
-        text.parse::<i32>().ok().filter(|n| *n >= 0).map(|n| Some(i64::from(n)))
+        text.parse::<i32>()
+            .ok()
+            .filter(|n| *n >= 0)
+            .map(|n| Some(i64::from(n)))
     }
 }
 
@@ -77,19 +101,24 @@ const LABELS: [&str; 19] = [
     "GST (%)",
     "HSN",
     "Opening quantity",
-    "Unit", "Description", "Category", "Reorder point", "Order quantity",
-    "Item lead time (days)", "Item safety multiplier",
+    "Unit",
+    "Description",
+    "Category",
+    "Reorder point",
+    "Order quantity",
+    "Item lead time (days)",
+    "Item safety multiplier",
 ];
 
 pub(super) struct State {
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
     product: Option<Item>,
-    confirm_archive:bool,
-    facets:[(String,String);3],
-    facet_menu:Option<usize>,
+    confirm_archive: bool,
+    facets: [(String, String); 3],
+    facet_menu: Option<usize>,
     picking: bool,
-    custom: Option<[TextEdit;4]>,
+    custom: Option<[TextEdit; 4]>,
     export_path: TextEdit,
     opener: String,
     offset: usize,
@@ -106,8 +135,9 @@ impl Default for State {
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
             product: None,
-            confirm_archive:false,
-            facets:Default::default(),facet_menu:None,
+            confirm_archive: false,
+            facets: Default::default(),
+            facet_menu: None,
             picking: false,
             custom: None,
             export_path: TextEdit::new(""),
@@ -135,8 +165,9 @@ pub(super) struct Form {
     template: Option<crate::store::custom::Template>,
     tv: [TextEdit; 3],
     no_model: bool,
-    advanced:bool,
-    tv_menu:Option<usize>,
+    advanced: bool,
+    tv_menu: Option<usize>,
+    attribute_menu: Option<usize>,
     pub(in crate::desktop::startup::shell) picker: &'static str,
     query: TextEdit,
 }
@@ -176,7 +207,9 @@ impl Form {
             &decimal(i.gst),
             &i.code,
             &i.opening.to_string(),
-            &i.unit, &i.description, &i.category,
+            &i.unit,
+            &i.description,
+            &i.category,
             &i.point.map(|v| v.to_string()).unwrap_or_default(),
             &i.quantity.map(|v| v.to_string()).unwrap_or_default(),
             &i.lead.map(|v| v.to_string()).unwrap_or_default(),
@@ -199,9 +232,12 @@ impl Form {
             inline_supplier: false,
             preset: i.preset.clone(),
             specs: vec![],
-            template:None,
+            template: None,
             tv: [""; 3].map(TextEdit::new),
-            no_model: false, advanced:false,tv_menu:None,
+            no_model: false,
+            advanced: false,
+            tv_menu: None,
+            attribute_menu: None,
             picker: "",
             query: TextEdit::new(""),
         }
@@ -214,7 +250,9 @@ impl Form {
             for (label, field) in TV_FIELDS.iter().zip(&self.tv) {
                 let value = field.text.trim();
                 if !value.is_empty() {
-                    if !specs.is_empty() { specs.push_str(" · "); }
+                    if !specs.is_empty() {
+                        specs.push_str(" · ");
+                    }
                     specs.push_str(&format!("{label}: {value}"));
                 }
             }
@@ -226,7 +264,11 @@ impl Form {
             barcode: v(2),
             source: v(3),
             brand: v(4),
-            model: if self.preset == "television" && self.no_model { String::new() } else { v(5) },
+            model: if self.preset == "television" && self.no_model {
+                String::new()
+            } else {
+                v(5)
+            },
             specs,
             price: hundredths(&v(7))?,
             cost: hundredths(&v(8))?,
@@ -237,40 +279,67 @@ impl Form {
             needs: self.needs,
             preset: self.preset.clone(),
             supplier: self.supplier.clone(),
-            unit: v(12), description: v(13), category: v(14),
-            point: if v(15).is_empty() { None } else { Some(v(15).parse().ok()?) },
-            quantity: if v(16).is_empty() { None } else { Some(v(16).parse().ok()?) },
-            lead: if v(17).is_empty() { None } else { Some(v(17).parse().ok()?) },
-            safety: if v(18).is_empty() { None } else { Some(v(18).parse().ok()?) },
+            unit: v(12),
+            description: v(13),
+            category: v(14),
+            point: if v(15).is_empty() {
+                None
+            } else {
+                Some(v(15).parse().ok()?)
+            },
+            quantity: if v(16).is_empty() {
+                None
+            } else {
+                Some(v(16).parse().ok()?)
+            },
+            lead: if v(17).is_empty() {
+                None
+            } else {
+                Some(v(17).parse().ok()?)
+            },
+            safety: if v(18).is_empty() {
+                None
+            } else {
+                Some(v(18).parse().ok()?)
+            },
             ..Item::default()
         })
     }
 
     fn select(&mut self, session: &Session, id: u64, key: &str) -> bool {
-        self.template=None;
+        self.template = None;
         self.specs = if key.starts_with("custom:") {
             let Ok(rows) = session.spec_fields(id, &self.id, key) else {
                 return false;
             };
-            let Ok(template)=session.template(id,key) else{return false};
-            if self.id.is_empty() && let Some(t)=&template{
-                self.fields[9]=TextEdit::new(&t.gst);
-                self.fields[10]=TextEdit::new(&t.hsn);
-                self.fields[12]=TextEdit::new(&t.unit);
-                self.fields[14]=TextEdit::new(&t.category);
-                self.kind=if t.track{"Tracked"}else{"Untracked"}.into();
+            let Ok(template) = session.template(id, key) else {
+                return false;
+            };
+            if self.id.is_empty()
+                && let Some(t) = &template
+            {
+                self.fields[9] = TextEdit::new(&t.gst);
+                self.fields[10] = TextEdit::new(&t.hsn);
+                self.fields[12] = TextEdit::new(&t.unit);
+                self.fields[14] = TextEdit::new(&t.category);
+                self.kind = if t.track { "Tracked" } else { "Untracked" }.into();
             }
-            self.template=template;
+            self.template = template;
             rows.into_iter()
                 .map(|(k, r, v)| (k, r, TextEdit::new(&v)))
                 .collect()
         } else {
             vec![]
         };
-        if key == "television" && self.id.is_empty() && self.kind != "Service" && self.fields[10].text.is_empty() {
+        if key == "television"
+            && self.id.is_empty()
+            && self.kind != "Service"
+            && self.fields[10].text.is_empty()
+        {
             self.fields[10] = TextEdit::new("8528");
         }
-        self.tv_menu=None;
+        self.attribute_menu = None;
+        self.tv_menu = None;
         self.preset = key.into();
         true
     }
@@ -301,17 +370,21 @@ impl Startup {
 
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
         if self.shell.inventory.custom.take().is_some() {
-            self.shell.feedback=None;
+            self.shell.feedback = None;
             tx.focus_when_shown("create-custom", true);
             return;
         }
-        self.shell.inventory.confirm_archive=false;
+        self.shell.inventory.confirm_archive = false;
         if self.shell.current.slug == "catalog" && self.shell.inventory.product.take().is_some() {
             self.shell.inventory.tools.history = None;
             tx.focus_when_shown(std::mem::take(&mut self.shell.inventory.opener), true);
             return;
         }
-        if matches!(self.shell.current.slug, "suppliers" | "dashboard" | "catalog") && self.shell.inventory.form.is_some() {
+        if matches!(
+            self.shell.current.slug,
+            "suppliers" | "dashboard" | "catalog"
+        ) && self.shell.inventory.form.is_some()
+        {
             self.shell.inventory.picking = false;
             let state = &mut self.shell.inventory;
             state.form = None;
@@ -323,8 +396,8 @@ impl Startup {
         self.shell.request = None;
         if self.shell.current.slug == "invoices" {
             self.focus_product(tx);
-        } else if self.shell.current.slug=="purchase-orders" {
-            tx.focus_when_shown(self.shell.po.entry_focus(),true);
+        } else if self.shell.current.slug == "purchase-orders" {
+            tx.focus_when_shown(self.shell.po.entry_focus(), true);
         } else {
             tx.scroll_to("workspace", 0., 0.);
             tx.focus_when_shown("new-record", true);
@@ -343,7 +416,8 @@ impl Startup {
             tx.focus("record-0", true);
             return self.feedback("Enter a name.", tx);
         }
-        if self.shell.current.slug == "catalog" && form.preset == "television" && form.id.is_empty() {
+        if self.shell.current.slug == "catalog" && form.preset == "television" && form.id.is_empty()
+        {
             if !form.no_model && form.fields[5].text.trim().is_empty() {
                 tx.focus("record-5", true);
                 return self.feedback("Enter a model or select No model number.", tx);
@@ -364,10 +438,22 @@ impl Startup {
                 tx.focus("record-8", true);
                 return;
             };
-            session.save_profile(id, &form.id, &value(0), &value(1), &SupplierTerms {
-                phone: value(2), email: value(3), address: value(4), notes: value(5),
-                lead_days, payment: value(7), minimum_milliunits,
-            }, form.supplier_active)
+            session.save_profile(
+                id,
+                &form.id,
+                &value(0),
+                &value(1),
+                &SupplierTerms {
+                    phone: value(2),
+                    email: value(3),
+                    address: value(4),
+                    notes: value(5),
+                    lead_days,
+                    payment: value(7),
+                    minimum_milliunits,
+                },
+                form.supplier_active,
+            )
         } else {
             let Some(item) = form.item() else {
                 return self.feedback("Check prices, GST and whole opening units.", tx);
@@ -380,11 +466,17 @@ impl Startup {
                 tx.focus(format!("attribute-{n}"), true);
                 return self.feedback("Complete the required fields.", tx);
             }
-            if let Some(t)=&form.template && let Some(n)=form.specs.iter().position(|(name,_,v)|{
-                !v.text.trim().is_empty() && !t.fields.iter().any(|f| &f.key==name && f.accepts(v.text.trim()))
-            }){
-                tx.focus(format!("attribute-{n}"),true);
-                return self.feedback("Check the attribute type and available choices.",tx);
+            if let Some(t) = &form.template
+                && let Some(n) = form.specs.iter().position(|(name, _, v)| {
+                    !v.text.trim().is_empty()
+                        && !t
+                            .fields
+                            .iter()
+                            .any(|f| &f.key == name && f.accepts(v.text.trim()))
+                })
+            {
+                tx.focus(format!("attribute-{n}"), true);
+                return self.feedback("Check the attribute type and available choices.", tx);
             }
             let values: Vec<_> = form
                 .specs
@@ -395,11 +487,17 @@ impl Startup {
         };
         if let Ok(key) = result {
             if self.shell.current.slug == "invoices" {
-                self.shell.bill.created_item(key.clone(), &form.fields[0].text);
+                self.shell
+                    .bill
+                    .created_item(key.clone(), &form.fields[0].text);
             }
             if form.inline_supplier {
-                self.shell.po.choose_supplier(&key, form.fields[0].text.trim());
-            } else if self.shell.current.slug=="purchase-orders" && let Ok(item)=session.catalog_item(id,&key){
+                self.shell
+                    .po
+                    .choose_supplier(&key, form.fields[0].text.trim());
+            } else if self.shell.current.slug == "purchase-orders"
+                && let Ok(item) = session.catalog_item(id, &key)
+            {
                 self.shell.po.add(&item);
             }
             if self.shell.current.slug == "suppliers" && !form.supplier_active {
@@ -413,11 +511,14 @@ impl Startup {
             } else {
                 tx.scroll_to("workspace", 0., 0.);
             }
-            self.feedback(if self.shell.current.slug == "suppliers" || form.inline_supplier {
-                "Could not save this supplier. Check the details and try again."
-            } else {
-                "Save failed. Check barcode, code, amounts and preset."
-            }, tx);
+            self.feedback(
+                if self.shell.current.slug == "suppliers" || form.inline_supplier {
+                    "Could not save this supplier. Check the details and try again."
+                } else {
+                    "Save failed. Check barcode, code, amounts and preset."
+                },
+                tx,
+            );
         }
     }
 }
@@ -426,8 +527,12 @@ pub(super) fn view(el: El, s: &Startup, p: &theme::Palette, session: &Session, i
     directory(el, s, p, session, id, 0.)
 }
 
-fn action(p: &theme::Palette, key: &str, label: &str,
-          callback: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+fn action(
+    p: &theme::Palette,
+    key: &str,
+    label: &str,
+    callback: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
+) -> El {
     let short = match key.split('-').next() {
         Some("history") => "Details",
         Some("edit") => "Edit",
@@ -441,49 +546,113 @@ fn action(p: &theme::Palette, key: &str, label: &str,
         "Reactivate" => &super::icons::CHECK,
         _ => &super::icons::ARCHIVE,
     };
-    super::control(p, key, label, callback).help(short).size(36., 36.).center().radius(18.)
-        .hover(p.muted).child(rune::icon(glyph, 16.).color(p.muted_foreground))
+    super::control(p, key, label, callback)
+        .help(short)
+        .size(36., 36.)
+        .center()
+        .radius(18.)
+        .hover(p.muted)
+        .child(rune::icon(glyph, 16.).color(p.muted_foreground))
 }
 
-type SupplierRows = (Vec<crate::store::inventory::Supplier>, std::collections::HashMap<String, i64>);
+type SupplierRows = (
+    Vec<crate::store::inventory::Supplier>,
+    std::collections::HashMap<String, i64>,
+);
 
-fn supplier_rows(session: &Session, id: u64, term: &str, inactive: bool)
-    -> Result<SupplierRows, Box<dyn std::error::Error>> {
+fn supplier_rows(
+    session: &Session,
+    id: u64,
+    term: &str,
+    inactive: bool,
+) -> Result<SupplierRows, Box<dyn std::error::Error>> {
     let mut rows = Vec::new();
     loop {
         let page = session.suppliers(id, term, inactive, rows.len())?;
         let done = page.len() < 11;
         rows.extend(page);
-        if done { break; }
+        if done {
+            break;
+        }
     }
     Ok((rows, session.supplier_links(id)?))
 }
 
-fn export_suppliers(session: &Session, id: u64, term: &str, inactive: bool, path: &std::path::Path)
-    -> Result<(), Box<dyn std::error::Error>> {
+fn export_suppliers(
+    session: &Session,
+    id: u64,
+    term: &str,
+    inactive: bool,
+    path: &std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
     let (rows, links) = supplier_rows(session, id, term, inactive)?;
     let mut csv = csv::Writer::from_writer(Vec::new());
-    csv.write_record(["Supplier", "Contact", "Phone", "Email", "Address", "Notes",
-        "Lead days", "Payment terms", "Minimum", "Status", "Linked items"])?;
+    csv.write_record([
+        "Supplier",
+        "Contact",
+        "Phone",
+        "Email",
+        "Address",
+        "Notes",
+        "Lead days",
+        "Payment terms",
+        "Minimum",
+        "Status",
+        "Linked items",
+    ])?;
     for row in rows {
         let t = row.terms;
-        csv.write_record([row.name, row.contact, t.phone, t.email, t.address, t.notes,
-            t.lead_days.map(|v| v.to_string()).unwrap_or_default(), t.payment,
-            show_minimum(t.minimum_milliunits), if inactive { "Inactive" } else { "Active" }.into(),
-            links.get(&row.id).unwrap_or(&0).to_string()].map(|value|
+        csv.write_record(
+            [
+                row.name,
+                row.contact,
+                t.phone,
+                t.email,
+                t.address,
+                t.notes,
+                t.lead_days.map(|v| v.to_string()).unwrap_or_default(),
+                t.payment,
+                show_minimum(t.minimum_milliunits),
+                if inactive { "Inactive" } else { "Active" }.into(),
+                links.get(&row.id).unwrap_or(&0).to_string(),
+            ]
+            .map(|value| {
                 if value.trim_start().starts_with(['=', '+', '-', '@']) {
                     format!("'{value}")
-                } else { value }))?;
+                } else {
+                    value
+                }
+            }),
+        )?;
     }
     crate::desktop::startup::output::save_bytes(path, &csv.into_inner()?)?;
     Ok(())
 }
 
-pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32) -> El {
+pub(super) fn directory(
+    mut el: El,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+) -> El {
     let state = &s.shell.inventory;
     let suppliers = s.shell.current.slug == "suppliers";
-    if !suppliers && s.shell.current.slug != "catalog" && let Some(f) = &state.form {
-        return editor(el, f, p, session, id, suppliers || f.inline_supplier, false, false);
+    if !suppliers
+        && s.shell.current.slug != "catalog"
+        && let Some(f) = &state.form
+    {
+        return editor(
+            el,
+            f,
+            p,
+            session,
+            id,
+            suppliers || f.inline_supplier,
+            false,
+            false,
+        );
     }
     let filter = FILTERS[state.filter];
     let inactive = filter == "Archived";
@@ -495,65 +664,135 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
     };
     let wide = suppliers && width >= 840.;
     let create = if suppliers {
-        super::glass::primary(super::control(p, "new-record", "Add supplier", Startup::new_record)
-            .w(width.min(148.)).min_h(36.).center().fill(p.primary)
-            .child(caption("+   New Supplier").font(rune::TextStyle::new(12., 600.)).color(p.primary_foreground)), p)
-            .radius(12.)
+        super::glass::primary(
+            super::control(p, "new-record", "Add supplier", Startup::new_record)
+                .w(width.min(148.))
+                .min_h(36.)
+                .center()
+                .fill(p.primary)
+                .child(
+                    caption("+   New Supplier")
+                        .font(rune::TextStyle::new(12., 600.))
+                        .color(p.primary_foreground),
+                ),
+            p,
+        )
+        .radius(12.)
     } else {
-        super::glass::primary(button(p, "save", "+  New Item", |s, tx| {
-            s.new_record(tx);
-            let state = &mut s.shell.inventory;
-            state.picking = true;
-            state.form.as_mut().unwrap().picker = "preset";
-            tx.focus_when_shown("choice-search", true);
-        }).key("new-record").label("Add Item").w(148.), p).radius(10.)
+        super::glass::primary(
+            button(p, "save", "+  New Item", |s, tx| {
+                s.new_record(tx);
+                let state = &mut s.shell.inventory;
+                state.picking = true;
+                state.form.as_mut().unwrap().picker = "preset";
+                tx.focus_when_shown("choice-search", true);
+            })
+            .key("new-record")
+            .label("Add Item")
+            .w(148.),
+            p,
+        )
+        .radius(10.)
     };
     let search = inventory_field(p, &state.search, search_label.into())
-                .key("inventory-search")
-                .border(if suppliers { 1. } else { 2. }, if suppliers { p.input } else { p.muted_foreground })
-                .w(if suppliers { width.min(300.) } else { 284. })
-                .on_edit(|s: &mut Startup| {
-                    s.shell.inventory.offset = 0;
-                    &mut s.shell.inventory.search
-                });
-    let status_filter = button(
-            p,
-            "inventory-filter",
-            &format!(
-                "Show: {}",
-                if suppliers && inactive {
-                    "Inactive"
-                } else {
-                    filter
-                }
-            ),
-            move |s, _| {
-                let state = &mut s.shell.inventory;
-                state.offset = 0;
-                state.filter = if suppliers {
-                    if inactive { 0 } else { 5 }
-                } else {
-                    (state.filter + 1) % FILTERS.len()
-                };
+        .key("inventory-search")
+        .border(
+            if suppliers { 1. } else { 2. },
+            if suppliers {
+                p.input
+            } else {
+                p.muted_foreground
             },
-        ).w(if suppliers { width.min(180.) } else { 284. });
+        )
+        .w(if suppliers { width.min(300.) } else { 284. })
+        .on_edit(|s: &mut Startup| {
+            s.shell.inventory.offset = 0;
+            &mut s.shell.inventory.search
+        });
+    let status_filter = button(
+        p,
+        "inventory-filter",
+        &format!(
+            "Show: {}",
+            if suppliers && inactive {
+                "Inactive"
+            } else {
+                filter
+            }
+        ),
+        move |s, _| {
+            let state = &mut s.shell.inventory;
+            state.offset = 0;
+            state.filter = if suppliers {
+                if inactive { 0 } else { 5 }
+            } else {
+                (state.filter + 1) % FILTERS.len()
+            };
+        },
+    )
+    .w(if suppliers { width.min(180.) } else { 284. });
     let toolbar = if !suppliers && width >= 1170. && !state.tools.selected() {
-        let count=session.catalog_counts(id).ok().map(|(all,needs)|format!("{all} items · {needs} need details")).unwrap_or_default();
-        rune::col().w(width).h(148.).child(caption(count).absolute(0.,-16.).font(rune::TextStyle::new(14.,400.)).color(p.muted_foreground))
-            .child(super::glass::card(rune::col().w(width).h(112.).padding(16.)
-                .child(caption("Needs details     Items missing key fields or awaiting review").font(rune::TextStyle::new(12.,500.)).color(p.muted_foreground)),p).radius(16.).absolute(0.,32.))
-            .child(create.absolute(width-148., -22.))
-
-            .child(search.absolute(16., 88.).w(224.).border(1., p.input).radius(10.).placeholder("Search products, SKU, model…", p.muted_foreground))
+        let count = session
+            .catalog_counts(id)
+            .ok()
+            .map(|(all, needs)| format!("{all} items · {needs} need details"))
+            .unwrap_or_default();
+        rune::col()
+            .w(width)
+            .h(148.)
+            .child(
+                caption(count)
+                    .absolute(0., -16.)
+                    .font(rune::TextStyle::new(14., 400.))
+                    .color(p.muted_foreground),
+            )
+            .child(
+                super::glass::card(
+                    rune::col().w(width).h(112.).padding(16.).child(
+                        caption("Needs details     Items missing key fields or awaiting review")
+                            .font(rune::TextStyle::new(12., 500.))
+                            .color(p.muted_foreground),
+                    ),
+                    p,
+                )
+                .radius(16.)
+                .absolute(0., 32.),
+            )
+            .child(create.absolute(width - 148., -22.))
+            .child(
+                search
+                    .absolute(16., 88.)
+                    .w(224.)
+                    .border(1., p.input)
+                    .radius(10.)
+                    .placeholder("Search products, SKU, model…", p.muted_foreground),
+            )
             .child(status_filter.absolute(820., 88.).w(160.))
     } else if wide {
-        rune::col().w(width).h(140.)
+        rune::col()
+            .w(width)
+            .h(140.)
             .child(create.absolute(width - 148., 0.))
-            .child(caption(search_label).absolute(0., 70.).font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
-            .child(search.absolute(0., 94.).placeholder("Search suppliers…", p.muted_foreground))
+            .child(
+                caption(search_label)
+                    .absolute(0., 70.)
+                    .font(rune::TextStyle::new(12., 500.))
+                    .color(p.muted_foreground),
+            )
+            .child(
+                search
+                    .absolute(0., 94.)
+                    .placeholder("Search suppliers…", p.muted_foreground),
+            )
             .child(status_filter.absolute(0., 22.).radius(10.))
     } else {
-        rune::col().w_full().gap(8.).child(create).child(caption(search_label)).child(search).child(status_filter)
+        rune::col()
+            .w_full()
+            .gap(8.)
+            .child(create)
+            .child(caption(search_label))
+            .child(search)
+            .child(status_filter)
     };
     let more;
     if suppliers {
@@ -561,23 +800,48 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             return el.child(caption("Cannot load suppliers."));
         };
         more = rows.len() > state.offset + 10;
-        let export_bar = if width >= 840. { rune::row().center_y() } else { rune::col() };
-        let export_bar = export_bar.gap(8.).child(inventory_field(p, &state.export_path, "Supplier CSV path".into()).placeholder("CSV file path…", p.muted_foreground)
-            .key("supplier-file").border(1., p.input).radius(10.).w(width.min(250.)).on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path))
-            .child(button(p, "export-suppliers", "Export CSV", move |s, tx| {
-                let Page::Open(session, ..) = &s.page else { return };
-                let state = &s.shell.inventory;
-                let path = std::path::Path::new(state.export_path.text.trim());
-                if path.extension().and_then(|v| v.to_str()) == Some("csv")
-                    && export_suppliers(session, id, &state.search.text, inactive, path).is_ok() {
-                    s.feedback("Supplier CSV saved.", tx);
-                } else {
-                    s.feedback("Enter a new absolute .csv path outside local books.", tx);
-                }
-            }).label("Export filtered suppliers CSV").radius(12.).w(width.min(120.)));
+        let export_bar = if width >= 840. {
+            rune::row().center_y()
+        } else {
+            rune::col()
+        };
+        let export_bar = export_bar
+            .gap(8.)
+            .child(
+                inventory_field(p, &state.export_path, "Supplier CSV path".into())
+                    .placeholder("CSV file path…", p.muted_foreground)
+                    .key("supplier-file")
+                    .border(1., p.input)
+                    .radius(10.)
+                    .w(width.min(250.))
+                    .on_edit(|s: &mut Startup| &mut s.shell.inventory.export_path),
+            )
+            .child(
+                button(p, "export-suppliers", "Export CSV", move |s, tx| {
+                    let Page::Open(session, ..) = &s.page else {
+                        return;
+                    };
+                    let state = &s.shell.inventory;
+                    let path = std::path::Path::new(state.export_path.text.trim());
+                    if path.extension().and_then(|v| v.to_str()) == Some("csv")
+                        && export_suppliers(session, id, &state.search.text, inactive, path).is_ok()
+                    {
+                        s.feedback("Supplier CSV saved.", tx);
+                    } else {
+                        s.feedback("Enter a new absolute .csv path outside local books.", tx);
+                    }
+                })
+                .label("Export filtered suppliers CSV")
+                .radius(12.)
+                .w(width.min(120.)),
+            );
         let count = caption(format!("{} suppliers", rows.len())).color(p.muted_foreground);
         el = if wide {
-            el.child(toolbar.child(export_bar.absolute(width - 534., 0.)).child(count.absolute(0., 0.)))
+            el.child(
+                toolbar
+                    .child(export_bar.absolute(width - 534., 0.))
+                    .child(count.absolute(0., 0.)),
+            )
         } else {
             el.child(count).child(toolbar).child(export_bar)
         };
@@ -585,48 +849,136 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         let width = width - 2.;
         let inline = width >= 1010.;
         let data_width = if inline { width - 210. } else { width };
-        let labels = ["Name", "Phone", "Lead time", "Linked items", "Contact person", "Email", "Payment terms"];
+        let labels = [
+            "Name",
+            "Phone",
+            "Lead time",
+            "Linked items",
+            "Contact person",
+            "Email",
+            "Payment terms",
+        ];
         let widths = [0.24, 0.14, 0.10, 0.10, 0.14, 0.14, 0.14];
         if width >= 840. {
-            let heading = super::table_row(p, data_width, labels, labels.map(String::from), widths, 7, true);
+            let heading = super::table_row(
+                p,
+                data_width,
+                labels,
+                labels.map(String::from),
+                widths,
+                7,
+                true,
+            );
             table = table.child(if inline {
-                rune::row().center_y().w_full().fill(p.muted.alpha(0.5)).child(heading)
-                    .child(caption("Status       Actions").font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground))
-            } else { heading });
+                rune::row()
+                    .center_y()
+                    .w_full()
+                    .fill(p.muted.alpha(0.5))
+                    .child(heading)
+                    .child(
+                        caption("Status       Actions")
+                            .font(rune::TextStyle::new(14., 500.).lh(20.))
+                            .color(p.muted_foreground),
+                    )
+            } else {
+                heading
+            });
         }
         for row in rows.into_iter().skip(state.offset).take(10) {
             let status = if inactive { "Inactive" } else { "Active" };
-            let blank = |v: &String| if v.is_empty() { "—".to_owned() } else { v.clone() };
-            let line = if inline { rune::row().center_y() } else { rune::col() };
+            let blank = |v: &String| {
+                if v.is_empty() {
+                    "—".to_owned()
+                } else {
+                    v.clone()
+                }
+            };
+            let line = if inline {
+                rune::row().center_y()
+            } else {
+                rune::col()
+            };
             table = table.child(rune::col().w_full().h(1.).fill(p.border.alpha(0.6)));
-            let line = line.gap(6.).w_full().min_h(52.).hover(p.muted.alpha(0.4)).child(super::table_row(p, data_width, labels, [
-                row.name.clone(), blank(&row.terms.phone),
-                row.terms.lead_days.map_or("—".into(), |d| format!("{d} days")),
-                links.get(&row.id).unwrap_or(&0).to_string(), blank(&row.contact), blank(&row.terms.email),
-                blank(&row.terms.payment),
-            ], widths, 7, false));
-            let mut actions = if width >= 840. { rune::row().center_y() } else { rune::col() };
-            actions = actions.gap(6.).child(caption(status).font(rune::TextStyle::new(12., 500.)).px(9.).py(3.).radius(16.)
-                .border(1., if inactive { p.border } else { p.stock_healthy.alpha(0.3) })
-                .fill(if inactive { p.muted } else { p.stock_healthy.alpha(0.15) }));
+            let line = line
+                .gap(6.)
+                .w_full()
+                .min_h(52.)
+                .hover(p.muted.alpha(0.4))
+                .child(super::table_row(
+                    p,
+                    data_width,
+                    labels,
+                    [
+                        row.name.clone(),
+                        blank(&row.terms.phone),
+                        row.terms
+                            .lead_days
+                            .map_or("—".into(), |d| format!("{d} days")),
+                        links.get(&row.id).unwrap_or(&0).to_string(),
+                        blank(&row.contact),
+                        blank(&row.terms.email),
+                        blank(&row.terms.payment),
+                    ],
+                    widths,
+                    7,
+                    false,
+                ));
+            let mut actions = if width >= 840. {
+                rune::row().center_y()
+            } else {
+                rune::col()
+            };
+            actions = actions.gap(6.).child(
+                caption(status)
+                    .font(rune::TextStyle::new(12., 500.))
+                    .px(9.)
+                    .py(3.)
+                    .radius(16.)
+                    .border(
+                        1.,
+                        if inactive {
+                            p.border
+                        } else {
+                            p.stock_healthy.alpha(0.3)
+                        },
+                    )
+                    .fill(if inactive {
+                        p.muted
+                    } else {
+                        p.stock_healthy.alpha(0.15)
+                    }),
+            );
             let supplier = row.id.clone();
             let name = row.name.clone();
-            let history = action(p, &format!("history-{supplier}"), &format!("History for {name}"), move |s, tx| {
-                s.shell.inventory.history = Some((supplier.clone(), name.clone()));
-                s.shell.inventory.selected = None;
-                tx.focus_when_shown("back-suppliers", true);
-            });
+            let history = action(
+                p,
+                &format!("history-{supplier}"),
+                &format!("History for {name}"),
+                move |s, tx| {
+                    s.shell.inventory.history = Some((supplier.clone(), name.clone()));
+                    s.shell.inventory.selected = None;
+                    tx.focus_when_shown("back-suppliers", true);
+                },
+            );
             if inactive {
-                actions = actions.child(action(p, &format!("resume-{}", row.id),
-                    &format!("Reactivate supplier {}", row.name), move |s, tx| {
-                        let Page::Open(session, ..) = &s.page else { return };
-                        if session.reactivate_supplier(id, &row.id).is_ok() {
-                            s.close_record(tx);
-                            s.feedback("Supplier reactivated.", tx)
-                        } else {
-                            s.feedback("Unable to reactivate supplier.", tx)
-                        }
-                    })).child(history);
+                actions = actions
+                    .child(action(
+                        p,
+                        &format!("resume-{}", row.id),
+                        &format!("Reactivate supplier {}", row.name),
+                        move |s, tx| {
+                            let Page::Open(session, ..) = &s.page else {
+                                return;
+                            };
+                            if session.reactivate_supplier(id, &row.id).is_ok() {
+                                s.close_record(tx);
+                                s.feedback("Supplier reactivated.", tx)
+                            } else {
+                                s.feedback("Unable to reactivate supplier.", tx)
+                            }
+                        },
+                    ))
+                    .child(history);
                 table = table.child(line.child(actions));
                 continue;
             }
@@ -644,9 +996,20 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                         f.id = row.id.clone();
                         let t = &row.terms;
                         let number = |n: Option<i64>| n.map(|v| v.to_string()).unwrap_or_default();
-                        f.fields = [&row.name, &row.contact, &t.phone, &t.email, &t.address,
-                            &t.notes, &number(t.lead_days), &t.payment, &show_minimum(t.minimum_milliunits)]
-                            .into_iter().map(|v| TextEdit::new(v)).collect();
+                        f.fields = [
+                            &row.name,
+                            &row.contact,
+                            &t.phone,
+                            &t.email,
+                            &t.address,
+                            &t.notes,
+                            &number(t.lead_days),
+                            &t.payment,
+                            &show_minimum(t.minimum_milliunits),
+                        ]
+                        .into_iter()
+                        .map(|v| TextEdit::new(v))
+                        .collect();
                     },
                 ))
                 .child(action(
@@ -664,7 +1027,8 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                             s.feedback("Unable to deactivate supplier.", tx)
                         }
                     },
-                )).child(history);
+                ))
+                .child(history);
             table = table.child(line.child(actions));
         }
         el = el.child(table);
@@ -682,88 +1046,229 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
                 s.shell.inventory.reverse ^= true;
                 s.shell.inventory.offset = 0;
             },
-        ).w(158.);
-        toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() { sort.absolute(992., 88.) } else { sort });
-        for (n,(label,x,w)) in [("All Groups / Categories",252.,176.),("All Brands",440.,160.),("All Suppliers",612.,196.)].into_iter().enumerate(){
-            let choice=&state.facets[n].1;
-            let heading=if choice.is_empty(){label}else{choice.as_str()};
-            let trigger=super::control(p,&format!("facet-{n}"),heading,move |s,tx|{
-                let state=&mut s.shell.inventory;
-                state.facet_menu=if state.facet_menu==Some(n){None}else{Some(n)};
-                if state.facet_menu.is_some(){tx.focus_when_shown("facet-option-0",true);}
-            }).w(w).min_h(36.).radius(10.).center().fill(p.card).border(1.,p.input).hover(p.muted)
-            .child(rune::row().center_y().child(caption(heading.to_owned()).font(rune::TextStyle::new(12.,500.)).w(w-34.).wrap())
-            .child(rune::icon(&super::icons::DOWN,14.).color(p.muted_foreground)));
-            toolbar=toolbar.child(if width>=1170. && !state.tools.selected(){trigger.absolute(x,88.)}else{trigger.w_full()});
+        )
+        .w(158.);
+        toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() {
+            sort.absolute(992., 88.)
+        } else {
+            sort
+        });
+        for (n, (label, x, w)) in [
+            ("All Groups / Categories", 252., 176.),
+            ("All Brands", 440., 160.),
+            ("All Suppliers", 612., 196.),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let choice = &state.facets[n].1;
+            let heading = if choice.is_empty() {
+                label
+            } else {
+                choice.as_str()
+            };
+            let trigger = super::control(p, &format!("facet-{n}"), heading, move |s, tx| {
+                let state = &mut s.shell.inventory;
+                state.facet_menu = if state.facet_menu == Some(n) {
+                    None
+                } else {
+                    Some(n)
+                };
+                if state.facet_menu.is_some() {
+                    tx.focus_when_shown("facet-option-0", true);
+                }
+            })
+            .w(w)
+            .min_h(36.)
+            .radius(10.)
+            .center()
+            .fill(p.card)
+            .border(1., p.input)
+            .hover(p.muted)
+            .child(
+                rune::row()
+                    .center_y()
+                    .child(
+                        caption(heading.to_owned())
+                            .font(rune::TextStyle::new(12., 500.))
+                            .w(w - 34.)
+                            .wrap(),
+                    )
+                    .child(rune::icon(&super::icons::DOWN, 14.).color(p.muted_foreground)),
+            );
+            toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() {
+                trigger.absolute(x, 88.)
+            } else {
+                trigger.w_full()
+            });
         }
         el = tools::feedback(el.child(toolbar), state);
-        if let Some(n)=state.facet_menu{
-            let mut choices=session.catalog_choices(id,n).unwrap_or_default();
-            choices.insert(0,(String::new(),String::new()));
-            let mut list=rune::col().w_full().padding(6.).gap(4.).h((choices.len() as f32*42.+12.).min(224.)).scroll(rune::ScrollSpec::default()).radius(12.).fill(p.card);
-            for (j,(key,name)) in choices.into_iter().enumerate(){
-                let title=if j==0{"All".to_owned()}else{name.clone()};
-                list=list.child(button(p,&format!("facet-option-{j}"),&title,move |s,tx|{
-                    let state=&mut s.shell.inventory;
-                    state.facets[n]=(key.clone(),name.clone());
-                    state.offset=0;state.facet_menu=None;
-                    tx.focus_when_shown(format!("facet-{n}"),true);
-                }));
+        if let Some(n) = state.facet_menu {
+            let mut choices = session.catalog_choices(id, n).unwrap_or_default();
+            choices.insert(0, (String::new(), String::new()));
+            let mut list = rune::col()
+                .w_full()
+                .padding(6.)
+                .gap(4.)
+                .h((choices.len() as f32 * 42. + 12.).min(224.))
+                .scroll(rune::ScrollSpec::default())
+                .radius(12.)
+                .fill(p.card);
+            for (j, (key, name)) in choices.into_iter().enumerate() {
+                let title = if j == 0 {
+                    "All".to_owned()
+                } else {
+                    name.clone()
+                };
+                list = list.child(button(
+                    p,
+                    &format!("facet-option-{j}"),
+                    &title,
+                    move |s, tx| {
+                        let state = &mut s.shell.inventory;
+                        state.facets[n] = (key.clone(), name.clone());
+                        state.offset = 0;
+                        state.facet_menu = None;
+                        tx.focus_when_shown(format!("facet-{n}"), true);
+                    },
+                ));
             }
-            el=el.child(list);
+            el = el.child(list);
         }
-        let Ok(rows) = session.catalog_filtered(id, &state.search.text, filter, state.reverse,state.offset,None,state.facets.each_ref().map(|(key,_)|key.as_str()))
-        else {
+        let Ok(rows) = session.catalog_filtered(
+            id,
+            &state.search.text,
+            filter,
+            state.reverse,
+            state.offset,
+            None,
+            state.facets.each_ref().map(|(key, _)| key.as_str()),
+        ) else {
             return el.child(caption("Cannot load items."));
         };
         more = rows.len() > 10;
         let inline = width >= 1090.;
-        let data = if inline { width - 174. } else { (width-2.).min(790.) };
-        let labels = ["Item Name", "Model Number", "Brand / Preset", "Stock Qty", "Rate / Price (₹)", "HSN Code"];
-        let shares = [0.26,0.15,0.20,0.15,0.14,0.10];
+        let data = if inline {
+            width - 174.
+        } else {
+            (width - 2.).min(790.)
+        };
+        let labels = [
+            "Item Name",
+            "Model Number",
+            "Brand / Preset",
+            "Stock Qty",
+            "Rate / Price (₹)",
+            "HSN Code",
+        ];
+        let shares = [0.26, 0.15, 0.20, 0.15, 0.14, 0.10];
         let mut table = super::glass::card(rune::col().w(width).py(6.), p).radius(12.);
         if inline {
-            table = table.child(rune::row().center_y().fill(p.muted.alpha(0.5)).w_full()
-                .child(super::table_row(p, data, labels, labels.map(String::from), shares, 4, true))
-                .child(caption("Actions")));
+            table = table.child(
+                rune::row()
+                    .center_y()
+                    .fill(p.muted.alpha(0.5))
+                    .w_full()
+                    .child(super::table_row(
+                        p,
+                        data,
+                        labels,
+                        labels.map(String::from),
+                        shares,
+                        4,
+                        true,
+                    ))
+                    .child(caption("Actions")),
+            );
         }
-        if rows.is_empty() { table = table.child(caption("No products found.").padding(16.)); }
+        if rows.is_empty() {
+            table = table.child(caption("No products found.").padding(16.));
+        }
         for item in rows.into_iter().take(10) {
-            let status = if item.kind != "Tracked" { item.kind.clone() }
-                else if let Ok((units, _)) = session.history(id, &item.id) {
-                    let label = if units < 0 { "Negative" } else if units == 0 { "Out of stock" }
-                        else if units <= item.point.unwrap_or(0) { "Low stock" } else { "In stock" };
-                    format!("{units}  ·  {label}")
-                } else { "Unavailable".into() };
+            let status = if item.kind != "Tracked" {
+                item.kind.clone()
+            } else if let Ok((units, _)) = session.history(id, &item.id) {
+                let label = if units < 0 {
+                    "Negative"
+                } else if units == 0 {
+                    "Out of stock"
+                } else if units <= item.point.unwrap_or(0) {
+                    "Low stock"
+                } else {
+                    "In stock"
+                };
+                format!("{units}  ·  {label}")
+            } else {
+                "Unavailable".into()
+            };
             let details = if item.needs { " · Needs Details" } else { "" };
-            let values = [format!("{}\n{}{details}", item.name, item.sku), item.model.clone(),
-                format!("{}\n{}", item.brand, if item.preset.is_empty(){&item.category}else{&item.preset}), status,
-                format!("₹{}", billing::reports::money(item.price)),item.code.clone()];
-            let line = if inline { rune::row().center_y() } else { rune::col() };
-            let line = line.w_full().hover(p.muted.alpha(0.4))
+            let values = [
+                format!("{}\n{}{details}", item.name, item.sku),
+                item.model.clone(),
+                format!(
+                    "{}\n{}",
+                    item.brand,
+                    if item.preset.is_empty() {
+                        &item.category
+                    } else {
+                        &item.preset
+                    }
+                ),
+                status,
+                format!("₹{}", billing::reports::money(item.price)),
+                item.code.clone(),
+            ];
+            let line = if inline {
+                rune::row().center_y()
+            } else {
+                rune::col()
+            };
+            let line = line
+                .w_full()
+                .hover(p.muted.alpha(0.4))
                 .child(super::table_row(p, data, labels, values, shares, 4, false));
             let mut actions = tools::actions(rune::row().gap(6.), state, p, &item, inactive);
             if !inactive {
                 let key = item.id.clone();
                 let name = item.name.clone();
-                actions = actions.child(action(p, &format!("edit-{key}"), &format!("Edit {name}"), move |s, tx| {
-                    let Page::Open(session, ..) = &s.page else { return };
-                    let mut form = Form::new(&item);
-                    if !form.select(session, id, &item.preset) {
-                        return s.feedback("Enable the preset before editing.", tx);
-                    }
-                    s.shell.inventory.opener = format!("edit-{}", item.id);
-                    s.shell.inventory.form = Some(form);
-                    tx.focus_when_shown("record-0", true);
-                })).child(action(p, &format!("archive-{key}"), &format!("Archive item {name}"), move |s, tx| {
-                    let Page::Open(session, ..) = &s.page else { return };
-                    if session.archive_item(id, &key).is_ok() {
-                        s.close_record(tx);
-                        s.feedback("Item archived.", tx)
-                    } else { s.feedback("Unable to archive item.", tx) }
-                }));
+                actions = actions
+                    .child(action(
+                        p,
+                        &format!("edit-{key}"),
+                        &format!("Edit {name}"),
+                        move |s, tx| {
+                            let Page::Open(session, ..) = &s.page else {
+                                return;
+                            };
+                            let mut form = Form::new(&item);
+                            if !form.select(session, id, &item.preset) {
+                                return s.feedback("Enable the preset before editing.", tx);
+                            }
+                            s.shell.inventory.opener = format!("edit-{}", item.id);
+                            s.shell.inventory.form = Some(form);
+                            tx.focus_when_shown("record-0", true);
+                        },
+                    ))
+                    .child(action(
+                        p,
+                        &format!("archive-{key}"),
+                        &format!("Archive item {name}"),
+                        move |s, tx| {
+                            let Page::Open(session, ..) = &s.page else {
+                                return;
+                            };
+                            if session.archive_item(id, &key).is_ok() {
+                                s.close_record(tx);
+                                s.feedback("Item archived.", tx)
+                            } else {
+                                s.feedback("Unable to archive item.", tx)
+                            }
+                        },
+                    ));
             }
-            table = table.child(rune::col().h(1.).w_full().fill(p.border)).child(line.child(actions));
+            table = table
+                .child(rune::col().h(1.).w_full().fill(p.border))
+                .child(line.child(actions));
         }
         el = el.child(table);
     }
@@ -793,20 +1298,33 @@ fn editor(
 ) -> El {
     if !f.picker.is_empty() {
         let picker = f.picker;
-        let presets=catalog && picker=="preset";
-        if !presets {el = el
-            .child(button(p, "back-editor", "Back to item", |s, _| {
-                s.shell.inventory.picking = false;
-                s.inventory_form().picker = ""
-            }))
-            .child(caption(format!("Search {picker}"))); }
-        el=el.child(
-                inventory_field(p, &f.query, format!("Search {picker}"))
-                    .key("choice-search").border(1.,p.input).radius(10.).h(44.).py(12.)
-                    .placeholder(if presets{"Search presets, e.g. fridge, tv, fan…"}else{"Search…"},p.muted_foreground)
-                    .w_full()
-                    .on_edit(|s: &mut Startup| &mut s.inventory_form().query),
-            );
+        let presets = catalog && picker == "preset";
+        if !presets {
+            el = el
+                .child(button(p, "back-editor", "Back to item", |s, _| {
+                    s.shell.inventory.picking = false;
+                    s.inventory_form().picker = ""
+                }))
+                .child(caption(format!("Search {picker}")));
+        }
+        el = el.child(
+            inventory_field(p, &f.query, format!("Search {picker}"))
+                .key("choice-search")
+                .border(1., p.input)
+                .radius(10.)
+                .h(44.)
+                .py(12.)
+                .placeholder(
+                    if presets {
+                        "Search presets, e.g. fridge, tv, fan…"
+                    } else {
+                        "Search…"
+                    },
+                    p.muted_foreground,
+                )
+                .w_full()
+                .on_edit(|s: &mut Startup| &mut s.inventory_form().query),
+        );
         let query = f.query.text.to_lowercase();
         let mut choices = match picker {
             "supplier" => session.suppliers(id, &query, false, 0).map(|rows| {
@@ -819,17 +1337,30 @@ fn editor(
         }
         .unwrap_or_default();
         if picker == "preset" {
-            choices.retain(|(key, name)| name.to_lowercase().contains(query.trim())
-                || Session::preset_group(key).to_lowercase().contains(query.trim())
-                || key=="television" && matches!(query.trim(),"tv"|"led tv"|"smart tv")
-                || key=="refrigerator" && query.trim()=="fridge");
+            choices.retain(|(key, name)| {
+                name.to_lowercase().contains(query.trim())
+                    || Session::preset_group(key)
+                        .to_lowercase()
+                        .contains(query.trim())
+                    || key == "television" && matches!(query.trim(), "tv" | "led tv" | "smart tv")
+                    || key == "refrigerator" && query.trim() == "fridge"
+            });
         }
-        if presets{
-            el=el.child(caption("ENABLED FOR YOUR STORE").font(rune::TextStyle::new(12.,600.).tracking(0.4)).color(p.muted_foreground));
-        }else{choices.insert(0, (String::new(), format!("Clear {picker}")));}
-        for (key, name) in choices.into_iter().take(if presets{usize::MAX}else{12}) {
-            let group=Session::preset_group(&key);
-            let select=super::control(p, &format!("choice-{key}"), &name, move |s, tx| {
+        if presets {
+            el = el.child(
+                caption("ENABLED FOR YOUR STORE")
+                    .font(rune::TextStyle::new(12., 600.).tracking(0.4))
+                    .color(p.muted_foreground),
+            );
+        } else {
+            choices.insert(0, (String::new(), format!("Clear {picker}")));
+        }
+        for (key, name) in choices
+            .into_iter()
+            .take(if presets { usize::MAX } else { 12 })
+        {
+            let group = Session::preset_group(&key);
+            let select = super::control(p, &format!("choice-{key}"), &name, move |s, tx| {
                 let Page::Open(session, ..) = &s.page else {
                     return;
                 };
@@ -859,30 +1390,63 @@ fn editor(
                 } else {
                     tx.focus_when_shown(format!("choose-{picker}"), true);
                 }
-                tx.scroll_to("drawer-body",0.,0.);
+                tx.scroll_to("drawer-body", 0., 0.);
             });
-            let mut choice=select.w_full().px(12.).py(10.).gap(2.).radius(10.).border(1.,p.border).fill(p.card).hover(p.muted)
-                .child(caption(name).font(rune::TextStyle::new(14.,500.).lh(20.)).wrap());
-            if presets{choice=choice.child(caption("›").color(p.muted_foreground).absolute(if paired {424.}else{192.}, 18.)).child(caption(group).font(rune::TextStyle::new(11.,400.)).color(p.muted_foreground).wrap());}
-            el=el.child(choice);
+            let mut choice = select
+                .w_full()
+                .px(12.)
+                .py(10.)
+                .gap(2.)
+                .radius(10.)
+                .border(1., p.border)
+                .fill(p.card)
+                .hover(p.muted)
+                .child(
+                    caption(name)
+                        .font(rune::TextStyle::new(14., 500.).lh(20.))
+                        .wrap(),
+                );
+            if presets {
+                choice = choice
+                    .child(
+                        caption("›")
+                            .color(p.muted_foreground)
+                            .absolute(if paired { 424. } else { 192. }, 18.),
+                    )
+                    .child(
+                        caption(group)
+                            .font(rune::TextStyle::new(11., 400.))
+                            .color(p.muted_foreground)
+                            .wrap(),
+                    );
+            }
+            el = el.child(choice);
         }
-        if presets{el=el.child(button(p,"back-editor","Continue without a preset",|s,tx|{
-          s.shell.inventory.picking=false;
-          let form=s.inventory_form();form.picker="";form.preset.clear();form.specs.clear();form.template=None;
-          tx.focus_when_shown("record-0",true);tx.scroll_to("drawer-body",0.,0.);
-        }));}
+        if presets {
+            el = el.child(button(
+                p,
+                "back-editor",
+                "Continue without a preset",
+                |s, tx| {
+                    s.shell.inventory.picking = false;
+                    let form = s.inventory_form();
+                    form.picker = "";
+                    form.preset.clear();
+                    form.specs.clear();
+                    form.template = None;
+                    tx.focus_when_shown("record-0", true);
+                    tx.scroll_to("drawer-body", 0., 0.);
+                },
+            ));
+        }
         return el;
     }
-    if catalog && f.preset=="television" && f.id.is_empty() {
-        return drawer::television(el,f,p,session,id,paired);
+    if catalog && f.preset == "television" && f.id.is_empty() {
+        return drawer::television(el, f, p, session, id, paired);
     }
     let paired = (suppliers || catalog) && !f.inline_supplier && paired;
     let mut pair = rune::row().gap(12.);
-    let labels: &[&str] = if suppliers {
-        &SUPPLIER_FIELDS
-    } else {
-        &LABELS
-    };
+    let labels: &[&str] = if suppliers { &SUPPLIER_FIELDS } else { &LABELS };
     for (n, &label) in labels.iter().enumerate() {
         if n == 11 && (f.kind != "Tracked" || !f.id.is_empty()) {
             continue;
@@ -897,23 +1461,33 @@ fn editor(
                 _ => "",
             };
             if !heading.is_empty() {
-                el = el.child(caption(heading.to_uppercase()).font(rune::TextStyle::new(12., 600.).tracking(0.35))
-                    .color(p.primary).py(6.));
+                el = el.child(
+                    caption(heading.to_uppercase())
+                        .font(rune::TextStyle::new(12., 600.).tracking(0.35))
+                        .color(p.primary)
+                        .py(6.),
+                );
             }
         }
-        if n==5 && f.template.as_ref().is_some_and(|t|!t.model) && f.fields[5].text.is_empty(){continue;}
+        if n == 5 && f.template.as_ref().is_some_and(|t| !t.model) && f.fields[5].text.is_empty() {
+            continue;
+        }
         let label = if n == 10 && f.kind == "Service" {
             "SAC"
         } else {
             label
         };
-        let mut field = rune::col().gap(6.).child(caption(label).font(rune::TextStyle::new(12., 500.)).wrap());
+        let mut field = rune::col()
+            .gap(6.)
+            .child(caption(label).font(rune::TextStyle::new(12., 500.)).wrap());
         if suppliers {
             let invalid = match n {
-                6 if optional_count(&f.fields[n].text).is_none() =>
-                    Some("Enter zero or more whole days, or leave blank."),
-                8 if minimum_order(&f.fields[n].text).is_none() =>
-                    Some("Use a nonnegative quantity with up to three decimal places, or leave blank."),
+                6 if optional_count(&f.fields[n].text).is_none() => {
+                    Some("Enter zero or more whole days, or leave blank.")
+                }
+                8 if minimum_order(&f.fields[n].text).is_none() => Some(
+                    "Use a nonnegative quantity with up to three decimal places, or leave blank.",
+                ),
                 _ => None,
             };
             if let Some(message) = invalid {
@@ -922,14 +1496,21 @@ fn editor(
         }
         let unavailable = n == 5 && f.preset == "television" && f.no_model;
         field = field.child(
-            inventory_field(p, &f.fields[n], label.into()).disabled(unavailable).border(1., p.input).radius(12.)
+            inventory_field(p, &f.fields[n], label.into())
+                .disabled(unavailable)
+                .border(1., p.input)
+                .radius(12.)
                 .w_full()
                 .key(format!("record-{n}"))
                 .on_edit(move |s: &mut Startup| &mut s.inventory_form().fields[n]),
         );
         if paired && ((suppliers && n < 8) || (catalog && matches!(n, 1..=4 | 7..=10 | 12..=17))) {
             pair = pair.child(field.w(246.));
-            let end_pair = if suppliers { n % 2 == 1 } else { matches!(n, 2 | 4 | 8 | 10 | 13 | 15 | 17) };
+            let end_pair = if suppliers {
+                n % 2 == 1
+            } else {
+                matches!(n, 2 | 4 | 8 | 10 | 13 | 15 | 17)
+            };
             if end_pair {
                 el = el.child(pair);
                 pair = rune::row().gap(12.);
@@ -999,14 +1580,70 @@ fn editor(
             ));
         }
         for (n, (name, required, v)) in f.specs.iter().enumerate() {
-            let label = if let Some(attr)=f.template.as_ref().and_then(|t|t.fields.iter().find(|a|&a.key==name)){
-                match attr.kind{
-                    1=>format!("{} (number) {}",attr.label,attr.detail),
-                    2=>format!("{} · {}",attr.label,attr.detail),
-                    3=>format!("{} · Yes / No",attr.label),
-                    _=>attr.label.clone()
+            let attr = f
+                .template
+                .as_ref()
+                .and_then(|t| t.fields.iter().find(|a| &a.key == name));
+            if let Some(a) = attr
+                && matches!(a.kind, 2 | 3)
+            {
+                let mut choices = vec![""];
+                choices.extend(if a.kind == 2 {
+                    a.detail.split(',').map(str::trim).collect::<Vec<_>>()
+                } else {
+                    vec!["Yes", "No"]
+                });
+                let selected = if v.text.is_empty() {
+                    "Choose…"
+                } else {
+                    v.text.as_str()
+                };
+                el = el.child(button(
+                    p,
+                    &format!("attribute-{n}"),
+                    &format!("{} · {selected}", a.label),
+                    move |s, tx| {
+                        let f = s.inventory_form();
+                        f.attribute_menu = if f.attribute_menu == Some(n) {
+                            None
+                        } else {
+                            Some(n)
+                        };
+                        if f.attribute_menu.is_some() {
+                            tx.focus_when_shown(format!("attribute-{n}-0"), true);
+                        }
+                    },
+                ));
+                if f.attribute_menu == Some(n) {
+                    let mut list = rune::col()
+                        .h((choices.len() as f32 * 42.).min(180.))
+                        .scroll(rune::ScrollSpec::default());
+                    for (i, option) in choices.into_iter().enumerate() {
+                        let value = option.to_owned();
+                        list = list.child(button(
+                            p,
+                            &format!("attribute-{n}-{i}"),
+                            if i == 0 { "Clear selection" } else { option },
+                            move |s, tx| {
+                                let f = s.inventory_form();
+                                f.specs[n].2 = TextEdit::new(&value);
+                                f.attribute_menu = None;
+                                tx.focus_when_shown(format!("attribute-{n}"), true);
+                            },
+                        ));
+                    }
+                    el = el.child(list);
                 }
-            }else if *required {
+                continue;
+            }
+            let label = if let Some(attr) = attr {
+                match attr.kind {
+                    1 => format!("{} (number) {}", attr.label, attr.detail),
+                    2 => format!("{} · {}", attr.label, attr.detail),
+                    3 => format!("{} · Yes / No", attr.label),
+                    _ => attr.label.clone(),
+                }
+            } else if *required {
                 format!("{name} (required)")
             } else {
                 name.clone()
@@ -1030,10 +1667,25 @@ fn editor(
         ));
     }
     if suppliers && !f.inline_supplier {
-        el = el.child(button(p, "supplier-active",
-            if f.supplier_active { "Supplier status: Active" } else { "Supplier status: Inactive" },
-            |s, _| s.inventory_form().supplier_active ^= true)
-            .radius(12.).border(1., p.border).fill(if f.supplier_active { p.stock_healthy.alpha(0.12) } else { p.muted }));
+        el = el.child(
+            button(
+                p,
+                "supplier-active",
+                if f.supplier_active {
+                    "Supplier status: Active"
+                } else {
+                    "Supplier status: Inactive"
+                },
+                |s, _| s.inventory_form().supplier_active ^= true,
+            )
+            .radius(12.)
+            .border(1., p.border)
+            .fill(if f.supplier_active {
+                p.stock_healthy.alpha(0.12)
+            } else {
+                p.muted
+            }),
+        );
     }
     if catalog || (suppliers && !f.inline_supplier) {
         return el;
@@ -1083,38 +1735,90 @@ fn offline_lookup_separates_services_and_preserves_zeroes() {
     assert!(code_choices("9987", false).is_empty());
 }
 
-fn supplier_detail(mut el: El, s: &Startup, p: &theme::Palette, session: &Session,
-                   id: u64, key: &str, name: &str) -> El {
+fn supplier_detail(
+    mut el: El,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    key: &str,
+    name: &str,
+) -> El {
     let focus = format!("history-{key}");
-    el = el.child(button(p, "back-suppliers", "Back to suppliers", move |s, tx| {
-        s.shell.inventory.history = None;
-        tx.focus_when_shown(focus.clone(), true);
-    })).child(caption(format!("Supplier · {name}")).wrap());
+    el = el
+        .child(button(
+            p,
+            "back-suppliers",
+            "Back to suppliers",
+            move |s, tx| {
+                s.shell.inventory.history = None;
+                tx.focus_when_shown(focus.clone(), true);
+            },
+        ))
+        .child(caption(format!("Supplier · {name}")).wrap());
     let Ok(h) = session.supplier_history(id, key) else {
         return el.child(caption("Cannot load supplier history."));
     };
     el = el.child(caption(format!("Purchases ₹{}", decimal(h.total))));
     let mut records = Vec::new();
     for (item, title) in h.items {
-        let detail = session.catalog_item(id, &item).map(|i| format!(
-            "{} · SKU {} · {} · Cost ₹{}", i.kind, i.sku, i.model, decimal(i.cost)))
+        let detail = session
+            .catalog_item(id, &item)
+            .map(|i| {
+                format!(
+                    "{} · SKU {} · {} · Cost ₹{}",
+                    i.kind,
+                    i.sku,
+                    i.model,
+                    decimal(i.cost)
+                )
+            })
             .unwrap_or_else(|_| format!("Archived item · {item}"));
         records.push((format!("Item · {title}"), detail));
     }
     for o in h.orders {
-        let mut details = vec![format!("{} · Expected {}", o.party, if o.due.is_empty() { "—" } else { &o.due })];
+        let mut details = vec![format!(
+            "{} · Expected {}",
+            o.party,
+            if o.due.is_empty() { "—" } else { &o.due }
+        )];
         for l in o.lines {
-            details.push(format!("{} · {} × ₹{} · Received {}", l.name, l.qty, decimal(l.cost), l.received));
+            details.push(format!(
+                "{} · {} × ₹{} · Received {}",
+                l.name,
+                l.qty,
+                decimal(l.cost),
+                l.received
+            ));
         }
         records.push((format!("{} · {}", o.number, o.status), details.join(" · ")));
     }
     for delivery in h.deliveries {
-        records.push((format!("Delivery {} · {} · ₹{}", delivery.voucher, delivery.day, decimal(delivery.amount)),
-            delivery.lines.iter().map(|l| format!("{} · {} × ₹{}", l.name, l.qty, decimal(l.cost)))
-                .collect::<Vec<_>>().join(" · ")));
+        records.push((
+            format!(
+                "Delivery {} · {} · ₹{}",
+                delivery.voucher,
+                delivery.day,
+                decimal(delivery.amount)
+            ),
+            delivery
+                .lines
+                .iter()
+                .map(|l| format!("{} · {} × ₹{}", l.name, l.qty, decimal(l.cost)))
+                .collect::<Vec<_>>()
+                .join(" · "),
+        ));
     }
     for v in h.imports {
-        records.push((format!("Imported · Read only · {} · {} · ₹{}", v.number, v.date, decimal(v.amount)), v.note));
+        records.push((
+            format!(
+                "Imported · Read only · {} · {} · ₹{}",
+                v.number,
+                v.date,
+                decimal(v.amount)
+            ),
+            v.note,
+        ));
     }
     if records.is_empty() {
         return el.child(caption("No linked items or purchases."));

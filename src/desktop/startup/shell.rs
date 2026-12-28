@@ -1,6 +1,6 @@
 use super::{El, Operation, Page, Session, Startup, TextEdit, Tx, button, caption, theme};
-pub(super) mod icons;
 pub(super) mod glass;
+pub(super) mod icons;
 use inventory::billing::reports;
 mod inventory;
 pub(super) use inventory::report_pdf;
@@ -8,21 +8,34 @@ mod help;
 mod planning;
 pub(super) use planning::toggle;
 mod migration;
-use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
 use super::control;
-use std::time::{SystemTime, UNIX_EPOCH};
 use rune::Key;
+use rune::{Color, Icon, ScrollSpec, col, icon, row, text};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 // Keep a 420-pixel workspace usable alongside the collapsed navigation rail.
-fn workspace_action(p:&theme::Palette,key:&str,label:&str,action:impl Fn(&mut Startup,&mut Tx)+Clone+'static)->El{
-    control(p,key,label,action)
-        .border(1.,p.border).radius(theme::RADIUS-2.).px(12.).py(10.)
-        .w(284.).fill(p.card)
+fn workspace_action(
+    p: &theme::Palette,
+    key: &str,
+    label: &str,
+    action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
+) -> El {
+    control(p, key, label, action)
+        .border(1., p.border)
+        .radius(theme::RADIUS - 2.)
+        .px(12.)
+        .py(10.)
+        .w(284.)
+        .fill(p.card)
         .child(caption(label.to_owned()).color(p.card_foreground).wrap())
 }
 
 const GROUPS: [&str; 5] = [
-    "Overview", "Billing & Accounts", "Inventory", "Procurement & Suppliers", "Migration & Admin",
+    "Overview",
+    "Billing & Accounts",
+    "Inventory",
+    "Procurement & Suppliers",
+    "Migration & Admin",
 ];
 
 #[derive(Clone, Copy)]
@@ -33,8 +46,18 @@ struct Route {
     group: Option<usize>,
 }
 
-const fn route(slug: &'static str, label: &'static str, operation: Operation, group: Option<usize>) -> Route {
-    Route { slug, label, operation, group }
+const fn route(
+    slug: &'static str,
+    label: &'static str,
+    operation: Operation,
+    group: Option<usize>,
+) -> Route {
+    Route {
+        slug,
+        label,
+        operation,
+        group,
+    }
 }
 
 use Operation::{Billing, Inventory, Settings, Tally};
@@ -87,16 +110,27 @@ fn resolve(session: &Session, company: u64, input: &str) -> Option<Route> {
         "/app" | "/app/" => "dashboard",
         "/app/parties" => "customers",
         path if path.starts_with("/app/") => &path[5..],
-        _ => return ROUTES.iter().copied().find(|r| {
-            r.visible() && r.allowed(session, company) && r.label.to_ascii_lowercase().contains(&query)
-        }),
+        _ => {
+            return ROUTES.iter().copied().find(|r| {
+                r.visible()
+                    && r.allowed(session, company)
+                    && r.label.to_ascii_lowercase().contains(&query)
+            });
+        }
     };
-    ROUTES.iter().copied().find(|r| r.slug == slug && r.allowed(session, company))
+    ROUTES
+        .iter()
+        .copied()
+        .find(|r| r.slug == slug && r.allowed(session, company))
 }
 
 const GO: &[(char, &str)] = &[
-    ('d', "dashboard"), ('c', "catalog"), ('v', "invoices"),
-    ('b', "daybook"), ('s', "suppliers"), ('p', "purchase-orders"),
+    ('d', "dashboard"),
+    ('c', "catalog"),
+    ('v', "invoices"),
+    ('b', "daybook"),
+    ('s', "suppliers"),
+    ('p', "purchase-orders"),
 ];
 
 #[derive(Clone, Copy)]
@@ -108,11 +142,36 @@ struct Action {
 }
 
 const ACTIONS: &[Action] = &[
-    Action { key: Some('i'), label: "New Item", slug: "catalog", operation: Inventory },
-    Action { key: Some('v'), label: "New Tax Invoice", slug: "invoices", operation: Billing },
-    Action { key: Some('p'), label: "New Purchase Order", slug: "purchase-orders", operation: Inventory },
-    Action { key: None, label: "New Supplier", slug: "suppliers", operation: Inventory },
-    Action { key: None, label: "Export Items CSV", slug: "catalog", operation: Operation::Export },
+    Action {
+        key: Some('i'),
+        label: "New Item",
+        slug: "catalog",
+        operation: Inventory,
+    },
+    Action {
+        key: Some('v'),
+        label: "New Tax Invoice",
+        slug: "invoices",
+        operation: Billing,
+    },
+    Action {
+        key: Some('p'),
+        label: "New Purchase Order",
+        slug: "purchase-orders",
+        operation: Inventory,
+    },
+    Action {
+        key: None,
+        label: "New Supplier",
+        slug: "suppliers",
+        operation: Inventory,
+    },
+    Action {
+        key: None,
+        label: "Export Items CSV",
+        slug: "catalog",
+        operation: Operation::Export,
+    },
 ];
 
 #[derive(Clone)]
@@ -133,16 +192,20 @@ impl Command {
 
     fn hint(&self) -> Option<String> {
         match self {
-            Self::Page(route) => GO.iter().find(|(_, slug)| *slug == route.slug)
+            Self::Page(route) => GO
+                .iter()
+                .find(|(_, slug)| *slug == route.slug)
                 .map(|(key, _)| format!("G {}", key.to_ascii_uppercase())),
-            Self::Launch(action) => action.key.map(|key| format!("N {}", key.to_ascii_uppercase())),
+            Self::Launch(action) => action
+                .key
+                .map(|key| format!("N {}", key.to_ascii_uppercase())),
             Self::Item(..) => None,
         }
     }
 
     fn label(&self) -> &str {
         match self {
-            Self::Page(route) if route.slug=="catalog"=>"Catalog",
+            Self::Page(route) if route.slug == "catalog" => "Catalog",
             Self::Page(route) => route.label,
             Self::Launch(action) => action.label,
             Self::Item(_, label) => label,
@@ -153,24 +216,48 @@ impl Command {
 fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
     let q = input.trim().to_ascii_lowercase();
     if q.starts_with('/') {
-        return resolve(session, company, &q).into_iter().map(Command::Page).collect();
+        return resolve(session, company, &q)
+            .into_iter()
+            .map(Command::Page)
+            .collect();
     }
     let mut rows = Vec::new();
     if let Ok(items) = session.search_items(company, &q) {
-        rows.extend(items.into_iter().map(|(id, label)| Command::Item(id, label)));
+        rows.extend(
+            items
+                .into_iter()
+                .map(|(id, label)| Command::Item(id, label)),
+        );
     }
-    let movements=route("movements","Movements",Inventory,Some(2));
-    let order=["dashboard","catalog","movements","suppliers","purchase-orders","settings"];
-    let mut pages=ROUTES.to_vec();
+    let movements = route("movements", "Movements", Inventory, Some(2));
+    let order = [
+        "dashboard",
+        "catalog",
+        "movements",
+        "suppliers",
+        "purchase-orders",
+        "settings",
+    ];
+    let mut pages = ROUTES.to_vec();
     pages.push(movements);
-    pages.sort_by_key(|route|order.iter().position(|&slug|slug==route.slug).unwrap_or(order.len()));
+    pages.sort_by_key(|route| {
+        order
+            .iter()
+            .position(|&slug| slug == route.slug)
+            .unwrap_or(order.len())
+    });
     for route in &pages {
-        if route.visible() && route.label.to_ascii_lowercase().contains(&q) && route.allowed(session, company) {
+        if route.visible()
+            && route.label.to_ascii_lowercase().contains(&q)
+            && route.allowed(session, company)
+        {
             rows.push(Command::Page(*route));
         }
     }
     for action in ACTIONS {
-        if action.label.to_ascii_lowercase().contains(&q) && session.shortcut(company, action.operation).is_ok() {
+        if action.label.to_ascii_lowercase().contains(&q)
+            && session.shortcut(company, action.operation).is_ok()
+        {
             rows.push(Command::Launch(*action));
         }
     }
@@ -178,7 +265,11 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
 }
 
 #[derive(Clone, Copy)]
-enum Panel { Search, Help, Tour(usize) }
+enum Panel {
+    Search,
+    Help,
+    Tour(usize),
+}
 
 #[derive(Default)]
 struct Motion {
@@ -206,10 +297,16 @@ impl Motion {
     fn dialog(&self) -> (f32, f32, f32, f32) {
         if let Some((_, start)) = self.closing {
             let t = (self.now - start) as f32;
-            return (1. - rune::Easing::EASE_OUT.eval((t / 0.12).min(1.)), 1., 0.,
-                1. - rune::Easing::EASE.eval(t / 0.15));
+            return (
+                1. - rune::Easing::EASE_OUT.eval((t / 0.12).min(1.)),
+                1.,
+                0.,
+                1. - rune::Easing::EASE.eval(t / 0.15),
+            );
         }
-        let Some(start) = self.opened else { return (1., 1., 0., 1.) };
+        let Some(start) = self.opened else {
+            return (1., 1., 0., 1.);
+        };
         let t = (self.now - start) as f32;
         let pop = rune::CubicBezier::new(0.34, 1.3, 0.64, 1.);
         let shade = rune::Easing::EASE.eval((t / 0.15).min(1.));
@@ -229,8 +326,8 @@ struct Specifications {
 }
 
 pub(super) struct Shell {
-    migration:migration::State,
-    planning:planning::State,
+    migration: migration::State,
+    planning: planning::State,
     stock_group: Option<usize>,
     stock_page: usize,
     restock_page: usize,
@@ -262,8 +359,16 @@ fn timestamp() -> String {
     if std::env::args_os().any(|arg| arg == "--snap") {
         return "Updated 12:00:00 UTC".into();
     }
-    let seconds = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-    format!("Updated {:02}:{:02}:{:02} UTC", seconds / 3600 % 24, seconds / 60 % 60, seconds % 60)
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    format!(
+        "Updated {:02}:{:02}:{:02} UTC",
+        seconds / 3600 % 24,
+        seconds / 60 % 60,
+        seconds % 60
+    )
 }
 
 impl Default for Shell {
@@ -273,8 +378,8 @@ impl Default for Shell {
             prefix: None,
             panel: None,
             request: None,
-            migration:Default::default(),
-            planning:Default::default(),
+            migration: Default::default(),
+            planning: Default::default(),
             stock_group: None,
             stock_page: 0,
             restock_page: 0,
@@ -304,7 +409,11 @@ impl Startup {
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
-        self.shell.motion = Motion { now, opened: Some(now), ..Motion::default() };
+        self.shell.motion = Motion {
+            now,
+            opened: Some(now),
+            ..Motion::default()
+        };
         tx.wake_at(now + 1. / 60.);
         self.shell.search = TextEdit::new("");
         let key = match panel {
@@ -327,21 +436,27 @@ impl Startup {
     }
 
     fn run_command(&mut self, command: &Command, tx: &mut Tx) {
-        let Page::Open(session, i, _) = &self.page else { return };
+        let Page::Open(session, i, _) = &self.page else {
+            return;
+        };
         let id = self.companies[*i].id;
         let slug = match command {
-            Command::Page(route) if route.slug=="movements" && route.allowed(session,id)=>{
-                if self.navigate("/app/dashboard",tx) {
+            Command::Page(route) if route.slug == "movements" && route.allowed(session, id) => {
+                if self.navigate("/app/dashboard", tx) {
                     tx.scroll_center("stock-movements");
-                    tx.focus_when_shown("activity-0",true);
+                    tx.focus_when_shown("activity-0", true);
                 }
                 return;
             }
             Command::Page(route) => route.slug,
             Command::Launch(a) if session.shortcut(id, a.operation).is_ok() => a.slug,
-            Command::Item(item, _) if session.search_items(id, self.shell.search.text.as_str())
-                .is_ok_and(|rows| rows.iter().any(|(key, _)| key == item)) =>
-                "catalog",
+            Command::Item(item, _)
+                if session
+                    .search_items(id, self.shell.search.text.as_str())
+                    .is_ok_and(|rows| rows.iter().any(|(key, _)| key == item)) =>
+            {
+                "catalog"
+            }
             _ => return self.feedback("Page unavailable or access denied.", tx),
         };
         if matches!(command, Command::Launch(_)) && self.shell.po.editing() {
@@ -359,16 +474,25 @@ impl Startup {
             if slug == "invoices" && !self.shell.bill.recovering() {
                 self.start_invoice(tx);
             }
-            if slug=="purchase-orders" { self.new_order(tx); }
-            if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier")) {
+            if slug == "purchase-orders" {
+                self.new_order(tx);
+            }
+            if matches!(command, Command::Launch(a) if matches!(a.label,"New Item"|"New Supplier"))
+            {
                 self.new_record(tx);
             }
         }
     }
 
     fn submit_search(&mut self, tx: &mut Tx) {
-        let Page::Open(session, i, _) = &self.page else { return };
-        let rows = commands(session, self.companies[*i].id, self.shell.search.text.as_str());
+        let Page::Open(session, i, _) = &self.page else {
+            return;
+        };
+        let rows = commands(
+            session,
+            self.companies[*i].id,
+            self.shell.search.text.as_str(),
+        );
         if let Some(selected) = rows.get(self.shell.selection) {
             self.run_command(selected, tx);
         } else {
@@ -378,22 +502,33 @@ impl Startup {
 
     pub(super) fn shell_key(&mut self, event: &rune::KeyEvent, tx: &mut Tx) -> bool {
         let prefix = self.shell.prefix.take();
-        if !matches!(self.page, Page::Open(..)) || self.setup.is_some() || self.managing
+        if !matches!(self.page, Page::Open(..))
+            || self.setup.is_some()
+            || self.managing
             || matches!(self.after_setup, Some(super::onboarding::AfterSetup::Done))
         {
             return false;
         }
-        if self.preset_open(){
-            if event.key==Key::Escape {self.close_preset(tx);return true;}
+        if self.preset_open() {
+            if event.key == Key::Escape {
+                self.escape_preset(tx);
+                return true;
+            }
             return false;
         }
         if self.shell.planning.open {
-            if event.key==Key::Escape {planning::close(self,tx);return true;}
+            if event.key == Key::Escape {
+                planning::close(self, tx);
+                return true;
+            }
             return false;
         }
-        if self.settings && self.shell.panel.is_none() && self.settings_key(event,tx) {return true;}
+        if self.settings && self.shell.panel.is_none() && self.settings_key(event, tx) {
+            return true;
+        }
         if self.shell.panel.is_some() {
-            if tx.focused() == Some("page-search") && matches!(event.key, Key::Down | Key::Up)
+            if tx.focused() == Some("page-search")
+                && matches!(event.key, Key::Down | Key::Up)
                 && let Page::Open(session, i, _) = &self.page
             {
                 let query = self.shell.search.text.as_str();
@@ -412,19 +547,35 @@ impl Startup {
             }
             return false;
         }
-        if event.key == Key::Escape && self.dismiss_editor(tx) { return true; }
-        if self.shell.po.drawer_open(self) || self.shell.inventory.drawer(self.shell.current.slug) || self.shell.bill.modal(self.shell.current.slug) { return false; }
-        if tx.text_focused() { return false; }
+        if event.key == Key::Escape && self.dismiss_editor(tx) {
+            return true;
+        }
+        if self.shell.po.drawer_open(self)
+            || self.shell.inventory.drawer(self.shell.current.slug)
+            || self.shell.bill.modal(self.shell.current.slug)
+        {
+            return false;
+        }
+        if tx.text_focused() {
+            return false;
+        }
         if event.is_command('k') {
             self.show_panel(Panel::Search, tx);
             return true;
         }
         let mods = event.mods;
-        if mods.cmd || mods.ctrl || mods.alt || mods.logo { return false; }
-        let Key::Text(value) = &event.key else { return false };
-        if value.len() != 1 { return false; }
+        if mods.cmd || mods.ctrl || mods.alt || mods.logo {
+            return false;
+        }
+        let Key::Text(value) = &event.key else {
+            return false;
+        };
+        if value.len() != 1 {
+            return false;
+        }
         let key = value.as_bytes()[0].to_ascii_lowercase() as char;
-        if let Some(('g', until)) = prefix && tx.clock() <= until
+        if let Some(('g', until)) = prefix
+            && tx.clock() <= until
             && let Some((_, slug)) = GO.iter().find(|(k, _)| *k == key)
         {
             self.navigate(&format!("/app/{slug}"), tx);
@@ -434,7 +585,8 @@ impl Startup {
             self.show_panel(Panel::Help, tx);
             return true;
         }
-        if let Some(('n', until)) = prefix && tx.clock() <= until
+        if let Some(('n', until)) = prefix
+            && tx.clock() <= until
             && let Some(action) = ACTIONS.iter().find(|a| a.key == Some(key))
         {
             self.run_command(&Command::Launch(*action), tx);
@@ -454,8 +606,10 @@ impl Startup {
     }
 
     pub(super) fn flush_bill(&mut self) {
-        if self.shell.current.slug=="invoices" && let Page::Open(session,i,..)=&self.page {
-            self.shell.bill.flush(session,self.companies[*i].id);
+        if self.shell.current.slug == "invoices"
+            && let Page::Open(session, i, ..) = &self.page
+        {
+            self.shell.bill.flush(session, self.companies[*i].id);
         }
     }
 
@@ -476,7 +630,9 @@ impl Startup {
     }
 
     pub(super) fn navigate(&mut self, input: &str, tx: &mut Tx) -> bool {
-        let Page::Open(session, i, _) = &self.page else { return false };
+        let Page::Open(session, i, _) = &self.page else {
+            return false;
+        };
         let Some(destination) = resolve(session, self.companies[*i].id, input) else {
             self.feedback("Page unavailable or access denied.", tx);
             tx.focus("page-search", true);
@@ -492,27 +648,32 @@ impl Startup {
             self.shell.motion.page = Some(now);
             tx.wake_at(now + 1. / 60.);
         }
-        if self.shell.current.slug=="invoices" && self.shell.bill.pending_receipt() {
-            tx.focus_when_shown("back-history",true);
+        if self.shell.current.slug == "invoices" && self.shell.bill.pending_receipt() {
+            tx.focus_when_shown("back-history", true);
             return false;
         }
-        if self.shell.current.slug=="invoices" && self.shell.bill.recovering() && destination.slug!="invoices" {
-            tx.focus_when_shown("resume-draft",true);
+        if self.shell.current.slug == "invoices"
+            && self.shell.bill.recovering()
+            && destination.slug != "invoices"
+        {
+            tx.focus_when_shown("resume-draft", true);
             return false;
         }
-        if matches!(self.shell.current.slug, "customers" | "ledgers") != matches!(destination.slug, "customers" | "ledgers") {
+        if matches!(self.shell.current.slug, "customers" | "ledgers")
+            != matches!(destination.slug, "customers" | "ledgers")
+        {
             self.shell.bill.leave_editor();
-            std::mem::swap(&mut self.shell.bill,&mut self.shell.customer_editor);
+            std::mem::swap(&mut self.shell.bill, &mut self.shell.customer_editor);
         }
         self.shell.bill.leave_editor();
         if destination.slug == "invoices" {
             self.shell.bill.start(session, self.companies[*i].id);
             self.shell.bill.recent();
         }
-        self.shell.stock_group=None;
-        self.shell.stock_page=0;
-        self.shell.planning=Default::default();
-        self.shell.migration=Default::default();
+        self.shell.stock_group = None;
+        self.shell.stock_page = 0;
+        self.shell.planning = Default::default();
+        self.shell.migration = Default::default();
         self.shell.po = Default::default();
         self.shell.inventory = inventory::State::default();
         self.shell.request = None;
@@ -536,16 +697,28 @@ impl Startup {
             tx.focus_when_shown("day-search", true);
         } else if matches!(destination.slug, "customers" | "ledgers" | "invoices") {
             tx.scroll_to("workspace", 0., 0.);
-            tx.focus_when_shown(if self.shell.bill.recovering() {"resume-draft"} else if destination.slug == "invoices" {"start-invoice"} else {"bill-0"}, true);
-        } else if matches!(destination.slug,"tally-import"|"analytics"|"ai-insights") {
-            let key=match destination.slug {
-                "analytics"=>"switch-report",
-                "ai-insights"=>"lead",
-                _ if session.has_stage(self.companies[*i].id).unwrap_or(false)=>"resume",
-                _=>"browse-xml"
+            tx.focus_when_shown(
+                if self.shell.bill.recovering() {
+                    "resume-draft"
+                } else if destination.slug == "invoices" {
+                    "start-invoice"
+                } else {
+                    "bill-0"
+                },
+                true,
+            );
+        } else if matches!(
+            destination.slug,
+            "tally-import" | "analytics" | "ai-insights"
+        ) {
+            let key = match destination.slug {
+                "analytics" => "switch-report",
+                "ai-insights" => "lead",
+                _ if session.has_stage(self.companies[*i].id).unwrap_or(false) => "resume",
+                _ => "browse-xml",
             };
-            tx.scroll_to("workspace",0.,0.);
-            tx.focus_when_shown(key,true);
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus_when_shown(key, true);
         } else if destination.visible() {
             tx.focus_when_shown(format!("nav-{}", destination.slug), true);
         } else {
@@ -555,9 +728,12 @@ impl Startup {
     }
 
     pub(super) fn refresh(&mut self, tx: &mut Tx) {
-        let Page::Open(session, i, _) = &self.page else { return };
+        let Page::Open(session, i, _) = &self.page else {
+            return;
+        };
         let id = self.companies[*i].id;
-        if !self.shell.current.allowed(session, id) || !matches!(session.setup_state(id), Ok(None)) {
+        if !self.shell.current.allowed(session, id) || !matches!(session.setup_state(id), Ok(None))
+        {
             self.feedback("Cannot refresh local books. Sign in again.", tx);
             return;
         }
@@ -579,23 +755,43 @@ impl Shell {
     fn close_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
-        self.motion = Motion { now, closing: Some((panel, now)), ..Motion::default() };
+        self.motion = Motion {
+            now,
+            closing: Some((panel, now)),
+            ..Motion::default()
+        };
         tx.wake_at(now + 1. / 60.);
     }
 }
 
 fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
-    el.size(size, size).radius(size / 2.).center()
-        .fill(p.card.alpha(0.9)).border(1., p.border.alpha(0.75))
+    el.size(size, size)
+        .radius(size / 2.)
+        .center()
+        .fill(p.card.alpha(0.9))
+        .border(1., p.border.alpha(0.75))
         .shadow(1., 3., Color::default().alpha(0.08))
-        .hover(p.sidebar_accent).press(p.sidebar_border)
-        .child(icon(glyph, size * 0.45).color(p.sidebar_foreground)
-            .absolute(size * 0.275, size * 0.275))
+        .hover(p.sidebar_accent)
+        .press(p.sidebar_border)
+        .child(
+            icon(glyph, size * 0.45)
+                .color(p.sidebar_foreground)
+                .absolute(size * 0.275, size * 0.275),
+        )
 }
 
-pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (f32, f32), dark: bool, reduced: bool) -> El {
+pub(super) fn view(
+    root: El,
+    s: &Startup,
+    p: &theme::Palette,
+    (width, height): (f32, f32),
+    dark: bool,
+    reduced: bool,
+) -> El {
     let mut body = root;
-    let Page::Open(session, i, user) = &s.page else { return body };
+    let Page::Open(session, i, user) = &s.page else {
+        return body;
+    };
     let company = &s.companies[*i];
     let shell = &s.shell;
     let allowed = |route: Route| route.allowed(session, company.id);
@@ -607,16 +803,28 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     let mut modal_root = None;
     let active = shell.panel.is_some();
     let closing = shell.motion.closing.filter(|_| !reduced);
-    if let Some(panel) = shell.panel.as_ref().map(|(kind, _)| *kind).or(closing.map(|(kind, _)| kind)) {
+    if let Some(panel) = shell
+        .panel
+        .as_ref()
+        .map(|(kind, _)| *kind)
+        .or(closing.map(|(kind, _)| kind))
+    {
         if active {
             modal_root = Some(body);
             body = col().size(width, height).absolute(0., 0.).inert();
         }
         let panel_width = (width - 16.).clamp(200., 512.);
         let inner = panel_width - 34.;
-        let mut panel_body = col().key("command-dialog").role("dialog")
-            .w(panel_width).padding(16.).gap(10.).fill(p.background)
-            .border(1., p.border).radius(12.).shadow(6., 18., Color::default().alpha(0.15));
+        let mut panel_body = col()
+            .key("command-dialog")
+            .role("dialog")
+            .w(panel_width)
+            .padding(16.)
+            .gap(10.)
+            .fill(p.background)
+            .border(1., p.border)
+            .radius(12.)
+            .shadow(6., 18., Color::default().alpha(0.15));
         match panel {
             Panel::Tour(index) => {
                 panel_body = help::tour(panel_body, index, session, company.id, p, inner);
@@ -624,81 +832,203 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
             Panel::Help => panel_body = panel_body.child(shortcuts(p, inner, height)),
             Panel::Search => {
                 let label = "Search items, pages, actions";
-                let inner=panel_width-2.;
-                let input=rune::text_input(&shell.search,rune::TextStyle::new(14.,400.)).single_line()
-                    .label(label).placeholder("Search items, pages, actions…",p.muted_foreground)
-                    .key("page-search").w(inner-84.).h(36.).py(8.).color(p.foreground)
-                    .on_edit(|s:&mut Startup|&mut s.shell.search)
-                    .on_input_change(|s:&mut Startup,tx|{
-                        s.shell.selection=0;s.shell.feedback=None;tx.scroll_to("command-list",0.,0.);
-                    }).on_submit(Startup::submit_search);
-                panel_body=col().key("command-dialog").role("dialog").label("Search").w(panel_width)
-                    .fill(p.background).border(1.,p.border).radius(12.).shadow(6.,18.,Color::default().alpha(0.15))
-                    .child(row().center_y().h(48.).px(12.).gap(8.)
-                        .child(icon(&icons::LENS,20.).color(p.muted_foreground)).child(input)
-                        .child(control(p,"close-panel","Close · Esc",Startup::dismiss).size(24.,24.).center()
-                            .child(icon(&icons::CROSS,16.).color(p.muted_foreground))))
-                    .child(col().size(inner,1.).fill(p.border));
-                let rows=commands(session,company.id,&shell.search.text);
-                let mut list=col().key("command-list").w(inner).h((height-86.).clamp(64.,if rows.is_empty(){68.}else{300.}))
-                    .scroll(ScrollSpec::default()).px(8.).py(4.);
-                if let Some((message,_))=shell.feedback {list=list.child(caption(message).role("status"));}
-                if rows.is_empty(){list=list.child(caption("No items match your query.").label("No matches").role("status").py(20.));}
-                let mut group="";
-                let width=inner-31.;
-                for (i,command) in rows.into_iter().enumerate(){
-                    if group!=command.group(){
-                        group=command.group();
-                        list=list.child(caption(group).label(group).font(rune::TextStyle::new(12.,500.).lh(16.))
-                            .px(8.).py(6.).color(p.muted_foreground));
+                let inner = panel_width - 2.;
+                let input = rune::text_input(&shell.search, rune::TextStyle::new(14., 400.))
+                    .single_line()
+                    .label(label)
+                    .placeholder("Search items, pages, actions…", p.muted_foreground)
+                    .key("page-search")
+                    .w(inner - 84.)
+                    .h(36.)
+                    .py(8.)
+                    .color(p.foreground)
+                    .on_edit(|s: &mut Startup| &mut s.shell.search)
+                    .on_input_change(|s: &mut Startup, tx| {
+                        s.shell.selection = 0;
+                        s.shell.feedback = None;
+                        tx.scroll_to("command-list", 0., 0.);
+                    })
+                    .on_submit(Startup::submit_search);
+                panel_body = col()
+                    .key("command-dialog")
+                    .role("dialog")
+                    .label("Search")
+                    .w(panel_width)
+                    .fill(p.background)
+                    .border(1., p.border)
+                    .radius(12.)
+                    .shadow(6., 18., Color::default().alpha(0.15))
+                    .child(
+                        row()
+                            .center_y()
+                            .h(48.)
+                            .px(12.)
+                            .gap(8.)
+                            .child(icon(&icons::LENS, 20.).color(p.muted_foreground))
+                            .child(input)
+                            .child(
+                                control(p, "close-panel", "Close · Esc", Startup::dismiss)
+                                    .size(24., 24.)
+                                    .center()
+                                    .child(icon(&icons::CROSS, 16.).color(p.muted_foreground)),
+                            ),
+                    )
+                    .child(col().size(inner, 1.).fill(p.border));
+                let rows = commands(session, company.id, &shell.search.text);
+                let mut list = col()
+                    .key("command-list")
+                    .w(inner)
+                    .h((height - 86.).clamp(64., if rows.is_empty() { 68. } else { 300. }))
+                    .scroll(ScrollSpec::default())
+                    .px(8.)
+                    .py(4.);
+                if let Some((message, _)) = shell.feedback {
+                    list = list.child(caption(message).role("status"));
+                }
+                if rows.is_empty() {
+                    list = list.child(
+                        caption("No items match your query.")
+                            .label("No matches")
+                            .role("status")
+                            .py(20.),
+                    );
+                }
+                let mut group = "";
+                let width = inner - 31.;
+                for (i, command) in rows.into_iter().enumerate() {
+                    if group != command.group() {
+                        group = command.group();
+                        list = list.child(
+                            caption(group)
+                                .label(group)
+                                .font(rune::TextStyle::new(12., 500.).lh(16.))
+                                .px(8.)
+                                .py(6.)
+                                .color(p.muted_foreground),
+                        );
                     }
-                    let name=command.label().to_owned();
-                    let glyph=match &command {
-                        Command::Page(route) if route.slug=="movements"=>&icons::ARROWS,
-                        Command::Page(route) if route.slug=="purchase-orders"=>&icons::CART,
-                        Command::Page(route)=>route.glyph(),
-                        Command::Launch(_)=>&icons::PLUS,
-                        Command::Item(..)=>&icons::BOX,
+                    let name = command.label().to_owned();
+                    let glyph = match &command {
+                        Command::Page(route) if route.slug == "movements" => &icons::ARROWS,
+                        Command::Page(route) if route.slug == "purchase-orders" => &icons::CART,
+                        Command::Page(route) => route.glyph(),
+                        Command::Launch(_) => &icons::PLUS,
+                        Command::Item(..) => &icons::BOX,
                     };
-                    let mut line=row().center_y().gap(8.).px(8.).h(44.)
-                        .child(icon(glyph,20.).color(if matches!(command,Command::Item(..)){p.muted_foreground}else{p.foreground}));
-                    if let Command::Item(key,_)=&command && let Ok((title,sku,units,point))=session.search_stock(company.id,key){
-                        let color=if units<=0 {p.destructive}else if units<=point {rune::oklch_mapped(0.77,0.19,70.)}else{rune::oklch_mapped(0.7,0.17,162.)};
-                        line=line.child(col().size(8.,8.).radius(4.).fill(color))
-                            .child(caption(title).font(rune::TextStyle::new(14.,400.)).w((width-207.).max(40.)))
-                            .child(caption(sku).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground).w(106.))
-                            .child(caption(units.to_string()).font(rune::TextStyle::new(12.,400.).mono()).px(6.).py(2.).fill(p.muted).radius(4.));
-                    }else{
-                        line=line.child(caption(&name).font(rune::TextStyle::new(14.,400.)).w(width-94.));
-                        if matches!(command,Command::Launch(_)) && let Some(hint)=command.hint(){
-                            line=line.child(caption(hint).color(p.muted_foreground));
+                    let mut line =
+                        row()
+                            .center_y()
+                            .gap(8.)
+                            .px(8.)
+                            .h(44.)
+                            .child(icon(glyph, 20.).color(
+                                if matches!(command, Command::Item(..)) {
+                                    p.muted_foreground
+                                } else {
+                                    p.foreground
+                                },
+                            ));
+                    if let Command::Item(key, _) = &command
+                        && let Ok((title, sku, units, point)) =
+                            session.search_stock(company.id, key)
+                    {
+                        let color = if units <= 0 {
+                            p.destructive
+                        } else if units <= point {
+                            rune::oklch_mapped(0.77, 0.19, 70.)
+                        } else {
+                            rune::oklch_mapped(0.7, 0.17, 162.)
+                        };
+                        line = line
+                            .child(col().size(8., 8.).radius(4.).fill(color))
+                            .child(
+                                caption(title)
+                                    .font(rune::TextStyle::new(14., 400.))
+                                    .w((width - 207.).max(40.)),
+                            )
+                            .child(
+                                caption(sku)
+                                    .font(rune::TextStyle::new(12., 400.).mono())
+                                    .color(p.muted_foreground)
+                                    .w(106.),
+                            )
+                            .child(
+                                caption(units.to_string())
+                                    .font(rune::TextStyle::new(12., 400.).mono())
+                                    .px(6.)
+                                    .py(2.)
+                                    .fill(p.muted)
+                                    .radius(4.),
+                            );
+                    } else {
+                        line = line.child(
+                            caption(&name)
+                                .font(rune::TextStyle::new(14., 400.))
+                                .w(width - 94.),
+                        );
+                        if matches!(command, Command::Launch(_))
+                            && let Some(hint) = command.hint()
+                        {
+                            line = line.child(caption(hint).color(p.muted_foreground));
                         }
                     }
-                    let mut entry=control(p,&format!("result-{i}"),&name,move |s,tx|s.run_command(&command,tx))
-                        .w(width).radius(8.).hover(p.muted).press(p.border).child(line);
-                    if shell.selection==i {entry=entry.fill(p.muted).label(format!("Selected: {name}"));}
-                    list=list.child(entry);
+                    let mut entry = control(p, &format!("result-{i}"), &name, move |s, tx| {
+                        s.run_command(&command, tx)
+                    })
+                    .w(width)
+                    .radius(8.)
+                    .hover(p.muted)
+                    .press(p.border)
+                    .child(line);
+                    if shell.selection == i {
+                        entry = entry.fill(p.muted).label(format!("Selected: {name}"));
+                    }
+                    list = list.child(entry);
                 }
                 panel_body = panel_body.child(list);
             }
         }
-        let (opacity, scale, dy, shade) = if reduced { (1., 1., 0., 1.) } else { shell.motion.dialog() };
-        let close = if matches!(panel, Panel::Tour(_)) { "Skip tour · Esc" } else { "Close · Esc" };
-        let dialog = if matches!(panel,Panel::Search){panel_body}else{panel_body.child(button(p, "close-panel", close, Startup::dismiss).w(inner))}
-            .scale(scale).opacity(opacity);
-        let layer = col().key("panel-layer").absolute(0., 0.).size(width, height)
+        let (opacity, scale, dy, shade) = if reduced {
+            (1., 1., 0., 1.)
+        } else {
+            shell.motion.dialog()
+        };
+        let close = if matches!(panel, Panel::Tour(_)) {
+            "Skip tour · Esc"
+        } else {
+            "Close · Esc"
+        };
+        let dialog = if matches!(panel, Panel::Search) {
+            panel_body
+        } else {
+            panel_body.child(button(p, "close-panel", close, Startup::dismiss).w(inner))
+        }
+        .scale(scale)
+        .opacity(opacity);
+        let layer = col()
+            .key("panel-layer")
+            .absolute(0., 0.)
+            .size(width, height)
             .fill(Color::default().alpha(0.3 * shade))
-            .child(col().absolute(0., dy).size(width, height).center().child(dialog));
+            .child(
+                col()
+                    .absolute(0., dy)
+                    .size(width, height)
+                    .center()
+                    .child(dialog),
+            );
         overlay = Some(if active { layer } else { layer.inert() });
     }
     if !active && shell.planning.open {
-        modal_root=Some(body);
-        body=col().size(width,height).absolute(0.,0.).inert();
+        modal_root = Some(body);
+        body = col().size(width, height).absolute(0., 0.).inert();
     }
-    if !active && s.preset_open(){
-        modal_root=Some(body);
-        body=col().size(width,height).absolute(0.,0.).inert();
-        overlay=Some(super::settings::dialog(s,p,session,company.id,width,height));
+    if !active && s.preset_open() {
+        modal_root = Some(body);
+        body = col().size(width, height).absolute(0., 0.).inert();
+        overlay = Some(super::settings::dialog(
+            s, p, session, company.id, width, height,
+        ));
     }
     if !active && shell.inventory.drawer(shell.current.slug) {
         modal_root = Some(body);
@@ -707,35 +1037,56 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     }
     if !active && shell.po.drawer_open(s) {
         modal_root = Some(body);
-        body = col().size(width,height).absolute(0.,0.).inert();
-        overlay = Some(inventory::billing::purchases::drawer(s,p,session,company.id,width,height));
+        body = col().size(width, height).absolute(0., 0.).inert();
+        overlay = Some(inventory::billing::purchases::drawer(
+            s, p, session, company.id, width, height,
+        ));
     }
     if !active && shell.bill.modal(shell.current.slug) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
-        overlay = Some(inventory::billing::dialog(s, p, session, company.id, width, height));
+        overlay = Some(inventory::billing::dialog(
+            s, p, session, company.id, width, height,
+        ));
     }
     let compact = width < 820.;
     let expanded = shell.expanded;
-    let rail = if expanded { 248. } else if compact { 64. } else { 92. };
+    let rail = if expanded {
+        248.
+    } else if compact {
+        64.
+    } else {
+        92.
+    };
     let inset = if compact { 10. } else { (rail - 44.) / 2. };
     let green = rune::oklch_mapped(0.48, 0.14, 162.);
     let mut body = glass::canvas(body, p, width, height);
     let utility = |el: El, glyph, label: &'static str| {
         pill(p, el.help(label).help_side(rune::Side::Right), glyph, 44.)
     };
-    let logout = utility(control(p, "logout", "Sign out or switch company", |s, tx| {
-            if let Page::Open(session, ..) = &mut s.page { session.logout(); }
+    let logout = utility(
+        control(p, "logout", "Sign out or switch company", |s, tx| {
+            if let Page::Open(session, ..) = &mut s.page {
+                session.logout();
+            }
             s.go(Page::Picker, tx);
-        }), &icons::EXIT, "Sign out or switch company");
-    let password = utility(control(p, "change-password", "Change password", |s, tx| {
+        }),
+        &icons::EXIT,
+        "Sign out or switch company",
+    );
+    let password = utility(
+        control(p, "change-password", "Change password", |s, tx| {
             if let Page::Open(session, index, username) = &mut s.page {
                 session.logout();
                 let page = Page::ChangePassword(*index, std::mem::take(username));
                 s.go(page, tx);
             }
-        }), &icons::KEY, "Change password");
-    body = body.child(logout.absolute(inset, height - 60.))
+        }),
+        &icons::KEY,
+        "Change password",
+    );
+    body = body
+        .child(logout.absolute(inset, height - 60.))
         .child(password.absolute(inset, height - 112.));
     let size = if compact { 44. } else { 36. };
     let mut right = width - 12.;
@@ -744,70 +1095,181 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
         pill(p, el.help(label), glyph, size).absolute(right, 16.)
     };
     if session.shortcut(company.id, Operation::Users).is_ok() {
-        body = body.child(tool(control(p, "staff", "Manage staff", |s, tx| s.team(true, tx)),
-            &icons::PEOPLE, "Manage staff"));
+        body = body.child(tool(
+            control(p, "staff", "Manage staff", |s, tx| s.team(true, tx)),
+            &icons::PEOPLE,
+            "Manage staff",
+        ));
     }
     if session.shortcut(company.id, Settings).is_ok() {
-        body = body.child(tool(control(p, "settings", "Settings", |s, tx| {
-            s.navigate("/app/settings", tx);
-        }), &icons::SETTINGS, "Settings"));
+        body = body.child(tool(
+            control(p, "settings", "Settings", |s, tx| {
+                s.navigate("/app/settings", tx);
+            }),
+            &icons::SETTINGS,
+            "Settings",
+        ));
     }
-    let inbox=session.inbox(company.id);
-    let unread=inbox.as_ref().map_or(0,|i|i.events.iter().filter(|e|!e.read).count());
-    let mut notifications = tool(control(p, "notifications", &format!("Notifications · {unread} unread"), |s, tx| {
-        s.shell.planning.open=true;
-        s.shell.planning.tab=0;
-        tx.focus_when_shown("close-alerts",true);
-    }), &icons::BELL, "Notifications");
+    let inbox = session.inbox(company.id);
+    let unread = inbox
+        .as_ref()
+        .map_or(0, |i| i.events.iter().filter(|e| !e.read).count());
+    let mut notifications = tool(
+        control(
+            p,
+            "notifications",
+            &format!("Notifications · {unread} unread"),
+            |s, tx| {
+                s.shell.planning.open = true;
+                s.shell.planning.tab = 0;
+                tx.focus_when_shown("close-alerts", true);
+            },
+        ),
+        &icons::BELL,
+        "Notifications",
+    );
     if unread > 0 {
-        let badge = if unread > 99 { "99+".to_owned() } else { unread.to_string() };
-        notifications = notifications.child(caption(badge).font(rune::TextStyle::new(11., 600.))
-            .fill(p.primary).color(p.primary_foreground).radius(8.).px(3.).absolute(14., -5.));
-    }
-    let refresh = tool(control(p, "refresh", "Refresh", Startup::refresh), &icons::REFRESH, "Refresh");
-    let mode = if dark { "Switch to light mode" } else { "Switch to dark mode" };
-    let toggle = tool(control(p, "theme", mode, move |s, tx| {
-        let value = if dark { "light" } else { "dark" };
-        let saved = super::Store::local_root().is_ok_and(|root|
-            std::fs::write(root.join("Shoppi/theme"), value).is_ok());
-        if saved {
-            s.dark = Some(!dark);
+        let badge = if unread > 99 {
+            "99+".to_owned()
         } else {
-            s.feedback("Unable to save theme.", tx);
-        }
-    }), &icons::MODE, mode);
+            unread.to_string()
+        };
+        notifications = notifications.child(
+            caption(badge)
+                .font(rune::TextStyle::new(11., 600.))
+                .fill(p.primary)
+                .color(p.primary_foreground)
+                .radius(8.)
+                .px(3.)
+                .absolute(14., -5.),
+        );
+    }
+    let refresh = tool(
+        control(p, "refresh", "Refresh", Startup::refresh),
+        &icons::REFRESH,
+        "Refresh",
+    );
+    let mode = if dark {
+        "Switch to light mode"
+    } else {
+        "Switch to dark mode"
+    };
+    let toggle = tool(
+        control(p, "theme", mode, move |s, tx| {
+            let value = if dark { "light" } else { "dark" };
+            let saved = super::Store::local_root()
+                .is_ok_and(|root| std::fs::write(root.join("Shoppi/theme"), value).is_ok());
+            if saved {
+                s.dark = Some(!dark);
+            } else {
+                s.feedback("Unable to save theme.", tx);
+            }
+        }),
+        &icons::MODE,
+        mode,
+    );
     let search_label = "Search pages · Ctrl+K";
-    let mut search = pill(p, control(p, "open-search", search_label, |s, tx| {
-        s.show_panel(Panel::Search, tx);
-    }).help(search_label), &theme::SEARCH, size);
+    let mut search = pill(
+        p,
+        control(p, "open-search", search_label, |s, tx| {
+            s.show_panel(Panel::Search, tx);
+        })
+        .help(search_label),
+        &theme::SEARCH,
+        size,
+    );
     let start = if compact { 68. } else { rail + 12. };
     if right - start >= 360. {
-        search = search.w((right - start - 12.).min(448.))
-            .child(caption("Ctrl+K").font(rune::TextStyle::new(11., 500.)).color(p.muted_foreground)
-                .border(1., p.border).radius(10.).px(6.).py(2.).absolute((right - start - 12.).min(448.) - 58., (size - 20.) / 2.))
-            .child(caption("Search items, pages and actions").color(p.muted_foreground)
-                .absolute(40., (size - 18.) / 2.));
+        search = search
+            .w((right - start - 12.).min(448.))
+            .child(
+                caption("Ctrl+K")
+                    .font(rune::TextStyle::new(11., 500.))
+                    .color(p.muted_foreground)
+                    .border(1., p.border)
+                    .radius(10.)
+                    .px(6.)
+                    .py(2.)
+                    .absolute((right - start - 12.).min(448.) - 58., (size - 20.) / 2.),
+            )
+            .child(
+                caption("Search items, pages and actions")
+                    .color(p.muted_foreground)
+                    .absolute(40., (size - 18.) / 2.),
+            );
     }
-    let menu = if expanded { "Collapse navigation" } else { "Expand navigation" };
-    body = body.child(search.absolute(start, 16.)).child(notifications).child(refresh).child(toggle)
-        .child(utility(control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
-            &icons::MENU, menu).absolute(if compact { 10. } else { inset }, 16.));
+    let menu = if expanded {
+        "Collapse navigation"
+    } else {
+        "Expand navigation"
+    };
+    body = body
+        .child(search.absolute(start, 16.))
+        .child(notifications)
+        .child(refresh)
+        .child(toggle)
+        .child(
+            utility(
+                control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
+                &icons::MENU,
+                menu,
+            )
+            .absolute(if compact { 10. } else { inset }, 16.),
+        );
     let page_left = if compact { 64. } else { rail };
-    let max = if s.settings {1034.} else if shell.current.slug == "tally-import" { 1058. } else if shell.current.slug == "dashboard" { 1474. } else if matches!(shell.current.slug,"suppliers"|"customers"|"catalog"|"invoices"|"ledgers"|"purchase-orders") { 1434. } else { 1400. };
+    let max = if s.settings {
+        1034.
+    } else if shell.current.slug == "tally-import" {
+        1058.
+    } else if shell.current.slug == "dashboard" {
+        1474.
+    } else if matches!(
+        shell.current.slug,
+        "suppliers" | "customers" | "catalog" | "invoices" | "ledgers" | "purchase-orders"
+    ) {
+        1434.
+    } else {
+        1400.
+    };
     let available = (width - page_left).max(1.);
     let page_width = (available - 32.).clamp(1., max);
-    let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start|
-        rune::Easing::EASE_OUT.eval(((shell.motion.now - start) / 0.18) as f32));
-    let fixed_meta = right - start >= 760. && matches!(shell.current.slug, "dashboard" | "suppliers" | "daybook" | "invoices" | "customers" | "ledgers" | "catalog");
+    let progress = shell.motion.page.filter(|_| !reduced).map_or(1., |start| {
+        rune::Easing::EASE_OUT.eval(((shell.motion.now - start) / 0.18) as f32)
+    });
+    let fixed_meta = right - start >= 760.
+        && matches!(
+            shell.current.slug,
+            "dashboard"
+                | "suppliers"
+                | "daybook"
+                | "invoices"
+                | "customers"
+                | "ledgers"
+                | "catalog"
+        );
     if fixed_meta {
-        body = body.child(caption(format!("{}  ·  {user}", company.label))
-            .w(right - start - 490.).absolute(start + 470., 14.))
-            .child(caption(shell.updated.clone()).font(theme::FIGURE)
-                .color(p.muted_foreground).absolute(start + 470., 36.));
+        body = body
+            .child(
+                caption(format!("{}  ·  {user}", company.label))
+                    .w(right - start - 490.)
+                    .absolute(start + 470., 14.),
+            )
+            .child(
+                caption(shell.updated.clone())
+                    .font(theme::FIGURE)
+                    .color(p.muted_foreground)
+                    .absolute(start + 470., 36.),
+            );
     }
-    let mut page = col().key("workspace").absolute(page_left, 72. + 6. * (1. - progress)).opacity(progress)
-        .size(available, (height - 72.).max(1.)).px((available - page_width) / 2. - if s.settings {8.}else{0.})
-        .py(20.).gap(12.).scroll(ScrollSpec::default());
+    let mut page = col()
+        .key("workspace")
+        .absolute(page_left, 72. + 6. * (1. - progress))
+        .opacity(progress)
+        .size(available, (height - 72.).max(1.))
+        .px((available - page_width) / 2. - if s.settings { 8. } else { 0. })
+        .py(20.)
+        .gap(12.)
+        .scroll(ScrollSpec::default());
     let title = match shell.current.slug {
         "suppliers" => "Supplier Directory",
         "customers" => "Customers Directory & Purchase History",
@@ -817,78 +1279,220 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     };
     let heading = if shell.current.slug == "dashboard" {
         rune::TextStyle::new(30., 700.).lh(36.).tracking(-0.75)
-    } else if shell.current.slug=="invoices" {
-        rune::TextStyle::new(18.,600.).lh(28.)
-    } else if matches!(shell.current.slug, "daybook" | "customers" | "ledgers" | "catalog") {
+    } else if shell.current.slug == "invoices" {
+        rune::TextStyle::new(18., 600.).lh(28.)
+    } else if matches!(
+        shell.current.slug,
+        "daybook" | "customers" | "ledgers" | "catalog"
+    ) {
         rune::TextStyle::new(24., 700.).lh(32.).tracking(-0.6)
-    } else if shell.current.slug == "suppliers" { theme::TITLE.lh(32.) } else { theme::TITLE };
-    let order_list = shell.current.slug == "purchase-orders" && shell.po.list_visible(s);
-    if s.settings || order_list || shell.current.slug=="tally-import" { page = page.py(8.).gap(0.); } else {
-    if fixed_meta { page = page.gap(4.); }
-    let list_header=fixed_meta && matches!(shell.current.slug,"invoices"|"customers"|"ledgers");
-    if !matches!(shell.current.slug,"customers"|"ledgers"|"invoices"){
-        page=page.child(text(title).font(heading).wrap().w(page_width).px(16.).label(format!("Workspace: {}",shell.current.label)));
-    }else{
-    let mut title_row=row().w(page_width).px(16.).center_y().gap(8.);
-    if shell.current.slug=="invoices"{title_row=title_row.child(rune::icon(&icons::RECEIPT,24.).color(p.muted_foreground));}
-    title_row=title_row.child(text(title).font(heading).wrap().w(page_width-if list_header{330.}else if shell.current.slug=="invoices"{68.}else{34.})
-        .label(format!("Workspace: {}", shell.current.label)));
-    if list_header{
-        title_row=title_row.child(caption(shell.updated.clone()).w(164.).font(rune::TextStyle::new(12.,400.)).color(p.muted_foreground))
-            .child(control(p,"refresh-list","Refresh",Startup::refresh).center().min_h(30.).w(88.).radius(10.).hover(p.muted)
-            .child(row().gap(5.).center_y().child(rune::icon(&icons::REFRESH,14.).color(p.muted_foreground))
-            .child(caption("Refresh").font(rune::TextStyle::new(12.,500.)).color(p.muted_foreground))));
-    }
-    page=page.child(title_row);
-    }
-    let account = format!("Signed in to local books: {} · Account: {user}", company.label);
-    if fixed_meta {
-        if shell.current.slug == "dashboard" {
-            page = page.child(caption(format!("Welcome, {user}. Here is your live inventory status."))
-                .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account))
-                .child(caption("Stock levels, alerts and recent movements").font(rune::TextStyle::new(12., 400.).lh(16.))
-                    .px(16.).color(p.muted_foreground));
-        } else if matches!(shell.current.slug, "customers" | "invoices") {
-            let subtitle = if shell.current.slug == "customers" {
-                "Complete list of retail customers with billing history and ledger balances."
-            } else { "Generate Indian GST-compliant A4 invoices and deduct stock in one print." };
-            page = page.child(caption(subtitle).px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
-        } else if shell.current.slug == "daybook" {
-            page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
-                .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
-        } else {
-            page = page.child(col().w_full().h(1.).label(account));
-        }
+    } else if shell.current.slug == "suppliers" {
+        theme::TITLE.lh(32.)
     } else {
-        page = page.child(caption(format!("{}  ·  {user}", company.label)).wrap().w(page_width).label(account))
-            .child(caption(shell.updated.clone()).font(theme::FIGURE).color(p.muted_foreground));
-    }
+        theme::TITLE
+    };
+    let order_list = shell.current.slug == "purchase-orders" && shell.po.list_visible(s);
+    if s.settings || order_list || shell.current.slug == "tally-import" {
+        page = page.py(8.).gap(0.);
+    } else {
+        if fixed_meta {
+            page = page.gap(4.);
+        }
+        let list_header =
+            fixed_meta && matches!(shell.current.slug, "invoices" | "customers" | "ledgers");
+        if !matches!(shell.current.slug, "customers" | "ledgers" | "invoices") {
+            page = page.child(
+                text(title)
+                    .font(heading)
+                    .wrap()
+                    .w(page_width)
+                    .px(16.)
+                    .label(format!("Workspace: {}", shell.current.label)),
+            );
+        } else {
+            let mut title_row = row().w(page_width).px(16.).center_y().gap(8.);
+            if shell.current.slug == "invoices" {
+                title_row =
+                    title_row.child(rune::icon(&icons::RECEIPT, 24.).color(p.muted_foreground));
+            }
+            title_row = title_row.child(
+                text(title)
+                    .font(heading)
+                    .wrap()
+                    .w(page_width
+                        - if list_header {
+                            330.
+                        } else if shell.current.slug == "invoices" {
+                            68.
+                        } else {
+                            34.
+                        })
+                    .label(format!("Workspace: {}", shell.current.label)),
+            );
+            if list_header {
+                title_row = title_row
+                    .child(
+                        caption(shell.updated.clone())
+                            .w(164.)
+                            .font(rune::TextStyle::new(12., 400.))
+                            .color(p.muted_foreground),
+                    )
+                    .child(
+                        control(p, "refresh-list", "Refresh", Startup::refresh)
+                            .center()
+                            .min_h(30.)
+                            .w(88.)
+                            .radius(10.)
+                            .hover(p.muted)
+                            .child(
+                                row()
+                                    .gap(5.)
+                                    .center_y()
+                                    .child(
+                                        rune::icon(&icons::REFRESH, 14.).color(p.muted_foreground),
+                                    )
+                                    .child(
+                                        caption("Refresh")
+                                            .font(rune::TextStyle::new(12., 500.))
+                                            .color(p.muted_foreground),
+                                    ),
+                            ),
+                    );
+            }
+            page = page.child(title_row);
+        }
+        let account = format!(
+            "Signed in to local books: {} · Account: {user}",
+            company.label
+        );
+        if fixed_meta {
+            if shell.current.slug == "dashboard" {
+                page = page
+                    .child(
+                        caption(format!(
+                            "Welcome, {user}. Here is your live inventory status."
+                        ))
+                        .px(16.)
+                        .font(theme::BODY.lh(20.))
+                        .color(p.muted_foreground)
+                        .label(account),
+                    )
+                    .child(
+                        caption("Stock levels, alerts and recent movements")
+                            .font(rune::TextStyle::new(12., 400.).lh(16.))
+                            .px(16.)
+                            .color(p.muted_foreground),
+                    );
+            } else if matches!(shell.current.slug, "customers" | "invoices") {
+                let subtitle = if shell.current.slug == "customers" {
+                    "Complete list of retail customers with billing history and ledger balances."
+                } else {
+                    "Generate Indian GST-compliant A4 invoices and deduct stock in one print."
+                };
+                page = page.child(
+                    caption(subtitle)
+                        .px(16.)
+                        .font(theme::BODY.lh(20.))
+                        .color(p.muted_foreground)
+                        .label(account)
+                        .wrap(),
+                );
+            } else if shell.current.slug == "daybook" {
+                page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
+                .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
+            } else {
+                page = page.child(col().w_full().h(1.).label(account));
+            }
+        } else {
+            page = page
+                .child(
+                    caption(format!("{}  ·  {user}", company.label))
+                        .wrap()
+                        .w(page_width)
+                        .label(account),
+                )
+                .child(
+                    caption(shell.updated.clone())
+                        .font(theme::FIGURE)
+                        .color(p.muted_foreground),
+                );
+        }
     }
     if let Some((message, _)) = shell.feedback {
         page = page.child(caption(message).role("status").label(message));
     }
     let mut content = col().w(page_width).gap(12.).padding(16.);
-    if !s.settings && !order_list && shell.current.slug!="tally-import" && !matches!(shell.current.slug, "dashboard" | "daybook" | "suppliers" | "invoices" | "customers" | "ledgers" | "catalog") {
-        content = content.fill(p.card.alpha(0.85)).border(1., p.border)
-            .radius(16.).shadow(2., 6., Color::default().alpha(0.05));
+    if !s.settings
+        && !order_list
+        && shell.current.slug != "tally-import"
+        && !matches!(
+            shell.current.slug,
+            "dashboard"
+                | "daybook"
+                | "suppliers"
+                | "invoices"
+                | "customers"
+                | "ledgers"
+                | "catalog"
+        )
+    {
+        content = content
+            .fill(p.card.alpha(0.85))
+            .border(1., p.border)
+            .radius(16.)
+            .shadow(2., 6., Color::default().alpha(0.05));
     }
 
     if let Some(request) = &shell.request {
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     if !active && shell.planning.open {
-        overlay=Some(planning::inbox(s,p,company.id,inbox.ok(),width,height));
+        overlay = Some(planning::inbox(s, p, company.id, inbox.ok(), width, height));
     }
     match shell.current.slug {
-        "settings"=>content=super::settings::workspace(content,s,p,company,page_width-34.),
-        "tally-import"=>content=migration::view(content,p,session,company.id,&shell.migration,page_width-34.),
-        "analytics"|"ai-insights"=>content=planning::view(content,p,session,company.id,&shell.planning,shell.current.slug=="ai-insights"),
-        "purchase-orders" => content=inventory::billing::purchases::view(content,s,p,session,company.id,page_width-34.),
-        "daybook" => content = reports::view(content,s,p,session,company.id,page_width-34.),
-        "invoices" | "customers" | "ledgers" => content = inventory::billing::workspace(content, s, p, session, company.id,page_width-34.),
-        "suppliers" => content = inventory::directory(content, s, p, session, company.id, page_width-34.),
+        "settings" => {
+            content = super::settings::workspace(content, s, p, company, page_width - 34.)
+        }
+        "tally-import" => {
+            content = migration::view(
+                content,
+                p,
+                session,
+                company.id,
+                &shell.migration,
+                page_width - 34.,
+            )
+        }
+        "analytics" | "ai-insights" => {
+            content = planning::view(
+                content,
+                p,
+                session,
+                company.id,
+                &shell.planning,
+                shell.current.slug == "ai-insights",
+            )
+        }
+        "purchase-orders" => {
+            content = inventory::billing::purchases::view(
+                content,
+                s,
+                p,
+                session,
+                company.id,
+                page_width - 34.,
+            )
+        }
+        "daybook" => content = reports::view(content, s, p, session, company.id, page_width - 34.),
+        "invoices" | "customers" | "ledgers" => {
+            content =
+                inventory::billing::workspace(content, s, p, session, company.id, page_width - 34.)
+        }
+        "suppliers" => {
+            content = inventory::directory(content, s, p, session, company.id, page_width - 34.)
+        }
         "catalog" => {
-            content = inventory::directory(content, s, p, session, company.id, page_width-34.);
+            content = inventory::directory(content, s, p, session, company.id, page_width - 34.);
             if let Some(Command::Item(item, _)) = &shell.request
                 && let Ok(Some(history)) = session.item_classification(company.id, item)
             {
@@ -905,56 +1509,116 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 use super::onboarding::button;
                 if shell.specs.key.is_some() {
                     for (index, (field, required, edit)) in shell.specs.fields.iter().enumerate() {
-                        let label = if *required { format!("{field} (required)") } else { field.clone() };
-                        content = content.child(caption(label.clone()).wrap())
-                            .child(inventory::inventory_field(p, edit, label).w_full().key(format!("spec-{index}"))
-                                .on_edit(move |s: &mut Startup| &mut s.shell.specs.fields[index].2));
+                        let label = if *required {
+                            format!("{field} (required)")
+                        } else {
+                            field.clone()
+                        };
+                        content = content.child(caption(label.clone()).wrap()).child(
+                            inventory::inventory_field(p, edit, label)
+                                .w_full()
+                                .key(format!("spec-{index}"))
+                                .on_edit(move |s: &mut Startup| &mut s.shell.specs.fields[index].2),
+                        );
                     }
                     let item = item.clone();
-                    content = content.child(button(p, "save-specs", "Save specifications", move |s, tx| {
-                        let Page::Open(session, ..) = &s.page else { return };
-                        let Some(key) = &s.shell.specs.key else { return };
-                        let fields = &s.shell.specs.fields;
-                        if let Some(index) = fields.iter().position(|(_, required, edit)| *required && edit.text.trim().is_empty()) {
-                            tx.focus(format!("spec-{index}"), true);
-                            s.feedback("Complete the required fields.", tx);
-                            return;
-                        }
-                        let values: Vec<_> = fields.iter().map(|(name, _, edit)| (name.as_str(), edit.text.as_str())).collect();
-                        if session.save_specs(id, &item, key, &values).is_ok() {
-                            s.shell.specs = Specifications::default();
-                            s.feedback("Specifications saved.", tx);
-                        } else {
-                            s.feedback("Unable to save specifications.", tx);
-                        }
-                    })).child(button(p, "cancel-specs", "Cancel", |s, _| s.shell.specs = Specifications::default()));
+                    content = content
+                        .child(button(
+                            p,
+                            "save-specs",
+                            "Save specifications",
+                            move |s, tx| {
+                                let Page::Open(session, ..) = &s.page else {
+                                    return;
+                                };
+                                let Some(key) = &s.shell.specs.key else {
+                                    return;
+                                };
+                                let fields = &s.shell.specs.fields;
+                                if let Some(index) =
+                                    fields.iter().position(|(_, required, edit)| {
+                                        *required && edit.text.trim().is_empty()
+                                    })
+                                {
+                                    tx.focus(format!("spec-{index}"), true);
+                                    s.feedback("Complete the required fields.", tx);
+                                    return;
+                                }
+                                let values: Vec<_> = fields
+                                    .iter()
+                                    .map(|(name, _, edit)| (name.as_str(), edit.text.as_str()))
+                                    .collect();
+                                if session.save_specs(id, &item, key, &values).is_ok() {
+                                    s.shell.specs = Specifications::default();
+                                    s.feedback("Specifications saved.", tx);
+                                } else {
+                                    s.feedback("Unable to save specifications.", tx);
+                                }
+                            },
+                        ))
+                        .child(button(p, "cancel-specs", "Cancel", |s, _| {
+                            s.shell.specs = Specifications::default()
+                        }));
                 } else if let Ok(presets) = session.enabled_custom(id) {
                     for (key, name) in presets {
                         let item = item.clone();
-                        content = content.child(button(p, &format!("apply-{key}"), &format!("Use {name}"), move |s, tx| {
-                            let Page::Open(session, ..) = &s.page else { return };
-                            let Ok(fields) = session.spec_fields(id, &item, &key) else {
-                                s.feedback("Unable to load specifications.", tx);
-                                return;
-                            };
-                            tx.focus_when_shown(if fields.is_empty() { "save-specs" } else { "spec-0" }, true);
-                            s.shell.specs = Specifications {
-                                key: Some(key.clone()),
-                                fields: fields.into_iter().map(|(field, required, value)|
-                                    (field, required, TextEdit::new(&value))).collect(),
-                            };
-                        }));
+                        content = content.child(button(
+                            p,
+                            &format!("apply-{key}"),
+                            &format!("Use {name}"),
+                            move |s, tx| {
+                                let Page::Open(session, ..) = &s.page else {
+                                    return;
+                                };
+                                let Ok(fields) = session.spec_fields(id, &item, &key) else {
+                                    s.feedback("Unable to load specifications.", tx);
+                                    return;
+                                };
+                                tx.focus_when_shown(
+                                    if fields.is_empty() {
+                                        "save-specs"
+                                    } else {
+                                        "spec-0"
+                                    },
+                                    true,
+                                );
+                                s.shell.specs = Specifications {
+                                    key: Some(key.clone()),
+                                    fields: fields
+                                        .into_iter()
+                                        .map(|(field, required, value)| {
+                                            (field, required, TextEdit::new(&value))
+                                        })
+                                        .collect(),
+                                };
+                            },
+                        ));
                     }
                 }
             }
         }
         "help" => content = help::center(content, shell, p, page_width - 34.),
         "dashboard" => {
-            content=inventory::dashboard::view(content,s,p,session,company.id,page_width-34.);
-            for route in ROUTES.iter().copied().filter(|r| r.group == Some(4) && allowed(*r)) {
-                content = content.child(button(p, &format!("card-{}", route.slug), route.label,
-                    move |s, tx| { s.navigate(&format!("/app/{}", route.slug), tx); })
-                    .w(w.min(page_width - 32.)).hover(p.muted).press(p.border));
+            content =
+                inventory::dashboard::view(content, s, p, session, company.id, page_width - 34.);
+            for route in ROUTES
+                .iter()
+                .copied()
+                .filter(|r| r.group == Some(4) && allowed(*r))
+            {
+                content = content.child(
+                    button(
+                        p,
+                        &format!("card-{}", route.slug),
+                        route.label,
+                        move |s, tx| {
+                            s.navigate(&format!("/app/{}", route.slug), tx);
+                        },
+                    )
+                    .w(w.min(page_width - 32.))
+                    .hover(p.muted)
+                    .press(p.border),
+                );
             }
             if let Some(count) = shell.invoices {
                 let summary = format!("Invoices: {count}");
@@ -963,53 +1627,121 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 content = content.child(caption("Refresh to see the invoice count.").wrap());
             }
         }
-        _ => content = content.child(caption("This workspace is not yet available.").wrap()
-            .label("This workspace is not yet available.")),
+        _ => {
+            content = content.child(
+                caption("This workspace is not yet available.")
+                    .wrap()
+                    .label("This workspace is not yet available."),
+            )
+        }
     }
-    let mut nav = col().key("navigation").absolute(0., 68.).size(rail, (height - 188.).max(1.))
-        .scroll(ScrollSpec::default()).gap(8.).py(6.).px(if expanded { 8. } else { inset });
+    let mut nav = col()
+        .key("navigation")
+        .absolute(0., 68.)
+        .size(rail, (height - 188.).max(1.))
+        .scroll(ScrollSpec::default())
+        .gap(8.)
+        .py(6.)
+        .px(if expanded { 8. } else { inset });
     if expanded {
-        nav = nav.fill(p.sidebar).radius(16.).shadow(2., 6., Color::default().alpha(0.08));
+        nav = nav
+            .fill(p.sidebar)
+            .radius(16.)
+            .shadow(2., 6., Color::default().alpha(0.08));
     }
     let mut previous_group = None;
-    for route in ROUTES.iter().copied().filter(|r| r.visible() && allowed(*r)) {
+    for route in ROUTES
+        .iter()
+        .copied()
+        .filter(|r| r.visible() && allowed(*r))
+    {
         if let Some(group) = route.group.filter(|_| expanded) {
             let label = GROUPS[group];
             if previous_group != Some(group) {
                 previous_group = Some(group);
-                let verb = if shell.collapsed[group] { "Expand" } else { "Collapse" };
-                nav = nav.child(button(p, &format!("group-{group}"), label, move |s, _| {
-                    s.shell.collapsed[group] ^= true;
-                }).label(format!("{verb} {label}")).w(232.).py(5.).hover(p.muted).press(p.border));
+                let verb = if shell.collapsed[group] {
+                    "Expand"
+                } else {
+                    "Collapse"
+                };
+                nav = nav.child(
+                    button(p, &format!("group-{group}"), label, move |s, _| {
+                        s.shell.collapsed[group] ^= true;
+                    })
+                    .label(format!("{verb} {label}"))
+                    .w(232.)
+                    .py(5.)
+                    .hover(p.muted)
+                    .press(p.border),
+                );
             }
-            if shell.collapsed[group] && route.slug != shell.current.slug { continue; }
+            if shell.collapsed[group] && route.slug != shell.current.slug {
+                continue;
+            }
         }
         let active = route.slug == shell.current.slug;
-        let fg = if active && dark { p.primary } else if active { Color::WHITE } else { p.sidebar_foreground };
-        let mut item = row().center().gap(10.).child(icon(route.glyph(), 20.).color(fg));
+        let fg = if active && dark {
+            p.primary
+        } else if active {
+            Color::WHITE
+        } else {
+            p.sidebar_foreground
+        };
+        let mut item = row()
+            .center()
+            .gap(10.)
+            .child(icon(route.glyph(), 20.).color(fg));
         if expanded {
             item = item.child(caption(route.label).color(fg));
         }
-        let mut link = control(p, &format!("nav-{}", route.slug), route.label, move |s, tx| {
-            if compact { s.shell.expanded = false; }
-            s.navigate(&format!("/app/{}", route.slug), tx);
-        }).help(route.label).help_side(rune::Side::Right)
-            .size(if expanded { 232. } else { 44. }, 44.).center()
-            .radius(22.).shadow(1., 3., Color::default().alpha(0.08)).child(item);
+        let mut link = control(
+            p,
+            &format!("nav-{}", route.slug),
+            route.label,
+            move |s, tx| {
+                if compact {
+                    s.shell.expanded = false;
+                }
+                s.navigate(&format!("/app/{}", route.slug), tx);
+            },
+        )
+        .help(route.label)
+        .help_side(rune::Side::Right)
+        .size(if expanded { 232. } else { 44. }, 44.)
+        .center()
+        .radius(22.)
+        .shadow(1., 3., Color::default().alpha(0.08))
+        .child(item);
         link = if active {
-            let selected = link.label(format!("Current page: {}", route.label))
-                .shadow(4., 12., green.alpha(0.26));
+            let selected = link.label(format!("Current page: {}", route.label)).shadow(
+                4.,
+                12.,
+                green.alpha(0.26),
+            );
             if dark {
-                selected.fill(p.accent).border(1., p.border).hover(p.muted).press(p.sidebar_border)
+                selected
+                    .fill(p.accent)
+                    .border(1., p.border)
+                    .hover(p.muted)
+                    .press(p.sidebar_border)
             } else {
-                selected.fill(green).linear_gradient(135_f32.to_radians(), [
-                    (0., rune::oklch_mapped(0.542, 0.123, 162.)),
-                    (1., rune::oklch_mapped(0.451, 0.132, 162.)),
-                ]).hover(rune::oklch_mapped(0.44, 0.13, 162.)).press(rune::oklch_mapped(0.4, 0.12, 162.))
+                selected
+                    .fill(green)
+                    .linear_gradient(
+                        135_f32.to_radians(),
+                        [
+                            (0., rune::oklch_mapped(0.542, 0.123, 162.)),
+                            (1., rune::oklch_mapped(0.451, 0.132, 162.)),
+                        ],
+                    )
+                    .hover(rune::oklch_mapped(0.44, 0.13, 162.))
+                    .press(rune::oklch_mapped(0.4, 0.12, 162.))
             }
         } else {
-            link.fill(p.card).border(1., p.sidebar_border.alpha(0.7))
-                .hover(p.sidebar_accent).press(p.sidebar_border)
+            link.fill(p.card)
+                .border(1., p.sidebar_border.alpha(0.7))
+                .hover(p.sidebar_accent)
+                .press(p.sidebar_border)
         };
         nav = nav.child(link);
     }
@@ -1020,86 +1752,188 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
     } else {
         body.child(nav).child(page.child(content))
     };
-    if let Some(root) = modal_root { body = root.child(body); }
-    if let Some(layer) = overlay { body = body.child(layer); }
+    if let Some(root) = modal_root {
+        body = root.child(body);
+    }
+    if let Some(layer) = overlay {
+        body = body.child(layer);
+    }
     body
 }
 
 fn table_row<const N: usize>(
-    p: &theme::Palette, width: f32, labels: [&str; N], values: [String; N],
-    fractions: [f32; N], numeric: usize, header: bool,
+    p: &theme::Palette,
+    width: f32,
+    labels: [&str; N],
+    values: [String; N],
+    fractions: [f32; N],
+    numeric: usize,
+    header: bool,
 ) -> El {
     let wide = width >= 794.;
     let mut line = if wide { row() } else { col() };
-    let invoices=N==7 && numeric==4;
-    let catalog=N==6 && numeric==4 && labels[0]=="Item Name";
-    let ledger=N==4 && numeric==1;
-    let history=N==6 && numeric==4 && labels[0]=="Date";
-    if wide && (invoices||catalog||ledger||history||numeric==3){line=line.center_y();}
-    let vpad=if ledger || catalog {8.}else{12.};
+    let invoices = N == 7 && numeric == 4;
+    let catalog = N == 6 && numeric == 4 && labels[0] == "Item Name";
+    let ledger = N == 4 && numeric == 1;
+    let history = N == 6 && numeric == 4 && labels[0] == "Date";
+    if wide && (invoices || catalog || ledger || history || numeric == 3) {
+        line = line.center_y();
+    }
+    let vpad = if ledger || catalog { 8. } else { 12. };
     line = line.w(width).px(12.).py(vpad).gap(8.);
-    if header { line = line.fill(p.muted.alpha(0.5)); }
+    if header {
+        line = line.fill(p.muted.alpha(0.5));
+    }
     for (n, value) in values.into_iter().enumerate() {
-        let value = if wide || header { value } else { format!("{}   {value}", labels[n]) };
-        let cell_width=(width - 24. - 8. * (N-1) as f32) * fractions[n];
-        if wide && !header && (invoices || catalog || ledger) && value.contains('\n'){
-            let (top,second)=value.split_once('\n').unwrap();
-            let right=n>=numeric;
-            let mut header_font=rune::TextStyle::new(14.,if ledger{500.}else{600.}).lh(20.);
-            if right{header_font=header_font.mono();}
-            let align=if right{rune::Align::End}else{rune::Align::Start};
-            let mut detail=rune::TextStyle::new(11.,400.).lh(15.);
-            if invoices || catalog && n==0 {detail=detail.mono();}
-            line=line.child(col().w(cell_width).gap(2.)
-                .child(caption(top.to_owned()).font(header_font).w(cell_width).align(align).wrap())
-                .child(caption(second.to_owned()).font(detail).color(p.muted_foreground).w(cell_width).align(align).wrap()));
+        let value = if wide || header {
+            value
+        } else {
+            format!("{}   {value}", labels[n])
+        };
+        let cell_width = (width - 24. - 8. * (N - 1) as f32) * fractions[n];
+        if wide && !header && (invoices || catalog || ledger) && value.contains('\n') {
+            let (top, second) = value.split_once('\n').unwrap();
+            let right = n >= numeric;
+            let mut header_font =
+                rune::TextStyle::new(14., if ledger { 500. } else { 600. }).lh(20.);
+            if right {
+                header_font = header_font.mono();
+            }
+            let align = if right {
+                rune::Align::End
+            } else {
+                rune::Align::Start
+            };
+            let mut detail = rune::TextStyle::new(11., 400.).lh(15.);
+            if invoices || catalog && n == 0 {
+                detail = detail.mono();
+            }
+            line = line.child(
+                col()
+                    .w(cell_width)
+                    .gap(2.)
+                    .child(
+                        caption(top.to_owned())
+                            .font(header_font)
+                            .w(cell_width)
+                            .align(align)
+                            .wrap(),
+                    )
+                    .child(
+                        caption(second.to_owned())
+                            .font(detail)
+                            .color(p.muted_foreground)
+                            .w(cell_width)
+                            .align(align)
+                            .wrap(),
+                    ),
+            );
             continue;
         }
-        let mut cell = if header && (matches!(numeric,1|7)||catalog||history) {
-            caption(value).font(rune::TextStyle::new(14., 500.).lh(20.)).color(p.muted_foreground)
+        let mut cell = if header && (matches!(numeric, 1 | 7) || catalog || history) {
+            caption(value)
+                .font(rune::TextStyle::new(14., 500.).lh(20.))
+                .color(p.muted_foreground)
         } else if header {
-            caption(value.to_uppercase()).font(rune::TextStyle::new(12., 600.).lh(16.)).color(p.muted_foreground)
-        } else if invoices && n==0 {
-            caption(value).font(rune::TextStyle::new(13.,600.).mono()).color(p.primary)
-        } else if invoices && n==1 || catalog && matches!(n,1|5) || history && matches!(n,0|2) {
-            caption(value).font(rune::TextStyle::new(12.,400.).mono()).color(p.muted_foreground)
-        } else if catalog && n==3 {
-            let ink=if value.contains("Out of stock") || value.contains("Negative"){p.destructive}else if value.contains("In stock"){p.primary}else{p.foreground};
-            caption(value).font(rune::TextStyle::new(12.,500.)).color(ink)
-        } else if numeric==1 && n==0 {
-            caption(value).font(rune::TextStyle::new(14.,500.).lh(18.))
-        }else if numeric==3 && n==3{
-            caption(value).font(rune::TextStyle::new(12.,500.).mono()).radius(12.).px(8.).py(2.).border(1.,p.border)
-        }else if numeric==3 && n==0{
-            caption(value).font(rune::TextStyle::new(14.,600.).lh(20.))
-        }else if numeric==3 && matches!(n,1|2){
-            caption(value).font(rune::TextStyle::new(12.,400.).lh(16.)).color(p.muted_foreground)
+            caption(value.to_uppercase())
+                .font(rune::TextStyle::new(12., 600.).lh(16.))
+                .color(p.muted_foreground)
+        } else if invoices && n == 0 {
+            caption(value)
+                .font(rune::TextStyle::new(13., 600.).mono())
+                .color(p.primary)
+        } else if invoices && n == 1
+            || catalog && matches!(n, 1 | 5)
+            || history && matches!(n, 0 | 2)
+        {
+            caption(value)
+                .font(rune::TextStyle::new(12., 400.).mono())
+                .color(p.muted_foreground)
+        } else if catalog && n == 3 {
+            let ink = if value.contains("Out of stock") || value.contains("Negative") {
+                p.destructive
+            } else if value.contains("In stock") {
+                p.primary
+            } else {
+                p.foreground
+            };
+            caption(value)
+                .font(rune::TextStyle::new(12., 500.))
+                .color(ink)
+        } else if numeric == 1 && n == 0 {
+            caption(value).font(rune::TextStyle::new(14., 500.).lh(18.))
+        } else if numeric == 3 && n == 3 {
+            caption(value)
+                .font(rune::TextStyle::new(12., 500.).mono())
+                .radius(12.)
+                .px(8.)
+                .py(2.)
+                .border(1., p.border)
+        } else if numeric == 3 && n == 0 {
+            caption(value).font(rune::TextStyle::new(14., 600.).lh(20.))
+        } else if numeric == 3 && matches!(n, 1 | 2) {
+            caption(value)
+                .font(rune::TextStyle::new(12., 400.).lh(16.))
+                .color(p.muted_foreground)
         } else if numeric == 5 && n == 2 {
             caption(value).font(rune::TextStyle::new(12., 600.).lh(16.).mono())
         } else if numeric == 5 && n == 4 {
-            caption(value).font(rune::TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground)
+            caption(value)
+                .font(rune::TextStyle::new(12., 400.).lh(16.))
+                .color(p.muted_foreground)
         } else if numeric == 5 && n == 0 {
-            caption(value).font(rune::TextStyle::new(12., 400.).mono()).color(p.muted_foreground)
+            caption(value)
+                .font(rune::TextStyle::new(12., 400.).mono())
+                .color(p.muted_foreground)
         } else if numeric == 5 && n == 1 {
-            let mut badge = caption(value).font(rune::TextStyle::new(12., 500.).mono()).radius(12.).px(8.).py(2.)
-                .border(1., p.primary.alpha(0.3)).fill(p.primary.alpha(0.08)).color(p.primary);
-            if wide { badge = badge.w(78_f32.min((width - 24. - 8. * (N-1) as f32) * fractions[n])); }
-            line = line.child(col().w(if wide { (width - 24. - 8. * (N-1) as f32) * fractions[n] } else { width - 24. })
-                .child(badge.wrap()));
+            let mut badge = caption(value)
+                .font(rune::TextStyle::new(12., 500.).mono())
+                .radius(12.)
+                .px(8.)
+                .py(2.)
+                .border(1., p.primary.alpha(0.3))
+                .fill(p.primary.alpha(0.08))
+                .color(p.primary);
+            if wide {
+                badge = badge.w(78_f32.min((width - 24. - 8. * (N - 1) as f32) * fractions[n]));
+            }
+            line = line.child(
+                col()
+                    .w(if wide {
+                        (width - 24. - 8. * (N - 1) as f32) * fractions[n]
+                    } else {
+                        width - 24.
+                    })
+                    .child(badge.wrap()),
+            );
             continue;
         } else if numeric == 7 && matches!(n, 1..=3) {
             caption(value).font(theme::FIGURE).color(p.muted_foreground)
         } else if (numeric == 7 && n == 0) || (numeric == 5 && n == 3) {
             caption(value).font(rune::TextStyle::new(14., 500.).lh(20.))
-        } else { caption(value).font(theme::BODY.lh(20.)) }.wrap();
+        } else {
+            caption(value).font(theme::BODY.lh(20.))
+        }
+        .wrap();
         if wide {
-            cell = cell.w((width - 24. - 8. * (N-1) as f32) * fractions[n]);
+            cell = cell.w((width - 24. - 8. * (N - 1) as f32) * fractions[n]);
             if n >= numeric {
                 cell = cell.align(rune::Align::End);
                 if !header {
-                    let small=ledger || history || (numeric==3 && n!=4) || (catalog && n==5) || (invoices && n!=6);
-                    let bold=(numeric==3 && n==4) || (invoices && n==6);
-                    cell=cell.font(rune::TextStyle::new(if small{12.}else{14.},if bold{600.}else{500.}).lh(20.).mono());
+                    let small = ledger
+                        || history
+                        || (numeric == 3 && n != 4)
+                        || (catalog && n == 5)
+                        || (invoices && n != 6);
+                    let bold = (numeric == 3 && n == 4) || (invoices && n == 6);
+                    cell = cell.font(
+                        rune::TextStyle::new(
+                            if small { 12. } else { 14. },
+                            if bold { 600. } else { 500. },
+                        )
+                        .lh(20.)
+                        .mono(),
+                    );
                 }
             }
         }
@@ -1109,28 +1943,56 @@ fn table_row<const N: usize>(
 }
 
 fn shortcuts(p: &theme::Palette, width: f32, height: f32) -> El {
-    let line = |label: &str, keys: &str| row().center_y()
-        .child(caption(label).w(width - 100.).wrap())
-        .child(caption(keys).label(keys.to_owned()).px(8.).py(2.).fill(p.muted).radius(5.).border(1., p.border));
+    let line = |label: &str, keys: &str| {
+        row()
+            .center_y()
+            .child(caption(label).w(width - 100.).wrap())
+            .child(
+                caption(keys)
+                    .label(keys.to_owned())
+                    .px(8.)
+                    .py(2.)
+                    .fill(p.muted)
+                    .radius(5.)
+                    .border(1., p.border),
+            )
+    };
     let heading = |title: &str| caption(title).color(p.muted_foreground).py(4.);
-    let mut list = col().w(width).h((height - 160.).clamp(80., 470.)).scroll(ScrollSpec::default()).gap(5.)
+    let mut list = col()
+        .w(width)
+        .h((height - 160.).clamp(80., 470.))
+        .scroll(ScrollSpec::default())
+        .gap(5.)
         .child(heading("General"))
         .child(line("Command palette", "Ctrl+K"))
         .child(line("Show this help", "?"))
-        .child(caption("Tab: move focus · Enter: open · Esc: close").w(width - 12.).wrap())
+        .child(
+            caption("Tab: move focus · Enter: open · Esc: close")
+                .w(width - 12.)
+                .wrap(),
+        )
         .child(heading("Navigation"));
     for &(key, slug) in GO {
         if let Some(route) = ROUTES.iter().find(|r| r.slug == slug) {
-            list = list.child(line(route.label, &format!("G {}", key.to_ascii_uppercase())));
+            list = list.child(line(
+                route.label,
+                &format!("G {}", key.to_ascii_uppercase()),
+            ));
         }
     }
     list = list.child(heading("Create"));
     for action in ACTIONS {
         if let Some(key) = action.key {
-            list = list.child(line(action.label, &format!("N {}", key.to_ascii_uppercase())));
+            list = list.child(line(
+                action.label,
+                &format!("N {}", key.to_ascii_uppercase()),
+            ));
         }
     }
-    col().gap(8.).child(text("Keyboard shortcuts").font(theme::TITLE)).child(list)
+    col()
+        .gap(8.)
+        .child(text("Keyboard shortcuts").font(theme::TITLE))
+        .child(list)
 }
 
 #[test]
@@ -1143,7 +2005,9 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
     company.confirm()?;
     let id = company.id();
     let store = Store::new(&root, id)?;
-    store.unlock(owner)?.manage(id, StaffChange::Create(clerk, Role::Inventor))?;
+    store
+        .unlock(owner)?
+        .manage(id, StaffChange::Create(clerk, Role::Inventor))?;
     for login in [owner, clerk] {
         let mut session = store.unlock(login)?;
         let page = |input| resolve(&session, id, input).map(|r| r.label);
@@ -1153,7 +2017,10 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
             assert!(commands(&session, id.wrapping_add(1), action.label).is_empty());
         }
         assert!(commands(&session, id, "Movements").is_empty());
-        assert_eq!(commands(&session, id, "Settings").is_empty(), login == clerk);
+        assert_eq!(
+            commands(&session, id, "Settings").is_empty(),
+            login == clerk
+        );
         assert_eq!(page("/app"), Some("Dashboard"));
         assert_eq!(page("/app/parties"), Some("Customers"));
         assert_eq!(page("help"), Some("Help & Shortcuts"));
@@ -1162,7 +2029,14 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
         for input in ["analytics", "AI Insights", "/app/movements", "/app/unknown"] {
             assert_eq!(page(input), None, "{input}");
         }
-        for input in ["Settings", "Tally", "/app/settings", "/app/tally-import", "/app/analytics", "/app/ai-insights"] {
+        for input in [
+            "Settings",
+            "Tally",
+            "/app/settings",
+            "/app/tally-import",
+            "/app/analytics",
+            "/app/ai-insights",
+        ] {
             assert_eq!(page(input).is_some(), login == owner, "{input}");
             assert!(resolve(&session, id.wrapping_add(1), input).is_none());
         }

@@ -24,12 +24,17 @@ pub enum StaffChange<'a> {
 impl Session {
     pub fn staff(&self, company: u64) -> Result<Vec<(String, Role, bool)>> {
         let active = self.authorize(company, Operation::Users)?;
-        let mut query = active.slots.db.prepare(
-            "SELECT name,owner FROM slots WHERE staged=0 AND owner<>1 ORDER BY name",
-        )?;
+        let mut query = active
+            .slots
+            .db
+            .prepare("SELECT name,owner FROM slots WHERE staged=0 AND owner<>1 ORDER BY name")?;
         let rows = query.query_map([], |row| {
             let code: i64 = row.get(1)?;
-            let role = if matches!(code, 2 | -2) { Role::Admin } else { Role::Inventor };
+            let role = if matches!(code, 2 | -2) {
+                Role::Admin
+            } else {
+                Role::Inventor
+            };
             Ok((row.get(0)?, role, code >= 0))
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -42,13 +47,17 @@ impl Session {
         let tx = slots.db.unchecked_transaction()?;
         // Check again inside the transaction so concurrent revocation wins.
         self.authorize(company, Operation::Users)?;
-        if tx.prepare("SELECT 1 FROM slots WHERE staged=1")?.exists([])? {
+        if tx
+            .prepare("SELECT 1 FROM slots WHERE staged=1")?
+            .exists([])?
+        {
             return Err(DENIED.into());
         }
         let count = match change {
             Create(..) => 1,
             Edit(name, ..) | Remove(name) => tx.execute(
-                "DELETE FROM slots WHERE name=? AND owner<>1 AND staged=0", [name],
+                "DELETE FROM slots WHERE name=? AND owner<>1 AND staged=0",
+                [name],
             )?,
             Disable(name) => tx.execute(
                 "UPDATE slots SET owner=CASE owner WHEN 2 THEN -2 ELSE -1 END,
@@ -67,8 +76,15 @@ impl Session {
             slots.insert(login, access, active.key.as_deref().ok_or(DENIED)?, false)?;
         }
         match change {
-            Remove(name) => { tx.execute("DELETE FROM cashier_ids WHERE name=?", [name])?; }
-            Edit(name, login, _) => { tx.execute("UPDATE cashier_ids SET name=? WHERE name=?", (login.0,name))?; }
+            Remove(name) => {
+                tx.execute("DELETE FROM cashier_ids WHERE name=?", [name])?;
+            }
+            Edit(name, login, _) => {
+                tx.execute(
+                    "UPDATE cashier_ids SET name=? WHERE name=?",
+                    (login.0, name),
+                )?;
+            }
             _ => {}
         }
         tx.commit()?;
@@ -77,8 +93,12 @@ impl Session {
 }
 
 impl Session {
-    pub fn owner_name(&self,company:u64)->Result<String>{
-        let a=self.authorize(company,Operation::Users)?;
-        Ok(a.slots.db.query_row("SELECT name FROM slots WHERE owner=1 AND staged=0",[],|r|r.get(0))?)
+    pub fn owner_name(&self, company: u64) -> Result<String> {
+        let a = self.authorize(company, Operation::Users)?;
+        Ok(a.slots.db.query_row(
+            "SELECT name FROM slots WHERE owner=1 AND staged=0",
+            [],
+            |r| r.get(0),
+        )?)
     }
 }

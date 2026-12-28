@@ -184,9 +184,16 @@ fn only_active_company_operators_can_receive_an_open_order() -> Result<()> {
     let neighbor = other.unlock(owner)?;
     let same_name = neighbor.save_supplier(106, "", "Mill", "")?;
     assert!(admin.supplier_history(105, &same_name).is_err());
-    let item = admin.save_item(105, &Item {
-        name: "Tea".into(), kind: "Tracked".into(), cost: 5000, ..Item::default()
-    }, &[])?;
+    let item = admin.save_item(
+        105,
+        &Item {
+            name: "Tea".into(),
+            kind: "Tracked".into(),
+            cost: 5000,
+            ..Item::default()
+        },
+        &[],
+    )?;
     let number = admin.submit_order(105, None, &supplier, "", &[Line::new(&item, 5, 8000)])?;
     let batch = [Line::new(&item, 2, 8000)];
     let mut staff = store.unlock(clerk)?;
@@ -194,12 +201,20 @@ fn only_active_company_operators_can_receive_an_open_order() -> Result<()> {
     let order = staff.order(105, &number)?;
     assert!(staff.receive(106, &number, 1, "foreign", &batch).is_err());
     staff.logout();
-    assert!(staff.receive(105, &number, 1, "signed-out", &batch).is_err());
+    assert!(
+        staff
+            .receive(105, &number, 1, "signed-out", &batch)
+            .is_err()
+    );
     let staff = store.unlock(clerk)?;
     admin.manage(105, StaffChange::Disable(clerk.0))?;
     assert!(staff.orders(105).is_err());
     assert!(staff.order(105, &number).is_err());
-    assert!(staff.receive(105, &number, order.revision, "disabled", &batch).is_err());
+    assert!(
+        staff
+            .receive(105, &number, order.revision, "disabled", &batch)
+            .is_err()
+    );
     drop(staff);
     drop(admin);
     let admin = store.unlock(owner)?;
@@ -210,7 +225,12 @@ fn only_active_company_operators_can_receive_an_open_order() -> Result<()> {
     assert_eq!(admin.catalog_item(105, &item)?.cost, 5000);
     assert_eq!(admin.history(105, &item)?, (0, vec![]));
     assert!(admin.order_history(105, &number)?.deliveries.is_empty());
-    assert!(admin.daybook(105, ("", ""), "Purchase", "")?.rows.is_empty());
+    assert!(
+        admin
+            .daybook(105, ("", ""), "Purchase", "")?
+            .rows
+            .is_empty()
+    );
     admin.manage(105, StaffChange::Edit(clerk.0, clerk, Role::Inventor))?;
     let staff = store.unlock(clerk)?;
     for _ in 0..2 {
@@ -336,13 +356,16 @@ pub struct SupplierHistory {
 }
 
 impl Session {
-    pub fn order_suppliers(&self, id: u64) -> Result<Vec<(String,String)>> {
+    pub fn order_suppliers(&self, id: u64) -> Result<Vec<(String, String)>> {
         let a = self.authorize(id, Operation::Inventory)?;
         if !a.books.table_exists(None, "suppliers")? {
             return Ok(vec![]);
         }
-        Ok(a.books.prepare("SELECT id,name FROM suppliers WHERE company=? ORDER BY name COLLATE NOCASE,id")?
-            .query_map([&a.slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
+        Ok(a.books
+            .prepare(
+                "SELECT id,name FROM suppliers WHERE company=? ORDER BY name COLLATE NOCASE,id",
+            )?
+            .query_map([&a.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?)
     }
 
@@ -350,15 +373,22 @@ impl Session {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
         let c = &a.slots.company;
-        let name: String = db.query_row("SELECT name FROM suppliers WHERE company=? AND id=?",
-            (c, supplier), |r| r.get(0))?;
+        let name: String = db.query_row(
+            "SELECT name FROM suppliers WHERE company=? AND id=?",
+            (c, supplier),
+            |r| r.get(0),
+        )?;
         let mut items = vec![];
         if db.table_exists(None, "stock_items")? {
             items = db.prepare("SELECT id,name FROM stock_items WHERE company_id=? AND supplier=? ORDER BY name,id")?
                 .query_map((c, supplier), |r| Ok((r.get(0)?, r.get(1)?)))?
                 .collect::<rusqlite::Result<_>>()?;
         }
-        let orders: Vec<_> = self.orders(id)?.into_iter().filter(|o| o.supplier == supplier).collect();
+        let orders: Vec<_> = self
+            .orders(id)?
+            .into_iter()
+            .filter(|o| o.supplier == supplier)
+            .collect();
         let mut deliveries = vec![];
         for order in &orders {
             if order.deliveries > 0 {
@@ -376,23 +406,39 @@ impl Session {
                     id: r.get(0)?, number: r.get(1)?, date: r.get(2)?, note: r.get(3)?, amount: r.get(4)?,
                 }))?.collect::<rusqlite::Result<_>>()?;
         }
-        let total = deliveries.iter().map(|d| d.amount).chain(imports.iter().map(|v| v.amount))
-            .try_fold(0i64, i64::checked_add).ok_or("Purchase total overflow")?;
-        Ok(SupplierHistory { items, orders, deliveries, imports, total })
+        let total = deliveries
+            .iter()
+            .map(|d| d.amount)
+            .chain(imports.iter().map(|v| v.amount))
+            .try_fold(0i64, i64::checked_add)
+            .ok_or("Purchase total overflow")?;
+        Ok(SupplierHistory {
+            items,
+            orders,
+            deliveries,
+            imports,
+            total,
+        })
     }
 
-    pub fn order_dates(&self, id: u64) -> Result<std::collections::HashMap<String,String>> {
+    pub fn order_dates(&self, id: u64) -> Result<std::collections::HashMap<String, String>> {
         let a = self.authorize(id, Operation::Inventory)?;
         if !a.books.table_exists(None, "order_dates")? {
             return Ok(Default::default());
         }
-        let mut q = a.books.prepare("SELECT number,created FROM order_dates WHERE company=?")?;
-        Ok(q.query_map([&a.slots.company], |r| Ok((r.get(0)?,r.get(1)?)))?
-            .collect::<rusqlite::Result<_>>()?)
+        let mut q = a
+            .books
+            .prepare("SELECT number,created FROM order_dates WHERE company=?")?;
+        Ok(
+            q.query_map([&a.slots.company], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?,
+        )
     }
 
     pub fn order_filter_date(&self, id: u64, input: &str) -> Result<String> {
-        if input.trim().is_empty() { return Ok(String::new()); }
+        if input.trim().is_empty() {
+            return Ok(String::new());
+        }
         self.validate_date(id, input)?;
         billing::normalize_date(input).ok_or_else(|| "Invalid date".into())
     }
@@ -461,7 +507,7 @@ impl Session {
         due: &str,
         lines: &[Line],
     ) -> Result<String> {
-        self.submit_order_with_notes(id,edit,supplier,due,lines,None)
+        self.submit_order_with_notes(id, edit, supplier, due, lines, None)
     }
 
     pub fn submit_order_with_notes(
@@ -524,8 +570,11 @@ impl Session {
             l.unit = "unit".into();
             l.received = 0;
         }
-        if revision==0{
-            tx.execute("INSERT INTO order_dates VALUES(?,?,date('now','localtime'))",(c,&o.number))?;
+        if revision == 0 {
+            tx.execute(
+                "INSERT INTO order_dates VALUES(?,?,date('now','localtime'))",
+                (c, &o.number),
+            )?;
         }
         save(&tx, c, &mut o)?;
         tx.commit()?;
@@ -563,7 +612,8 @@ impl Session {
         }
         // Serialize with staff changes through the books commit. Recheck after waiting.
         let _access = rusqlite::Transaction::new_unchecked(
-            &a.slots.db, rusqlite::TransactionBehavior::Immediate,
+            &a.slots.db,
+            rusqlite::TransactionBehavior::Immediate,
         )?;
         self.authorize(id, Operation::Inventory)?;
         let amount = total(lines)?;

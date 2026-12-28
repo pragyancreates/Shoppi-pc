@@ -446,11 +446,28 @@ impl Startup {
             return true;
         }
         if self.shell.bill.capture.take().is_some() || self.shell.bill.pairing.take().is_some() {
-            tx.focus_when_shown("bill-10", true);
+            tx.focus_when_shown(
+                if self.shell.current.slug == "purchase-orders" {
+                    "po-camera"
+                } else {
+                    "bill-10"
+                },
+                true,
+            );
             return true;
         }
         if self.shell.bill.history.is_some() && self.shell.current.slug == "invoices" {
             self.close_history(tx);
+            return true;
+        }
+        if let Some(n) = self
+            .shell
+            .inventory
+            .form
+            .as_mut()
+            .and_then(|form| form.attribute_menu.take())
+        {
+            tx.focus_when_shown(format!("attribute-{n}"), true);
             return true;
         }
         if std::mem::take(&mut self.shell.inventory.confirm_archive) {

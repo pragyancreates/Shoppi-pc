@@ -55,14 +55,26 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
         ("wrong", "A", false),
         ("secret", "A\nB\nC", false),
         ("secret", "A\na", false),
-        ("secret", r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#, true),
-        ("secret", r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#, true),
+        (
+            "secret",
+            r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#,
+            true,
+        ),
+        (
+            "secret",
+            r#"{"model":"  Desk  lamp ","serials":["A","B"]}"#,
+            true,
+        ),
         ("secret", "C", false),
     ] {
         let conn =
             rustls::ClientConnection::new(client.clone(), "localhost".try_into().unwrap()).unwrap();
         let mut stream = StreamOwned::new(conn, TcpStream::connect(addr).unwrap());
-        let content = if body.starts_with('{') { "Content-Type: application/json\r\n" } else { "" };
+        let content = if body.starts_with('{') {
+            "Content-Type: application/json\r\n"
+        } else {
+            ""
+        };
         write!(stream,"POST /serials HTTP/1.1\r\nAuthorization: Bearer {token}\r\n{content}Content-Length: {}\r\n\r\n{body}",body.len()).unwrap();
         stream.flush().unwrap();
         let mut response = String::new();
@@ -71,8 +83,10 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
         assert!(response.ends_with("\r\n\r\n"));
     }
     worker.join().unwrap();
-    assert_eq!(serde_json::to_value(rx.recv().unwrap()).unwrap(),
-        serde_json::json!({"model":"  Desk  lamp ","serials":["A","B"]}));
+    assert_eq!(
+        serde_json::to_value(rx.recv().unwrap()).unwrap(),
+        serde_json::json!({"model":"  Desk  lamp ","serials":["A","B"]})
+    );
     assert!(rx.try_recv().is_err());
 }
 
@@ -269,19 +283,29 @@ impl Pairing {
                     .label("Phone pairing QR code"),
             )
         } else {
-            el = el.child(caption(format!("Received · {}", self.serials.join(", "))).wrap())
-                .child(inventory_field(p, &self.model, "Phone model (optional)".into())
-                    .key("phone-model").w_full().on_edit(|s: &mut Startup| {
-                        let pair = s.shell.bill.pairing.as_mut().expect("mounted phone editor");
-                        pair.choices.clear();
-                        &mut pair.model
-                    }))
-                .child(button(p, "use-phone", "Use phone serials", |s, tx| s.accept_phone(None, tx)));
+            el = el
+                .child(caption(format!("Received · {}", self.serials.join(", "))).wrap())
+                .child(
+                    inventory_field(p, &self.model, "Phone model (optional)".into())
+                        .key("phone-model")
+                        .w_full()
+                        .on_edit(|s: &mut Startup| {
+                            let pair = s.shell.bill.pairing.as_mut().expect("mounted phone editor");
+                            pair.choices.clear();
+                            &mut pair.model
+                        }),
+                )
+                .child(button(p, "use-phone", "Use phone serials", |s, tx| {
+                    s.accept_phone(None, tx)
+                }));
             for (key, label) in &self.choices {
                 let key = key.clone();
-                el = el.child(button(p, &format!("phone-choice-{key}"), &format!("Use {label}"), move |s, tx| {
-                    s.accept_phone(Some(&key), tx)
-                }));
+                el = el.child(button(
+                    p,
+                    &format!("phone-choice-{key}"),
+                    &format!("Use {label}"),
+                    move |s, tx| s.accept_phone(Some(&key), tx),
+                ));
             }
             el
         }
@@ -303,13 +327,21 @@ impl Startup {
             .unwrap_or(0)
             .min(50)
             .saturating_sub(used);
-        let limit=if self.shell.current.slug=="purchase-orders" {1} else {limit};
+        let limit = if self.shell.current.slug == "purchase-orders" {
+            1
+        } else {
+            limit
+        };
         if limit == 0 {
             return self.feedback("Check quantity and existing serials.", tx);
         }
         match Pairing::start(limit) {
             Ok(mut pair) => {
-                pair.target = Some((b.created.clone(), b.fields[3].text.to_string(), b.lines.len()));
+                pair.target = Some((
+                    b.created.clone(),
+                    b.fields[3].text.to_string(),
+                    b.lines.len(),
+                ));
                 b.message.clear();
                 b.pairing = Some(pair);
                 tx.focus_when_shown("cancel-scan", true);
@@ -323,32 +355,60 @@ impl Startup {
     }
 
     fn accept_phone(&mut self, choice: Option<&str>, tx: &mut Tx) {
-        let Page::Open(session, i, ..) = &self.page else { return };
+        let Page::Open(session, i, ..) = &self.page else {
+            return;
+        };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
         let Some(pair) = &mut b.pairing else { return };
-        if pair.expired() || pair.target.as_ref() != Some(&(b.created.clone(), b.fields[3].text.to_string(), b.lines.len())) {
-            b.message = "Phone target changed or expired. Cancel and pair again for this line.".into();
+        if pair.expired()
+            || pair.target.as_ref()
+                != Some(&(
+                    b.created.clone(),
+                    b.fields[3].text.to_string(),
+                    b.lines.len(),
+                ))
+        {
+            b.message =
+                "Phone target changed or expired. Cancel and pair again for this line.".into();
             return;
         }
-        if self.shell.current.slug=="purchase-orders" {
-            let Some(code)=pair.serials.first().cloned() else {return};
-            b.pairing=None;
-            self.accept_order_code(&code,tx);
+        if self.shell.current.slug == "purchase-orders" {
+            let Some(code) = pair.serials.first().cloned() else {
+                return;
+            };
+            b.pairing = None;
+            self.accept_order_code(&code, tx);
             return;
         }
         if !pair.model.text.trim().is_empty() {
             let matches = match session.model_items(id, &pair.model.text) {
                 Ok(matches) => matches,
-                Err(_) => { b.message = "Cannot read model choices. Retry.".into(); return; }
+                Err(_) => {
+                    b.message = "Cannot read model choices. Retry.".into();
+                    return;
+                }
             };
             let selected = choice.and_then(|key| matches.iter().find(|item| item.id == key));
             let candidate = selected.or_else(|| (matches.len() == 1).then(|| &matches[0]));
-            let current = b.created.clone().or_else(|| session.exact_item(id, &b.fields[3].text).ok().map(|v| v.id));
-            let conflict = candidate.is_some_and(|v| current.as_ref().is_some_and(|key| key != &v.id)
-                || (current.is_none() && !b.fields[3].text.trim().is_empty()));
+            let current = b
+                .created
+                .clone()
+                .or_else(|| session.exact_item(id, &b.fields[3].text).ok().map(|v| v.id));
+            let conflict = candidate.is_some_and(|v| {
+                current.as_ref().is_some_and(|key| key != &v.id)
+                    || (current.is_none() && !b.fields[3].text.trim().is_empty())
+            });
             if candidate.is_none() || (conflict && selected.is_none()) {
-                pair.choices = matches.iter().map(|v| (v.id.clone(), format!("{} · {} · {}", v.name,v.model,v.sku))).collect();
+                pair.choices = matches
+                    .iter()
+                    .map(|v| {
+                        (
+                            v.id.clone(),
+                            format!("{} · {} · {}", v.name, v.model, v.sku),
+                        )
+                    })
+                    .collect();
                 b.message = if matches.is_empty() { "Unknown model. Correct the phone model or clear it to use the manual selection." }
                     else { "Choose the intended model. The manual selection has not been changed." }.into();
                 return;
@@ -366,7 +426,11 @@ impl Startup {
         if b.fields[10].text != previous {
             b.pairing = None;
         } else if let Some(pair) = &mut b.pairing {
-            pair.target = Some((b.created.clone(),b.fields[3].text.to_string(),b.lines.len()));
+            pair.target = Some((
+                b.created.clone(),
+                b.fields[3].text.to_string(),
+                b.lines.len(),
+            ));
         }
     }
 }
@@ -428,7 +492,10 @@ fn serve(
         let batch: Batch = if header("Content-Type") == Some(b"application/json".as_slice()) {
             serde_json::from_str(body)?
         } else {
-            Batch { model: String::new(), serials: body.lines().map(|v| v.trim().to_owned()).collect() }
+            Batch {
+                model: String::new(),
+                serials: body.lines().map(|v| v.trim().to_owned()).collect(),
+            }
         };
         let mut seen = std::collections::HashSet::new();
         if batch.serials.is_empty()

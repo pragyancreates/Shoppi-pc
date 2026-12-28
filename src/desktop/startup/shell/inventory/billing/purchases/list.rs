@@ -1,5 +1,5 @@
-use super::*;
 use super::super::super::super::{control, glass, icons};
+use super::*;
 use crate::store::inventory::orders::total;
 use rune::{Align, ScrollSpec, TextStyle, col, row};
 
@@ -7,15 +7,23 @@ const STATES: [&str; 3] = ["Submitted", "Received", "Cancelled"];
 const PAGE: usize = 20;
 
 fn small(value: impl Into<String>, p: &theme::Palette) -> El {
-    caption(value.into()).font(TextStyle::new(12.,400.).lh(16.)).color(p.muted_foreground)
+    caption(value.into())
+        .font(TextStyle::new(12., 400.).lh(16.))
+        .color(p.muted_foreground)
 }
 
 fn date(value: &str) -> String {
     let mut parts = value.split('-');
-    let (Some(y),Some(m),Some(d)) = (parts.next(),parts.next(),parts.next()) else {return "—".into()};
-    let months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    let Some(month) = m.parse::<usize>().ok().and_then(|n| months.get(n)) else {return value.into()};
-    format!("{month} {}, {y}",d.trim_start_matches('0'))
+    let (Some(y), Some(m), Some(d)) = (parts.next(), parts.next(), parts.next()) else {
+        return "—".into();
+    };
+    let months = [
+        "", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let Some(month) = m.parse::<usize>().ok().and_then(|n| months.get(n)) else {
+        return value.into();
+    };
+    format!("{month} {}, {y}", d.trim_start_matches('0'))
 }
 
 fn clear(s: &mut Startup, tx: &mut Tx) {
@@ -23,227 +31,589 @@ fn clear(s: &mut Startup, tx: &mut Tx) {
     tx.focus("new-order", true);
 }
 
-fn filters(po: &Purchases, p: &theme::Palette, width: f32, suppliers: Vec<(String,String)>, active: bool, searchable: bool) -> El {
+fn filters(
+    po: &Purchases,
+    p: &theme::Palette,
+    width: f32,
+    suppliers: Vec<(String, String)>,
+    active: bool,
+    searchable: bool,
+) -> El {
     let wide = width >= 1024.;
-    let w = if wide {(width-82.)/4.} else {width-34.};
-    let mut strip = if wide {row()} else {col()};
-    strip = strip.w(width).min_h(108.).gap(16.).padding(16.).radius(12.).fill(p.card).border(1.,p.border);
+    let w = if wide {
+        (width - 82.) / 4.
+    } else {
+        width - 34.
+    };
+    let mut strip = if wide { row() } else { col() };
+    strip = strip
+        .w(width)
+        .min_h(108.)
+        .gap(16.)
+        .padding(16.)
+        .radius(12.)
+        .fill(p.card)
+        .border(1., p.border);
     let mut checks = if w >= 275. { row() } else { col() };
     checks = checks.gap(8.);
-    for (i,name) in STATES.into_iter().enumerate() {
+    for (i, name) in STATES.into_iter().enumerate() {
         let checked = po.list.statuses[i];
-        let mut circle = col().size(16.,16.).radius(8.).border(1.,p.border).center();
+        let mut circle = col()
+            .size(16., 16.)
+            .radius(8.)
+            .border(1., p.border)
+            .center();
         if checked {
-            circle = circle.fill(p.primary).child(rune::icon(&icons::TICK,12.).color(p.primary_foreground));
+            circle = circle
+                .fill(p.primary)
+                .child(rune::icon(&icons::TICK, 12.).color(p.primary_foreground));
         }
-        checks = checks.child(control(p,&format!("po-status-{i}"),&format!("{name} · {}",if checked {"selected"} else {"unselected"}),move |s,_| {
-            s.shell.po.list.statuses[i] ^= true;
-            s.shell.po.list.page[0]=0;
-        }).child(row().center_y().gap(6.).child(circle).child(caption(name).font(theme::BODY.lh(20.)))));
+        checks = checks.child(
+            control(
+                p,
+                &format!("po-status-{i}"),
+                &format!(
+                    "{name} · {}",
+                    if checked { "selected" } else { "unselected" }
+                ),
+                move |s, _| {
+                    s.shell.po.list.statuses[i] ^= true;
+                    s.shell.po.list.page[0] = 0;
+                },
+            )
+            .child(
+                row()
+                    .center_y()
+                    .gap(6.)
+                    .child(circle)
+                    .child(caption(name).font(theme::BODY.lh(20.))),
+            ),
+        );
     }
-    strip = strip.child(col().w(w).gap(6.).child(small("Status",p)).child(checks));
-    let current = po.list.supplier.as_ref().map_or("All suppliers", |v| v.1.as_str());
-    let mut selector = col().w(w).gap(6.).child(small("Supplier",p))
-        .child(control(p,"filter-party",&format!("Supplier · {current}"),|s,_| s.shell.po.list.choosing ^= true)
-            .w(w).min_h(32.).px(12.).radius(10.).border(1.,p.border).center()
-            .child(row().center_y().child(caption(current.to_owned()).font(TextStyle::new(12.,400.)).w(w-42.).wrap())
-                .child(rune::icon(&icons::DOWN,16.).color(p.muted_foreground))));
+    strip = strip.child(col().w(w).gap(6.).child(small("Status", p)).child(checks));
+    let current = po
+        .list
+        .supplier
+        .as_ref()
+        .map_or("All suppliers", |v| v.1.as_str());
+    let mut selector = col().w(w).gap(6.).child(small("Supplier", p)).child(
+        control(
+            p,
+            "filter-party",
+            &format!("Supplier · {current}"),
+            |s, _| s.shell.po.list.choosing ^= true,
+        )
+        .w(w)
+        .min_h(32.)
+        .px(12.)
+        .radius(10.)
+        .border(1., p.border)
+        .center()
+        .child(
+            row()
+                .center_y()
+                .child(
+                    caption(current.to_owned())
+                        .font(TextStyle::new(12., 400.))
+                        .w(w - 42.)
+                        .wrap(),
+                )
+                .child(rune::icon(&icons::DOWN, 16.).color(p.muted_foreground)),
+        ),
+    );
     if po.list.choosing {
-        let mut menu = col().w(w).h(180.).key("po-suppliers").scroll(ScrollSpec::default()).fill(p.card);
-        for (key,name) in std::iter::once((String::new(),"All suppliers".into())).chain(suppliers) {
-            let choice = (!key.is_empty()).then(||(key.clone(),name.clone()));
-            menu = menu.child(control(p,&format!("po-party-{key}"),&name,move |s,tx| {
-                s.shell.po.list.supplier.clone_from(&choice);
-                s.shell.po.list.choosing=false;
-                s.shell.po.list.page[0]=0;
-                tx.focus("filter-party",true);
-            }).w(w).min_h(32.).hover(p.muted).child(caption(name).wrap()));
+        let mut menu = col()
+            .w(w)
+            .h(180.)
+            .key("po-suppliers")
+            .scroll(ScrollSpec::default())
+            .fill(p.card);
+        for (key, name) in std::iter::once((String::new(), "All suppliers".into())).chain(suppliers)
+        {
+            let choice = (!key.is_empty()).then(|| (key.clone(), name.clone()));
+            menu = menu.child(
+                control(p, &format!("po-party-{key}"), &name, move |s, tx| {
+                    s.shell.po.list.supplier.clone_from(&choice);
+                    s.shell.po.list.choosing = false;
+                    s.shell.po.list.page[0] = 0;
+                    tx.focus("filter-party", true);
+                })
+                .w(w)
+                .min_h(32.)
+                .hover(p.muted)
+                .child(caption(name).wrap()),
+            );
         }
-        selector=selector.child(menu);
+        selector = selector.child(menu);
     }
-    let mut dates=row().gap(4.);
-    for (i,name) in ["From","To"].into_iter().enumerate() {
-        let blank=TextEdit::new("");
-        let edit=po.list.dates[i].as_ref().unwrap_or(&blank);
-        let dw=(w-4.)/2.;
-        dates=dates.child(col().gap(4.).w(dw).child(small(name,p))
-            .child(inventory_field(p,edit,format!("Created {name}")).key(format!("po-date-{i}"))
-                .placeholder("dd-mm-yyyy",p.muted_foreground).w(dw).h(32.).py(4.).px(10.)
-                .font(TextStyle::new(13.,400.)).border(1.,p.border).radius(10.)
-                .on_edit(move |s: &mut Startup| {
-                    s.shell.po.list.page[0]=0;
-                    s.shell.po.list.dates[i].get_or_insert_with(||TextEdit::new(""))
-                })).child(rune::icon(&icons::CALENDAR,14.).color(p.foreground).absolute(dw-28.,29.)));
+    let mut dates = row().gap(4.);
+    for (i, name) in ["From", "To"].into_iter().enumerate() {
+        let blank = TextEdit::new("");
+        let edit = po.list.dates[i].as_ref().unwrap_or(&blank);
+        let dw = (w - 4.) / 2.;
+        dates = dates.child(
+            col()
+                .gap(4.)
+                .w(dw)
+                .child(small(name, p))
+                .child(
+                    inventory_field(p, edit, format!("Created {name}"))
+                        .key(format!("po-date-{i}"))
+                        .placeholder("dd-mm-yyyy", p.muted_foreground)
+                        .w(dw)
+                        .h(32.)
+                        .py(4.)
+                        .px(10.)
+                        .font(TextStyle::new(13., 400.))
+                        .border(1., p.border)
+                        .radius(10.)
+                        .on_edit(move |s: &mut Startup| {
+                            s.shell.po.list.page[0] = 0;
+                            s.shell.po.list.dates[i].get_or_insert_with(|| TextEdit::new(""))
+                        }),
+                )
+                .child(calendar::trigger(p, i).absolute(dw - 31., 24.)),
+        );
     }
-    strip=strip.child(selector).child(col().w(w).gap(6.).child(small("Date Range",p)).child(dates));
-    let mut actions=col().w(w).gap(4.);
+    strip = strip.child(selector).child(
+        col()
+            .w(w)
+            .gap(6.)
+            .child(small("Date Range", p))
+            .child(dates),
+    );
+    let mut actions = col().w(w).gap(4.);
     if searchable {
-        actions=actions.child(inventory_field(p,&po.search,"Search order or supplier".into()).key("po-search")
-            .placeholder("Search order or supplier",p.muted_foreground).w(w).h(32.).py(4.).border(1.,p.border).radius(10.)
-            .on_edit(|s: &mut Startup| {s.shell.po.list.page[0]=0; &mut s.shell.po.search}));
+        actions = actions.child(
+            inventory_field(p, &po.search, "Search order or supplier".into())
+                .key("po-search")
+                .placeholder("Search order or supplier", p.muted_foreground)
+                .w(w)
+                .h(32.)
+                .py(4.)
+                .border(1., p.border)
+                .radius(10.)
+                .on_edit(|s: &mut Startup| {
+                    s.shell.po.list.page[0] = 0;
+                    &mut s.shell.po.search
+                }),
+        );
     }
-    if active {actions=actions.child(button(p,"clear-orders","Clear filters",clear));}
+    if active {
+        actions = actions.child(button(p, "clear-orders", "Clear filters", clear));
+    }
     strip.child(actions)
 }
 
-fn grid<const N: usize>(p:&theme::Palette, width:f32, names:[&str;N], values:Option<[String;N]>, widths:[f32;N], amount:usize) -> El {
-    let wide=width>=850.;
-    let header=values.is_none();
-    let mut line=if wide {row().center_y()} else {col()};
-    line=line.w(width).padding(8.).gap(if wide {16.} else {4.});
-    if header {line=line.fill(p.card).min_h(40.);}
-    let data=values.unwrap_or_else(|| names.map(String::from));
-    for (i,value) in data.into_iter().enumerate() {
-        let w=if wide {widths[i]-16.} else {width-16.};
-        let value=if wide || header {value} else {format!("{}   {value}",names[i])};
-        let mut font=TextStyle::new(14.,if header || i==0 || i==amount {500.} else {400.}).lh(20.);
-        if !header && (i==0 || i==amount) {font=font.mono();}
-        let mut cell=caption(value).w(w).font(font).wrap();
-        if i==amount && wide {cell=cell.align(Align::End);}
-        if header || (N==5 && (i==1 || i==4)) || (N==7 && i>=5) {cell=cell.color(p.muted_foreground);}
-        if i==0 && N==5 && !header {
-            cell=col().w(w).gap(4.).child(cell).child(caption("Imported from Tally").font(TextStyle::new(12.,600.).lh(16.))
-                .border(1.,p.border).radius(12.).px(10.).py(3.).w(w).wrap());
+fn grid<const N: usize>(
+    p: &theme::Palette,
+    width: f32,
+    names: [&str; N],
+    values: Option<[String; N]>,
+    widths: [f32; N],
+    amount: usize,
+) -> El {
+    let wide = width >= 850.;
+    let header = values.is_none();
+    let mut line = if wide { row().center_y() } else { col() };
+    line = line.w(width).padding(8.).gap(if wide { 16. } else { 4. });
+    if header {
+        line = line.fill(p.card).min_h(40.);
+    }
+    let data = values.unwrap_or_else(|| names.map(String::from));
+    for (i, value) in data.into_iter().enumerate() {
+        let w = if wide { widths[i] - 16. } else { width - 16. };
+        let value = if wide || header {
+            value
+        } else {
+            format!("{}   {value}", names[i])
+        };
+        let mut font = TextStyle::new(
+            14.,
+            if header || i == 0 || i == amount {
+                500.
+            } else {
+                400.
+            },
+        )
+        .lh(20.);
+        if !header && (i == 0 || i == amount) {
+            font = font.mono();
         }
-        line=line.child(cell);
+        let mut cell = caption(value).w(w).font(font).wrap();
+        if i == amount && wide {
+            cell = cell.align(Align::End);
+        }
+        if header || (N == 5 && (i == 1 || i == 4)) || (N == 7 && i >= 5) {
+            cell = cell.color(p.muted_foreground);
+        }
+        if i == 0 && N == 5 && !header {
+            cell = col().w(w).gap(4.).child(cell).child(
+                caption("Imported from Tally")
+                    .font(TextStyle::new(12., 600.).lh(16.))
+                    .border(1., p.border)
+                    .radius(12.)
+                    .px(10.)
+                    .py(3.)
+                    .w(w)
+                    .wrap(),
+            );
+        }
+        line = line.child(cell);
     }
     col().child(line).child(col().w(width).h(1.).fill(p.border))
 }
 
-fn pages(mut el:El,p:&theme::Palette,tab:usize,page:usize,count:usize)->El {
-    if count<=PAGE {return el;}
-    let mut bar=row().center_y().gap(12.).child(caption(format!("Showing {}–{} of {count}",page*PAGE+1,((page+1)*PAGE).min(count))));
-    for (name,next) in [("Previous",page.checked_sub(1)),("Next",((page+1)*PAGE<count).then_some(page+1))] {
-        if let Some(next)=next {
-            bar=bar.child(button(p,name,name,move |s,tx| {
-                s.shell.po.list.page[tab]=next;
-                tx.scroll_to("workspace",0.,0.);
-            }));
-        } else {bar=bar.child(small(name,p));}
+fn pages(mut el: El, p: &theme::Palette, tab: usize, page: usize, count: usize) -> El {
+    if count <= PAGE {
+        return el;
     }
-    el=el.child(bar);
+    let mut bar = row().center_y().gap(12.).child(caption(format!(
+        "Showing {}–{} of {count}",
+        page * PAGE + 1,
+        ((page + 1) * PAGE).min(count)
+    )));
+    for (name, next) in [
+        ("Previous", page.checked_sub(1)),
+        ("Next", ((page + 1) * PAGE < count).then_some(page + 1)),
+    ] {
+        if let Some(next) = next {
+            bar = bar.child(button(p, name, name, move |s, tx| {
+                s.shell.po.list.page[tab] = next;
+                tx.scroll_to("workspace", 0., 0.);
+            }));
+        } else {
+            bar = bar.child(small(name, p));
+        }
+    }
+    el = el.child(bar);
     el
 }
 
-pub(super) fn workspace(mut el:El, po:&Purchases, p:&theme::Palette, session:&Session, id:u64, width:f32)->El {
-    let (Ok(mut orders),Ok(dates),Ok(suppliers))=(session.orders(id),session.order_dates(id),session.order_suppliers(id)) else {
+pub(super) fn workspace(
+    mut el: El,
+    po: &Purchases,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+) -> El {
+    let (Ok(mut orders), Ok(dates), Ok(suppliers)) = (
+        session.orders(id),
+        session.order_dates(id),
+        session.order_suppliers(id),
+    ) else {
         return el.child(caption("Failed to load purchase orders").role("alert"));
     };
-    let imports=session.daybook(id,("",""),"Purchase","").map(|book|book.rows.into_iter().filter(|v|v.reference).collect::<Vec<_>>());
-    let show_tabs=imports.as_ref().is_ok_and(|rows|!rows.is_empty());
-    let history=po.list.history && show_tabs;
-    let has_orders=!orders.is_empty();
-    let query=if po.mode==Mode::Edit {po.list.search.trim()} else {po.search.text.trim()}.to_lowercase();
-    let f=&po.list;
-    let [from,to]=f.dates.each_ref().map(|d|session.order_filter_date(id,d.as_ref().map_or("",|d|d.text.as_str())));
-    let active=f.statuses.contains(&true) || f.supplier.is_some() || !query.is_empty() ||
-        f.dates.iter().flatten().any(|d| !d.text.is_empty());
-    let valid=matches!((&from,&to),(Ok(a),Ok(b)) if b.is_empty() || a<=b);
-    orders.retain(|o| {
-        let day=dates.get(&o.number);
-        (!f.statuses.contains(&true) || STATES.iter().enumerate().any(|(i,name)|f.statuses[i] && o.status==*name))
-        && f.supplier.as_ref().is_none_or(|(key,_)|key==&o.supplier)
-        && from.as_ref().is_ok_and(|a|a.is_empty() || day.is_some_and(|d|d>=a))
-        && to.as_ref().is_ok_and(|b|b.is_empty() || day.is_some_and(|d|d<=b))
-        && (query.is_empty() || format!("{} {} {} {}",o.number,o.party,o.status,o.due).to_lowercase().contains(&query))
+    let imports = session.daybook(id, ("", ""), "Purchase", "").map(|book| {
+        book.rows
+            .into_iter()
+            .filter(|v| v.reference)
+            .collect::<Vec<_>>()
     });
-    orders.sort_by(|a,b|dates.get(&b.number).cmp(&dates.get(&a.number)));
-    let heading=col().w(width-98.)
-        .child(caption("Purchase orders").font(TextStyle::new(24.,600.).lh(32.)).wrap().label("Workspace: Purchase Orders"))
-        .child(small(format!("{} orders",orders.len()),p));
-    let new=glass::primary(control(p,"new-order","New purchase order",Startup::new_order),p)
-        .radius(12.).size(98.,32.).center().child(row().center_y().gap(10.)
-            .child(rune::icon(&icons::PLUS,16.).color(p.primary_foreground))
-            .child(caption("New PO").font(TextStyle::new(12.,600.)).color(p.primary_foreground)));
-    el=el.gap(24.).child(row().center_y().child(heading).child(new));
-    let mut section=col().w(width).gap(8.);
+    let show_tabs = imports.as_ref().is_ok_and(|rows| !rows.is_empty());
+    let history = po.list.history && show_tabs;
+    let has_orders = !orders.is_empty();
+    let query = if po.mode == Mode::Edit {
+        po.list.search.trim()
+    } else {
+        po.search.text.trim()
+    }
+    .to_lowercase();
+    let f = &po.list;
+    let [from, to] = f
+        .dates
+        .each_ref()
+        .map(|d| session.order_filter_date(id, d.as_ref().map_or("", |d| d.text.as_str())));
+    let active = f.statuses.contains(&true)
+        || f.supplier.is_some()
+        || !query.is_empty()
+        || f.dates.iter().flatten().any(|d| !d.text.is_empty());
+    let valid = matches!((&from,&to),(Ok(a),Ok(b)) if b.is_empty() || a<=b);
+    orders.retain(|o| {
+        let day = dates.get(&o.number);
+        (!f.statuses.contains(&true)
+            || STATES
+                .iter()
+                .enumerate()
+                .any(|(i, name)| f.statuses[i] && o.status == *name))
+            && f.supplier
+                .as_ref()
+                .is_none_or(|(key, _)| key == &o.supplier)
+            && from
+                .as_ref()
+                .is_ok_and(|a| a.is_empty() || day.is_some_and(|d| d >= a))
+            && to
+                .as_ref()
+                .is_ok_and(|b| b.is_empty() || day.is_some_and(|d| d <= b))
+            && (query.is_empty()
+                || format!("{} {} {} {}", o.number, o.party, o.status, o.due)
+                    .to_lowercase()
+                    .contains(&query))
+    });
+    orders.sort_by(|a, b| dates.get(&b.number).cmp(&dates.get(&a.number)));
+    let heading = col()
+        .w(width - 98.)
+        .child(
+            caption("Purchase orders")
+                .font(TextStyle::new(24., 600.).lh(32.))
+                .wrap()
+                .label("Workspace: Purchase Orders"),
+        )
+        .child(small(format!("{} orders", orders.len()), p));
+    let new = glass::primary(
+        control(p, "new-order", "New purchase order", Startup::new_order),
+        p,
+    )
+    .radius(12.)
+    .size(98., 32.)
+    .center()
+    .child(
+        row()
+            .center_y()
+            .gap(10.)
+            .child(rune::icon(&icons::PLUS, 16.).color(p.primary_foreground))
+            .child(
+                caption("New PO")
+                    .font(TextStyle::new(12., 600.))
+                    .color(p.primary_foreground),
+            ),
+    );
+    el = el
+        .gap(24.)
+        .child(row().center_y().child(heading).child(new));
+    let mut section = col().w(width).gap(8.);
     if show_tabs {
-        let mut tabs=row().w(270.).padding(4.).radius(12.).fill(p.muted);
-        for (is_history,key,name) in [(false,"po-live","Purchase orders"),(true,"po-history","Imported history")] {
-            let mut tab=control(p,key,name,move |s,_|{
-                s.shell.po.list.history=is_history;
-                s.shell.po.list.choosing=false;
-            }).size(130.,28.).radius(10.).center();
-            if history==is_history {tab=tab.fill(p.background).label(format!("{name} · selected"));}
-            tabs=tabs.child(tab.child(caption(name).font(TextStyle::new(14.,500.)).color(if history==is_history {p.foreground}else{p.muted_foreground})));
+        let mut tabs = row().w(270.).padding(4.).radius(12.).fill(p.muted);
+        for (is_history, key, name) in [
+            (false, "po-live", "Purchase orders"),
+            (true, "po-history", "Imported history"),
+        ] {
+            let mut tab = control(p, key, name, move |s, _| {
+                s.shell.po.calendar = None;
+                s.shell.po.list.history = is_history;
+                s.shell.po.list.choosing = false;
+            })
+            .size(130., 28.)
+            .radius(10.)
+            .center();
+            if history == is_history {
+                tab = tab.fill(p.background).label(format!("{name} · selected"));
+            }
+            tabs = tabs.child(
+                tab.child(caption(name).font(TextStyle::new(14., 500.)).color(
+                    if history == is_history {
+                        p.foreground
+                    } else {
+                        p.muted_foreground
+                    },
+                )),
+            );
         }
-        section=section.child(tabs);
+        section = section.child(tabs);
     }
-    let mut table=glass::card(col().w(width),p).radius(16.);
-    let w=width-2.;
+    let mut table = glass::card(col().w(width), p).radius(16.);
+    let w = width - 2.;
     if history {
-        let records=imports.unwrap_or_default();
-        let page=f.page[1].min(records.len().saturating_sub(1)/PAGE);
-        let names=["Voucher No","Date","Supplier","Amount","Narration"];
-        let widths=[140.,130.,140.,118.,w-528.];
-        if w>=850. {table=table.child(grid(p,w,names,None,widths,3));}
-        for v in records.iter().skip(page*PAGE).take(PAGE) {
-            table=table.child(grid(p,w,names,Some([v.number.clone(),date(&v.date),v.party.clone(),
-                format!("₹{}",reports::money(v.credit.max(v.debit))),v.detail.clone()]),widths,3));
+        let records = imports.unwrap_or_default();
+        let page = f.page[1].min(records.len().saturating_sub(1) / PAGE);
+        let names = ["Voucher No", "Date", "Supplier", "Amount", "Narration"];
+        let widths = [140., 130., 140., 118., w - 528.];
+        if w >= 850. {
+            table = table.child(grid(p, w, names, None, widths, 3));
         }
-        section=section.child(caption("These are imported accounting records, not purchase orders.").font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap())
+        for v in records.iter().skip(page * PAGE).take(PAGE) {
+            table = table.child(grid(
+                p,
+                w,
+                names,
+                Some([
+                    v.number.clone(),
+                    date(&v.date),
+                    v.party.clone(),
+                    format!("₹{}", reports::money(v.credit.max(v.debit))),
+                    v.detail.clone(),
+                ]),
+                widths,
+                3,
+            ));
+        }
+        section = section
+            .child(
+                caption("These are imported accounting records, not purchase orders.")
+                    .font(theme::BODY.lh(20.))
+                    .color(p.muted_foreground)
+                    .wrap(),
+            )
             .child(col().py(4.).child(table));
-        return el.child(pages(section,p,1,page,records.len()));
+        return el.child(pages(section, p, 1, page, records.len()));
     }
-    if imports.is_err() && session.shortcut(id,crate::store::Operation::Billing).is_ok() {
-        section=section.child(caption("Imported purchases unavailable").role("alert"));
+    if imports.is_err()
+        && session
+            .shortcut(id, crate::store::Operation::Billing)
+            .is_ok()
+    {
+        section = section.child(caption("Imported purchases unavailable").role("alert"));
     }
-    let mut stats=col().gap(8.);
-    let columns=if width>=640. {4} else {2};
-    let cw=(width+8.)/columns as f32-8.;
-    for group in ["Total","Submitted","Received","Cancelled"].chunks(columns) {
-        let mut line=row().gap(8.);
+    let mut stats = col().gap(8.);
+    let columns = if width >= 640. { 4 } else { 2 };
+    let cw = (width + 8.) / columns as f32 - 8.;
+    for group in ["Total", "Submitted", "Received", "Cancelled"].chunks(columns) {
+        let mut line = row().gap(8.);
         for &name in group {
-            let matches=orders.iter().filter(|o|name=="Total" || o.status==name);
-            let mut card=glass::card(col().size(cw,82.).py(8.).gap(2.),p).radius(16.)
-                .child(small(name,p).w(cw-2.).align(Align::Center))
-                .child(caption(matches.clone().count().to_string()).font(TextStyle::new(18.,600.).mono().lh(28.)).w(cw-2.).align(Align::Center));
-            if matches!(name,"Submitted"|"Received") {
-                let sum=matches.map(|o|total(&o.lines).ok()).try_fold(0i64,|sum,n|sum.checked_add(n?));
-                let amount=sum.map_or_else(||"Amount unavailable".into(),|n|format!("₹{}",reports::money(n)));
-                card=card.child(small(amount,p).font(TextStyle::new(12.,400.).mono().lh(16.)).w(cw-2.).align(Align::Center));
+            let matches = orders
+                .iter()
+                .filter(|o| name == "Total" || o.status == name);
+            let mut card = glass::card(col().size(cw, 82.).py(8.).gap(2.), p)
+                .radius(16.)
+                .child(small(name, p).w(cw - 2.).align(Align::Center))
+                .child(
+                    caption(matches.clone().count().to_string())
+                        .font(TextStyle::new(18., 600.).mono().lh(28.))
+                        .w(cw - 2.)
+                        .align(Align::Center),
+                );
+            if matches!(name, "Submitted" | "Received") {
+                let sum = matches
+                    .map(|o| total(&o.lines).ok())
+                    .try_fold(0i64, |sum, n| sum.checked_add(n?));
+                let amount = sum.map_or_else(
+                    || "Amount unavailable".into(),
+                    |n| format!("₹{}", reports::money(n)),
+                );
+                card = card.child(
+                    small(amount, p)
+                        .font(TextStyle::new(12., 400.).mono().lh(16.))
+                        .w(cw - 2.)
+                        .align(Align::Center),
+                );
             }
-            line=line.child(card);
+            line = line.child(card);
         }
-        stats=stats.child(line);
+        stats = stats.child(line);
     }
-    el=el.child(section.child(stats)).child(filters(po,p,width,suppliers,active,has_orders));
-    if !valid {return el.child(caption("Check the date range. Enter valid dates in ascending order.").role("alert").wrap());}
+    el = el
+        .child(section.child(stats))
+        .child(filters(po, p, width, suppliers, active, has_orders));
+    if let Some((i @ 0..=1, index)) = po.calendar {
+        el = el.child(
+            row()
+                .child(col().w(if width >= 1024. { width / 2. } else { 0. }))
+                .child(calendar::view(p, i, index, width)),
+        );
+    }
+    if !valid {
+        return el.child(
+            caption("Check the date range. Enter valid dates in ascending order.")
+                .role("alert")
+                .wrap(),
+        );
+    }
     if orders.is_empty() {
-        let title=if active {"No purchase orders match these filters"}else{"No purchase orders created"};
-        let description=if active {"Try clearing the filters to see all purchase orders."}else if show_tabs {
-            "Create your first purchase order to track inventory procurement from your suppliers. Imported accounting records are in the Imported history tab."
-        } else {"Create your first purchase order to track inventory procurement from your suppliers."};
-        let mut actions=row().gap(12.).center_y();
-        if active {
-            actions=actions.child(button(p,"po-reset","Clear filters",clear));
+        let title = if active {
+            "No purchase orders match these filters"
         } else {
-            actions=actions.child(glass::primary(control(p,"create-po","Create PO",Startup::new_order),p).size(99.,36.).center().radius(12.)
-                .child(caption("Create PO").font(TextStyle::new(14.,600.)).color(p.primary_foreground)));
+            "No purchase orders created"
+        };
+        let description = if active {
+            "Try clearing the filters to see all purchase orders."
+        } else if show_tabs {
+            "Create your first purchase order to track inventory procurement from your suppliers. Imported accounting records are in the Imported history tab."
+        } else {
+            "Create your first purchase order to track inventory procurement from your suppliers."
+        };
+        let mut actions = row().gap(12.).center_y();
+        if active {
+            actions = actions.child(button(p, "po-reset", "Clear filters", clear));
+        } else {
+            actions = actions.child(
+                glass::primary(control(p, "create-po", "Create PO", Startup::new_order), p)
+                    .size(99., 36.)
+                    .center()
+                    .radius(12.)
+                    .child(
+                        caption("Create PO")
+                            .font(TextStyle::new(14., 600.))
+                            .color(p.primary_foreground),
+                    ),
+            );
             if show_tabs {
-                actions=actions.child(control(p,"view-imports","View imported history",|s,_|s.shell.po.list.history=true)
-                    .px(16.).min_h(36.).center().child(caption("View imported history").font(TextStyle::new(14.,500.))));
+                actions = actions.child(
+                    control(p, "view-imports", "View imported history", |s, _| {
+                        s.shell.po.list.history = true
+                    })
+                    .px(16.)
+                    .min_h(36.)
+                    .center()
+                    .child(caption("View imported history").font(TextStyle::new(14., 500.))),
+                );
             }
         }
-        return el.child(col().w(width).py(64.).center().gap(16.)
-            .child(rune::icon(&icons::CLIPBOARD,48.).color(p.muted_foreground.alpha(0.5)))
-            .child(col().gap(4.).center().child(caption(title).font(TextStyle::new(18.,600.).lh(28.)).wrap())
-                .child(caption(description).w(width.min(384.)).align(Align::Center).font(theme::BODY.lh(20.)).color(p.muted_foreground).wrap()))
-            .child(col().py(4.).child(actions)));
+        return el.child(
+            col()
+                .w(width)
+                .py(64.)
+                .center()
+                .gap(16.)
+                .child(rune::icon(&icons::CLIPBOARD, 48.).color(p.muted_foreground.alpha(0.5)))
+                .child(
+                    col()
+                        .gap(4.)
+                        .center()
+                        .child(
+                            caption(title)
+                                .font(TextStyle::new(18., 600.).lh(28.))
+                                .wrap(),
+                        )
+                        .child(
+                            caption(description)
+                                .w(width.min(384.))
+                                .align(Align::Center)
+                                .font(theme::BODY.lh(20.))
+                                .color(p.muted_foreground)
+                                .wrap(),
+                        ),
+                )
+                .child(col().py(4.).child(actions)),
+        );
     }
-    let page=f.page[0].min((orders.len()-1)/PAGE);
-    let names=["PO Number","Supplier","Status","Items","Total Cost","Expected","Created"];
-    let widths=[130.,w-750.,160.,80.,120.,130.,130.];
-    if w>=850. {table=table.child(grid(p,w,names,None,widths,4));}
-    for o in orders.iter().skip(page*PAGE).take(PAGE) {
-        let number=o.number.clone();
-        let label=format!("{} · {} · {}",number,o.party,o.status);
-        let amount=total(&o.lines).map_or_else(|_|"Unavailable".into(),|n|format!("₹{}",reports::money(n)));
-        let values=[number.clone(),o.party.clone(),o.status.clone(),o.lines.len().to_string(),amount,date(&o.due),
-            dates.get(&number).map_or_else(||"—".into(),|s|date(s))];
-        table=table.child(control(p,&format!("open-{number}"),&label,move |s,tx|s.show_order(&number,tx))
-            .hover(p.muted).child(grid(p,w,names,Some(values),widths,4)));
+    let page = f.page[0].min((orders.len() - 1) / PAGE);
+    let names = [
+        "PO Number",
+        "Supplier",
+        "Status",
+        "Items",
+        "Total Cost",
+        "Expected",
+        "Created",
+    ];
+    let widths = [130., w - 750., 160., 80., 120., 130., 130.];
+    if w >= 850. {
+        table = table.child(grid(p, w, names, None, widths, 4));
     }
-    pages(el.child(table),p,0,page,orders.len())
+    for o in orders.iter().skip(page * PAGE).take(PAGE) {
+        let number = o.number.clone();
+        let label = format!("{} · {} · {}", number, o.party, o.status);
+        let amount = total(&o.lines).map_or_else(
+            |_| "Unavailable".into(),
+            |n| format!("₹{}", reports::money(n)),
+        );
+        let values = [
+            number.clone(),
+            o.party.clone(),
+            o.status.clone(),
+            o.lines.len().to_string(),
+            amount,
+            date(&o.due),
+            dates.get(&number).map_or_else(|| "—".into(), |s| date(s)),
+        ];
+        table = table.child(
+            control(p, &format!("open-{number}"), &label, move |s, tx| {
+                s.show_order(&number, tx)
+            })
+            .hover(p.muted)
+            .child(grid(p, w, names, Some(values), widths, 4)),
+        );
+    }
+    pages(el.child(table), p, 0, page, orders.len())
 }
-

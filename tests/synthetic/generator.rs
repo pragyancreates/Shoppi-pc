@@ -406,7 +406,11 @@ fn populate(db: &Connection, c: &str, p: &Profile, as_of: &str) -> Result<()> {
         }
         // The directory's final six sales are the only April entries.
         let april = "2026-04-01".to_owned();
-        let date = if p.items == 240 && n >= p.invoices - 6 { &april } else { date };
+        let date = if p.items == 240 && n >= p.invoices - 6 {
+            &april
+        } else {
+            date
+        };
         // Interleave first visits and returning customers across the full year.
         let current = n * p.buyers / p.invoices;
         let first = n == 0 || (n - 1) * p.buyers / p.invoices != current;
@@ -599,21 +603,24 @@ fn generate_synthetic_books() -> Result<()> {
             ] {
                 s.advance(id, action)?;
             }
-            if name=="imports"{
-                let mut profile=s.settings(id)?;
-                profile.gstin="18ABCDE1234F1Z5".into();
-                profile.phone="0000000000".into();
-                profile.address="12 Example Road".into();
-                profile.city="Guwahati".into();
-                profile.pincode="781001".into();
-                profile.email="sales@example.test".into();
-                profile.holder=SHOP.into();
-                profile.bank="Synthetic Bank".into();
-                profile.account="000000000000".into();
-                profile.branch_ifsc="TEST0000000".into();
-                s.save_settings(id,&profile)?;
-                use crate::store::credentials::{StaffChange,Role};
-                s.manage(id,StaffChange::Create(("fixture-user","synthetic-pass"),Role::Inventor))?;
+            if name == "imports" {
+                let mut profile = s.settings(id)?;
+                profile.gstin = "18ABCDE1234F1Z5".into();
+                profile.phone = "0000000000".into();
+                profile.address = "12 Example Road".into();
+                profile.city = "Guwahati".into();
+                profile.pincode = "781001".into();
+                profile.email = "sales@example.test".into();
+                profile.holder = SHOP.into();
+                profile.bank = "Synthetic Bank".into();
+                profile.account = "000000000000".into();
+                profile.branch_ifsc = "TEST0000000".into();
+                s.save_settings(id, &profile)?;
+                use crate::store::credentials::{Role, StaffChange};
+                s.manage(
+                    id,
+                    StaffChange::Create(("fixture-user", "synthetic-pass"), Role::Inventor),
+                )?;
             }
             let a = s.authorize(id, Operation::Inventory)?;
             let tx = a.books.unchecked_transaction()?;
@@ -633,8 +640,8 @@ fn generate_synthetic_books() -> Result<()> {
                 }
             }
             tx.commit()?;
-            if name=="imports" {
-                s.alert(id,planning::Action::Preferences(15))?;
+            if name == "imports" {
+                s.alert(id, planning::Action::Preferences(15))?;
             }
             for i in [0, 25, 50, 75, 100] {
                 let plan = s.preview_payment(id, &key(2, i), if i == 0 { 6000 } else { 1000 })?;
@@ -671,7 +678,11 @@ fn generate_synthetic_books() -> Result<()> {
             assert!(!board.activity.is_empty());
             timings["stock_counts"] = serde_json::json!(board.counts());
             let (_, product_name, reason, delta) = &board.activity[0];
-            let kind = if reason.starts_with("Sale ") { "Sale" } else { reason.as_str() };
+            let kind = if reason.starts_with("Sale ") {
+                "Sale"
+            } else {
+                reason.as_str()
+            };
             timings["latest"] = format!("{product_name} · {kind} · {delta:+}").into();
             let start = Instant::now();
             let first = reopened.catalog(id, "", "Active", false, 0)?;
@@ -709,7 +720,10 @@ fn generate_synthetic_books() -> Result<()> {
                 let bills = ledger.iter().filter(|entry| entry.kind == "Sales");
                 let receipts = ledger.iter().filter(|entry| entry.kind == "Receipt");
                 assert_eq!(buyer.receipt_count, receipts.clone().count() as i64);
-                assert_eq!(buyer.receipts, receipts.map(|entry| entry.credit).sum::<i64>());
+                assert_eq!(
+                    buyer.receipts,
+                    receipts.map(|entry| entry.credit).sum::<i64>()
+                );
                 assert_eq!(buyer.count, bills.clone().count() as i64);
                 assert_eq!(
                     buyer.total,

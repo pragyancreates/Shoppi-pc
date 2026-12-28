@@ -64,7 +64,14 @@ impl Startup {
             if pair.expired() {
                 b.pairing = None;
                 b.message = "Phone session expired. Pair again.".into();
-                tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
+                tx.focus_when_shown(
+                    if self.shell.current.slug == "purchase-orders" {
+                        "po-scan"
+                    } else {
+                        "bill-10"
+                    },
+                    true,
+                );
             } else {
                 pair.refresh();
             }
@@ -86,17 +93,24 @@ impl Startup {
             .join()
             .unwrap_or(Err("Capture failed. Enter manually."))
         {
-            Ok(serial) if self.shell.current.slug=="purchase-orders" => {
-                self.accept_order_code(&serial,tx);
+            Ok(serial) if self.shell.current.slug == "purchase-orders" => {
+                self.accept_order_code(&serial, tx);
             }
             Ok(serial) if model => {
                 b.sale.model = TextEdit::new(&serial);
-                tx.focus_when_shown("model",true);
+                tx.focus_when_shown("model", true);
             }
             Ok(serial) => self.accept_scans(vec![serial], tx),
             Err(message) => {
                 b.message = message.into();
-                tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
+                tx.focus_when_shown(
+                    if self.shell.current.slug == "purchase-orders" {
+                        "po-scan"
+                    } else {
+                        "bill-10"
+                    },
+                    true,
+                );
             }
         }
         true
@@ -110,7 +124,14 @@ impl Startup {
                 .any(|s| s.contains(',') || s.chars().any(char::is_control))
         {
             b.message = "Invalid serial. Enter one printed code at a time.".into();
-            tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
+            tx.focus_when_shown(
+                if self.shell.current.slug == "purchase-orders" {
+                    "po-scan"
+                } else {
+                    "bill-10"
+                },
+                true,
+            );
             return;
         }
         let previous = b.fields[10].text.to_string();
@@ -150,25 +171,38 @@ impl Startup {
                 b.message = "Serial captured. Review and add the line.".into();
             }
         }
-        tx.focus_when_shown(if self.shell.current.slug=="purchase-orders" {"po-scan"} else {"bill-10"}, true);
+        tx.focus_when_shown(
+            if self.shell.current.slug == "purchase-orders" {
+                "po-scan"
+            } else {
+                "bill-10"
+            },
+            true,
+        );
         tx.scroll_center("bill-10");
     }
 }
 
 pub(super) fn controls(el: El, p: &theme::Palette, width: f32) -> El {
-    el.child(button(p, "photo-serial", "Choose serial photo", |s, tx| {
-        s.begin_capture(false, tx)
-    }).w(width))
-    .child(button(
-        p,
-        "camera-serial",
-        "Capture serial with camera",
-        |s, tx| s.begin_capture(true, tx),
-    ).w(width))
-    .child(button(
-        p,
-        "phone-serial",
-        "Pair phone on Wi-Fi",
-        Startup::pair_phone,
-    ).w(width))
+    el.child(
+        button(p, "photo-serial", "Choose serial photo", |s, tx| {
+            s.begin_capture(false, tx)
+        })
+        .w(width),
+    )
+    .child(
+        button(p, "camera-serial", "Capture serial with camera", |s, tx| {
+            s.begin_capture(true, tx)
+        })
+        .w(width),
+    )
+    .child(
+        button(
+            p,
+            "phone-serial",
+            "Pair phone on Wi-Fi",
+            Startup::pair_phone,
+        )
+        .w(width),
+    )
 }

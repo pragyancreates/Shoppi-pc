@@ -1,5 +1,9 @@
 use rusqlite::{Connection, OpenFlags};
-use std::{error::Error, fs, path::{Path, PathBuf}};
+use std::{
+    error::Error,
+    fs,
+    path::{Path, PathBuf},
+};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 type Key = [u8; 32];
@@ -19,12 +23,18 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     admin.advance(id, Action::Details("Market", "18ABCDE1234F1Z5", "Assam"))?;
     admin.advance(id, Action::Skip)?;
     admin.advance(id, Action::Finish)?;
-    admin.manage(id, credentials::StaffChange::Create(clerk, credentials::Role::Inventor))?;
+    admin.manage(
+        id,
+        credentials::StaffChange::Create(clerk, credentials::Role::Inventor),
+    )?;
     let mut shop = admin.settings(id)?;
     assert_eq!(shop.name, "Market");
     assert_eq!(shop.state, "18");
     assert_eq!(shop.gstin, "18ABCDE1234F1Z5");
-    assert_eq!((shop.point, shop.quantity, shop.days, shop.safety), (10, 25, 7, 1.5));
+    assert_eq!(
+        (shop.point, shop.quantity, shop.days, shop.safety),
+        (10, 25, 7, 1.5)
+    );
     shop.account = "001234".into();
     shop.prefix = "NW".into();
     shop.point = 0;
@@ -58,7 +68,11 @@ fn only_company_admin_can_replace_operational_settings_across_restarts() -> Resu
     assert!(staff.save_settings(id, &shop).is_err());
     assert!(staff.set_classification(id, "group:grocery", true).is_err());
     assert!(staff.classifications(id).is_err());
-    assert!(staff.save_custom(id, None, "Blend", "chai", "Origin", "").is_err());
+    assert!(
+        staff
+            .save_custom(id, None, "Blend", "chai", "Origin", "")
+            .is_err()
+    );
     assert!(staff.available_presets(id)?.is_empty());
     drop(staff);
     assert_eq!(store.unlock(owner)?.settings(id)?.days, 7);
@@ -105,7 +119,10 @@ fn company_idle_policy_survives_restart_and_expires_before_late_input() -> Resul
             assert!(session.lock_if_idle(deadline, true));
         }
         assert!(session.export(12).is_err());
-        assert_eq!(reopened.unlock(owner)?.export(12)?, [("unchanged".into(), 42)]);
+        assert_eq!(
+            reopened.unlock(owner)?.export(12)?,
+            [("unchanged".into(), 42)]
+        );
     }
     fs::remove_dir_all(root)?;
     Ok(())
@@ -120,7 +137,12 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
     let other = ("owner", "south password");
     let mut b = Store::prepare(&root, "South", other)?;
     assert!(a.key() != b.key());
-    assert!(!root.join("Shoppi/companies").join(a.id().to_string()).exists());
+    assert!(
+        !root
+            .join("Shoppi/companies")
+            .join(a.id().to_string())
+            .exists()
+    );
     a.confirm()?;
     b.confirm()?;
     let north = Store::new(&root, a.id())?;
@@ -147,21 +169,21 @@ fn confirmed_companies_have_empty_books_and_independent_admin_recovery() -> Resu
 }
 
 mod credentials;
+#[cfg(any(feature = "rune", test))]
+pub use credentials::onboarding::{Action, Setup, Step};
 pub use credentials::portable::Snapshot;
 #[cfg(feature = "verifier")]
 pub use credentials::portable::verify_input;
-#[cfg(any(feature = "rune", test))]
-pub use credentials::onboarding::{Action, Setup, Step};
 #[cfg(feature = "rune")]
 pub use credentials::settings::CompanySettings;
 #[cfg(feature = "rune")]
-pub use credentials::{inventory,custom};
+pub use credentials::{custom, inventory};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
 fn onboarding_resumes_only_for_the_company_admin() -> Result<()> {
-    use credentials::{Role, StaffChange};
     use Action::*;
+    use credentials::{Role, StaffChange};
     let root = std::env::temp_dir().join(format!("welcome-{:x?}", uuid()?));
     let owner = ("owner", "synthetic owner");
     let clerk = ("clerk", "synthetic clerk");
@@ -185,11 +207,15 @@ fn onboarding_resumes_only_for_the_company_admin() -> Result<()> {
     assert!(staff.advance(id, Finish).is_err());
     drop(staff);
     let admin = store.unlock(owner)?;
-    let Some(Setup::Admin(profile)) = admin.setup_state(id)? else { panic!() };
+    let Some(Setup::Admin(profile)) = admin.setup_state(id)? else {
+        panic!()
+    };
     assert_eq!(profile.step, Step::Products);
     assert_eq!(profile.gstin, None);
     assert_eq!(profile.state, "07");
-    let Some(Setup::Admin(review)) = admin.advance(id, Skip)? else { panic!() };
+    let Some(Setup::Admin(review)) = admin.advance(id, Skip)? else {
+        panic!()
+    };
     assert_eq!(review.kind, "grocery");
     assert!(admin.advance(id + 1, Finish).is_err());
     assert!(admin.advance(id, Finish)?.is_none());
@@ -206,9 +232,9 @@ fn onboarding_resumes_only_for_the_company_admin() -> Result<()> {
 mod creation;
 #[cfg(feature = "rune")]
 pub use creation::PendingCompany;
+pub use credentials::{Line, Operation, Sale, uuid};
 #[cfg(feature = "rune")]
 pub use credentials::{Role, Session, StaffChange};
-pub use credentials::{Line, Operation, Sale, uuid};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
@@ -238,7 +264,10 @@ fn owner_can_read_one_company_after_losing_the_installation() -> Result<()> {
     }
     assert!(Store::read_backup(&file, 2, owner).is_err());
     assert!(Store::read_backup(&file, 1, staff).is_err());
-    assert_eq!(Store::read_backup(&file, 1, owner)?, [("private-invoice".into(), 42)]);
+    assert_eq!(
+        Store::read_backup(&file, 1, owner)?,
+        [("private-invoice".into(), 42)]
+    );
     fs::remove_dir_all(root)?;
     Ok(())
 }
@@ -257,7 +286,14 @@ fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
         store.enroll(admin, staff)?;
         let owner = store.unlock(admin)?;
         let mut inventor = store.unlock(staff)?;
-        for op in [Users, Settings, Tally, EditOpeningDebt, ReverseReceipt, DeleteInvoice] {
+        for op in [
+            Users,
+            Settings,
+            Tally,
+            EditOpeningDebt,
+            ReverseReceipt,
+            DeleteInvoice,
+        ] {
             owner.shortcut(company, op)?;
             assert!(inventor.shortcut(company, op).is_err());
             assert!(owner.shortcut(3 - company, op).is_err());
@@ -272,10 +308,18 @@ fn company_permissions_apply_to_shortcuts_and_related_rows() -> Result<()> {
         if company == 1 {
             inventor.bill(company, "first-only", 10)?;
         } else {
-            assert!(inventor.add_item(company, "line", "first-only", "1").is_err());
+            assert!(
+                inventor
+                    .add_item(company, "line", "first-only", "1")
+                    .is_err()
+            );
             assert_eq!(inventor.export(company)?, [("shared".to_owned(), 2)]);
         }
-        assert!(inventor.add_item(3 - company, "line", "shared", "1").is_err());
+        assert!(
+            inventor
+                .add_item(3 - company, "line", "shared", "1")
+                .is_err()
+        );
         inventor.add_item(company, "line", "shared", "1")?;
         inventor.logout();
         assert!(inventor.export(company).is_err());
@@ -306,7 +350,11 @@ fn admins_manage_only_local_staff_and_revoke_live_access() -> Result<()> {
     for operation in [Billing, Inventory, Users, Settings, Tally] {
         admin.shortcut(12, operation)?;
     }
-    for change in [Disable(owner.0), Remove(owner.0), Edit(owner.0, clerk, Inventor)] {
+    for change in [
+        Disable(owner.0),
+        Remove(owner.0),
+        Edit(owner.0, clerk, Inventor),
+    ] {
         assert!(admin.manage(12, change).is_err());
     }
     admin.manage(12, Create(clerk, Inventor))?;
@@ -359,7 +407,10 @@ fn staff_unlock_only_their_company() -> Result<()> {
     assert!(b.unlock(staff).is_err());
     assert!(a.enroll(staff, ("other", admin.1)).is_err());
     let changed = ("staff", "replacement synthetic password");
-    assert!(a.change_password((staff.0, "incorrect"), changed.1).is_err());
+    assert!(
+        a.change_password((staff.0, "incorrect"), changed.1)
+            .is_err()
+    );
     a.change_password(staff, changed.1)?;
     assert!(a.unlock(staff).is_err());
     a.unlock(changed)?;
@@ -420,7 +471,9 @@ impl Store {
         let root = std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
-            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
+            .or_else(|| {
+                std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
+            })
             .ok_or("missing local data directory")?;
         if !root.is_absolute() {
             return Err("absolute data directory required".into());
@@ -433,7 +486,10 @@ impl Store {
         if !root.is_absolute() {
             return Err("absolute data directory required".into());
         }
-        let dir = root.join("Shoppi").join("companies").join(company.to_string());
+        let dir = root
+            .join("Shoppi")
+            .join("companies")
+            .join(company.to_string());
         fs::create_dir_all(&dir)?;
         let dir = dir.canonicalize()?;
         let exe = std::env::current_exe()?.canonicalize()?;
@@ -477,7 +533,11 @@ impl Store {
         let mut source = fs::File::open(&self.0)?;
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Exclusive)?;
         let mode: String = tx.query_row("PRAGMA journal_mode", [], |r| r.get(0))?;
-        if tx.table_exists(None,"tally_batches")? && tx.prepare("SELECT 1 FROM tally_batches WHERE NOT committed")?.exists([])? {
+        if tx.table_exists(None, "tally_batches")?
+            && tx
+                .prepare("SELECT 1 FROM tally_batches WHERE NOT committed")?
+                .exists([])?
+        {
             return Err("Finish or abort Tally staging before upgrading".into());
         }
         if mode != "delete" || version(&tx)? != 1 {
@@ -544,13 +604,20 @@ fn version(db: &Connection) -> Result<i32> {
 
 pub fn probe(action: &str) -> Result<()> {
     let root = std::env::current_dir()?.canonicalize()?;
-    let local = if cfg!(windows) { "LOCALAPPDATA" } else { "XDG_DATA_HOME" };
-    if PathBuf::from(std::env::var_os(local).ok_or("missing fixture root")?).canonicalize()? != root {
+    let local = if cfg!(windows) {
+        "LOCALAPPDATA"
+    } else {
+        "XDG_DATA_HOME"
+    };
+    if PathBuf::from(std::env::var_os(local).ok_or("missing fixture root")?).canonicalize()? != root
+    {
         return Err("isolated fixture directory required".into());
     }
     match action {
         #[cfg(feature = "rune")]
-        "store-package-init" | "store-package-verify" => return credentials::sales::package_probe(&root, action),
+        "store-package-init" | "store-package-verify" => {
+            return credentials::sales::package_probe(&root, action);
+        }
         "store-hold-neighbor" => {
             use std::io::Write;
             let _session = Store::local(11)?.unlock(("neighbor", "synthetic neighbor"))?;
@@ -559,9 +626,24 @@ pub fn probe(action: &str) -> Result<()> {
             std::io::stdin().read_line(&mut String::new())?;
             return Ok(());
         }
-        "store-open-neighbor" => return Store::local(11)?.unlock(("neighbor", "synthetic neighbor")).map(drop),
-        "store-sale-restore" => return Store::restore(&root, 10, credentials::sales::OWNER, &root.join("saved.shoppi")),
-        "store-sale-neighbor" => return Store::local(11)?.setup(("neighbor", "synthetic neighbor")).map(drop),
+        "store-open-neighbor" => {
+            return Store::local(11)?
+                .unlock(("neighbor", "synthetic neighbor"))
+                .map(drop);
+        }
+        "store-sale-restore" => {
+            return Store::restore(
+                &root,
+                10,
+                credentials::sales::OWNER,
+                &root.join("saved.shoppi"),
+            );
+        }
+        "store-sale-neighbor" => {
+            return Store::local(11)?
+                .setup(("neighbor", "synthetic neighbor"))
+                .map(drop);
+        }
         _ => {}
     }
     let store = Store::local(10)?;
@@ -584,7 +666,11 @@ pub fn probe(action: &str) -> Result<()> {
         }
         "store-open" => {
             reconcile(&store.open(key)?, 2)?;
-            let copy = connect(&store.0.with_extension("v1"), key, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            let copy = connect(
+                &store.0.with_extension("v1"),
+                key,
+                OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )?;
             reconcile(&copy, 1)?;
         }
         "store-create" => drop(store.create()?),
@@ -608,8 +694,13 @@ fn check_privacy(root: &Path) -> Result<()> {
     }
     let hex = keys.each_ref().map(key_hex);
     let forbidden = [
-        markers[0].as_bytes(), markers[1].as_bytes(), &keys[0], &keys[1],
-        hex[0].as_bytes(), hex[1].as_bytes(), b"SQLite format 3",
+        markers[0].as_bytes(),
+        markers[1].as_bytes(),
+        &keys[0],
+        &keys[1],
+        hex[0].as_bytes(),
+        hex[1].as_bytes(),
+        b"SQLite format 3",
     ];
     for (i, store) in stores.iter().enumerate() {
         let before = fs::read(&store.0)?;
@@ -618,7 +709,8 @@ fn check_privacy(root: &Path) -> Result<()> {
         }
         let mut db = store.open(&keys[i])?;
         db.execute_batch("CREATE TEMP TABLE scratch AS SELECT id FROM invoices;")?;
-        let ids = db.prepare("SELECT id FROM scratch")?
+        let ids = db
+            .prepare("SELECT id FROM scratch")?
             .query_map([], |row| row.get::<_, String>(0))?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         if ids != [markers[i]] {
@@ -642,7 +734,10 @@ fn scan_files(dir: &Path, forbidden: &[&[u8]]) -> Result<()> {
             scan_files(&entry.path(), forbidden)?;
         } else {
             let bytes = fs::read(entry.path())?;
-            if forbidden.iter().any(|s| bytes.windows(s.len()).any(|w| w == *s)) {
+            if forbidden
+                .iter()
+                .any(|s| bytes.windows(s.len()).any(|w| w == *s))
+            {
                 return Err("private content on disk".into());
             }
         }
@@ -657,7 +752,8 @@ fn reconcile(db: &Connection, expected: i32) -> Result<()> {
          ON i.company_id=l.company_id AND i.id=l.invoice_id
          WHERE i.company_id='shop' AND i.id='synthetic-invoice-10' AND l.id='line'
          AND i.grand_total=999999999999999 AND l.quantity='12345678901234567890.00100')",
-        [], |r| r.get(0),
+        [],
+        |r| r.get(0),
     )?;
     if !matches || version(db)? != expected {
         return Err("fixture mismatch".into());
@@ -678,7 +774,10 @@ mod tests {
         assert!(store.create().is_err());
         assert!(store.open(&[2; 32]).is_err());
         let db = store.open(&key)?;
-        assert_eq!(db.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))?, 2);
+        assert_eq!(
+            db.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))?,
+            2
+        );
         drop(db);
         std::fs::remove_dir_all(root)?;
         Ok(())

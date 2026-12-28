@@ -35,111 +35,351 @@ impl Default for State {
         }
     }
 }
-pub(super) fn close(s:&mut Startup,tx:&mut Tx){
-    let state=&mut s.shell.planning;
-    state.open=false;
-    state.draft=None;
-    state.error=false;
-    tx.focus_when_shown("notifications",true);
+pub(super) fn close(s: &mut Startup, tx: &mut Tx) {
+    let state = &mut s.shell.planning;
+    state.open = false;
+    state.draft = None;
+    state.error = false;
+    tx.focus_when_shown("notifications", true);
 }
 
-pub(super) fn inbox(s:&Startup,p:&theme::Palette,id:u64,data:Option<Inbox>,width:f32,height:f32)->El{
+pub(super) fn inbox(
+    s: &Startup,
+    p: &theme::Palette,
+    id: u64,
+    data: Option<Inbox>,
+    width: f32,
+    height: f32,
+) -> El {
     use rune::TextStyle;
-    let state=&s.shell.planning;
-    let dismiss=control(p,"close-alerts","Close notifications",close).size(24.,24.).center().radius(12.).focus_ring(2.,0.,p.ring)
-        .hover(p.muted).child(icon(&icons::CROSS,16.).color(p.muted_foreground));
-    let layer=col().absolute(0.,0.).size(width,height);
-    let small=TextStyle::new(12.,400.).lh(16.);
-    let title=TextStyle::new(16.,600.).lh(24.);
-    if let Some(mask)=state.draft {
-        let w=(width-24.).min(448.);
-        let inner=w-50.;
-        let mut modal=col().role("dialog").label("Notification Preferences").w(w).padding(24.)
-            .fill(p.background).radius(12.).border(1.,p.border).shadow(6.,18.,Color::default().alpha(0.15))
-            .child(dismiss.absolute(w-38.,12.))
-            .child(row().center_y().gap(8.).h(24.).child(icon(&icons::SLIDERS,16.)).child(caption("Notification Preferences").font(title)))
+    let state = &s.shell.planning;
+    let dismiss = control(p, "close-alerts", "Close notifications", close)
+        .size(24., 24.)
+        .center()
+        .radius(12.)
+        .focus_ring(2., 0., p.ring)
+        .hover(p.muted)
+        .child(icon(&icons::CROSS, 16.).color(p.muted_foreground));
+    let layer = col().absolute(0., 0.).size(width, height);
+    let small = TextStyle::new(12., 400.).lh(16.);
+    let title = TextStyle::new(16., 600.).lh(24.);
+    if let Some(mask) = state.draft {
+        let w = (width - 24.).min(448.);
+        let inner = w - 50.;
+        let mut modal = col()
+            .role("dialog")
+            .label("Notification Preferences")
+            .w(w)
+            .padding(24.)
+            .fill(p.background)
+            .radius(12.)
+            .border(1., p.border)
+            .shadow(6., 18., Color::default().alpha(0.15))
+            .child(dismiss.absolute(w - 38., 12.))
+            .child(
+                row()
+                    .center_y()
+                    .gap(8.)
+                    .h(24.)
+                    .child(icon(&icons::SLIDERS, 16.))
+                    .child(caption("Notification Preferences").font(title)),
+            )
             .child(col().h(16.));
-        let mut rows=col().gap(12.);
-        for (bit,name,description) in [
-            (1,"Low Stock Alerts","When an item drops below its reorder point"),
-            (2,"Zero Stock Alerts","When an item reaches zero stock"),
-            (4,"PO Reminders","When a PO delivery date is within 3 days"),
-            (8,"PO Overdue","When a PO passes its expected delivery date"),
-        ]{
-            let on=mask&bit==0;
-            rows=rows.child(control(p,&format!("pref-{bit}"),&format!("{name} · {}",if on{"On"}else{"Off"}),move |s,_|{
-                if let Some(value)=&mut s.shell.planning.draft {*value^=bit;}
-            }).role("switch").radius(12.).border(1.,p.border).padding(13.).w(inner).min_h(66.).center_y()
-                .child(row().center_y().gap(16.).child(col().w(inner-80.).child(caption(name).font(TextStyle::new(14.,500.).lh(22.)))
-                    .child(caption(description).font(small).color(p.muted_foreground).wrap()))
-                    .child(toggle(p,on))));
+        let mut rows = col().gap(12.);
+        for (bit, name, description) in [
+            (
+                1,
+                "Low Stock Alerts",
+                "When an item drops below its reorder point",
+            ),
+            (2, "Zero Stock Alerts", "When an item reaches zero stock"),
+            (
+                4,
+                "PO Reminders",
+                "When a PO delivery date is within 3 days",
+            ),
+            (
+                8,
+                "PO Overdue",
+                "When a PO passes its expected delivery date",
+            ),
+        ] {
+            let on = mask & bit == 0;
+            rows = rows.child(
+                control(
+                    p,
+                    &format!("pref-{bit}"),
+                    &format!("{name} · {}", if on { "On" } else { "Off" }),
+                    move |s, _| {
+                        if let Some(value) = &mut s.shell.planning.draft {
+                            *value ^= bit;
+                        }
+                    },
+                )
+                .role("switch")
+                .radius(12.)
+                .border(1., p.border)
+                .padding(13.)
+                .w(inner)
+                .min_h(66.)
+                .center_y()
+                .child(
+                    row()
+                        .center_y()
+                        .gap(16.)
+                        .child(
+                            col()
+                                .w(inner - 80.)
+                                .child(caption(name).font(TextStyle::new(14., 500.).lh(22.)))
+                                .child(
+                                    caption(description)
+                                        .font(small)
+                                        .color(p.muted_foreground)
+                                        .wrap(),
+                                ),
+                        )
+                        .child(toggle(p, on)),
+                ),
+            );
         }
-        modal=modal.child(rows).child(col().h(24.));
-        if state.error{modal=modal.child(caption("Cannot save preferences.").role("status"));}
-        modal=modal.child(glass::primary(control(p,"save-alerts","Save Preferences",move |s,tx|{
-            if let Page::Open(session,..)=&s.page && session.alert(id,Action::Preferences(mask)).is_ok(){
-                close(s,tx);s.feedback("Notification preferences saved.",tx);
-            }else{s.shell.planning.error=true;}
-        }),p).size(inner,36.).radius(12.).center().child(caption("Save Preferences").font(TextStyle::new(14.,600.)).color(p.primary_foreground)));
-        if height<490. || w<390. {modal=modal.h((height-24.).min(540.)).scroll(ScrollSpec::default());}
-        return layer.center().fill(Color::default().alpha(0.3)).child(modal);
-    }
-    let w=width.min(384.);
-    let inner=w-49.;
-    let sheet=col().role("dialog").label("Notifications").absolute(width-w,0.).size(w,height)
-        .fill(p.background).padding(24.).child(dismiss.absolute(w-36.,12.));
-    let layer=layer.fill(Color::default().alpha(0.8)).child(col().absolute(0.,0.).size(width-w,height).on_press(close));
-    let Some(inbox)=data else{return layer.child(sheet.child(caption("Notifications unavailable.")))};
-    let action=|key:&str,label:&str,a:Action|control(p,key,label,move |s,tx|{
-        if let Page::Open(session,..)=&s.page {
-            s.shell.planning.error=session.alert(id,a.clone()).is_err();
-            tx.focus_when_shown(format!("alert-tab-{}",s.shell.planning.tab),true);
+        modal = modal.child(rows).child(col().h(24.));
+        if state.error {
+            modal = modal.child(caption("Cannot save preferences.").role("status"));
         }
-    });
-    let unread=inbox.events.iter().filter(|e|!e.read).count();
-    let mut header=row().px(16.).h(56.).center_y()
-        .child(caption("Notifications").font(title).w(inner-if unread>0 {214.}else{64.}));
-    if unread>0{
-        header=header.child(caption(unread.to_string()).font(small.mono()).w(48.).radius(10.).fill(p.destructive).color(p.primary_foreground))
-            .child(action("read-all","Mark all read",Action::ReadAll).size(102.,32.).center().hover(p.muted).child(caption("Mark all read").font(small)));
+        modal = modal.child(
+            glass::primary(
+                control(p, "save-alerts", "Save Preferences", move |s, tx| {
+                    if let Page::Open(session, ..) = &s.page
+                        && session.alert(id, Action::Preferences(mask)).is_ok()
+                    {
+                        close(s, tx);
+                        s.feedback("Notification preferences saved.", tx);
+                    } else {
+                        s.shell.planning.error = true;
+                    }
+                }),
+                p,
+            )
+            .size(inner, 36.)
+            .radius(12.)
+            .center()
+            .child(
+                caption("Save Preferences")
+                    .font(TextStyle::new(14., 600.))
+                    .color(p.primary_foreground),
+            ),
+        );
+        if height < 490. || w < 390. {
+            modal = modal
+                .h((height - 24.).min(540.))
+                .scroll(ScrollSpec::default());
+        }
+        return layer
+            .center()
+            .fill(Color::default().alpha(0.3))
+            .child(modal);
     }
-    let muted=inbox.muted;
-    header=header.child(control(p,"preferences","Notification Preferences",move |s,tx|{
-        s.shell.planning.draft=Some(muted);s.shell.planning.error=false;tx.focus_when_shown("pref-1",false);
-    }).size(32.,32.).center().hover(p.muted).child(icon(&icons::SLIDERS,16.)));
-    let mut tabs=row().w(inner-32.).padding(4.).radius(12.).fill(p.muted);
-    for (i,name) in ["All","Unread","Stock","PO"].into_iter().enumerate(){
-        let mut tab=control(p,&format!("alert-tab-{i}"),name,move |s,tx|{
-            s.shell.planning.tab=i;tx.scroll_to("alert-list",0.,0.);
-        }).size((inner-40.)/4.,24.).radius(10.).center();
-        if state.tab==i{tab=tab.fill(p.background).label(format!("{name} · selected")).shadow(1.,2.,Color::default().alpha(0.12));}
-        tabs=tabs.child(tab.child(caption(name).font(small).color(if state.tab==i{p.foreground}else{p.muted_foreground})));
+    let w = width.min(384.);
+    let inner = w - 49.;
+    let sheet = col()
+        .role("dialog")
+        .label("Notifications")
+        .absolute(width - w, 0.)
+        .size(w, height)
+        .fill(p.background)
+        .padding(24.)
+        .child(dismiss.absolute(w - 36., 12.));
+    let layer = layer.fill(Color::default().alpha(0.8)).child(
+        col()
+            .absolute(0., 0.)
+            .size(width - w, height)
+            .on_press(close),
+    );
+    let Some(inbox) = data else {
+        return layer.child(sheet.child(caption("Notifications unavailable.")));
+    };
+    let action = |key: &str, label: &str, a: Action| {
+        control(p, key, label, move |s, tx| {
+            if let Page::Open(session, ..) = &s.page {
+                s.shell.planning.error = session.alert(id, a.clone()).is_err();
+                tx.focus_when_shown(format!("alert-tab-{}", s.shell.planning.tab), true);
+            }
+        })
+    };
+    let unread = inbox.events.iter().filter(|e| !e.read).count();
+    let mut header = row().px(16.).h(56.).center_y().child(
+        caption("Notifications")
+            .font(title)
+            .w(inner - if unread > 0 { 214. } else { 64. }),
+    );
+    if unread > 0 {
+        header = header
+            .child(
+                caption(unread.to_string())
+                    .font(small.mono())
+                    .w(48.)
+                    .radius(10.)
+                    .fill(p.destructive)
+                    .color(p.primary_foreground),
+            )
+            .child(
+                action("read-all", "Mark all read", Action::ReadAll)
+                    .size(102., 32.)
+                    .center()
+                    .hover(p.muted)
+                    .child(caption("Mark all read").font(small)),
+            );
     }
-    let mut list=col().key("alert-list").w(inner).h((height-170.).max(80.)).scroll(ScrollSpec::default());
-    if state.error{list=list.child(caption("Cannot update alerts.").role("status"));}
-    if inbox.orders_unavailable {list=list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());}
-    let mut empty=true;
-    for e in inbox.events{
-        let stock=e.id.starts_with("1-")||e.id.starts_with("2-");
-        if match state.tab{1=>e.read,2=>!stock,3=>stock,_=>false}{continue;}
-        empty=false;
-        let label=caption(e.label.clone()).font(TextStyle::new(14.,500.)).w(inner-96.).wrap();
-        let content=if e.read{label}else{action(&format!("read-{}",e.id),&format!("Mark read · {}",e.label),Action::Read(e.id.clone())).child(label)};
-        list=list.child(row().center_y().w(inner-12.).gap(10.).padding(12.).fill(if e.read{p.background}else{p.primary.alpha(0.05)})
-            .child(icon(if stock{&icons::BOX}else{&icons::CART},16.).color(if e.read{p.muted_foreground}else{p.primary})).child(content)
-            .child(action(&format!("dismiss-{}",e.id),"Dismiss",Action::Dismiss(e.id)).size(24.,24.).center().hover(p.muted).child(icon(&icons::CROSS,14.))));
+    let muted = inbox.muted;
+    header = header.child(
+        control(
+            p,
+            "preferences",
+            "Notification Preferences",
+            move |s, tx| {
+                s.shell.planning.draft = Some(muted);
+                s.shell.planning.error = false;
+                tx.focus_when_shown("pref-1", false);
+            },
+        )
+        .size(32., 32.)
+        .center()
+        .hover(p.muted)
+        .child(icon(&icons::SLIDERS, 16.)),
+    );
+    let mut tabs = row().w(inner - 32.).padding(4.).radius(12.).fill(p.muted);
+    for (i, name) in ["All", "Unread", "Stock", "PO"].into_iter().enumerate() {
+        let mut tab = control(p, &format!("alert-tab-{i}"), name, move |s, tx| {
+            s.shell.planning.tab = i;
+            tx.scroll_to("alert-list", 0., 0.);
+        })
+        .size((inner - 40.) / 4., 24.)
+        .radius(10.)
+        .center();
+        if state.tab == i {
+            tab = tab
+                .fill(p.background)
+                .label(format!("{name} · selected"))
+                .shadow(1., 2., Color::default().alpha(0.12));
+        }
+        tabs = tabs.child(
+            tab.child(caption(name).font(small).color(if state.tab == i {
+                p.foreground
+            } else {
+                p.muted_foreground
+            })),
+        );
     }
-    if empty {list=list.child(col().w(inner).h(220.).center().gap(8.).child(icon(&icons::BELL,32.).color(p.muted_foreground))
-        .child(caption("No notifications").color(p.muted_foreground).font(TextStyle::new(14.,400.).lh(20.))));}
-    let divider=||col().size(inner,1.).fill(p.border);
-    layer.child(sheet.child(header).child(divider()).child(col().h(24.)).child(row().px(16.).child(tabs))
-        .child(col().h(8.)).child(divider()).child(list))
+    let mut list = col()
+        .key("alert-list")
+        .w(inner)
+        .h((height - 170.).max(80.))
+        .scroll(ScrollSpec::default());
+    if state.error {
+        list = list.child(caption("Cannot update alerts.").role("status"));
+    }
+    if inbox.orders_unavailable {
+        list = list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
+    }
+    let mut empty = true;
+    for e in inbox.events {
+        let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
+        if match state.tab {
+            1 => e.read,
+            2 => !stock,
+            3 => stock,
+            _ => false,
+        } {
+            continue;
+        }
+        empty = false;
+        let label = caption(e.label.clone())
+            .font(TextStyle::new(14., 500.))
+            .w(inner - 96.)
+            .wrap();
+        let content = if e.read {
+            label
+        } else {
+            action(
+                &format!("read-{}", e.id),
+                &format!("Mark read · {}", e.label),
+                Action::Read(e.id.clone()),
+            )
+            .child(label)
+        };
+        list = list.child(
+            row()
+                .center_y()
+                .w(inner - 12.)
+                .gap(10.)
+                .padding(12.)
+                .fill(if e.read {
+                    p.background
+                } else {
+                    p.primary.alpha(0.05)
+                })
+                .child(
+                    icon(if stock { &icons::BOX } else { &icons::CART }, 16.).color(if e.read {
+                        p.muted_foreground
+                    } else {
+                        p.primary
+                    }),
+                )
+                .child(content)
+                .child(
+                    action(
+                        &format!("dismiss-{}", e.id),
+                        "Dismiss",
+                        Action::Dismiss(e.id),
+                    )
+                    .size(24., 24.)
+                    .center()
+                    .hover(p.muted)
+                    .child(icon(&icons::CROSS, 14.)),
+                ),
+        );
+    }
+    if empty {
+        list = list.child(
+            col()
+                .w(inner)
+                .h(220.)
+                .center()
+                .gap(8.)
+                .child(icon(&icons::BELL, 32.).color(p.muted_foreground))
+                .child(
+                    caption("No notifications")
+                        .color(p.muted_foreground)
+                        .font(TextStyle::new(14., 400.).lh(20.)),
+                ),
+        );
+    }
+    let divider = || col().size(inner, 1.).fill(p.border);
+    layer.child(
+        sheet
+            .child(header)
+            .child(divider())
+            .child(col().h(24.))
+            .child(row().px(16.).child(tabs))
+            .child(col().h(8.))
+            .child(divider())
+            .child(list),
+    )
 }
 
-pub(in crate::desktop::startup) fn toggle(p:&theme::Palette,on:bool)->El{
-    col().size(36.,20.).radius(10.).fill(if on{p.primary}else{p.border})
-        .child(col().absolute(if on{18.}else{2.},2.).size(16.,16.).radius(8.).fill(p.background)
-            .shadow(1.,3.,Color::default().alpha(0.14)))
+pub(in crate::desktop::startup) fn toggle(p: &theme::Palette, on: bool) -> El {
+    col()
+        .size(36., 20.)
+        .radius(10.)
+        .fill(if on { p.primary } else { p.border })
+        .child(
+            col()
+                .absolute(if on { 18. } else { 2. }, 2.)
+                .size(16., 16.)
+                .radius(8.)
+                .fill(p.background)
+                .shadow(1., 3., Color::default().alpha(0.14)),
+        )
 }
 
 fn chart(p: &theme::Palette, label: String, value: i128, max: i128) -> El {

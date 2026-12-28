@@ -9,6 +9,11 @@ fn phone_models_require_exact_normalized_matches_and_keep_ambiguity() -> Result<
     let owner = ("owner", "synthetic owner");
     store.setup(owner)?;
     let s = store.unlock(owner)?;
+    for n in 0..11 {
+        s.save_item(108, &Item {
+            name: format!("Accessory {n}"), kind: "Tracked".into(), ..Item::default()
+        }, &[])?;
+    }
     for (name, model) in [("Desk A","Desk  Lamp"),("Desk B","desk lamp"),("Other","Desk lamp XL")] {
         s.save_item(108, &Item { name: name.into(), model: model.into(), kind: "Tracked".into(),
             ..Item::default() }, &[])?;

@@ -397,6 +397,7 @@ fn new_item_defaults_are_snapshots_and_zero_overrides_survive_reopening() -> Res
     let mut z = s.catalog_item(107, &zero)?;
     z.name = "Zero edited".into();
     s.save_item(107, &z, &[])?;
+    let z = s.catalog_item(107, &zero)?;
     assert_eq!((z.point,z.quantity), (Some(0),Some(0)));
     let b = s.catalog_item(107, &second)?;
     assert_eq!((b.point,b.quantity,b.lead,b.safety), (Some(5),Some(9),Some(2),Some(1.)));

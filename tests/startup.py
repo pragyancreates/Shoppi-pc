@@ -605,7 +605,7 @@ if group in ("all", "commands"):
            "Enter an email", size="900x1200")
     assert control_node("profile-invalid", "Village or city")["value"] == "Hill"
     goods_line = invoice + ["Tab"] * 5 + [enter("North Leaf")]
-    nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 13 + ["Enter"]
+    nested = goods_line + ["Tab", "Enter", enter("Unfinished")] + ["Tab"] * 20 + ["Enter"]
     replay("nested-lookup", nested + ["Escape"], "Unfinished")
     assert "focused" in control_states("nested-lookup", "Look up HSN / SAC")
     replay("lookup-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")

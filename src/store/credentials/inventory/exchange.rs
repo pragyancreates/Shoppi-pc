@@ -47,6 +47,16 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
     assert_eq!((item.unit.as_str(), item.description.as_str(), item.category.as_str(),
         item.point, item.quantity), ("001", "quoted \"description\"\n新", "Tea", Some(0), Some(0)));
     assert_eq!(t.history(107, &item.id)?.1, vec![("Opening".into(), 7)]);
+    let second = t.save_supplier(107, "", "MILL", "")?;
+    for inactive in [false, true] {
+        if inactive {
+            t.deactivate_supplier(107, &supplier)?;
+            t.deactivate_supplier(107, &second)?;
+        }
+        let report = t.import_items(107, &data)?;
+        assert!(report[0].contains("Warning"), "{report:?}");
+        assert!(t.catalog_item(107, &item.id)?.supplier.is_empty());
+    }
     s.archive_item(106, &key)?;
     assert!(t.import_items(107, &s.export_catalog(106, "00123", "Active", &[])?)?.is_empty());
     let archived = s.export_catalog(106, "00123", "Archived", &[])?;
@@ -57,6 +67,16 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
     assert_eq!(saved[0].id, item.id);
     assert!(saved[0].supplier.is_empty());
     assert_eq!(t.history(107, &item.id)?.1.len(), 1);
+    let mut legacy = csv::Writer::from_writer(Vec::new());
+    legacy.write_record(HEADER.split(','))?;
+    legacy.write_record(["107", "[]", &item.id, "Legacy", "", "", "", "", "00123",
+        "", "", "", "11370", "5000", "0", "0902", "Tracked", "7", "false"])?;
+    let report = t.import_items(107, &String::from_utf8(legacy.into_inner()?)?)?;
+    assert!(report[0].contains("Saved"), "{report:?}");
+    let updated = t.catalog(107, "Legacy", "Archived", false, 0)?;
+    assert_eq!(updated[0].unit, item.unit);
+    assert_eq!(updated[0].description, item.description);
+    assert_eq!(updated[0].category, item.category);
     Ok(())
 }
 
@@ -188,7 +208,12 @@ impl Session {
                     return Err("Different company".into());
                 }
                 let attributes: Vec<(String, String)> = serde_json::from_str(&row[1])?;
-                let fields: StringRecord = row.iter().skip(2).take(if portable { 25 } else { 17 }).collect();
+                let mut fields: StringRecord = row.iter().skip(2).take(25).collect();
+                if !portable {
+                    for value in ["", "", "", "", "", "", "", "false"] {
+                        fields.push_field(value);
+                    }
+                }
                 let mut item: Item = fields.deserialize(None)?;
                 let mut warning = String::new();
                 if portable && !item.supplier.is_empty() {
@@ -232,6 +257,18 @@ impl Session {
                                 return Err("Barcode in use".into());
                             }
                             item.id = key;
+                        }
+                    }
+                }
+                // V1 had no metadata or archive flag. Omission must not reset either.
+                if !portable && !item.id.is_empty() {
+                    for filter in ["Active", "Archived"] {
+                        if let Some(previous) = self.catalog_page(id, "", filter, false, 0, Some(&item.id))?.pop() {
+                            item.unit = previous.unit;
+                            item.description = previous.description;
+                            item.category = previous.category;
+                            item.archived = previous.archived;
+                            break;
                         }
                     }
                 }

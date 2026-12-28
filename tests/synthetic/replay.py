@@ -138,12 +138,13 @@ def capture(replay, login, search, enter, output):
             check("typical", "09", purchases, "AV/000001", size)
             ledgers = [search, enter("/app/ledgers"), "Enter"]
             check("typical", "19", ledgers, "customers with debt", size)
-            expanded = ledgers + [enter("Zelora"), "Tab", "Tab", "Enter"]
-            check("typical", "20", expanded, "Opening debt", size)
+            expanded = ledgers + ["Tab", "Tab", "Enter"]
+            check("typical", "20", expanded, "No outstanding debt.", size)
             check("typical", "21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt", size)
-            check("typical", "22", expanded + ["Tab"]*3 + ["Enter"], "Total due", size)
+            check("typical", "22", expanded + ["Tab"]*3 + ["Enter"], "Total due ₹0.00 · Settled", size)
             debt = ledgers + [enter("Zelora"), "Tab", "Enter", "Tab", "Tab", "Enter"]
             check("typical", "23", debt, "Outstanding bills", size)
+            check("typical", "statement-with-dues", debt + ["Tab"]*3 + ["Enter"], "Total due ₹1192825.00 Dr", size)
             check("typical", "24", debt + [dict(type="wheel", x=600, y=480, dy=-740, precise=True)],
                   "Transaction history", size)
             catalog = list("gc")
@@ -186,6 +187,9 @@ def capture(replay, login, search, enter, output):
                 ("product-return", item + ["Tab", "Enter"], "AV-01199", "details-")]:
             controls = check("typical", stage, keys + ["Escape"], expected)
             assert any(key.startswith(prefix) and value["focused"] for key, value in controls.items()), stage
+        custom = picker + [dict(type="tap", key="create-custom")]
+        assert check("typical", "preset-custom", custom, "Required fields")["custom-0"]["focused"]
+        assert check("typical", "preset-custom-cancel", custom + ["Escape"], "Search preset")["create-custom"]["focused"]
         check("typical", "preset-cancel", television + [enter("Cancelled-TV-000"), "Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
         for size, scale, theme in [("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
                                    ("420x680", 1, "light"), ("1366x768", 1, "dark")]:

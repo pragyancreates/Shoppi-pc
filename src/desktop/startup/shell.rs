@@ -980,7 +980,7 @@ fn table_row<const N: usize>(
     let catalog=N==6 && numeric==4 && labels[0]=="Item Name";
     let ledger=N==4 && numeric==1;
     let history=N==6 && numeric==4 && labels[0]=="Date";
-    if wide && (invoices||catalog||ledger||history){line=line.center_y();}
+    if wide && (invoices||catalog||ledger||history||numeric==3){line=line.center_y();}
     let vpad=if ledger || catalog {8.}else{12.};
     line = line.w(width).px(12.).py(vpad).gap(8.);
     if header { line = line.fill(p.muted.alpha(0.5)); }
@@ -1013,6 +1013,8 @@ fn table_row<const N: usize>(
             caption(value).font(rune::TextStyle::new(12.,500.)).color(ink)
         } else if numeric==1 && n==0 {
             caption(value).font(rune::TextStyle::new(14.,500.).lh(18.))
+        }else if numeric==3 && n==3{
+            caption(value).font(rune::TextStyle::new(12.,500.).mono()).radius(12.).px(8.).py(2.).border(1.,p.border)
         }else if numeric==3 && n==0{
             caption(value).font(rune::TextStyle::new(14.,600.).lh(20.))
         }else if numeric==3 && matches!(n,1|2){

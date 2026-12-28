@@ -50,7 +50,7 @@ const SUMMARY: &str = "WITH summary AS (
  FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice
  JOIN sales_vouchers v ON v.company=h.company AND v.invoice=h.invoice
  LEFT JOIN buyer_profiles b ON b.company=h.company AND b.id=s.buyer WHERE h.company=?1)
- SELECT *,count(*) OVER () FROM summary";
+";
 
 fn header(r: &Row<'_>) -> rusqlite::Result<Summary> {
     Ok(Summary {
@@ -90,7 +90,14 @@ impl Session {
         } else {
             "business_date DESC, sequence DESC"
         };
-        let sql=format!("{SUMMARY} WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||phone||' '||first),lower(?2))
+        // Keep the common unfiltered page lazy. A window over the entire
+        // projection decodes every invoice before SQLite can apply LIMIT.
+        let count = if term.trim().is_empty() {
+            "(SELECT count(*) FROM posted_invoices h JOIN sales s ON s.company_id=h.company AND s.invoice_id=h.invoice JOIN sales_vouchers v ON v.company=h.company AND v.invoice=h.invoice WHERE h.company=?1)"
+        } else {
+            "count(*) OVER ()"
+        };
+        let sql=format!("{SUMMARY} SELECT *,{count} FROM summary WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||phone||' '||first),lower(?2))
             ORDER BY {order} LIMIT ?3 OFFSET ?4");
         let mut q = a.books.prepare(&sql)?;
         let rows = q.query_map(
@@ -121,7 +128,7 @@ impl Session {
     pub(super) fn read_invoice(tx: &Connection, company: &str, key: &str) -> Result<Invoice> {
         tx.execute_batch(super::billing::PROFILES)?;
         let mut result = tx.query_row(
-            &format!("{SUMMARY} WHERE invoice=?2"),
+            &format!("{SUMMARY} SELECT *,1 FROM summary WHERE invoice=?2"),
             (company, key),
             |r| {
                 Ok(Invoice {

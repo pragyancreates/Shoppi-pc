@@ -538,7 +538,7 @@ if "commands" in groups:
                         add = "Add supplier" if state == "directory" else "Add Item"
                         assert "focused" in control_states(stage, add), stage
                         if state == "catalog":
-                            assert any("12\nIn stock" in t or "12\nLow stock" in t for t in captions), stage
+                            assert any("12  ·  In stock" in t or "12  ·  Low stock" in t for t in captions), stage
                             assert sum("₹0.00" in t for t in captions) >= 2, stage
                             assert not any("·  ·" in t for t in captions), stage
                     if state in ("supplier", "tracked", "service", "untracked"):
@@ -558,7 +558,7 @@ if "commands" in groups:
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
     # From the file path through Export, Import, Sort, the three catalog filters and four service actions.
     stock = exchange + ["Tab"] * 11
-    movements = stock + ["Enter", "Tab", "Enter", "Tab", "Enter"]
+    movements = stock + ["Enter", "Tab", "Enter", dict(type="tap", key="show-adjust")]
     replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
     selected = stock + ["Tab", "Enter"]
     preview = selected + [enter("11.20"), "Tab", "Enter"]
@@ -765,7 +765,7 @@ if "commands" in groups:
             replay("receipt-in-customers", clerk + account, "Due ₹50.00")
             dedicated = clerk + [search, enter("/app/ledgers"), "Enter", enter("Mira"),
                                  "Tab", "Enter", "Tab", "Tab", "Enter"]
-            replay("receipt-in-ledgers", dedicated, "Balance ₹50.00 Dr")
+            replay("receipt-in-ledgers", dedicated, "TOTAL DEBT     ₹50.00")
             os.environ[data_home] = str(Path(folder) / "data")
         payment = clerk + account + [enter("50"), "Tab", "Tab", enter("Deposit")]
         replay("inventor-payment", payment, "Preview payment", size="900x900")

@@ -89,6 +89,7 @@ pub(super) struct State {
     facets:[(String,String);3],
     facet_menu:Option<usize>,
     picking: bool,
+    custom: Option<[TextEdit;4]>,
     export_path: TextEdit,
     opener: String,
     offset: usize,
@@ -108,6 +109,7 @@ impl Default for State {
             confirm_archive:false,
             facets:Default::default(),facet_menu:None,
             picking: false,
+            custom: None,
             export_path: TextEdit::new(""),
             opener: String::new(),
             offset: 0,
@@ -286,6 +288,11 @@ impl Startup {
     }
 
     pub(in crate::desktop::startup::shell) fn close_record(&mut self, tx: &mut Tx) {
+        if self.shell.inventory.custom.take().is_some() {
+            self.shell.feedback=None;
+            tx.focus_when_shown("create-custom", true);
+            return;
+        }
         self.shell.inventory.confirm_archive=false;
         if self.shell.current.slug == "catalog" && self.shell.inventory.product.take().is_some() {
             self.shell.inventory.tools.history = None;
@@ -836,9 +843,9 @@ fn editor(
                 }
                 tx.scroll_to("drawer-body",0.,0.);
             });
-            let mut choice=select.w_full().padding(12.).gap(2.).radius(10.).border(1.,p.border).fill(p.card).hover(p.muted)
+            let mut choice=select.w_full().px(12.).py(10.).gap(2.).radius(10.).border(1.,p.border).fill(p.card).hover(p.muted)
                 .child(caption(name).font(rune::TextStyle::new(14.,500.).lh(20.)).wrap());
-            if presets{choice=choice.child(caption(group).font(rune::TextStyle::new(11.,400.)).color(p.muted_foreground).wrap());}
+            if presets{choice=choice.child(caption("›").color(p.muted_foreground).absolute(if paired {424.}else{192.}, 18.)).child(caption(group).font(rune::TextStyle::new(11.,400.)).color(p.muted_foreground).wrap());}
             el=el.child(choice);
         }
         if presets{el=el.child(button(p,"back-editor","Continue without a preset",|s,tx|{

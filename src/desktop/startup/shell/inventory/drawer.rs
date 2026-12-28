@@ -25,6 +25,10 @@ pub(in crate::desktop::startup::shell) fn drawer(
     let supplier = s.shell.current.slug == "suppliers";
     let catalog = s.shell.current.slug == "catalog";
     let chooser = catalog && state.form.as_ref().is_some_and(|f| f.picker == "preset");
+    let can_create = chooser
+        && session
+            .shortcut(id, crate::store::Operation::Settings)
+            .is_ok();
     let tv = catalog
         && state
             .form
@@ -43,7 +47,9 @@ pub(in crate::desktop::startup::shell) fn drawer(
         .padding(5.)
         .gap(if chooser { 8. } else { 12. })
         .h((height
-            - if tv || chooser {
+            - if can_create {
+                224.
+            } else if tv || chooser {
                 190.
             } else if editing {
                 168.
@@ -57,7 +63,10 @@ pub(in crate::desktop::startup::shell) fn drawer(
     if let Some((message, _)) = s.shell.feedback {
         body = body.child(caption(message).wrap().role("status"));
     }
-    let title: &str = if let Some(f) = &state.form {
+    let title: &str = if let Some(fields) = &state.custom {
+        body = custom_preset(body, p, fields, id);
+        "Create custom preset"
+    } else if let Some(f) = &state.form {
         body = editor(body, f, p, session, id, supplier, w >= 560., catalog);
         if chooser {
             "What are you adding?"
@@ -86,7 +95,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
         .absolute(width - w, 0.)
         .size(w, height)
         .px(inset)
-        .py(20.)
+        .py(if tv || chooser { 28. } else { 20. })
         .gap(12.)
         .fill(if catalog { p.background } else { p.card })
         .box_shadow(rune::Shadow {
@@ -230,6 +239,17 @@ pub(in crate::desktop::startup::shell) fn drawer(
             .w(78.)
             .px(4.)
             .absolute(w - 128., 22.),
+        );
+    }
+    if can_create && state.custom.is_none() {
+        panel = panel.child(
+            button(p, "create-custom", "+  Create custom preset", |s, tx| {
+                s.shell.inventory.custom = Some(std::array::from_fn(|_| TextEdit::new("")));
+                tx.scroll_to("drawer-body", 0., 0.);
+                tx.focus_when_shown("custom-0", true);
+            })
+            .w_full()
+            .fill(p.background),
         );
     }
     if catalog && (editing || chooser) {
@@ -563,4 +583,75 @@ pub(super) fn television(
         ));
     }
     body
+}
+
+fn custom_preset(mut el: El, p: &theme::Palette, fields: &[TextEdit; 4], id: u64) -> El {
+    el = el.gap(12.).child(
+        caption("Separate multiple aliases and fields with commas.")
+            .wrap()
+            .color(p.muted_foreground),
+    );
+    for (n, label) in [
+        "Preset name",
+        "Aliases",
+        "Required fields",
+        "Optional fields",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        el = el.child(caption(label)).child(
+            inventory_field(p, &fields[n], label.into())
+                .key(format!("custom-{n}"))
+                .w_full()
+                .on_edit(move |s: &mut Startup| {
+                    &mut s
+                        .shell
+                        .inventory
+                        .custom
+                        .as_mut()
+                        .expect("mounted preset editor")[n]
+                }),
+        );
+    }
+    el.child(super::super::glass::primary(
+        button(p, "save-custom", "Save and use preset", move |s, tx| {
+            let Page::Open(session, ..) = &s.page else {
+                return;
+            };
+            let Some([name, aliases, required, optional]) = &s.shell.inventory.custom else {
+                return;
+            };
+            let Ok(key) = session.save_custom(
+                id,
+                None,
+                &name.text,
+                &aliases.text,
+                &required.text,
+                &optional.text,
+            ) else {
+                tx.focus_when_shown("custom-0", true);
+                return s.feedback(
+                    "Check the preset name, aliases and fields for blanks or duplicates.",
+                    tx,
+                );
+            };
+            let state = &mut s.shell.inventory;
+            state.custom = None;
+            let Some(form) = state.form.as_mut() else {
+                return;
+            };
+            if !form.select(session, id, &key) {
+                form.query = TextEdit::new("");
+                tx.focus_when_shown("choice-search", true);
+                return s.feedback("Preset saved. Choose it from the list.", tx);
+            }
+            state.picking = false;
+            form.picker = "";
+            s.shell.feedback = None;
+            tx.scroll_to("drawer-body", 0., 0.);
+            tx.focus_when_shown("record-0", true);
+        }),
+        p,
+    ))
 }

@@ -247,7 +247,7 @@ pub(super) fn product(
     let archived = item.archived;
     let history = t.history.is_some();
     let w = (width - 12.) / 2.;
-    el = el.gap(22.).child(
+    el = el.gap(if history { 14. } else { 16. }).child(
         rune::row()
             .gap(8.)
             .child(
@@ -374,6 +374,24 @@ pub(super) fn product(
                         .label(format!("{reason} · {delta:+}")),
                 )
                 .child(rune::col().h(1.).w_full().fill(p.border));
+        }
+        if session
+            .shortcut(id, crate::store::Operation::Billing)
+            .is_ok()
+        {
+            el = el.child(
+                button(
+                    p,
+                    "movements-daybook",
+                    "View all transactions in Daybook  →",
+                    |s, tx| {
+                        s.navigate("/app/daybook", tx);
+                    },
+                )
+                .w_full()
+                .fill(p.background)
+                .color(p.primary),
+            );
         }
         return el.child(adjust);
     }

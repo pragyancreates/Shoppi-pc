@@ -252,7 +252,7 @@ pub(super) fn directory(
         "Total purchases (₹)",
         "Ledger balance",
     ];
-    let shares = [0.18, 0.15, 0.23, 0.13, 0.17, 0.14];
+    let shares = [0.20, 0.15, 0.20, 0.13, 0.17, 0.15];
     let accounts = ["Name / Phone", "Sales", "Receipts", "Debt"];
     let columns = [0.42, 0.24, 0.20, 0.14];
     if wide {
@@ -314,11 +314,18 @@ pub(super) fn directory(
                 labels,
                 [
                     c.name.clone(),
-                    format!("{}\n{}", c.phone, c.contact.email),
-                    format!("{}\n{}", c.village, c.contact.address),
+                    match (c.phone.is_empty(), c.contact.email.is_empty()) {
+                        (true, true) => "—".to_owned(),
+                        _ => format!("{}\n{}", c.phone, c.contact.email)
+                            .trim()
+                            .to_owned(),
+                    },
+                    format!("{}\n{}", c.village, c.contact.address)
+                        .trim()
+                        .to_owned(),
                     format!("{} Orders", c.count),
                     format!("₹{}", money(c.total)),
-                    if c.opening > 0 {
+                    if c.opening_due > 0 {
                         format!("{}\nOpening due ₹{}", balance(c.due), money(c.opening_due))
                     } else {
                         balance(c.due)
@@ -416,7 +423,7 @@ pub(super) fn directory(
             );
         }
         let mut line = line
-            .min_h(if ledgers { 52. } else { 60. })
+            .min_h(if ledgers { 52. } else { 68. })
             .child(cells)
             .hover(p.muted.alpha(0.4));
         if open {
@@ -637,7 +644,12 @@ pub(super) fn ledger(
             col()
         }
         .gap(8.);
-        actions = actions.child(payment::receive_button(p, c));
+        let receive = payment::receive_button(p, c);
+        actions = actions.child(if c.due > 0 {
+            glass::primary(receive, p)
+        } else {
+            receive
+        });
         if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
             actions = actions.child(payment::customer(p, c, false, true).w(162.).radius(10.));
         }
@@ -714,9 +726,16 @@ pub(super) fn ledger(
                 .child(caption(format!("TOTAL DEBT     ₹{}",money(c.due))).w_full().align(rune::Align::End).font(Font::new(14.,600.).mono()))
                 .child(caption("Imported history is shown for reference. Only new credit sales, receipts, and opening debt affect the debt total.").font(Font::new(11.,400.)).wrap().color(p.muted_foreground)));
         } else {
-            el = el
-                .child(caption("No outstanding debt.").color(p.muted_foreground))
-                .child(actions);
+            let line = if width >= 740. {
+                row().center_y()
+            } else {
+                col()
+            };
+            el = el.child(
+                line.gap(12.)
+                    .child(caption("No outstanding debt.").color(p.muted_foreground))
+                    .child(actions),
+            );
         }
     } else {
         if c.opening != 0 || !c.as_of.is_empty() {

@@ -23,7 +23,7 @@ debt = ledgers + buyer + ["Tab", "Enter", "Tab", "Tab", "Enter"]
 catalog = login + ["g", "c"]
 picker = catalog + ["Enter"]
 television = picker + [{"paste": "Television"}, "Tab", "Enter"]
-item = catalog + ["Tab", {"paste": "AV-01199"}] + ["Tab"] * 9 + ["Enter"]
+item = catalog + [dict(type="tap", key="details-00000003-0000-0000-0000-000000000053")]
 
 
 def scroll(x, distance):
@@ -44,7 +44,7 @@ for size in ("1910x980", "1366x768", "1920x1080"):
         ("21", expanded + ["Tab", "Tab", "Enter"]),
         ("22", expanded + ["Tab"] * 3 + ["Enter"]),
         ("23", debt),
-        ("24", debt + [scroll(x, 480)]),
+        ("24", debt + [scroll(x, 124)]),
         ("25", catalog),
         ("26", picker),
         ("27", television),

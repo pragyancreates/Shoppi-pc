@@ -474,7 +474,10 @@ impl Startup {
             tx.focus_when_shown(format!("facet-{n}"), true);
             return true;
         }
-        if self.shell.inventory.picking || self.shell.inventory.product.is_some() {
+        if self.shell.inventory.custom.is_some()
+            || self.shell.inventory.picking
+            || self.shell.inventory.product.is_some()
+        {
             self.close_record(tx);
             return true;
         }

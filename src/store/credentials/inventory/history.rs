@@ -214,6 +214,9 @@ impl Session {
         )?;
         tx.execute_batch(GUARDS)?;
         let args = (&a.slots.company, key);
+        if tx.prepare("SELECT 1 FROM deleted_invoices WHERE company=? AND invoice=?")?.exists(args)? {
+            return Ok(());
+        }
         if tx
             .prepare("SELECT 1 FROM invoice_links WHERE company=? AND invoice=?")?
             .exists(args)?
@@ -277,4 +280,29 @@ impl Session {
         tx.commit()?;
         Ok(())
     }
+}
+
+pub(super) fn protect(db: &Connection) -> Result<()> {
+    db.execute_batch(super::super::backup::known_table("invoice_seals").ok_or("Missing invoice schema")?)?;
+    db.execute("INSERT OR IGNORE INTO invoice_seals SELECT company,invoice FROM posted_invoices", [])?;
+    for (table, company, invoice) in [
+        ("invoices","company_id","id"), ("invoice_items","company_id","invoice_id"),
+        ("sales","company_id","invoice_id"), ("posted_invoices","company","invoice"),
+        ("billed_lines","company","invoice"), ("sales_vouchers","company","invoice"),
+        ("invoice_context","company","invoice"),
+    ] {
+        db.execute_batch(&format!(
+            "CREATE TRIGGER IF NOT EXISTS immutable_{table} BEFORE UPDATE ON {table}
+             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=old.{company} AND invoice=old.{invoice})
+             BEGIN SELECT RAISE(ABORT,'Posted invoices are read-only'); END;
+             CREATE TRIGGER IF NOT EXISTS guarded_delete_{table} BEFORE DELETE ON {table}
+             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=old.{company} AND invoice=old.{invoice})
+               AND NOT EXISTS(SELECT 1 FROM deleted_invoices WHERE company=old.{company} AND invoice=old.{invoice})
+             BEGIN SELECT RAISE(ABORT,'Use eligible Admin deletion'); END;
+             CREATE TRIGGER IF NOT EXISTS sealed_insert_{table} BEFORE INSERT ON {table}
+             WHEN EXISTS(SELECT 1 FROM invoice_seals WHERE company=new.{company} AND invoice=new.{invoice})
+             BEGIN SELECT RAISE(ABORT,'Posted invoices are read-only'); END;"
+        ))?;
+    }
+    Ok(())
 }

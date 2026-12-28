@@ -3,6 +3,28 @@ use super::{Item, Operation, Result, Session};
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
+fn phone_models_require_exact_normalized_matches_and_keep_ambiguity() -> Result<()> {
+    let root = std::env::temp_dir().join(format!("models-{:x?}", uuid()?));
+    let store = super::super::Store::new(&root, 108)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    for (name, model) in [("Desk A","Desk  Lamp"),("Desk B","desk lamp"),("Other","Desk lamp XL")] {
+        s.save_item(108, &Item { name: name.into(), model: model.into(), kind: "Tracked".into(),
+            ..Item::default() }, &[])?;
+    }
+    let matches = s.model_items(108, " DESK lamp ")?;
+    assert_eq!(matches.len(), 2);
+    s.archive_item(108, &matches[0].id)?;
+    assert_eq!(s.model_items(108, "desk lamp")?.len(), 1);
+    assert!(s.model_items(108, "desk")?.is_empty());
+    assert!(s.model_items(108, "")?.is_empty());
+    assert!(s.model_items(109, "desk lamp").is_err());
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
 fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<()> {
     use super::super::{Line, Sale, Store};
     let root = std::env::temp_dir().join(format!("buyers-{:x?}", uuid()?));
@@ -240,6 +262,23 @@ pub(super) fn normalize_date(input: &str) -> Option<String> {
 }
 
 impl Session {
+    pub fn model_items(&self, id: u64, model: &str) -> Result<Vec<Item>> {
+        self.authorize(id, Operation::Billing)?;
+        let normalize = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+        let target = normalize(model);
+        if target.is_empty() { return Ok(vec![]); }
+        let mut matches = vec![];
+        let mut offset = 0;
+        loop {
+            let page = self.catalog(id, "", "Active", false, offset)?;
+            let more = page.len() > 10;
+            matches.extend(page.into_iter().take(10).filter(|item| normalize(&item.model) == target));
+            if !more { break; }
+            offset += 10;
+        }
+        Ok(matches)
+    }
+
     pub fn save_customer(
         &self,
         id: u64,

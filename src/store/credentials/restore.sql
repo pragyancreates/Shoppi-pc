@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS catalog_imports(
     PRIMARY KEY(company,source,source_item),
     FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)
 ) STRICT;
+CREATE TABLE IF NOT EXISTS invoice_seals(
+    company TEXT NOT NULL,invoice TEXT NOT NULL,PRIMARY KEY(company,invoice)
+) STRICT;
 CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NULL,
  PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
 CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,

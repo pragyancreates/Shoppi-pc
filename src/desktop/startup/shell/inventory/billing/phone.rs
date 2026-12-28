@@ -76,11 +76,21 @@ fn local_tls_pairing_requires_qr_and_accepts_one_batch() {
     assert!(rx.try_recv().is_err());
 }
 
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+struct Batch {
+    #[serde(default)]
+    model: String,
+    serials: Vec<String>,
+}
+
 pub(super) struct Pairing {
     qr: rune::Pixels,
     expires: Instant,
-    incoming: mpsc::Receiver<Vec<String>>,
+    incoming: mpsc::Receiver<Batch>,
     serials: Vec<String>,
+    model: TextEdit,
+    choices: Vec<(String, String)>,
+    target: Option<(Option<String>, String, usize)>,
     _cancel: mpsc::Sender<()>,
 }
 
@@ -213,6 +223,9 @@ impl Pairing {
             expires,
             incoming,
             serials: vec![],
+            model: TextEdit::new(""),
+            choices: vec![],
+            target: None,
             _cancel: cancel,
         })
     }
@@ -222,7 +235,10 @@ impl Pairing {
     }
     pub(super) fn refresh(&mut self) {
         if let Ok(batch) = self.incoming.try_recv() {
-            self.serials = batch;
+            if !self.expired() {
+                self.serials = batch.serials;
+                self.model = TextEdit::new(&batch.model);
+            }
         }
     }
     pub(super) fn view(&self, mut el: El, p: &theme::Palette) -> El {
@@ -241,7 +257,7 @@ impl Pairing {
         if self.serials.is_empty() {
             el.child(
                 caption(
-                    "Scan with your phone on the same Wi-Fi. Only serials are sent to this PC.",
+                    "Scan with your phone on the same Wi-Fi. Only the optional model and serials are sent to this PC.",
                 )
                 .wrap(),
             )
@@ -253,14 +269,21 @@ impl Pairing {
                     .label("Phone pairing QR code"),
             )
         } else {
-            el.child(caption(format!("Received · {}", self.serials.join(", "))).wrap())
-                .child(button(p, "use-phone", "Use phone serials", |s, tx| {
-                    if let Some(pair) = s.shell.bill.pairing.take()
-                        && !pair.expired()
-                    {
-                        s.accept_scans(pair.serials, tx);
-                    }
-                }))
+            el = el.child(caption(format!("Received · {}", self.serials.join(", "))).wrap())
+                .child(inventory_field(p, &self.model, "Phone model (optional)".into())
+                    .key("phone-model").w_full().on_edit(|s: &mut Startup| {
+                        let pair = s.shell.bill.pairing.as_mut().expect("mounted phone editor");
+                        pair.choices.clear();
+                        &mut pair.model
+                    }))
+                .child(button(p, "use-phone", "Use phone serials", |s, tx| s.accept_phone(None, tx)));
+            for (key, label) in &self.choices {
+                let key = key.clone();
+                el = el.child(button(p, &format!("phone-choice-{key}"), &format!("Use {label}"), move |s, tx| {
+                    s.accept_phone(Some(&key), tx)
+                }));
+            }
+            el
         }
     }
 }
@@ -284,7 +307,8 @@ impl Startup {
             return self.feedback("Check quantity and existing serials.", tx);
         }
         match Pairing::start(limit) {
-            Ok(pair) => {
+            Ok(mut pair) => {
+                pair.target = Some((b.created.clone(), b.fields[3].text.to_string(), b.lines.len()));
                 b.message.clear();
                 b.pairing = Some(pair);
                 tx.focus_when_shown("cancel-scan", true);
@@ -296,6 +320,48 @@ impl Startup {
             }
         }
     }
+
+    fn accept_phone(&mut self, choice: Option<&str>, tx: &mut Tx) {
+        let Page::Open(session, i, ..) = &self.page else { return };
+        let id = self.companies[*i].id;
+        let b = &mut self.shell.bill;
+        let Some(pair) = &mut b.pairing else { return };
+        if pair.expired() || pair.target.as_ref() != Some(&(b.created.clone(), b.fields[3].text.to_string(), b.lines.len())) {
+            b.message = "Phone target changed or expired. Cancel and pair again for this line.".into();
+            return;
+        }
+        if !pair.model.text.trim().is_empty() {
+            let matches = match session.model_items(id, &pair.model.text) {
+                Ok(matches) => matches,
+                Err(_) => { b.message = "Cannot read model choices. Retry.".into(); return; }
+            };
+            let selected = choice.and_then(|key| matches.iter().find(|item| item.id == key));
+            let candidate = selected.or_else(|| (matches.len() == 1).then(|| &matches[0]));
+            let current = b.created.clone().or_else(|| session.exact_item(id, &b.fields[3].text).ok().map(|v| v.id));
+            let conflict = candidate.is_some_and(|v| current.as_ref().is_some_and(|key| key != &v.id)
+                || (current.is_none() && !b.fields[3].text.trim().is_empty()));
+            if candidate.is_none() || (conflict && selected.is_none()) {
+                pair.choices = matches.iter().map(|v| (v.id.clone(), format!("{} · {} · {}", v.name,v.model,v.sku))).collect();
+                b.message = if matches.is_empty() { "Unknown model. Correct the phone model or clear it to use the manual selection." }
+                    else { "Choose the intended model. The manual selection has not been changed." }.into();
+                return;
+            }
+            if let Some(item) = candidate {
+                b.created = Some(item.id.clone());
+                b.fields[3] = TextEdit::new(&item.name);
+            }
+        }
+        let serials = pair.serials.clone();
+        // Retain the batch when serial validation fails so it can be corrected.
+        let previous = b.fields[10].text.to_string();
+        self.accept_scans(serials, tx);
+        let b = &mut self.shell.bill;
+        if b.fields[10].text != previous {
+            b.pairing = None;
+        } else if let Some(pair) = &mut b.pairing {
+            pair.target = Some((b.created.clone(),b.fields[3].text.to_string(),b.lines.len()));
+        }
+    }
 }
 
 fn serve(
@@ -304,8 +370,8 @@ fn serve(
     token: &str,
     limit: usize,
     expires: Instant,
-    tx: &mpsc::Sender<Vec<String>>,
-    saved: &mut Option<Vec<String>>,
+    tx: &mpsc::Sender<Batch>,
+    saved: &mut Option<Batch>,
 ) -> Result<(), Error> {
     socket.set_read_timeout(Some(Duration::from_secs(3)))?;
     socket.set_write_timeout(Some(Duration::from_secs(3)))?;
@@ -351,19 +417,24 @@ fn serve(
         if len < offset + size {
             continue;
         }
-        let batch: Vec<_> = std::str::from_utf8(&buf[offset..offset + size])?
-            .lines()
-            .map(|v| v.trim().to_owned())
-            .collect();
+        let body = std::str::from_utf8(&buf[offset..offset + size])?;
+        let batch: Batch = if header("Content-Type") == Some(b"application/json".as_slice()) {
+            serde_json::from_str(body)?
+        } else {
+            Batch { model: String::new(), serials: body.lines().map(|v| v.trim().to_owned()).collect() }
+        };
         let mut seen = std::collections::HashSet::new();
-        if batch.is_empty()
-            || batch.len() > limit
-            || batch.iter().any(|v| {
+        if batch.serials.is_empty()
+            || batch.serials.len() > limit
+            || batch.model.chars().count() > 120
+            || batch.model.chars().any(char::is_control)
+            || batch.serials.iter().any(|v| {
                 v.is_empty()
                     || v.chars().count() > 120
                     || v.contains(',')
                     || v.chars().any(char::is_control)
-                    || !seen.insert(v.to_lowercase())
+                    || v.trim().is_empty()
+                    || !seen.insert(v.trim().to_lowercase())
             })
             || saved.as_ref().is_some_and(|old| old != &batch)
         {

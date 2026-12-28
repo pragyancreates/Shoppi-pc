@@ -547,6 +547,11 @@ impl Session {
                 (owner, &id, i.opening),
             )?;
         }
+        if let Some((source, source_item)) = source {
+            tx.execute_batch(super::backup::known_table("catalog_imports").ok_or("Missing import schema")?)?;
+            tx.execute("INSERT INTO catalog_imports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+                (owner,source,source_item,&id))?;
+        }
         tx.commit()?;
         Ok(id)
     }
@@ -653,11 +658,6 @@ impl Session {
                     item.point=point; item.quantity=quantity;
                 }
             }
-        }
-        if let Some((source, source_item)) = source {
-            tx.execute_batch(super::backup::known_table("catalog_imports").ok_or("Missing import schema")?)?;
-            tx.execute("INSERT INTO catalog_imports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
-                (owner,source,source_item,&id))?;
         }
         Ok(items)
     }

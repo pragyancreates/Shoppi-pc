@@ -3,13 +3,14 @@
 <title>Shoppi · Sold serials</title>
 <style>body{font:18px system-ui;max-width:30rem;margin:auto;padding:1rem;color:#16332e}button,textarea,input{display:block;font:inherit;box-sizing:border-box;width:100%;padding:.7rem;margin:.6rem 0;border-radius:.6rem;border:1px solid #197461}button{background:#146753;color:white}button:disabled{opacity:.5}p{line-height:1.4}</style>
 <h1>Sold serials</h1>
-<p>Only the serials you submit go to the paired PC over Wi-Fi. Photos stay on this phone. The session lasts five minutes. Cancel on the PC to end it.</p>
+<p>Only the optional model and serials you submit go to the paired PC over Wi-Fi. Photos stay on this phone. The session lasts five minutes. Cancel on the PC to end it.</p>
+<label>Model (optional)<input id="model" maxlength="120" autocomplete="off"></label>
 <label>Scan a label<input type=file accept="image/*" capture="environment" id="photo"></label>
 <label>One serial per line<textarea id="codes" rows="5" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
 <button id="send">Send serials to PC</button>
 <p role="status" id="message">Check the list before sending.</p>
 <script>
-const key=location.hash.slice(1), codes=document.querySelector('#codes'), message=document.querySelector('#message'), photo=document.querySelector('#photo'), send=document.querySelector('#send');
+const key=location.hash.slice(1), codes=document.querySelector('#codes'), model=document.querySelector('#model'), message=document.querySelector('#message'), photo=document.querySelector('#photo'), send=document.querySelector('#send');
 history.replaceState(null,'','/');
 photo.onchange=async()=>{
   const file=photo.files[0]; photo.value='';
@@ -29,9 +30,9 @@ if(!('BarcodeDetector' in window))message.textContent='Camera decoding unavailab
 send.onclick=async()=>{
   send.disabled=true;
   try{
-    const r=await fetch('/serials',{method:'POST',headers:{Authorization:'Bearer '+key},body:codes.value,signal:AbortSignal.timeout(8000)});
+    const r=await fetch('/serials',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:model.value,serials:codes.value.split(/\r?\n/).map(s=>s.trim())}),signal:AbortSignal.timeout(8000)});
     if(!r.ok){message.textContent='Check pairing, quantity, length and duplicates.';send.disabled=false;return}
-    codes.value='';codes.disabled=photo.disabled=true;
+    codes.value='';codes.disabled=model.disabled=photo.disabled=true;
     message.textContent='Sent. Review the list on the PC.';
   }catch{message.textContent='Check the PC. Reconnect to the same Wi-Fi and retry if still waiting.';send.disabled=false}
 };

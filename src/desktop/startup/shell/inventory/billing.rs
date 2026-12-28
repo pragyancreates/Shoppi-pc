@@ -307,6 +307,9 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
+        if b.pairing.is_some() || b.capture.is_some() {
+            return self.feedback("Review or cancel pending scans before posting.", tx);
+        }
         b.flush(session, id);
         if b.failed {
             return self.feedback("Save failed. Retry after checking storage.", tx);
@@ -454,6 +457,9 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
+        if b.pairing.is_some() || b.capture.is_some() {
+            return self.feedback("Review or cancel pending scans before adding the line.", tx);
+        }
         let f = &b.fields;
         if session.validate_date(id, &f[1].text).is_err() {
             tx.focus("bill-1", true);

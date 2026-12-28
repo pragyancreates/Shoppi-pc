@@ -69,8 +69,6 @@ pub(super) fn actions(
         &format!("{verb} {} {}", row.name, row.model),
         move |s, tx| {
             s.shell.request = None;
-            let term = s.shell.inventory.search.text.clone();
-            let filter = FILTERS[s.shell.inventory.filter];
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
             t.report.clear();
@@ -190,6 +188,8 @@ pub(super) fn toolbar(
                 return;
             };
             s.shell.request = None;
+            let term = s.shell.inventory.search.text.clone();
+            let filter = FILTERS[s.shell.inventory.filter];
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
             let path = Path::new(t.path.text.trim());

@@ -35,7 +35,7 @@ pub fn quote(
             .checked_add(t.taxable)
             .ok_or("Invoice overflow")?;
         sum.cgst = sum.cgst.checked_add(t.cgst).ok_or("Invoice overflow")?;
-        sum.sgst = sum.cgst;
+        sum.sgst = sum.sgst.checked_add(t.sgst).ok_or("Invoice overflow")?;
         sum.igst = sum.igst.checked_add(t.igst).ok_or("Invoice overflow")?;
         sum.grand = sum.grand.checked_add(t.grand).ok_or("Invoice overflow")?;
     }
@@ -95,7 +95,8 @@ impl DraftLine {
         {
             return Err("Invalid invoice line".into());
         }
-        // Keep discount and inclusive tax as fractions until each component is rounded.
+        // Round the discounted inclusive amount once. Split its residual tax
+        // deterministically: CGST gets floor(tax/2), SGST gets the odd paise.
         let gross = self
             .units
             .checked_mul(self.product.price)
@@ -104,24 +105,15 @@ impl DraftLine {
         let divisor = i128::from(10000 + rate);
         let round = |n: i128, d: i128| i64::try_from((n + d / 2) / d);
         let taxable = round(numerator, divisor)?;
-        let tax = numerator * i128::from(rate);
-        let cgst = if remote {
-            0
-        } else {
-            round(tax, divisor * 20000)?
-        };
-        let igst = if remote {
-            round(tax, divisor * 10000)?
-        } else {
-            0
-        };
-        let grand = taxable
-            .checked_add(cgst * 2 + igst)
-            .ok_or("Line overflow")?;
+        let grand = round(numerator, 10000)?;
+        let tax = grand.checked_sub(taxable).ok_or("Line overflow")?;
+        let cgst = if remote { 0 } else { tax / 2 };
+        let sgst = if remote { 0 } else { tax - cgst };
+        let igst = if remote { tax } else { 0 };
         Ok(Totals {
             taxable,
             cgst,
-            sgst: cgst,
+            sgst,
             igst,
             grand,
         })
@@ -597,6 +589,16 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     assert_eq!(s.customers(10, "Ren")?[0].due, 47200);
     assert_eq!(s.history(10, &item.id)?.1.len(), 4);
     let deleted = text_id(d.submission);
+    for sql in [
+        "UPDATE invoices SET grand_total=1 WHERE id=?",
+        "UPDATE invoice_items SET quantity=99 WHERE invoice_id=?",
+        "UPDATE posted_invoices SET taxable=1 WHERE invoice=?",
+        "UPDATE billed_lines SET price=1 WHERE invoice=?",
+        "DELETE FROM invoice_items WHERE invoice_id=?",
+        "DELETE FROM invoices WHERE id=?",
+    ] {
+        assert!(db.execute(sql, [&deleted]).is_err(), "posted sale accepted {sql}");
+    }
     assert!(s.delete_invoice(10, &deleted).is_err());
     let admin = store.unlock(owner)?;
     assert!(admin.delete_invoice(11, &deleted).is_err());
@@ -621,7 +623,7 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     drop(admin);
     let admin = store.unlock(owner)?;
     admin.delete_invoice(10, &deleted)?;
-    assert!(admin.delete_invoice(10, &deleted).is_err());
+    admin.delete_invoice(10, &deleted)?;
     assert_eq!(s.history(10, &item.id)?.0, -1);
     assert_eq!(s.history(10, &item.id)?.1.len(), 5);
     assert_eq!(s.customers(10, "Ren")?[0].due, 0);
@@ -671,6 +673,7 @@ pub(super) fn prepare_invoices(db: &Connection) -> Result<()> {
     for schema in [sales::SCHEMA, HEADERS, DETAILS, super::history::GUARDS] {
         db.execute_batch(schema)?;
     }
+    super::history::protect(db)?;
     Ok(())
 }
 
@@ -994,6 +997,7 @@ impl Session {
                 (company, a.account.as_slice(), &invoice),
             )?;
         }
+        tx.execute("INSERT INTO invoice_seals VALUES(?,?)", (company,&invoice))?;
         before_commit();
         tx.commit()?;
         Ok(Receipt {

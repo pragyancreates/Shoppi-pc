@@ -197,7 +197,7 @@ fn invoice_dialog(
     if !b.receipt && !small {
         heading = heading.child(
             caption("Tally Format Compliant")
-                .font(TextStyle::new(12., 700.).lh(16.).mono())
+                .font(TextStyle::new(12., 700.).lh(16.).tracking(-0.5).mono())
                 .color(p.primary)
                 .px(10.)
                 .py(2.)
@@ -206,7 +206,7 @@ fn invoice_dialog(
         );
     }
     let close_button = control(p, "close-dialog", "Close", close)
-        .absolute(inner - 16., -8.)
+        .absolute(inner - 8., -8.)
         .size(16., 16.)
         .center()
         .child(rune::icon(&icons::CROSS, 16.).color(p.foreground.alpha(0.7)));
@@ -297,23 +297,33 @@ fn receipt_lookup(
     el = el.child(
         col()
             .w_full()
-            .padding(16.)
+            .padding(17.)
             .gap(10.)
             .border(1., p.border)
-            .radius(12.)
+            .radius(16.)
             .fill(p.card)
             .child(caption("Customer").font(TextStyle::new(14., 600.)))
             .child(col().h(1.).w_full().fill(p.border))
             .child(caption("Search customer").font(TextStyle::new(12., 500.)))
             .child(
-                inventory_field(p, &b.receipt_query, "Find customer".into())
-                    .key("receipt-search")
-                    .placeholder("Name or phone", p.muted_foreground)
-                    .h(44.)
-                    .border(1., p.input)
-                    .radius(10.)
-                    .w_full()
-                    .on_edit(|s: &mut Startup| &mut s.shell.bill.receipt_query),
+                col()
+                    .w(width - 34.)
+                    .child(
+                        inventory_field(p, &b.receipt_query, "Find customer".into())
+                            .key("receipt-search")
+                            .placeholder("Name or phone", p.muted_foreground)
+                            .h(44.)
+                            .border(1., p.input)
+                            .radius(10.)
+                            .w_full()
+                            .on_edit(|s: &mut Startup| &mut s.shell.bill.receipt_query),
+                    )
+                    .child(
+                        rune::icon(&theme::SEARCH, 14.)
+                            .absolute(width - 58., 5.)
+                            .color(p.muted_foreground)
+                            .inert(),
+                    ),
             ),
     );
     if !b.receipt_query.text.trim().is_empty() {

@@ -178,6 +178,7 @@ impl Default for Bill {
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
+        self.sale.menu = None;
         self.confirm_discard = false;
         self.edit_line = None;
         self.debt = false;
@@ -364,7 +365,7 @@ impl Startup {
                 return self.feedback(message, tx);
             }
         };
-        match session.checkout(id, &draft) {
+        match session.checkout_entry(id, &b.snapshot(), &draft) {
             Ok(r) => {
                 let acknowledged = session.acknowledge(id, &r.invoice).is_ok();
                 *b = Bill::default();
@@ -537,7 +538,7 @@ impl Startup {
             })
         }
         if invoice {
-            b.fields[0] = TextEdit::new("");
+            b.populate_contact();
             b.profile = None;
             self.focus_product(tx);
         } else {
@@ -765,7 +766,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 });
                 b.fields[7] = TextEdit::new("");
                 b.profile = None;
-                b.fields[0] = TextEdit::new("");
+                b.populate_contact();
                 s.focus_product(tx);
             }));
         }
@@ -815,6 +816,7 @@ pub(in crate::desktop::startup::shell) fn view(
         ));
     }
     el = sales::upper(el, s, p, session, id, width);
+    let mut items = sales::items(b, p, width);
     for (index, row) in b.lines.iter().enumerate() {
         let product = &row.product;
         let mut parts = vec![format!("{}. {}", index + 1, product.name)];
@@ -833,7 +835,7 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         parts.push(format!("GST {}%", decimal(product.gst)));
         let label = parts.join(" · ");
-        el = el
+        items = items
             .child(
                 caption(label.clone())
                     .label(label)
@@ -869,7 +871,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 },
             ));
     }
-    el = el.child(sales::line_card(b, p, session, id, width));
+    el = el.child(items.child(sales::line_card(b, p, session, id, width)));
     let mut quoted = b.lines.clone();
     if let Ok(row) = b.pending_line(session, id) {
         quoted.push(row);
@@ -891,11 +893,11 @@ pub(in crate::desktop::startup::shell) fn view(
                 .gap(8.)
                 .label(label)
                 .w(width)
-                .padding(16.)
-                .radius(12.)
+                .padding(17.)
                 .radius(16.)
                 .border(1., p.primary.alpha(0.20))
                 .fill(p.primary.alpha(0.05));
+            let remote = b.remote_supply(&session.billing_state(id).unwrap_or_default());
             let adjustment = t.grand - t.taxable - t.cgst - t.sgst - t.igst;
             for (name, amount) in [
                 ("Taxable Value", t.taxable),
@@ -906,8 +908,8 @@ pub(in crate::desktop::startup::shell) fn view(
                 ("Grand Total", t.grand),
             ] {
                 if (name == "Round Off" && amount == 0)
-                    || (name == "IGST" && t.igst == 0)
-                    || (matches!(name, "CGST" | "SGST") && t.igst > 0)
+                    || (name == "IGST" && !remote)
+                    || (matches!(name, "CGST" | "SGST") && remote)
                 {
                     continue;
                 }
@@ -918,7 +920,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 let font = if grand {
                     rune::TextStyle::new(16., 700.)
                 } else {
-                    rune::TextStyle::new(12., 500.)
+                    rune::TextStyle::new(12., 400.).lh(16.)
                 };
                 totals = totals.child(
                     rune::row()

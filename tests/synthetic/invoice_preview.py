@@ -18,7 +18,7 @@ for size in ("1910x980", "1920x1080", "1366x768", "420x680"):
     x = int(size.split("x")[0]) // 2
     for ref, keys in [
         ("05", draft),
-        ("06", draft + [dict(type="wheel", x=x, y=420, dy=-3500, precise=True)]),
+        ("06", draft + [dict(type="wheel", x=x, y=420, dy=-433 if size=="1910x980" else -3500, precise=True)]),
         ("07", draft + [dict(type="tap", key="mode-receipt")]),
     ]:
         stem = Path("startup") / f"invoice-{ref}-{size}"
@@ -26,6 +26,6 @@ for size in ("1910x980", "1920x1080", "1366x768", "420x680"):
                   for n, k in enumerate(keys, 1)]
         script = root / "invoice-script.json"
         script.write_text(json.dumps(events))
-        subprocess.run([binary, "--size", size, "--script", script, "--settle", "--theme", "light",
+        subprocess.run([binary, "--size", size, "--scale", "1", "--script", script, "--settle", "--theme", "light",
                         "--tree", str(stem) + "-tree.json", "--snap", stem.with_suffix(".png")],
                        check=True, env=env, timeout=120)

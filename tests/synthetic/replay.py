@@ -125,7 +125,7 @@ def capture(replay, login, search, enter, output):
             controls = check("typical", "04", recent, "AV/002000", size)
             assert controls["start-invoice"]["focused"], size
             draft = recent + ["Enter"]
-            assert check("typical", "05", draft, "Create GST Tax Invoice", size)["bill-0"]["focused"]
+            assert check("typical", "05", draft, "Create GST Tax Invoice", size)["barcode"]["focused"]
             lower = draft + [dict(type="wheel", x=600, y=420, dy=-1800, precise=True)]
             check("typical", "06", lower, "Save & Print", size)
             receipt = draft + [dict(type="tap", key="mode-receipt")]
@@ -240,7 +240,7 @@ def capture(replay, login, search, enter, output):
         check("directory", "ledger", customer + ["Tab"]*4 + ["Enter"], "Opening debt")
         check("typical", "scroll", ["g", "p"] + ["Tab"]*3 +
               [{"type": "resize", "dw": -480, "dur": .1}], "Current page: Purchase Orders", "900x600")
-        history = ["n", "v"] + ["Tab"]*24 + ["Enter", enter("AV/000002")]
+        history = ["g", "v", "Tab", enter("AV/000002")]
         check("typical", "history", history, "AV/000002")
         preview = history + ["Tab"]*3 + ["Enter", "Tab", "Enter"]
         check("typical", "preview", preview, "Amount in words", "900x900")

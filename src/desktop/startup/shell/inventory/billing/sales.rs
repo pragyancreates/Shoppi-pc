@@ -119,6 +119,13 @@ pub(super) fn display_date(date: &str) -> String {
     date.into()
 }
 impl Bill {
+    pub(super) fn remote_supply(&self, seller: &str) -> bool {
+        !self.counter
+            && [&self.fields[8], &self.fields[7]]
+                .iter()
+                .find(|v| !v.text.trim().is_empty())
+                .is_some_and(|v| state_label(&v.text) != state_label(seller))
+    }
     fn selected_product(&self, session: &Session, id: u64) -> Option<Item> {
         if let Some(key) = &self.created {
             session.catalog_item(id, key).ok()
@@ -204,7 +211,7 @@ impl Bill {
             )
         })?;
         let name = draft.fields[0].trim().to_owned();
-        if self.buyer.is_none() && !name.is_empty() {
+        if !matches!(self.buyer, Some(Buyer::Existing { .. })) && !name.is_empty() {
             let matches = session
                 .customers(id, &name)
                 .map_err(|_| ("bill-0", "Cannot verify customer."))?;
@@ -231,6 +238,13 @@ impl Bill {
         }
         Ok(draft)
     }
+    pub(super) fn populate_contact(&mut self) {
+        self.fields[0] = TextEdit::new(&self.contact[0].text);
+        self.sale.phone = TextEdit::new(&self.contact[1].text);
+        self.sale.address = TextEdit::new(&self.contact[2].text);
+        self.sale.gstin = TextEdit::new("");
+    }
+
     fn pick_product(&mut self, item: &Item) {
         self.created = Some(item.id.clone());
         self.fields[3] = TextEdit::new(&item.name);
@@ -289,15 +303,24 @@ fn labelled(label: &str, field: El, w: f32) -> El {
         .w(w)
         .gap(4.)
         .child(
-            col()
+            row()
+                .w(w)
                 .min_h(24.)
                 .center_y()
-                .child(caption(label.to_owned()).font(XS).wrap()),
+                .child(caption(label.to_owned()).w(w).font(XS).wrap()),
         )
         .child(field)
 }
 fn input(p: &Palette, e: &TextEdit, key: &str, name: &str, hint: &str, w: f32, mono: bool) -> El {
-    rune::text_input(e, if mono { theme::FIGURE } else { theme::BODY })
+    let style = match key {
+        "bill-2" => Font::new(14., 600.).mono(),
+        "rate" => Font::new(14., 700.).mono(),
+        "bill-4" => Font::new(14., 700.),
+        "bill-5" => theme::BODY,
+        _ if mono => theme::FIGURE,
+        _ => theme::BODY,
+    };
+    rune::text_input(e, style)
         .single_line()
         .key(key.to_owned())
         .label(name.to_owned())
@@ -307,6 +330,16 @@ fn input(p: &Palette, e: &TextEdit, key: &str, name: &str, hint: &str, w: f32, m
         .py(5.)
         .radius(10.)
         .border(1., p.input)
+        .fill(
+            if matches!(
+                key,
+                "hsn" | "rate" | "bill-3" | "bill-4" | "bill-5" | "model" | "bill-10"
+            ) {
+                p.card
+            } else {
+                p.background
+            },
+        )
         .shadow(1., 2., Color::default().alpha(0.08))
         .color(p.foreground)
         .focus_ring(1., 0., p.ring)
@@ -489,6 +522,7 @@ pub(super) fn upper(
             w,
         ));
     if b.buyer.is_none() && !b.fields[0].text.trim().is_empty() {
+        buyer = buyer.child(button(p, "new-customer", "New customer", Startup::new_customer).w(w));
         if let Ok(rows) = session.customers(id, &b.fields[0].text) {
             for c in rows.into_iter().take(6) {
                 let desc = format!(
@@ -559,9 +593,43 @@ pub(super) fn upper(
             .child(caption("Where the goods are delivered. For a counter sale, choose your store's state.").w(half).wrap().font(SMALL).color(p.muted_foreground))))
         .child(control(p,"counter","Counter sale - same as my store",move |s,_|{
             let b=&mut s.shell.bill;b.counter=true;b.fields[8]=TextEdit::new(&store);
-        }).min_h(20.).center_y().child(caption("Counter sale - same as my store").font(XS).color(p.primary)))
+        }).min_h(17.).child(caption("Counter sale - same as my store").w(w).font(XS).color(p.primary)))
         .child(col().gap(2.).child(caption(if remote{"Inter-state supply - IGST"}else{"Intra-state supply - CGST + SGST"}).font(XS))
             .child(caption(state_label(supply)).font(SMALL).color(p.muted_foreground)));
+    if let Some(prefix) = b.sale.gstin.text.get(..2)
+        && let Some((code, name)) = state_options().find(|(code, _)| code == prefix)
+    {
+        let registered = state_label(&code);
+        buyer = buyer.child(
+            caption(format!("GSTIN is registered in {registered}."))
+                .font(SMALL)
+                .wrap(),
+        );
+        if registered != state_label(state) {
+            let current = if supply.is_empty() {
+                seller.clone()
+            } else {
+                supply.to_owned()
+            };
+            buyer = buyer.child(button(
+                p,
+                "use-gstin-state",
+                &format!("Use {name}"),
+                move |s, _| {
+                    let b = &mut s.shell.bill;
+                    b.fields[7] = TextEdit::new(&code);
+                    b.fields[8] = TextEdit::new(&current);
+                },
+            ));
+        }
+        if registered != state_label(supply) {
+            buyer = buyer.child(
+                caption("GSTIN state differs from the place of supply.")
+                    .font(SMALL)
+                    .wrap(),
+            );
+        }
+    }
     let hint = session
         .invoice_hint(id, &b.fields[1].text)
         .unwrap_or_default();
@@ -670,25 +738,29 @@ pub(super) fn upper(
             .child(buyer)
             .child(config),
     );
+    el
+}
+
+pub(super) fn items(b: &Bill, p: &Palette, width: f32) -> El {
+    let wide = width >= 590.;
     let text_width = if wide { width - 108. } else { width };
     let head=grid(wide,12.).child(col().w(text_width).child(caption("Electronics Items & Model Details").font(HEADING).wrap())
         .child(caption("Type to search catalog items, or add new electronics if not present in inventory").font(SMALL).color(p.muted_foreground).wrap()))
         .child(outline(control(p,"add-line","Add Item",Startup::add_line),p).size(96.,32.).child(row().center_y().gap(4.).child(icon(&icons::PLUS,14.)).child(caption("Add Item").font(XS))));
-    el.child(
-        col().w(width).gap(12.).child(head).child(
-            input(
-                p,
-                &b.sale.scan,
-                "barcode",
-                "Scan or enter barcode / model / SKU",
-                "Scan or enter barcode / model / SKU",
-                width,
-                false,
-            )
-            .h(36.)
-            .on_edit(|s: &mut Startup| &mut s.shell.bill.sale.scan)
-            .on_submit(scan),
-        ),
+    col().w(width).gap(12.).child(head).child(
+        input(
+            p,
+            &b.sale.scan,
+            "barcode",
+            "Scan or enter barcode / model / SKU",
+            "Scan or enter barcode / model / SKU",
+            width,
+            false,
+        )
+        .h(36.)
+        .py(8.)
+        .on_edit(|s: &mut Startup| &mut s.shell.bill.sale.scan)
+        .on_submit(scan),
     )
 }
 
@@ -884,7 +956,15 @@ pub(super) fn line_card(b: &Bill, p: &Palette, session: &Session, id: u64, width
         let v = decimal(n);
         v.trim_end_matches('0').trim_end_matches('.').to_owned()
     };
+    let seller = session.billing_state(id).unwrap_or_default();
+    let remote = b.remote_supply(&seller);
     let slab = |n: i64| {
+        if n == 0 {
+            return "0% (Exempt)".to_string();
+        }
+        if remote {
+            return format!("{}% (IGST)", pretty(n));
+        }
         format!(
             "{}% ({}% + {}%)",
             pretty(n),
@@ -892,7 +972,7 @@ pub(super) fn line_card(b: &Bill, p: &Palette, session: &Session, id: u64, width
             pretty(n - n / 2)
         )
     };
-    let values = [0, 300, 500, 1200, 1800, 2800]
+    let values = [1800, 2800, 1200, 500, 0]
         .into_iter()
         .map(|v| (decimal(v), slab(v)))
         .collect();
@@ -977,10 +1057,10 @@ pub(super) fn payment(mut el: El, b: &Bill, p: &Palette, width: f32, total: i64)
         );
     }
     el = el.child(panel);
-    let wide = width >= 582.;
+    let wide = width >= 590.;
     let mut actions = grid(wide, 8.);
     if wide {
-        actions = actions.child(col().w(width - 582.));
+        actions = actions.child(col().w(width - 590.));
     }
     let item = |glyph: &'static rune::Icon, label: &str, ink: Color| {
         row()
@@ -1034,7 +1114,7 @@ pub(super) fn payment(mut el: El, b: &Bill, p: &Palette, width: f32, total: i64)
         .fill(p.primary),
         p,
     )
-    .size(if wide { 130. } else { width }, 36.)
+    .size(if wide { 138. } else { width }, 36.)
     .radius(12.)
     .child(item(&icons::TICK, "Save Invoice", p.primary_foreground));
     el.child(actions.child(cancel).child(share).child(print).child(post))

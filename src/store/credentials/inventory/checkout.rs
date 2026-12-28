@@ -965,6 +965,19 @@ impl Session {
     }
 
     fn checkout_with(&self, id: u64, d: &Draft, before_commit: impl FnOnce()) -> Result<Receipt> {
+        self.commit_invoice(id, d, d, before_commit)
+    }
+
+    // Inline entry is normalized for posting. Compare the stored recovery record
+    // against the exact editor state, including the pending line and phone prefix.
+    pub fn checkout_entry(&self, id: u64, saved: &Draft, invoice: &Draft) -> Result<Receipt> {
+        if saved.submission != invoice.submission {
+            return Err("Invoice does not match the active draft".into());
+        }
+        self.commit_invoice(id, saved, invoice, || {})
+    }
+
+    fn commit_invoice(&self, id: u64, saved_draft: &Draft, d: &Draft, before_commit: impl FnOnce()) -> Result<Receipt> {
         let a = self.authorize(id, Operation::Billing)?;
         let company = &a.slots.company;
         let invoice = text_id(d.submission);
@@ -1091,7 +1104,7 @@ impl Session {
         {
             if tx.execute(
                 "DELETE FROM invoice_drafts WHERE company=? AND account=? AND submission=? AND body=?",
-                params![company, a.account.as_slice(), invoice, snapshot],
+                params![company, a.account.as_slice(), invoice, serde_json::to_vec(saved_draft)?],
             )? != 1 {
                 return Err("Draft changed or belongs to another cashier".into());
             }

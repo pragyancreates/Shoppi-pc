@@ -122,8 +122,9 @@ assertions when the corresponding tickets land.
 
 ## Visual review and comparison
 
-The workspace group (release uses all) indexes 01–03, 10–18 and
-31–34 in dataset-index.json. Native Rune renders the entire offscreen client
+The workspace group (release uses all) indexes 01–34 in dataset-index.json.
+References 04–09 and 19–30 use typical for billing, customers, ledgers
+and the catalog. Native Rune renders the entire offscreen client
 at the requested logical size and scale. The PNG and accessibility root
 must both match. References 01–03 and 31–34 use established. Daybook uses
 directory v2, with the last six sales on 2026-04-01 after the March receipts,
@@ -149,7 +150,8 @@ Changes need a new review, new approved commit and fresh comparison.
 
 The comparator uses exact pixels with no tolerance or masks. Inspect
 differences/counts.json and the per-stage expected, actual, diff and tree
-files on mismatch. A size, fixture or index mismatch is a hard error.
+files on mismatch. The coverage.json report lists missing baselines and
+missing captures even when the shared images match. A size, fixture or index mismatch is a hard error.
 
 ### Approved comparison set
 

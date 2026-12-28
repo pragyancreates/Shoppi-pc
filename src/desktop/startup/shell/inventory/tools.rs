@@ -14,7 +14,9 @@ pub(in crate::desktop::startup::shell) struct Tools {
 }
 
 impl Tools {
-    pub(super) fn selected(&self) -> bool { !self.selected.is_empty() }
+    pub(super) fn selected(&self) -> bool {
+        !self.selected.is_empty()
+    }
 }
 
 impl Default for Tools {
@@ -40,14 +42,23 @@ pub(super) fn actions(
     inactive: bool,
 ) -> El {
     let item = row.clone();
-    el = el.child(button(p, &format!("details-{}", row.id), "Details", move |s, tx| {
-        let state = &mut s.shell.inventory;
-        state.opener = format!("details-{}", item.id);
-        state.product = Some(item.clone());
-        state.tools.delta = TextEdit::new("");
-        state.tools.reason = TextEdit::new("");
-        tx.focus_when_shown("overview-tab", true);
-    }).w(84.).label(format!("Details for {}", row.name)));
+    el = el.child(
+        button(
+            p,
+            &format!("details-{}", row.id),
+            "Details",
+            move |s, tx| {
+                let state = &mut s.shell.inventory;
+                state.opener = format!("details-{}", item.id);
+                state.product = Some(item.clone());
+                state.tools.delta = TextEdit::new("");
+                state.tools.reason = TextEdit::new("");
+                tx.focus_when_shown("overview-tab", true);
+            },
+        )
+        .w(84.)
+        .label(format!("Details for {}", row.name)),
+    );
     if inactive {
         return el;
     }
@@ -57,11 +68,8 @@ pub(super) fn actions(
     } else {
         "Select"
     };
-    el.child(button(
-        p,
-        &format!("select-{key}"),
-        verb,
-        move |s, tx| {
+    el.child(
+        button(p, &format!("select-{key}"), verb, move |s, tx| {
             s.shell.request = None;
             let t = &mut s.shell.inventory.tools;
             t.preview = None;
@@ -72,20 +80,20 @@ pub(super) fn actions(
                 t.selected.push(key.clone());
                 tx.focus_when_shown("bulk-price", true);
             }
-        },
-    ).w(96.).label(format!("{verb} {} {}", row.name, row.model)))
+        })
+        .w(96.)
+        .label(format!("{verb} {} {}", row.name, row.model)),
+    )
 }
 
-pub(super) fn toolbar(
-    mut el: El,
-    state: &State,
-    p: &theme::Palette,
-    id: u64,
-    width: f32,
-) -> El {
+pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, width: f32) -> El {
     let t = &state.tools;
     let wide = width >= 920. && t.selected.is_empty();
-    let mut bar = if wide { rune::row().absolute(width - 704., 0.).center_y() } else { rune::col().w_full() };
+    let mut bar = if wide {
+        rune::row().absolute(width - 704., 0.).center_y()
+    } else {
+        rune::col().w_full()
+    };
     bar = bar.gap(8.);
     if !t.selected.is_empty() {
         el = el
@@ -114,11 +122,14 @@ pub(super) fn toolbar(
         }
     }
     bar = bar.child(
-            inventory_field(p, &t.path, "Absolute file path".into())
-                .key("catalog-file").placeholder("Absolute file path…", p.muted_foreground)
-                .border(1., p.input).radius(10.).w(if wide { 276. } else { width-10. })
-                .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.path),
-        );
+        inventory_field(p, &t.path, "Absolute file path".into())
+            .key("catalog-file")
+            .placeholder("Absolute file path…", p.muted_foreground)
+            .border(1., p.input)
+            .radius(10.)
+            .w(if wide { 276. } else { width - 10. })
+            .on_edit(|s: &mut Startup| &mut s.shell.inventory.tools.path),
+    );
     for (key, label) in [
         ("export", "Export CSV"),
         ("import", "Import CSV"),
@@ -127,43 +138,49 @@ pub(super) fn toolbar(
         if key == "labels" && t.selected.is_empty() {
             continue;
         }
-        bar = bar.child(button(p, key, label, move |s, tx| {
-            let Page::Open(session, ..) = &s.page else {
-                return;
-            };
-            s.shell.request = None;
-            let term = s.shell.inventory.search.text.clone();
-            let filter = FILTERS[s.shell.inventory.filter];
-            let t = &mut s.shell.inventory.tools;
-            t.preview = None;
-            let path = Path::new(t.path.text.trim());
-            let extension = if key == "labels" { "html" } else { "csv" };
-            if !path.is_absolute()
-                || path.to_string_lossy().starts_with(r"\\")
-                || path.extension().and_then(|x| x.to_str()) != Some(extension)
-            {
-                return s.feedback("Enter a local absolute path with the right extension.", tx);
-            }
-            let run = || -> Result<Vec<String>, Box<dyn std::error::Error>> {
-                match key {
-                    "import" => session.import_items(id, &std::fs::read_to_string(path)?),
-                    "export" => {
-                        output::save(path, &session.export_catalog(id, &term, filter, &t.selected)?)?;
-                        Ok(vec!["Catalog exported.".into()])
-                    }
-                    _ => {
-                        session.labels(id, &t.selected, |html| output::save(path, html))?;
-                        Ok(vec![
+        bar = bar.child(
+            button(p, key, label, move |s, tx| {
+                let Page::Open(session, ..) = &s.page else {
+                    return;
+                };
+                s.shell.request = None;
+                let term = s.shell.inventory.search.text.clone();
+                let filter = FILTERS[s.shell.inventory.filter];
+                let t = &mut s.shell.inventory.tools;
+                t.preview = None;
+                let path = Path::new(t.path.text.trim());
+                let extension = if key == "labels" { "html" } else { "csv" };
+                if !path.is_absolute()
+                    || path.to_string_lossy().starts_with(r"\\")
+                    || path.extension().and_then(|x| x.to_str()) != Some(extension)
+                {
+                    return s.feedback("Enter a local absolute path with the right extension.", tx);
+                }
+                let run = || -> Result<Vec<String>, Box<dyn std::error::Error>> {
+                    match key {
+                        "import" => session.import_items(id, &std::fs::read_to_string(path)?),
+                        "export" => {
+                            output::save(
+                                path,
+                                &session.export_catalog(id, &term, filter, &t.selected)?,
+                            )?;
+                            Ok(vec!["Catalog exported.".into()])
+                        }
+                        _ => {
+                            session.labels(id, &t.selected, |html| output::save(path, html))?;
+                            Ok(vec![
                             "Open the saved HTML file to print. Missing barcodes were assigned."
                                 .into(),
                         ])
+                        }
                     }
-                }
-            };
-            t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
-            tx.focus_when_shown("inventory-filter", true);
-            tx.scroll_to("workspace", 0., 0.);
-        }).w(if wide { 122. } else { width-10. }));
+                };
+                t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
+                tx.focus_when_shown("inventory-filter", true);
+                tx.scroll_to("workspace", 0., 0.);
+            })
+            .w(if wide { 122. } else { width - 10. }),
+        );
     }
     el.child(bar)
 }
@@ -181,23 +198,48 @@ pub(super) fn feedback(mut el: El, state: &State) -> El {
     el
 }
 
-pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &Session, id: u64, item: &Item, width: f32) -> El {
+pub(super) fn product(
+    mut el: El,
+    state: &State,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    item: &Item,
+    width: f32,
+) -> El {
     let t = &state.tools;
     let key = item.id.clone();
     let name = item.name.clone();
     let archived = item.archived;
     let history = t.history.is_some();
-    let w = (width-12.)/2.;
-    el = el.child(caption(name.clone()).font(rune::TextStyle::new(18., 600.)).wrap())
-        .child(rune::row().gap(8.)
-            .child(button(p, "overview-tab", "Overview", |s, tx| {
-                s.shell.inventory.tools.history = None;
-                tx.focus_when_shown("overview-tab", true);
-            }).w(w).fill(if history { p.muted } else { p.accent }))
-            .child(button(p, "history-tab", "History", move |s, tx| {
-                s.shell.inventory.tools.history = Some((key.clone(), name.clone(), archived));
-                tx.focus_when_shown("history-tab", true);
-            }).w(w).fill(if history { p.accent } else { p.muted })));
+    let w = (width - 12.) / 2.;
+    el = el
+        .child(
+            caption(name.clone())
+                .font(rune::TextStyle::new(18., 600.))
+                .wrap(),
+        )
+        .child(
+            rune::row()
+                .gap(8.)
+                .child(
+                    button(p, "overview-tab", "Overview", |s, tx| {
+                        s.shell.inventory.tools.history = None;
+                        tx.focus_when_shown("overview-tab", true);
+                    })
+                    .w(w)
+                    .fill(if history { p.muted } else { p.accent }),
+                )
+                .child(
+                    button(p, "history-tab", "History", move |s, tx| {
+                        s.shell.inventory.tools.history =
+                            Some((key.clone(), name.clone(), archived));
+                        tx.focus_when_shown("history-tab", true);
+                    })
+                    .w(w)
+                    .fill(if history { p.accent } else { p.muted }),
+                ),
+        );
     if history && item.kind != "Tracked" {
         return el.child(caption("Stock is not tracked for this item.").wrap());
     }
@@ -205,12 +247,11 @@ pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &S
         let Ok((units, events)) = session.history(id, key) else {
             return el.child(caption("History unavailable"));
         };
-        el = el
-            .child(
-                caption(format!("{name} · On hand {units}"))
-                    .label(format!("On hand {units}"))
-                    .wrap(),
-            );
+        el = el.child(
+            caption(format!("{name} · On hand {units}"))
+                .label(format!("On hand {units}"))
+                .wrap(),
+        );
         if !inactive {
             el = el
                 .child(caption("Change in whole units · use - for reductions"))
@@ -234,10 +275,19 @@ pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &S
                     s.change_stock(false, tx)
                 }));
         }
-        if events.is_empty() { el = el.child(caption("No movements yet.")); }
-        let net = events.iter().map(|(_, delta)| i128::from(*delta)).sum::<i128>();
+        if events.is_empty() {
+            el = el.child(caption("No movements yet."));
+        }
+        let net = events
+            .iter()
+            .map(|(_, delta)| i128::from(*delta))
+            .sum::<i128>();
         if net != i128::from(units) {
-            el = el.child(caption("Movement total differs from current balance.").role("status").wrap());
+            el = el.child(
+                caption("Movement total differs from current balance.")
+                    .role("status")
+                    .wrap(),
+            );
         }
         for (reason, delta) in events {
             el = el.child(caption(format!("{reason} · {delta:+}")).wrap())
@@ -245,29 +295,100 @@ pub(super) fn product(mut el: El, state: &State, p: &theme::Palette, session: &S
         return el;
     }
     if item.kind == "Tracked" {
-        let units = session.history(id, &item.id).map_or_else(|_| "Unavailable".into(), |(n, _)| n.to_string());
-        el = el.child(rune::col().w_full().center().gap(6.).padding(16.).radius(12.).border(1., p.border)
-            .child(caption("QUANTITY ON HAND").font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
-            .child(caption(units).font(rune::TextStyle::new(30., 700.).mono()).color(p.primary))
-            .child(caption(item.unit.clone()).color(p.muted_foreground)));
+        let units = session
+            .history(id, &item.id)
+            .map_or_else(|_| "Unavailable".into(), |(n, _)| n.to_string());
+        el = el.child(
+            rune::col()
+                .w_full()
+                .center()
+                .gap(6.)
+                .padding(16.)
+                .radius(12.)
+                .border(1., p.border)
+                .child(
+                    caption("QUANTITY ON HAND")
+                        .font(rune::TextStyle::new(12., 500.))
+                        .color(p.muted_foreground),
+                )
+                .child(
+                    caption(units)
+                        .font(rune::TextStyle::new(30., 700.).mono())
+                        .color(p.primary),
+                )
+                .child(caption(item.unit.clone()).color(p.muted_foreground)),
+        );
     }
     let cell = |(label, value): (&'static str, String)| {
-        rune::col().gap(4.).w(w)
-            .child(caption(label).font(rune::TextStyle::new(12., 500.)).color(p.muted_foreground))
-            .child(caption(if value.is_empty() { "—".into() } else { value }).wrap())
+        rune::col()
+            .gap(4.)
+            .w(w)
+            .child(
+                caption(label)
+                    .font(rune::TextStyle::new(12., 500.))
+                    .color(p.muted_foreground),
+            )
+            .child(
+                caption(if value.is_empty() {
+                    "—".into()
+                } else {
+                    value
+                })
+                .wrap(),
+            )
     };
     for [left, right] in [
-        [("Model Number", item.model.clone()), ("Brand", item.brand.clone())],
-        [("Stock Group", item.category.clone()), ("HSN / SAC Code", item.code.clone())],
-        [("Selling Price", format!("₹{}", billing::reports::money(item.price))),
-            ("Cost Price", format!("₹{}", billing::reports::money(item.cost)))],
-        [("Unit of Measure", item.unit.clone()), ("Reorder Threshold", item.point.map(|n| n.to_string()).unwrap_or_default())],
-        [("Tracking", item.kind.clone()), ("GST", format!("{}%", decimal(item.gst)))],
+        [
+            ("Model Number", item.model.clone()),
+            ("Brand", item.brand.clone()),
+        ],
+        [
+            ("Stock Group", item.category.clone()),
+            ("HSN / SAC Code", item.code.clone()),
+        ],
+        [
+            (
+                "Selling Price",
+                format!("₹{}", billing::reports::money(item.price)),
+            ),
+            (
+                "Cost Price",
+                format!("₹{}", billing::reports::money(item.cost)),
+            ),
+        ],
+        [
+            ("Unit of Measure", item.unit.clone()),
+            (
+                "Reorder Threshold",
+                item.point.map(|n| n.to_string()).unwrap_or_default(),
+            ),
+        ],
+        [
+            ("Tracking", item.kind.clone()),
+            ("GST", format!("{}%", decimal(item.gst))),
+        ],
         [("SKU", item.sku.clone()), ("Barcode", item.barcode.clone())],
-        [("Specifications", item.specs.clone()), ("Description", item.description.clone())],
-        [("Supplier", session.inventory_supplier_name(id, &item.supplier).unwrap_or_default()), ("Preset", item.preset.clone())],
+        [
+            ("Specifications", item.specs.clone()),
+            ("Description", item.description.clone()),
+        ],
+        [
+            (
+                "Supplier",
+                session
+                    .inventory_supplier_name(id, &item.supplier)
+                    .unwrap_or_default(),
+            ),
+            ("Preset", item.preset.clone()),
+        ],
     ] {
-        el = el.child(rune::row().gap(8.).py(4.).child(cell(left)).child(cell(right)));
+        el = el.child(
+            rune::row()
+                .gap(8.)
+                .py(4.)
+                .child(cell(left))
+                .child(cell(right)),
+        );
     }
     el
 }

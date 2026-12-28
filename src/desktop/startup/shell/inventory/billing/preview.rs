@@ -103,9 +103,16 @@ impl Startup {
         self.shell.bill.queue =
             TextEdit::new(&thermal::read(&dir).map(|v| v.0).unwrap_or_default());
         self.shell.bill.path = TextEdit::new("");
-        tx.scroll_to(if matches!(self.shell.current.slug, "ledgers" | "customers") || self.shell.bill.receipt {
-            "billing-body"
-        } else { "workspace" }, 0., 0.);
+        tx.scroll_to(
+            if matches!(self.shell.current.slug, "ledgers" | "customers") || self.shell.bill.receipt
+            {
+                "billing-body"
+            } else {
+                "workspace"
+            },
+            0.,
+            0.,
+        );
         tx.focus_when_shown("close-preview", true);
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
@@ -243,20 +250,30 @@ impl Preview {
         }
         let Some(doc) = self.source.document(s, self.paper) else {
             let source = self.source.clone();
-            return el.child(caption("Document unavailable."))
-                .child(button(p, "retry-document", "Retry original document", move |s, tx| {
-                    s.preview_document(source.clone(), tx)
-                }));
+            return el.child(caption("Document unavailable.")).child(button(
+                p,
+                "retry-document",
+                "Retry original document",
+                move |s, tx| s.preview_document(source.clone(), tx),
+            ));
         };
         let mut sheet = rune::col().w_full().gap(8.);
         let statement = surface == Surface::Statement;
         let width = if statement {
-            sheet = sheet.padding(18.).border(1., p.border).fill(p.card)
-                .shadow(2., 8., rune::Color::default().alpha(0.08));
+            sheet = sheet.padding(18.).border(1., p.border).fill(p.card).shadow(
+                2.,
+                8.,
+                rune::Color::default().alpha(0.08),
+            );
             width - 40.
-        } else { width };
-        sheet = sheet.child(caption(format!("{} · {}", doc.title, self.paper.name())).wrap()
-            .font(rune::TextStyle::new(18., 600.)));
+        } else {
+            width
+        };
+        sheet = sheet.child(
+            caption(format!("{} · {}", doc.title, self.paper.name()))
+                .wrap()
+                .font(rune::TextStyle::new(18., 600.)),
+        );
         for value in &doc.header {
             sheet = sheet.child(caption(value.clone()).wrap());
         }
@@ -294,7 +311,8 @@ impl Preview {
         for value in doc.footer {
             sheet = sheet.child(caption(value).wrap());
         }
-        el = el.child(sheet)
+        el = el
+            .child(sheet)
             .child(button(p, "print-document", "System print…", |s, tx| {
                 s.deliver_document(tx, Action::Print)
             }))

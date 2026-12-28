@@ -781,6 +781,11 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, (width, height): (
                 .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account))
                 .child(caption("Stock levels, alerts and recent movements").font(rune::TextStyle::new(12., 400.).lh(16.))
                     .px(16.).color(p.muted_foreground));
+        } else if matches!(shell.current.slug, "customers" | "invoices") {
+            let subtitle = if shell.current.slug == "customers" {
+                "Find a customer, review purchase history and check their ledger balance."
+            } else { "Generate Indian GST invoices with automatic stock deduction and instant print." };
+            page = page.child(caption(subtitle).px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());
         } else if shell.current.slug == "daybook" {
             page = page.child(caption("Date-range voucher statement: Sales, Purchase, Payment, and Receipt entries in Tally format.")
                 .px(16.).font(theme::BODY.lh(20.)).color(p.muted_foreground).label(account).wrap());

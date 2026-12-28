@@ -77,9 +77,15 @@ if not pin:
     raise RuntimeError("Missing approved visual baseline")
 assert pin != os.environ["GITHUB_SHA"]
 expected = read(approved)
-assert expected.keys() == actual.keys(), expected.keys() ^ actual.keys()
+missing = sorted(actual.keys() - expected.keys())
+removed = sorted(expected.keys() - actual.keys())
+(report / "coverage.json").write_text(json.dumps({
+    "missing_baselines": missing, "missing_captures": removed,
+}, indent=2))
 changes = {}
 for key, row in actual.items():
+    if key not in expected:
+        continue
     baseline = expected[key]
     assert baseline["revision"] != row["revision"], "Candidate cannot supply its own baseline"
     for field in ("digest", "fixture_version", "profile", "client", "pixels"):
@@ -94,5 +100,6 @@ for key, row in actual.items():
             shutil.copyfile(source / entry["tree"], folder / (label + "-tree.json"))
         diff.save(folder / "diff.png")
 (report / "counts.json").write_text(json.dumps(changes, indent=2))
+assert not missing and not removed, (len(missing), len(removed), "see coverage.json")
 assert not changes, changes
 print("All approved images matched", pin)

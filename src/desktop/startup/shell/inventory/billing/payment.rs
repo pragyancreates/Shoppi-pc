@@ -96,15 +96,31 @@ impl Startup {
     }
 }
 
-pub(super) fn customer(p: &theme::Palette, c: &crate::store::inventory::Customer, compact: bool, debt: bool) -> El {
+pub(super) fn customer(
+    p: &theme::Palette,
+    c: &crate::store::inventory::Customer,
+    compact: bool,
+    debt: bool,
+) -> El {
     let heading = format!("{} · Due {}", reports::identity(c), balance(c.due));
     let key = c.id.clone();
     let opening = c.opening;
     let as_of = c.as_of.clone();
     let note = c.note.clone();
-    let action = if debt { format!("debt-{key}") } else { format!("payments-{key}") };
-    let label = if debt { "Edit opening debt".to_owned() } else { format!("Receive payment · {heading}") };
-    let control = button(p, &action, if compact { "Pay" } else { &label },
+    let action = if debt {
+        format!("debt-{key}")
+    } else {
+        format!("payments-{key}")
+    };
+    let label = if debt {
+        "Edit opening debt".to_owned()
+    } else {
+        format!("Receive payment · {heading}")
+    };
+    let control = button(
+        p,
+        &action,
+        if compact { "Pay" } else { &label },
         move |s, tx| {
             let Page::Open(session, i, ..) = &s.page else {
                 return;
@@ -142,7 +158,11 @@ pub(super) fn customer(p: &theme::Palette, c: &crate::store::inventory::Customer
             tx.focus_when_shown(if debt { "pay-3" } else { "pay-0" }, true);
         },
     );
-    if compact { control.w(72.).label(label) } else { control }
+    if compact {
+        control.w(72.).label(label)
+    } else {
+        control
+    }
 }
 
 fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 6], n: usize, label: &'static str) -> El {
@@ -155,7 +175,9 @@ fn field(el: El, p: &theme::Palette, fields: &[TextEdit; 6], n: usize, label: &'
 }
 
 impl Editor {
-    pub(super) fn saved(&self) -> bool { self.receipt.is_some() }
+    pub(super) fn saved(&self) -> bool {
+        self.receipt.is_some()
+    }
 
     pub(super) fn view(
         &self,
@@ -227,10 +249,7 @@ impl Editor {
                                 && let Some(payment) = &e.preview
                             {
                                 s.preview_document(
-                                    preview::Source::SavedPayment(
-                                        e.buyer.clone(),
-                                        payment.key(),
-                                    ),
+                                    preview::Source::SavedPayment(e.buyer.clone(), payment.key()),
                                     tx,
                                 );
                             }
@@ -255,32 +274,43 @@ impl Editor {
             }
         } else {
             if !debt {
-            for (n, label) in ["Payment amount (₹)", "Payment date", "Payment note"]
-                .into_iter()
-                .enumerate()
-            {
-                el = field(el, p, fields, n, label)
-            }
-            for method in ["Cash", "UPI", "Bank Transfer"] {
-                let label = if self.method == method {
-                    format!("{method} · selected")
+                for (n, label) in ["Payment amount (₹)", "Payment date", "Payment note"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    el = field(el, p, fields, n, label)
+                }
+                for method in ["Cash", "UPI", "Bank Transfer"] {
+                    let label = if self.method == method {
+                        format!("{method} · selected")
+                    } else {
+                        method.into()
+                    };
+                    el = el.child(button(p, method, &label, move |s, _| {
+                        if let Some(e) = &mut s.shell.bill.account {
+                            e.method = method;
+                        }
+                    }));
+                }
+                let valid = hundredths(&fields[0].text).is_some_and(|amount| {
+                    amount > 0
+                        && session.validate_date(id, &fields[1].text).is_ok()
+                        && session.preview_payment(id, &self.buyer, amount).is_ok()
+                });
+                let preview = button(
+                    p,
+                    "preview-payment",
+                    "Preview payment",
+                    Startup::preview_receipt,
+                );
+                el = el.child(if valid || admin {
+                    preview
                 } else {
-                    method.into()
-                };
-                el = el.child(button(p, method, &label, move |s, _| {
-                    if let Some(e) = &mut s.shell.bill.account {
-                        e.method = method;
-                    }
-                }));
-            }
-            let valid = hundredths(&fields[0].text).is_some_and(|amount| amount > 0
-                && session.validate_date(id, &fields[1].text).is_ok()
-                && session.preview_payment(id, &self.buyer, amount).is_ok());
-            let preview = button(p, "preview-payment", "Preview payment", Startup::preview_receipt);
-            el = el.child(if valid || admin { preview } else { preview.disabled(true).focusable(false).fill(p.muted) });
-            if !valid && !fields[0].text.is_empty() {
-                el = el.child(caption("Enter a valid date and a positive amount within the outstanding balance.").wrap());
-            }
+                    preview.disabled(true).focusable(false).fill(p.muted)
+                });
+                if !valid && !fields[0].text.is_empty() {
+                    el = el.child(caption("Enter a valid date and a positive amount within the outstanding balance.").wrap());
+                }
             }
             if admin {
                 el = field(el, p, fields, 3, "Original opening debt (₹)");

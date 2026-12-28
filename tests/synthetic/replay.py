@@ -178,16 +178,27 @@ def capture(replay, login, search, enter, output):
         assert returned["history-search"]["focused"]
         check("typical", "ledger-empty", ledgers + [enter("missing-000")], "No customers found.")
         check("typical", "ledger-collapse", expanded + ["Enter"], "Expand ledger")
-        check("typical", "preset-cancel", television + ["Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
+        for stage, keys, expected, prefix in [
+                ("purchases-return", purchases, "Zelora Test House", "history-"),
+                ("debt-cancel", debt + ["Tab", "Tab", "Enter"], "Outstanding bills", "debt-"),
+                ("statement-return", debt + ["Tab"]*3 + ["Enter"], "Outstanding bills", "statement-"),
+                ("product-return", item + ["Tab", "Enter"], "AV-01199", "details-")]:
+            controls = check("typical", stage, keys + ["Escape"], expected)
+            assert any(key.startswith(prefix) and value["focused"] for key, value in controls.items()), stage
+        check("typical", "preset-cancel", television + [enter("Cancelled-TV-000"), "Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
         for size, scale, theme in [("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
                                    ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
             for ref, keys, label in [
                     ("04", recent, "AV/002000"), ("05", draft, "Create GST Tax Invoice"),
                     ("06", draft + [dict(type="wheel", x=int(size.split("x")[0])//2, y=420, dy=-2900, precise=True)], "Save & Print"),
-                    ("07", receipt, "Record Customer Receipt"), ("09", purchases, "AV/000001"),
+                    ("07", receipt, "Record Customer Receipt"), ("08", customers, "1000 customers"),
+                    ("09", purchases, "AV/000001"), ("19", ledgers, "customers with debt"),
                     ("20", expanded, "Transaction history"), ("21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt"),
                     ("22", expanded + ["Tab"]*3 + ["Enter"], "Total due"),
-                    ("25", catalog, "Product Catalog"), ("27", television, "Preset: Television"),
+                    ("23", debt, "Outstanding bills"),
+                    ("24", debt + [dict(type="wheel", x=int(size.split("x")[0])//2, y=480, dy=-740, precise=True)], "Transaction history"),
+                    ("25", catalog, "Product Catalog"), ("26", picker, "Search preset"),
+                    ("27", television, "Preset: Television"), ("29", item, "Overview"),
                     ("28", television + [dict(type="wheel", x=int(size.split("x")[0])-222, y=420, dy=-3200, precise=True)], "Supplier:"),
                     ("30", item + ["Tab", "Enter"], "On hand")]:
                 check("typical", ref, keys, label, size, theme, scale)

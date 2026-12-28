@@ -66,19 +66,37 @@ fn pages(
     el
 }
 
-use super::super::super::{table_row, glass};
+use super::super::super::{glass, table_row};
 
 pub(super) fn identity(c: &Customer) -> String {
-    let suffix = c.id.chars().rev().take(8).collect::<Vec<_>>().into_iter().rev().collect::<String>();
-    [&c.name, &c.phone, &c.village, &c.contact.gstin, &suffix].into_iter()
-        .map(String::as_str).filter(|v| !v.is_empty()).collect::<Vec<_>>().join(" · ")
+    let suffix =
+        c.id.chars()
+            .rev()
+            .take(8)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect::<String>();
+    [&c.name, &c.phone, &c.village, &c.contact.gstin, &suffix]
+        .into_iter()
+        .map(String::as_str)
+        .filter(|v| !v.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ")
 }
 
 fn receive(p: &theme::Palette, c: &Customer, compact: bool) -> El {
     payment::customer(p, c, compact, false)
 }
 
-pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64, width: f32) -> El {
+pub(super) fn directory(
+    mut el: El,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+) -> El {
     let b = &s.shell.bill;
     let d = &b.directory;
     let ledgers = s.shell.current.slug == "ledgers";
@@ -86,16 +104,27 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
         return el.child(caption("Cannot load customers."));
     };
     let wide = width >= 1120.;
-    let mut tools = if wide || (!ledgers && width >= 720.) { row().center_y() } else { col() };
+    let mut tools = if wide || (!ledgers && width >= 720.) {
+        row().center_y()
+    } else {
+        col()
+    };
     if ledgers {
         let tabs = ["All", "Sales only", "Receipt only", "Both"];
         for (n, label) in tabs.into_iter().enumerate() {
-            let tab = button(p, if d.activity == n { "save" } else { "activity" }, label, move |s, tx| {
-                let dir = &mut s.shell.bill.directory;
-                dir.activity = n;
-                dir.reset();
-                tx.focus("bill-0", true);
-            }).key(format!("activity-filter-{n}")).w([62., 108., 130., 76.][n]);
+            let tab = button(
+                p,
+                if d.activity == n { "save" } else { "activity" },
+                label,
+                move |s, tx| {
+                    let dir = &mut s.shell.bill.directory;
+                    dir.activity = n;
+                    dir.reset();
+                    tx.focus("bill-0", true);
+                },
+            )
+            .key(format!("activity-filter-{n}"))
+            .w([62., 108., 130., 76.][n]);
             tools = tools.child(tab);
         }
         rows.retain(|c| match d.activity {
@@ -105,17 +134,29 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             _ => true,
         });
     }
-    tools = tools.gap(12.).child(inventory_field(p, &b.fields[0], "Find customer".into())
-        .key("bill-0").w((width-32.).min(392.)).border(1., p.input).radius(10.)
-        .placeholder("Search name, phone, village, city or GSTIN…", p.muted_foreground)
-        .on_edit(|s: &mut Startup| {
-            s.shell.bill.directory.reset();
-            &mut s.shell.bill.fields[0]
-        }));
+    tools = tools.gap(12.).child(
+        inventory_field(p, &b.fields[0], "Find customer".into())
+            .key("bill-0")
+            .w((width - 32.).min(392.))
+            .border(1., p.input)
+            .radius(10.)
+            .placeholder(
+                "Search name, phone, village, city or GSTIN…",
+                p.muted_foreground,
+            )
+            .on_edit(|s: &mut Startup| {
+                s.shell.bill.directory.reset();
+                &mut s.shell.bill.fields[0]
+            }),
+    );
     if ledgers {
         let count = rows.iter().filter(|c| c.due > 0).count();
-        let total = rows.iter().try_fold(0_i64, |sum, c| sum.checked_add(c.due.max(0)));
-        let Some(total) = total else { return el.child(caption("Outstanding total too large.")) };
+        let total = rows
+            .iter()
+            .try_fold(0_i64, |sum, c| sum.checked_add(c.due.max(0)));
+        let Some(total) = total else {
+            return el.child(caption("Outstanding total too large."));
+        };
         let summary = if wide { row().center_y() } else { col() };
         el = el.child(summary.gap(12.)
             .child(caption("Credit sales, receipts and opening balances determine the outstanding amount.")
@@ -123,118 +164,329 @@ pub(super) fn directory(mut el: El, s: &Startup, p: &theme::Palette, session: &S
             .child(col().padding(12.).gap(3.).w(width.min(230.)).radius(12.).fill(p.card.alpha(0.66))
                 .child(caption("TOTAL OUTSTANDING").font(rune::TextStyle::new(11., 500.)).color(p.muted_foreground))
                 .child(caption(format!("₹{}", money(total))).font(rune::TextStyle::new(18., 600.).mono()).wrap())
-                .child(caption(format!("{count} customers with debt")))));
-        tools = tools.child(button(p, "filter-debt", if d.outstanding { "With debt only ✓" } else { "With debt only" }, |s, tx| {
-            let d = &mut s.shell.bill.directory;
-            d.outstanding = !d.outstanding;
-            d.reset();
-            tx.focus("bill-0", true);
-        }).w(172.));
-        if d.outstanding { rows.retain(|c| c.due > 0); }
+                .child(caption(format!("{count} {} with debt", if count == 1 { "customer" } else { "customers" })))));
+        tools = tools.child(
+            button(
+                p,
+                "filter-debt",
+                if d.outstanding {
+                    "With debt only ✓"
+                } else {
+                    "With debt only"
+                },
+                |s, tx| {
+                    let d = &mut s.shell.bill.directory;
+                    d.outstanding = !d.outstanding;
+                    d.reset();
+                    tx.focus("bill-0", true);
+                },
+            )
+            .w(172.),
+        );
+        if d.outstanding {
+            rows.retain(|c| c.due > 0);
+        }
     } else {
-        tools = tools.child(button(p, "new-customer", "New customer", Startup::new_customer).w(162.));
+        tools =
+            tools.child(button(p, "new-customer", "New customer", Startup::new_customer).w(162.));
     }
     let len = rows.len();
     let page = d.page.min(len.saturating_sub(1) / 25);
-    el = el.child(glass::card(tools.w(width).padding(12.), p).radius(14.))
-        .child(caption(format!("{len} customers")).color(p.muted_foreground));
+    el = el
+        .child(glass::card(tools.w(width).padding(12.), p).radius(14.))
+        .child(caption(format!("{len} {}", if len == 1 { "customer" } else { "customers" })).color(p.muted_foreground));
     let mut table = glass::card(col().w(width).py(4.), p).radius(12.);
-    let data = if wide { width - if ledgers { 126. } else { 306. } } else { (width-2.).min(790.) };
-    let labels = ["Name", "Phone / Contact", "Location", "Orders", "Total sales", "Balance"];
+    let data = if wide {
+        width - if ledgers { 126. } else { 306. }
+    } else {
+        (width - 2.).min(790.)
+    };
+    let labels = [
+        "Name",
+        "Phone / Contact",
+        "Location",
+        "Orders",
+        "Total sales",
+        "Balance",
+    ];
     let shares = [0.20, 0.18, 0.18, 0.08, 0.17, 0.19];
     let accounts = ["Name / Phone", "Sales", "Receipts", "Debt"];
     let columns = [0.39, 0.21, 0.20, 0.20];
     if wide {
-        let header = if ledgers { table_row(p, data, accounts, accounts.map(String::from), columns, 1, true) }
-            else { table_row(p, data, labels, labels.map(String::from), shares, 3, true) };
-        table = table.child(row().center_y().w_full().fill(p.muted.alpha(0.5)).child(header).child(caption("Actions")));
+        let header = if ledgers {
+            table_row(
+                p,
+                data,
+                accounts,
+                accounts.map(String::from),
+                columns,
+                1,
+                true,
+            )
+        } else {
+            table_row(p, data, labels, labels.map(String::from), shares, 3, true)
+        };
+        table = table.child(
+            row()
+                .center_y()
+                .w_full()
+                .fill(p.muted.alpha(0.5))
+                .child(header)
+                .child(caption("Actions")),
+        );
     }
-    if len == 0 { table = table.child(caption("No customers found.").padding(20.)); }
-    for c in rows.into_iter().skip(page*25).take(25) {
+    if len == 0 {
+        table = table.child(caption("No customers found.").padding(20.));
+    }
+    for c in rows.into_iter().skip(page * 25).take(25) {
         let key = c.id.clone();
         let open = d.expanded == key;
         let cells = if ledgers {
-            table_row(p, data, accounts, [identity(&c).replacen(" · ", "\n", 1),
-                format!("{} · ₹{}", c.count, money(c.total)), format!("{} · ₹{}", c.receipt_count, money(c.receipts)),
-                balance(c.due)], columns, 1, false)
+            table_row(
+                p,
+                data,
+                accounts,
+                [
+                    identity(&c).replacen(" · ", "\n", 1),
+                    format!("{} · ₹{}", c.count, money(c.total)),
+                    format!("{} · ₹{}", c.receipt_count, money(c.receipts)),
+                    balance(c.due),
+                ],
+                columns,
+                1,
+                false,
+            )
         } else {
-            table_row(p, data, labels, [c.name.clone(), format!("{}\n{}", c.phone, c.contact.email),
-                format!("{}\n{}", c.village, c.contact.address), c.count.to_string(),
-                format!("₹{}", money(c.total)), if c.opening > 0 {
-                    format!("{}\nOpening due ₹{}", balance(c.due), money(c.opening_due))
-                } else { balance(c.due) }], shares, 3, false)
+            table_row(
+                p,
+                data,
+                labels,
+                [
+                    c.name.clone(),
+                    format!("{}\n{}", c.phone, c.contact.email),
+                    format!("{}\n{}", c.village, c.contact.address),
+                    c.count.to_string(),
+                    format!("₹{}", money(c.total)),
+                    if c.opening > 0 {
+                        format!("{}\nOpening due ₹{}", balance(c.due), money(c.opening_due))
+                    } else {
+                        balance(c.due)
+                    },
+                ],
+                shares,
+                3,
+                false,
+            )
         };
         let line = if wide { row().center_y() } else { col() };
-        let detail = open.then(|| ledger(p, session, id, &c, d, ledgers, width-36.));
+        let detail = open.then(|| ledger(p, session, id, &c, d, ledgers, width - 36.));
         let name = c.name.clone();
         let mut actions = row().gap(4.).center_y();
         if !ledgers {
             let info = identity(&c);
             let payment = receive(p, &c, true);
-            let edit = super::super::action(p, &format!("edit-{key}"), &format!("Edit {info}"), move |s, tx| {
-                let b = &mut s.shell.bill;
-                b.profile = Some(c.id.clone());
-                let a = &c.contact;
-                b.details = [&a.email, &a.address, &a.state, &a.postal, &a.gstin].map(|v| TextEdit::new(v));
-                b.contact = [&c.name, &c.phone, &c.village].map(|v| TextEdit::new(v));
-                tx.focus_when_shown("contact-0", true);
-            });
+            let edit = super::super::action(
+                p,
+                &format!("edit-{key}"),
+                &format!("Edit {info}"),
+                move |s, tx| {
+                    let b = &mut s.shell.bill;
+                    b.profile = Some(c.id.clone());
+                    let a = &c.contact;
+                    b.details = [&a.email, &a.address, &a.state, &a.postal, &a.gstin]
+                        .map(|v| TextEdit::new(v));
+                    b.contact = [&c.name, &c.phone, &c.village].map(|v| TextEdit::new(v));
+                    tx.focus_when_shown("contact-0", true);
+                },
+            );
             actions = actions.child(edit).child(payment);
         }
         let toggle = key.clone();
-        let control = button(p, &format!("ledger-{key}"), if open { "Collapse" } else { "Ledger" }, move |s, tx| {
-            let d = &mut s.shell.bill.directory;
-            d.expanded = if open { String::new() } else { toggle.clone() };
-            d.confirm.clear();
-            d.history = 0;
-            tx.focus_when_shown(format!("ledger-{toggle}"), true);
-        }).w(98.).label(format!("{} ledger · {}", if open { "Collapse" } else { "Expand" }, name));
+        let control = button(
+            p,
+            &format!("ledger-{key}"),
+            if open { "Collapse" } else { "Ledger" },
+            move |s, tx| {
+                let d = &mut s.shell.bill.directory;
+                d.expanded = if open { String::new() } else { toggle.clone() };
+                d.confirm.clear();
+                d.history = 0;
+                tx.focus_when_shown(format!("ledger-{toggle}"), true);
+            },
+        )
+        .w(98.)
+        .label(format!(
+            "{} ledger · {}",
+            if open { "Collapse" } else { "Expand" },
+            name
+        ));
         actions = actions.child(control);
         if !ledgers && !open {
             let buyer = key.clone();
-            actions = actions.child(super::super::action(p, &format!("history-{key}"), &format!("Purchase History · {name}"), move |s, tx| {
-                s.shell.bill.directory.drawer = buyer.clone();
-                tx.focus_when_shown("close-dialog", true);
-            }));
+            actions = actions.child(super::super::action(
+                p,
+                &format!("history-{key}"),
+                &format!("Purchase History · {name}"),
+                move |s, tx| {
+                    s.shell.bill.directory.drawer = buyer.clone();
+                    tx.focus_when_shown("close-dialog", true);
+                },
+            ));
         }
         let mut line = line.child(cells).hover(p.muted.alpha(0.4));
-        if open { line = line.fill(p.primary.alpha(0.08)); }
-        table = table.child(col().w_full().h(1.).fill(p.border)).child(line.child(actions));
-        if let Some(detail) = detail { table = table.child(detail); }
+        if open {
+            line = line.fill(p.primary.alpha(0.08));
+        }
+        table = table
+            .child(col().w_full().h(1.).fill(p.border))
+            .child(line.child(actions));
+        if let Some(detail) = detail {
+            table = table.child(detail);
+        }
         if !ledgers && open {
-            table = table.child(button(p, &format!("history-{key}"), "Purchase History", move |s, tx| {
-                s.shell.bill.directory.drawer = key.clone();
-                tx.focus_when_shown("close-dialog", true);
-            }).w(166.).label(format!("Purchase History · {}", name)));
+            table = table.child(
+                button(
+                    p,
+                    &format!("history-{key}"),
+                    "Purchase History",
+                    move |s, tx| {
+                        s.shell.bill.directory.drawer = key.clone();
+                        tx.focus_when_shown("close-dialog", true);
+                    },
+                )
+                .w(166.)
+                .label(format!("Purchase History · {}", name)),
+            );
         }
     }
     d.controls(el.child(table), p, page, len)
 }
 
-pub(super) fn purchases(mut el: El, s: &Startup, p: &theme::Palette, session: &Session, id: u64) -> El {
+pub(super) fn purchases(
+    mut el: El,
+    s: &Startup,
+    p: &theme::Palette,
+    session: &Session,
+    id: u64,
+    width: f32,
+) -> El {
     let b = &s.shell.bill;
     let key = &b.directory.drawer;
-    let Some(c) = session.customers(id, &b.fields[0].text).ok().and_then(|rows| rows.into_iter().find(|r| r.id == *key))
-        else { return el.child(caption("Customer unavailable.")) };
-    el = el.child(caption(identity(&c)).font(rune::TextStyle::new(18., 600.)).wrap())
-        .child(caption(format!("{}  {}  {}  {}  {}", c.contact.email, c.contact.address, c.contact.state, c.contact.postal, c.contact.gstin)).wrap())
-        .child(caption(format!("{} purchases · ₹{} · Balance {}", c.count, money(c.total), balance(c.due)))
-            .wrap().padding(14.).fill(p.muted).radius(12.))
-        .child(receive(p, &c, false))
-        .child(button(p, "show-ledger", "View ledger", move |s, tx| {
-            let d = &mut s.shell.bill.directory;
-            d.expanded = std::mem::take(&mut d.drawer);
-            d.history = 0;
-            d.confirm.clear();
-            tx.focus_when_shown(format!("ledger-{}", d.expanded), true);
-        }));
-    let Ok(rows) = session.ledger(id, key) else { return el.child(caption("History unavailable.")) };
-    if c.count == 0 { el = el.child(caption("No purchases yet.")); }
-    for v in rows.into_iter().filter(|v| v.kind == "Sales") {
-        el = el.child(col().w_full().gap(6.).padding(16.).radius(12.).border(1., p.border)
-            .child(caption(format!("{}   ·   {}", v.date, v.number)).font(theme::FIGURE))
-            .child(caption(v.detail).wrap())
-            .child(caption(format!("Total ₹{}   ·   Due ₹{}", money(v.debit), money(v.due))).wrap()));
+    let Some(c) = session
+        .customers(id, &b.fields[0].text)
+        .ok()
+        .and_then(|rows| rows.into_iter().find(|r| r.id == *key))
+    else {
+        return el.child(caption("Customer unavailable."));
+    };
+    el = el.child(
+        caption(c.name.clone())
+            .font(rune::TextStyle::new(20., 700.))
+            .wrap(),
+    );
+    let pair = || if width >= 520. { row() } else { col() }.gap(12.);
+    let card = |label: &'static str, value: String| {
+        col()
+            .gap(5.)
+            .padding(12.)
+            .radius(12.)
+            .border(1., p.border)
+            .w(if width >= 520. {
+                (width - 12.) / 2.
+            } else {
+                width
+            })
+            .child(
+                caption(label)
+                    .color(p.muted_foreground)
+                    .font(rune::TextStyle::new(12., 400.)),
+            )
+            .child(
+                caption(if value.trim().is_empty() {
+                    "—".to_string()
+                } else {
+                    value
+                })
+                .wrap(),
+            )
+    };
+    el = el
+        .child(
+            pair()
+                .child(card("Contact", format!("{}  {}", c.phone, c.contact.email)))
+                .child(card("GSTIN", c.contact.gstin.clone())),
+        )
+        .child(
+            pair()
+                .child(card(
+                    "Address",
+                    format!(
+                        "{} {} {} {}",
+                        c.village, c.contact.address, c.contact.state, c.contact.postal
+                    ),
+                ))
+                .child(card("Current Outstanding Balance", balance(c.due))),
+        );
+    let mut actions = pair()
+        .child(receive(p, &c, true))
+        .child(preview::open(p, preview::Source::Statement(c.id.clone()), "Statement").w(116.));
+    if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
+        actions = actions.child(payment::customer(p, &c, false, true).w(168.));
+    }
+    el = el
+        .child(
+            actions.child(
+                button(p, "show-ledger", "View ledger", move |s, tx| {
+                    let d = &mut s.shell.bill.directory;
+                    d.expanded = std::mem::take(&mut d.drawer);
+                    d.history = 0;
+                    d.confirm.clear();
+                    tx.focus_when_shown(format!("ledger-{}", d.expanded), true);
+                })
+                .w(126.),
+            ),
+        )
+        .child(
+            caption(format!(
+                "{} purchases · Total Lifetime Spend ₹{}",
+                c.count,
+                money(c.total)
+            ))
+            .wrap(),
+        );
+    let Ok(rows) = session.ledger(id, key) else {
+        return el.child(caption("History unavailable."));
+    };
+    if c.count == 0 {
+        el = el.child(caption("No purchases yet."));
+    }
+    for v in rows {
+        let amounts = if v.kind == "Sales" {
+            format!("Total ₹{}   ·   Due ₹{}", money(v.debit), money(v.due))
+        } else {
+            format!("Received ₹{}", money(v.credit))
+        };
+        el = el.child(
+            col()
+                .w_full()
+                .gap(8.)
+                .padding(16.)
+                .radius(12.)
+                .border(1., p.border)
+                .child(
+                    caption(format!("{}   {}   ·   {}", v.kind, v.number, v.date))
+                        .font(theme::FIGURE)
+                        .wrap(),
+                )
+                .child(
+                    caption(v.detail)
+                        .wrap()
+                        .padding(8.)
+                        .fill(p.muted)
+                        .radius(8.),
+                )
+                .child(caption(amounts).font(theme::FIGURE).wrap()),
+        );
     }
     el
 }
@@ -248,18 +500,43 @@ pub(super) fn ledger(
     dedicated: bool,
     width: f32,
 ) -> El {
-    let mut el = col().gap(8.).padding(16.).w_full().fill(p.muted.alpha(0.30));
+    let mut el = col()
+        .gap(8.)
+        .padding(16.)
+        .w_full()
+        .fill(p.muted.alpha(0.30));
     if dedicated {
-        let mut actions = if width >= 680. { row().center_y() } else { col() }.gap(8.);
+        let mut actions = if width >= 680. {
+            row().center_y()
+        } else {
+            col()
+        }
+        .gap(8.);
         actions = actions.child(receive(p, c, true));
         if session.shortcut(id, Operation::EditOpeningDebt).is_ok() {
             actions = actions.child(payment::customer(p, c, false, true).w(190.));
         }
-        el = el.child(actions.child(preview::open(p, preview::Source::Statement(c.id.clone()), "Preview customer statement").w(238.)));
+        el = el.child(
+            actions.child(
+                preview::open(
+                    p,
+                    preview::Source::Statement(c.id.clone()),
+                    "Preview customer statement",
+                )
+                .w(238.),
+            ),
+        );
     }
     if c.opening != 0 || !c.as_of.is_empty() {
-        el = el.child(caption(format!("Opening debt · ₹{} · {} · {}",
-            decimal(c.opening), c.as_of, c.note)).wrap());
+        el = el.child(
+            caption(format!(
+                "Opening debt · ₹{} · {} · {}",
+                decimal(c.opening),
+                c.as_of,
+                c.note
+            ))
+            .wrap(),
+        );
     }
     el = el.child(caption(format!("Balance {}", balance(c.due))));
     let Ok(rows) = session.ledger(id, &c.id) else {
@@ -267,27 +544,71 @@ pub(super) fn ledger(
     };
     if dedicated {
         el = el.child(caption("Outstanding bills").font(rune::TextStyle::new(16., 600.)));
-        if c.opening_due > 0 { el = el.child(caption(format!("Opening due ₹{}", money(c.opening_due)))); }
-        for v in rows.iter().filter(|v| v.kind == "Sales" && v.due > 0) {
-            el = el.child(caption(format!("{}   {}   Due ₹{}", v.date, v.number, money(v.due))).wrap().font(theme::FIGURE));
+        if c.opening_due > 0 {
+            el = el.child(caption(format!("Opening due ₹{}", money(c.opening_due))));
         }
-        if c.due == 0 { el = el.child(caption("Settled")); }
+        for v in rows.iter().filter(|v| v.kind == "Sales" && v.due > 0) {
+            el = el.child(
+                caption(format!("{}   {}   Due ₹{}", v.date, v.number, money(v.due)))
+                    .wrap()
+                    .font(theme::FIGURE),
+            );
+        }
+        if c.due == 0 {
+            el = el.child(caption("Settled"));
+        }
     }
     el = el.child(caption("Transaction history").font(rune::TextStyle::new(16., 600.)));
     let page = d.history.min(rows.len().saturating_sub(1) / 25);
     let admin = session.shortcut(id, Operation::ReverseReceipt).is_ok();
-    let labels = ["Date", "Type", "Voucher No", "Particulars", "Amount", "Status / Due"];
+    let labels = [
+        "Date",
+        "Type",
+        "Voucher No",
+        "Particulars",
+        "Amount",
+        "Status / Due",
+    ];
     let fractions = [0.13, 0.10, 0.16, 0.29, 0.16, 0.16];
     if width >= 794. {
-        el = el.child(table_row(p, width, labels, labels.map(String::from), fractions, 4, true));
+        el = el.child(table_row(
+            p,
+            width,
+            labels,
+            labels.map(String::from),
+            fractions,
+            4,
+            true,
+        ));
     }
     for v in rows.iter().skip(page * 25).take(25) {
         let sale = v.kind == "Sales";
-        let status = if !sale { "Received".to_owned() } else if v.due == 0 { "Paid".to_owned() }
-            else { format!("Due ₹{}", money(v.due)) };
-        el = el.child(table_row(p, width, labels, [v.date.clone(), v.kind.clone(), v.number.clone(),
-            format!("{} {}", v.detail, v.method), format!("₹{}", money(v.debit.max(v.credit))), status], fractions, 4, false));
-        if sale { continue; }
+        let status = if !sale {
+            "Received".to_owned()
+        } else if v.due == 0 {
+            "Paid".to_owned()
+        } else {
+            format!("Due ₹{}", money(v.due))
+        };
+        el = el.child(table_row(
+            p,
+            width,
+            labels,
+            [
+                v.date.clone(),
+                v.kind.clone(),
+                v.number.clone(),
+                format!("{} {}", v.detail, v.method),
+                format!("₹{}", money(v.debit.max(v.credit))),
+                status,
+            ],
+            fractions,
+            4,
+            false,
+        ));
+        if sale {
+            continue;
+        }
         for a in &v.parts {
             el = el.child(
                 caption(format!(
@@ -350,7 +671,11 @@ pub(super) fn ledger(
         ));
     }
     if !dedicated {
-        el = el.child(preview::open(p, preview::Source::Statement(c.id.clone()), "Preview customer statement"));
+        el = el.child(preview::open(
+            p,
+            preview::Source::Statement(c.id.clone()),
+            "Preview customer statement",
+        ));
     }
     let focus = format!("ledger-{}", c.id);
     pages(el, p, page, rows.len(), "Ledger", move |s, tx, n| {
@@ -381,10 +706,13 @@ impl Default for Day {
 
 impl Day {
     fn range(&self, session: &Session, id: u64) -> Option<(String, String)> {
-        let today = if std::env::args_os().any(|arg| arg == "--snap") &&
-            std::env::var("SHOPPI_DAYBOOK_AS_OF").as_deref() == Ok("2026-04-01") {
+        let today = if std::env::args_os().any(|arg| arg == "--snap")
+            && std::env::var("SHOPPI_DAYBOOK_AS_OF").as_deref() == Ok("2026-04-01")
+        {
             "2026-04-01".to_owned()
-        } else { session.draft_defaults(id).ok()?.0 };
+        } else {
+            session.draft_defaults(id).ok()?.0
+        };
         let month = &today[..7];
         let (from, to) = match self.period {
             "Today" => (today.clone(), today),
@@ -434,7 +762,9 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     let d = &s.shell.day;
     let field = |n: usize, label: &'static str, key: &'static str| {
-        inventory_field(p, &d.fields[n], label.into()).border(1., p.input).radius(18.)
+        inventory_field(p, &d.fields[n], label.into())
+            .border(1., p.input)
+            .radius(18.)
             .key(key)
             .w_full()
             .on_edit(move |s: &mut Startup| {
@@ -443,7 +773,8 @@ pub(in crate::desktop::startup::shell) fn view(
             })
     };
     let wide = width >= 1050. && d.period != "Custom";
-    let search = field(0, "Search Daybook", "day-search").radius(10.)
+    let search = field(0, "Search Daybook", "day-search")
+        .radius(10.)
         .placeholder("Search party, voucher no, item…", p.muted_foreground)
         .w(width.min(288.));
     let mut toolbar = col().w(width).gap(10.);
@@ -470,7 +801,12 @@ pub(in crate::desktop::startup::shell) fn view(
             let mut strip = row().gap(6.);
             let tab_width = ((width - 6.) / count as f32 - 6.).min(if dates { 96. } else { 94. });
             if dates {
-                strip = strip.w((tab_width + 6.) * group.len() as f32 + 4.).padding(4.).fill(p.muted.alpha(0.4)).border(1., p.border).radius(24.);
+                strip = strip
+                    .w((tab_width + 6.) * group.len() as f32 + 4.)
+                    .padding(4.)
+                    .fill(p.muted.alpha(0.4))
+                    .border(1., p.border)
+                    .radius(24.);
             }
             for &value in group {
                 let selected = value == d.period
@@ -481,7 +817,11 @@ pub(in crate::desktop::startup::shell) fn view(
                 } else {
                     value.into()
                 };
-                let choice = super::super::super::control(p, &format!("day-{value}"), &label, move |s, tx| {
+                let choice = super::super::super::control(
+                    p,
+                    &format!("day-{value}"),
+                    &label,
+                    move |s, tx| {
                         let day = &mut s.shell.day;
                         day.page = 0;
                         if dates {
@@ -497,20 +837,46 @@ pub(in crate::desktop::startup::shell) fn view(
                             },
                             true,
                         );
+                    },
+                )
+                .radius(if dates { 20. } else { 10. })
+                .w(tab_width)
+                .min_h(36.)
+                .center()
+                .child(
+                    caption(if dates {
+                        value.to_owned()
+                    } else if value == "All types" {
+                        "ALL".into()
+                    } else {
+                        value.to_uppercase()
                     })
-                    .radius(if dates { 20. } else { 10. }).w(tab_width).min_h(36.).center()
-                    .child(caption(if dates { value.to_owned() } else if value == "All types" { "ALL".into() } else { value.to_uppercase() }).font(rune::TextStyle::new(12., 500.))
-                        .color(if selected { p.primary_foreground } else { p.foreground }).wrap());
+                    .font(rune::TextStyle::new(12., 500.))
+                    .color(if selected {
+                        p.primary_foreground
+                    } else {
+                        p.foreground
+                    })
+                    .wrap(),
+                );
                 strip = strip.child(if selected {
-                    super::super::super::glass::primary(choice.fill(p.primary), p).radius(if dates { 20. } else { 10. })
+                    super::super::super::glass::primary(choice.fill(p.primary), p)
+                        .radius(if dates { 20. } else { 10. })
                 } else {
-                    choice.border(1., p.border).fill(p.card).hover(p.muted)
+                    choice
+                        .border(1., p.border)
+                        .fill(p.card)
+                        .hover(p.muted)
                         .shadow(1., 2., rune::Color::default().alpha(0.06))
                 });
             }
-            toolbar = toolbar.child(if !wide { strip } else if dates {
+            toolbar = toolbar.child(if !wide {
+                strip
+            } else if dates {
                 strip.absolute(width - 612., 0.)
-            } else { strip.absolute(0., 66.) });
+            } else {
+                strip.absolute(0., 66.)
+            });
         }
         if dates && d.period == "Custom" {
             toolbar = toolbar
@@ -529,9 +895,18 @@ pub(in crate::desktop::startup::shell) fn view(
         _ => "All dates".into(),
     };
     let export = preview::open(p, preview::Source::Daybook, "Export CSV or PDF")
-        .label("Preview & export all matches · CSV or A4 PDF").w(width.min(186.)).radius(12.);
-    toolbar = toolbar.child(if wide { export.absolute(width - 186., 5.) } else { export });
-    el = el.gap(16.).child(toolbar).child(col().h(1.).w_full().fill(p.border));
+        .label("Preview & export all matches · CSV or A4 PDF")
+        .w(width.min(186.))
+        .radius(12.);
+    toolbar = toolbar.child(if wide {
+        export.absolute(width - 186., 5.)
+    } else {
+        export
+    });
+    el = el
+        .gap(16.)
+        .child(toolbar)
+        .child(col().h(1.).w_full().fill(p.border));
     let parent = el;
     let mut el = super::super::super::glass::card(col().w(width).py(20.).gap(12.), p).radius(20.);
     let width = width - 2.;
@@ -539,12 +914,27 @@ pub(in crate::desktop::startup::shell) fn view(
     let total = book.rows.len();
     let first = (page * 25 + 1).min(total);
     let last = (page * 25 + 25).min(total);
-    el = el.child(col().gap(4.).px(20.)
-        .child(caption("Daily Transactions").font(rune::TextStyle::new(16., 600.).lh(24.).tracking(-0.4)))
-        .child(caption(format!("Showing {first} to {last} of {total} vouchers in the loaded range · {range}"))
-            .font(rune::TextStyle::new(12., 400.)).color(p.muted_foreground).wrap()));
+    el = el.child(
+        col()
+            .gap(4.)
+            .px(20.)
+            .child(
+                caption("Daily Transactions")
+                    .font(rune::TextStyle::new(16., 600.).lh(24.).tracking(-0.4)),
+            )
+            .child(
+                caption(format!(
+                    "Showing {first} to {last} of {total} vouchers in the loaded range · {range}"
+                ))
+                .font(rune::TextStyle::new(12., 400.))
+                .color(p.muted_foreground)
+                .wrap(),
+            ),
+    );
     if book.rows.is_empty() {
-        el = el.child(caption("No matching transactions. Try another type, search or date range.").wrap());
+        el = el.child(
+            caption("No matching transactions. Try another type, search or date range.").wrap(),
+        );
         if d.period != "All dates" {
             el = el.child(button(p, "all-dates", "View All Dates", |s, tx| {
                 s.shell.day.period = "All dates";
@@ -560,12 +950,31 @@ pub(in crate::desktop::startup::shell) fn view(
             money(book.debit),
             money(book.credit)
         ))
-        .font(rune::TextStyle::new(14., 600.).mono()).px(16.).wrap(),
+        .font(rune::TextStyle::new(14., 600.).mono())
+        .px(16.)
+        .wrap(),
     );
     let mut table = col().w_full();
-    let labels = ["Date", "Voucher type", "Voucher no", "Party / Account", "Particulars", "Debit (₹)", "Credit (₹)"];
-    let line = |values, header| super::super::super::table_row(
-        p, width, labels, values, [0.12, 0.12, 0.13, 0.16, 0.17, 0.15, 0.15], 5, header);
+    let labels = [
+        "Date",
+        "Voucher type",
+        "Voucher no",
+        "Party / Account",
+        "Particulars",
+        "Debit (₹)",
+        "Credit (₹)",
+    ];
+    let line = |values, header| {
+        super::super::super::table_row(
+            p,
+            width,
+            labels,
+            values,
+            [0.12, 0.12, 0.13, 0.16, 0.17, 0.15, 0.15],
+            5,
+            header,
+        )
+    };
     if width >= 840. {
         table = table.child(line(labels.map(String::from), true));
     }
@@ -578,21 +987,39 @@ pub(in crate::desktop::startup::shell) fn view(
                 &format!("Reference copy · {}", v.number),
             ));
         }
-        let amount = |n: i64, other: i64, expected: bool| if n == 0 && (other != 0 || !expected) {
-            "—".to_owned()
-        } else { format!("₹{}", money(n)) };
+        let amount = |n: i64, other: i64, expected: bool| {
+            if n == 0 && (other != 0 || !expected) {
+                "—".to_owned()
+            } else {
+                format!("₹{}", money(n))
+            }
+        };
         let debit = matches!(v.kind.as_str(), "Sales" | "Payment");
-        table = table.child(line([
-            v.date.clone(), v.kind.clone(), v.number.clone(), v.party.clone(),
-            format!("{} {}", v.detail, v.method), amount(v.debit, v.credit, debit),
-            amount(v.credit, v.debit, !debit),
-        ], false));
+        table = table.child(line(
+            [
+                v.date.clone(),
+                v.kind.clone(),
+                v.number.clone(),
+                v.party.clone(),
+                format!("{} {}", v.detail, v.method),
+                amount(v.debit, v.credit, debit),
+                amount(v.credit, v.debit, !debit),
+            ],
+            false,
+        ));
     }
-    pages(parent.child(el.child(table)), p, page, book.rows.len(), "Daybook", |s, tx, n| {
-        s.shell.day.page = n;
-        tx.scroll_to("workspace", 0., 0.);
-        tx.focus("day-search", true);
-    })
+    pages(
+        parent.child(el.child(table)),
+        p,
+        page,
+        book.rows.len(),
+        "Daybook",
+        |s, tx, n| {
+            s.shell.day.page = n;
+            tx.scroll_to("workspace", 0., 0.);
+            tx.focus("day-search", true);
+        },
+    )
 }
 
 pub(in crate::desktop::startup::shell) fn money(paise: i64) -> String {
@@ -603,5 +1030,9 @@ pub(in crate::desktop::startup::shell) fn money(paise: i64) -> String {
         digits.insert(pos, ',');
         pos = pos.saturating_sub(2);
     }
-    format!("{}{digits}.{:02}", if paise < 0 { "-" } else { "" }, magnitude % 100)
+    format!(
+        "{}{digits}.{:02}",
+        if paise < 0 { "-" } else { "" },
+        magnitude % 100
+    )
 }

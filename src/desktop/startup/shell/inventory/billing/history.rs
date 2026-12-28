@@ -2,8 +2,8 @@ use super::*;
 use crate::store::inventory::history::Invoice;
 
 use super::super::super::{glass, table_row};
-use rune::{col, row, TextStyle};
 use reports::money;
+use rune::{TextStyle, col, row};
 
 #[derive(Default)]
 pub(super) struct Browser {
@@ -26,8 +26,12 @@ impl Bill {
 impl Startup {
     pub(in crate::desktop::startup) fn start_invoice(&mut self, tx: &mut Tx) {
         let b = &mut self.shell.bill;
-        if b.recovering() || b.pending_receipt() { return; }
-        if let Some(browser) = b.history.take() { b.parked = browser; }
+        if b.recovering() || b.pending_receipt() {
+            return;
+        }
+        if let Some(browser) = b.history.take() {
+            b.parked = browser;
+        }
         tx.focus_when_shown("bill-0", true);
         tx.scroll_to("billing-body", 0., 0.);
     }
@@ -128,36 +132,108 @@ impl Browser {
             .child(caption("Ready to Bill a Customer?").font(TextStyle::new(16., 600.).lh(24.)))
             .child(caption("Fast GST billing with automatic stock deduction, HSN summary, and a print-ready Tally A4 tax invoice.")
                 .font(TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground).wrap());
-        el = el.child(callout.w(width).padding(20.).gap(16.).radius(12.).border(1., p.border).fill(p.card)
-            .child(intro).child(glass::primary(button(p, "save", "Start New Invoice", Startup::start_invoice).key("start-invoice")
-                .w(204.).min_h(44.), p).radius(10.)));
+        el = el.child(
+            callout
+                .w(width)
+                .padding(20.)
+                .gap(16.)
+                .radius(12.)
+                .border(1., p.border)
+                .fill(p.card)
+                .child(intro)
+                .child(
+                    glass::primary(
+                        button(p, "save", "Start New Invoice", Startup::start_invoice)
+                            .key("start-invoice")
+                            .w(204.)
+                            .min_h(44.),
+                        p,
+                    )
+                    .radius(10.),
+                ),
+        );
         let tools = if wide { row().center_y() } else { col() };
-        let tools = tools.padding(16.).gap(8.)
-            .child(caption("Recent Invoices").font(TextStyle::new(20., 700.)).w(if wide { width - 680. } else { width - 36. }))
-            .child(inventory_field(p, query, "Search invoices".into()).key("history-search")
-                .placeholder("Search by invoice, date, buyer or item…", p.muted_foreground)
-                .border(1., p.input).radius(10.).w((width - 40.).min(316.))
-                .on_edit(|s: &mut Startup| {
-                    if let Some(h) = &mut s.shell.bill.history { h.page = 0; }
-                    &mut s.shell.bill.history_query
-                }))
-            .child(button(p, "sort-history", if self.by_number { "Sort by newest" } else { "Sort by number" },
-                |s, tx| {
-                    if let Some(h) = &mut s.shell.bill.history {
-                        h.by_number = !h.by_number;
-                        h.page = 0;
-                        tx.focus("history-search", true);
-                    }
-                }).w(150.))
+        let tools = tools
+            .padding(16.)
+            .gap(8.)
+            .child(
+                caption("Recent Invoices")
+                    .font(TextStyle::new(20., 700.))
+                    .w(if wide { width - 680. } else { width - 36. }),
+            )
+            .child(
+                inventory_field(p, query, "Search invoices".into())
+                    .key("history-search")
+                    .placeholder(
+                        "Search by invoice, date, buyer or item…",
+                        p.muted_foreground,
+                    )
+                    .border(1., p.input)
+                    .radius(10.)
+                    .w((width - 40.).min(316.))
+                    .on_edit(|s: &mut Startup| {
+                        if let Some(h) = &mut s.shell.bill.history {
+                            h.page = 0;
+                        }
+                        &mut s.shell.bill.history_query
+                    }),
+            )
+            .child(
+                button(
+                    p,
+                    "sort-history",
+                    if self.by_number {
+                        "Sort by newest"
+                    } else {
+                        "Sort by number"
+                    },
+                    |s, tx| {
+                        if let Some(h) = &mut s.shell.bill.history {
+                            h.by_number = !h.by_number;
+                            h.page = 0;
+                            tx.focus("history-search", true);
+                        }
+                    },
+                )
+                .w(150.),
+            )
             .child(button(p, "back-bill", "Return to draft", Startup::start_invoice).w(146.));
         let mut table = glass::card(col().w(width), p).radius(12.).child(tools);
-        let labels = ["Invoice", "Date", "Customer", "Items & Model", "Taxable", "GST", "Total"];
+        let labels = [
+            "Invoice",
+            "Date",
+            "Customer",
+            "Items & Model",
+            "Taxable",
+            "GST",
+            "Total",
+        ];
         let fractions = [0.12, 0.12, 0.19, 0.21, 0.13, 0.10, 0.13];
-        let data = if wide { width - 156. } else { (width - 2.).min(790.) };
+        let data = if wide {
+            width - 156.
+        } else {
+            (width - 2.).min(790.)
+        };
         if wide {
-            table = table.child(row().center_y().fill(p.accent.alpha(0.7))
-                .child(table_row(p, data, labels, labels.map(String::from), fractions, 4, true))
-                .child(caption("STATUS      ACTIONS").font(TextStyle::new(12., 600.)).color(p.muted_foreground)));
+            table = table.child(
+                row()
+                    .center_y()
+                    .fill(p.accent.alpha(0.7))
+                    .child(table_row(
+                        p,
+                        data,
+                        labels,
+                        labels.map(String::from),
+                        fractions,
+                        4,
+                        true,
+                    ))
+                    .child(
+                        caption("STATUS      ACTIONS")
+                            .font(TextStyle::new(12., 600.))
+                            .color(p.muted_foreground),
+                    ),
+            );
         }
         let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
             return el.child(caption("Unable to read invoices."));
@@ -177,14 +253,45 @@ impl Browser {
                 decimal(row.due)
             );
             let mut items = row.first;
-            if !row.model.is_empty() { items.push_str(&format!("\n{}", row.model)); }
-            if row.lines > 1 { items.push_str(&format!("\n+ {} more", row.lines - 1)); }
-            let status = if row.due == 0 { "Paid" } else if row.due == row.total { "Unpaid" } else { "Partial" };
-            let tone = if row.due == 0 { p.primary } else { p.destructive };
-            let cells = table_row(p, data, labels, [
-                row.number, row.date, row.buyer.replacen(" · ", "\n", 1), items,
-                format!("₹{}", money(row.taxable)), format!("₹{}", money(row.gst)), format!("₹{}", money(row.total)),
-            ], fractions, 4, false);
+            if !row.model.is_empty() {
+                items.push_str(&format!("\n{}", row.model));
+            }
+            if row.lines > 1 {
+                items.push_str(&format!("\n+ {} more", row.lines - 1));
+            }
+            let status = if row.due == 0 {
+                "Paid"
+            } else if row.due == row.total {
+                "Unpaid"
+            } else {
+                "Partial"
+            };
+            let tone = if row.due == 0 {
+                p.primary
+            } else {
+                p.destructive
+            };
+            let cells = table_row(
+                p,
+                data,
+                labels,
+                [
+                    row.number,
+                    row.date,
+                    row.buyer.replacen(" · ", "\n", 1),
+                    items,
+                    format!("₹{}", money(row.taxable)),
+                    format!("₹{}", money(row.gst)),
+                    if row.due > 0 {
+                        format!("₹{}\n₹{} due", money(row.total), money(row.due))
+                    } else {
+                        format!("₹{}", money(row.total))
+                    },
+                ],
+                fractions,
+                4,
+                false,
+            );
             let line = if wide { rune::row().center_y() } else { col() };
             let open = button(p, &format!("open-{}", row.key), "View", move |s, tx| {
                 if let Some(h) = &mut s.shell.bill.history {
@@ -192,13 +299,31 @@ impl Browser {
                     tx.scroll_to("workspace", 0., 0.);
                     tx.focus_when_shown("back-history", true);
                 }
-            }).w(72.).label(label);
-            table = table.child(col().w_full().h(1.).fill(p.border))
-                .child(line.hover(p.muted.alpha(0.5)).child(cells).child(rune::row().gap(6.).center_y()
-                    .child(caption(status).w(68.).px(7.).py(4.).radius(14.).font(TextStyle::new(12., 600.))
-                        .fill(tone.alpha(0.10)).color(tone)).child(open)));
+            })
+            .w(72.)
+            .label(label);
+            table = table.child(col().w_full().h(1.).fill(p.border)).child(
+                line.hover(p.muted.alpha(0.5)).child(cells).child(
+                    rune::row()
+                        .gap(6.)
+                        .center_y()
+                        .child(
+                            caption(status)
+                                .w(68.)
+                                .px(7.)
+                                .py(4.)
+                                .radius(14.)
+                                .font(TextStyle::new(12., 600.))
+                                .fill(tone.alpha(0.10))
+                                .color(tone),
+                        )
+                        .child(open),
+                ),
+            );
         }
-        el = el.child(table).child(caption(format!("Page {}", self.page + 1)));
+        el = el
+            .child(table)
+            .child(caption(format!("Page {}", self.page + 1)));
         for (show, page, label) in [
             (self.page > 0, self.page.saturating_sub(1), "Previous page"),
             (more, self.page + 1, "Next page"),

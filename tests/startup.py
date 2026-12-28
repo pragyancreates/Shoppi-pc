@@ -737,8 +737,8 @@ if group in ("all", "commands"):
         replay("receipt-output", receipt, "A5 · selected", size="900x900")
         for stage in ("payment-save-print", "receipt-output"):
             tree = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
-            for detail in ("RCPT/", "Deposit", "Cash", "Opening debt", "Received ₹50.00"):
-                assert detail in tree, (stage, detail)
+            for receipt_field in ("RCPT/", "Deposit", "Cash", "Opening debt", "Received ₹50.00"):
+                assert receipt_field in tree, (stage, receipt_field)
         statement = clerk + ledger + ["Tab", "Tab", "Enter"]
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [

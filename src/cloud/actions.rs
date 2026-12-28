@@ -606,6 +606,15 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         Some(5.)
     );
     assert_eq!(rows(&north, "parties"), json!([]));
+    super::FAIL_READ.with(|slot| slot.set("invoices"));
+    staff = staff.browse("invoices", 50).unwrap().retry_read().unwrap();
+    assert_eq!(staff.listing, Some(("invoices", 50, false)));
+    assert!(staff.report.as_ref().unwrap().rows.is_empty());
+    // An old lookup must not resume under the new session, even with valid access.
+    super::FAIL_READ.with(|slot| slot.set("parties"));
+    staff = staff.browse("parties", 0).unwrap();
+    staff.token = north.token.clone();
+    assert!(matches!(staff.retry_read(), Err(DENIED)));
     #[cfg(feature = "encrypted")]
     {
         let root =

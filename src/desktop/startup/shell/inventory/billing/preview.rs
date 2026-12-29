@@ -138,6 +138,7 @@ impl Startup {
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
         if let Some(preview) = self.shell.bill.preview.take() {
+            self.shell.motion.gesture = None;
             self.shell.bill.path = TextEdit::new("");
             tx.focus_when_shown(preview.source.focus(), true);
             tx.scroll_center(preview.source.focus());
@@ -192,10 +193,17 @@ impl Startup {
                 }
             }
             Action::Print => {
-                if paper::print(&html).is_ok() {
-                    "Print dialog requested. Check printer status before retrying."
-                } else {
-                    "Cannot open print dialog. Check Chrome, Chromium or Edge and retry."
+                let invoice = matches!(preview.source, Source::Invoice(_));
+                self.shell.motion.gesture = None;
+                match paper::print(&html) {
+                    Ok(()) => {
+                        if invoice {
+                            self.animate("print", tx);
+                        }
+                        "Print dialog requested. Check printer status before retrying."
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => "Print cancelled.",
+                    Err(_) => "Cannot open print dialog. Check Chrome, Chromium or Edge and retry.",
                 }
             }
             _ if path.extension().is_none_or(|x| x != "pdf") || !path.is_absolute() => {
@@ -555,11 +563,17 @@ impl Preview {
         for value in doc.footer {
             sheet = sheet.child(caption(value).wrap());
         }
+        let mut print = button(p, "print-document", "System print…", |s, tx| {
+            s.deliver_document(tx, Action::Print)
+        });
+        if surface == Surface::Invoice {
+            let feed = s.progress("print").unwrap_or(1.);
+            print = print.child(super::super::super::gestures::receipt(feed, p.foreground)
+                .absolute(12., 8.));
+        }
         el = el
             .child(sheet)
-            .child(button(p, "print-document", "System print…", |s, tx| {
-                s.deliver_document(tx, Action::Print)
-            }))
+            .child(print)
             .child(caption("New file · full local path including extension").wrap())
             .child(
                 inventory_field(p, &s.shell.bill.path, "Export file path".into())

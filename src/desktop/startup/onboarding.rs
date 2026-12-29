@@ -198,8 +198,11 @@ pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32, h:f32,
     frame(body, p, w, title, &steps, current, form, artwork)
 }
 
-fn done(body: El, p: &theme::Palette) -> El {
-    body.child(caption("Done").label("Done"))
+fn done(body: El, p: &theme::Palette, t: f32) -> El {
+    body.child(row().center_y().gap(8.)
+        .child(col().size(26., 26.).radius(13.).fill(p.primary).center()
+            .child(super::shell::gestures::check(t, p.primary_foreground)))
+        .child(text("Done").font(theme::BODY).label("Done")))
         .child(caption("Your store is ready."))
         .child(button(p, "add-item", "Add Item", |s, tx| s.request(AfterSetup::AddItem, tx)))
         .child(button(p, "new-invoice", "New Invoice", |s, tx| s.request(AfterSetup::NewInvoice, tx)))
@@ -277,6 +280,7 @@ impl Startup {
                 self.setup = None;
                 self.details = Details::default();
                 self.after_setup = Some(AfterSetup::Done);
+                self.animate("finish", tx);
                 self.notice = "";
                 tx.focus_when_shown("add-item", true);
             }
@@ -300,7 +304,7 @@ impl Startup {
 
 pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
     if matches!(s.after_setup, Some(AfterSetup::Done)) {
-        return frame(root, p, w, "Setup complete", &[], 0, done(panel(), p), None);
+        return frame(root, p, w, "Setup complete", &[], 0, done(panel(), p, s.progress("finish").unwrap_or(1.)), None);
     }
     let logout = button(p, "logout", "Sign out or switch company", |s, tx| s.go(Page::Picker, tx));
     let Some(Setup::Admin(profile)) = &s.setup else {

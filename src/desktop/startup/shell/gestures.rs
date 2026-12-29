@@ -13,10 +13,16 @@ impl Gesture {
     pub fn start(slug: &'static str, start: f64) -> Option<Self> {
         let duration = match slug {
             "menu" => 220.,
-            "dashboard" => 320.,
-            "invoices" => 360.,
+            "dashboard" | "tally-import" | "theme" => 320.,
+            "invoices" | "refresh" => 360.,
             "customers" | "purchase-orders" => 300.,
-            "daybook" => 340.,
+            "daybook" | "settings" => 340.,
+            "help" => 280.,
+            "search" => 240.,
+            "quantity" => 180.,
+            "print" => 380.,
+            "finish" => 300.,
+            "saved" => 420.,
             "ledgers" => 380.,
             "catalog" => 440.,
             "suppliers" => 420.,
@@ -27,6 +33,14 @@ impl Gesture {
             start,
             duration,
         })
+    }
+
+    pub fn matches(self, slug: &str) -> bool {
+        self.slug == slug
+    }
+
+    pub fn reverse(&mut self, now: f64) {
+        self.start = now - (1. - f64::from(self.progress(now))) * self.duration / 1000.;
     }
 
     pub fn progress(self, now: f64) -> f32 {
@@ -44,6 +58,45 @@ fn stroke(d: String, size: f32, fg: Color) -> El {
 fn smooth(t: f32) -> f32 {
     let x = t.clamp(0., 1.);
     x * x * (3. - 2. * x)
+}
+
+// The glyph names the destination. A system-following theme keeps the split disc.
+pub(super) fn theme(dark: bool, t: f32, size: f32, fg: Color) -> El {
+    let sun = smooth(if dark { t } else { 1. - t });
+    let r = 9. - 4. * sun;
+    let top = 12. - r;
+    let bottom = 12. + r;
+    let x = 12. + r * (1.25 * sun - 0.25);
+    let k = r * 0.5523;
+    let handle = 12. + (x - 12.) * 0.5523;
+    let mut d = format!("M12 {top}a{r} {r} 0 0 0 0 {}C{handle} {bottom} {x} {} {x} 12S{handle} {top} 12 {top}Z", 2. * r, 12. + k);
+    if sun > 0. {
+        for i in 0..8 {
+            let (a, b) = (i as f32 * PI / 4.).sin_cos();
+            let len = 2.5 * sun;
+            d += &format!("M{} {}l{} {}", 12. + a * 8., 12. + b * 8., a * len, b * len);
+        }
+    }
+    stroke(d, size, fg).rotate((sun - 1.) * 0.65)
+}
+
+pub(in crate::desktop::startup) fn check(t: f32, fg: Color) -> El {
+    let a = smooth(t * 3.);
+    let b = smooth((t - 0.3) * 1.8);
+    stroke(format!("M4 12l{} {}l{} {}", 5. * a, 5. * a, 11. * b, -11. * b), 22., fg)
+}
+
+pub(super) fn open_box(t: f32, fg: Color) -> El {
+    let lift = smooth(t);
+    let x = 6. - 9. * lift;
+    let y = 3. + 2. * lift;
+    stroke(format!("M6 9l6 3 6-3v9l-6 3-6-3zM12 12v9M6 9l{x} -{y} 6 3L12 12l{} -{y} 6-3L18 9", -x), 36., fg)
+}
+
+pub(super) fn receipt(t: f32, fg: Color) -> El {
+    let feed = smooth(t);
+    stroke(format!("M6 8V{}h12V8M6 17H3V8h18v9h-3M6 14h12v{}H6zM17 11h1",
+        2. + feed * 5., 1. + feed * 7.), 20., fg)
 }
 
 pub(super) fn draw(
@@ -67,6 +120,22 @@ pub(super) fn draw(
     let layer = |e: El| col().size(size, size).child(e.absolute(0., 0.));
     let k = size / 24.;
     match slug {
+        "tally-import" => {
+            let y = 3. - 1.9 * beat;
+            line(format!("M12 {y}v13m-5-8 5-5 5 5M3 15v6h18v-6"))
+        }
+        "settings" => {
+            let travel = 6. * smooth(t.min(1. - t) / 0.4);
+            let (a, b) = (7. + travel, 13. - travel);
+            let (c, d) = (a + 4., b + 4.);
+            line(format!("M3 7H{a}M{c} 7H21M3 17H{b}M{d} 17H21M{a} 5h4v4h-4zM{b} 15h4v4h-4z"))
+        }
+        "help" => layer(line("M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 17h.01".into()))
+            .child(line("M9 9a3 3 0 1 1 4 3q-1 0-1 2".into())
+                .origin(0.5, 17. / 24.).rotate(0.32 * beat).absolute(0., 0.)),
+        "refresh" => icon(glyph, size).color(fg).rotate(2. * PI * smooth(t)),
+        "search" => icon(glyph, size).color(fg)
+            .transform_matrix([1., 0., 0., 1., 3. * beat, -beat]),
         "menu" => {
             let x = 9. + (if expanded { 5. } else { -4. }) * beat;
             line(format!("M3 4h18v16H3zM{x} 4v16"))

@@ -316,6 +316,14 @@ fn cancelling_system_print_twice_leaves_the_document_available() -> io::Result<(
 }
 
 pub fn print(html: &str) -> io::Result<()> {
+    // Scripted native captures must never launch a browser or touch a queue.
+    if std::env::args_os().any(|arg| arg == "--snap" || arg == "--script") {
+        return match std::env::var("SHOPPI_PRINT_REPLAY").as_deref() {
+            Ok("accepted") => Ok(()),
+            Ok("cancelled") => Err(io::ErrorKind::Interrupted.into()),
+            _ => Err(io::ErrorKind::NotFound.into()),
+        };
+    }
     let job = Job::new()?;
     let mut child = job.command(html, true)?.spawn()?;
     std::thread::spawn(move || {

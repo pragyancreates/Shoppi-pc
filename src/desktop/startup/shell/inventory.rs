@@ -111,6 +111,7 @@ const LABELS: [&str; 19] = [
 ];
 
 pub(super) struct State {
+    pub(super) entering: bool,
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
     product: Option<Item>,
@@ -132,6 +133,7 @@ pub(super) struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
+            entering: false,
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
             product: None,
@@ -1182,7 +1184,15 @@ pub(super) fn directory(
             );
         }
         if rows.is_empty() {
-            table = table.child(caption("No products found.").padding(16.));
+            let mut empty = rune::row().center_y().gap(10.).padding(16.);
+            if state.filter == 0 && state.offset == 0 && state.search.text.is_empty()
+                && state.facets.iter().all(|(key, _)| key.is_empty())
+                && matches!(session.catalog_counts(id), Ok((0, _)))
+            {
+                let t = s.progress("catalog").filter(|_| state.entering).unwrap_or(1.);
+                empty = empty.child(super::gestures::open_box(t * 440. / 300., p.primary));
+            }
+            table = table.child(empty.child(caption("No products found.")));
         }
         for item in rows.into_iter().take(10) {
             let status = if item.kind != "Tracked" {

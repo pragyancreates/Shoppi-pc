@@ -4,7 +4,7 @@ pub(super) mod icons;
 use inventory::billing::reports;
 mod inventory;
 pub(super) use inventory::report_pdf;
-mod gestures;
+pub(super) mod gestures;
 mod help;
 mod planning;
 pub(super) use planning::toggle;
@@ -284,11 +284,19 @@ struct Motion {
 impl Motion {
     fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
         self.now = tx.clock();
-        self.gesture = gestures::Gesture::start(slug, self.now);
+        if slug == "theme" && let Some(g) = self.gesture.as_mut().filter(|g| g.matches(slug)) {
+            g.reverse(self.now);
+        } else {
+            self.gesture = gestures::Gesture::start(slug, self.now);
+        }
         if self.gesture.is_some() {
             tx.instant();
             tx.wake_at(self.now + 1. / 60.);
         }
+    }
+
+    fn progress(&self, slug: &str) -> Option<f32> {
+        self.gesture.filter(|g| g.matches(slug)).map(|g| g.progress(self.now))
     }
 
     fn active(&self) -> bool {
@@ -444,6 +452,16 @@ impl Startup {
         tx.focus_when_shown("interactive-animations", true);
     }
 
+    pub(super) fn animate(&mut self, slug: &'static str, tx: &mut Tx) {
+        if self.animations && !self.system_still.get() {
+            self.shell.motion.activate(slug, tx);
+        }
+    }
+
+    pub(super) fn progress(&self, slug: &str) -> Option<f32> {
+        self.shell.motion.progress(slug).filter(|_| self.animations && !self.system_still.get())
+    }
+
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
@@ -455,7 +473,10 @@ impl Startup {
         tx.wake_at(now + 1. / 60.);
         self.shell.search = TextEdit::new("");
         let key = match panel {
-            Panel::Search => "page-search",
+            Panel::Search => {
+                self.animate("search", tx);
+                "page-search"
+            }
             Panel::Help => "close-panel",
             Panel::Tour(_) => "tour-next",
         };
@@ -689,7 +710,8 @@ impl Startup {
         if let Some((panel, _)) = self.shell.panel.take() {
             self.shell.close_panel(panel, tx);
         }
-        if destination.slug != self.shell.current.slug {
+        let entering = destination.slug != self.shell.current.slug;
+        if entering {
             tx.instant();
             let now = tx.clock();
             self.shell.motion.now = now;
@@ -724,6 +746,7 @@ impl Startup {
         self.shell.migration = Default::default();
         self.shell.po = Default::default();
         self.shell.inventory = inventory::State::default();
+        self.shell.inventory.entering = entering;
         self.shell.request = None;
         self.shell.specs = Specifications::default();
         self.shell.feedback = None;
@@ -792,6 +815,7 @@ impl Startup {
         };
         self.shell.invoices = Some(count);
         self.shell.updated = timestamp();
+        self.animate("refresh", tx);
         self.feedback("Local books refreshed.", tx);
     }
 }
@@ -919,7 +943,8 @@ pub(super) fn view(
                             .h(48.)
                             .px(12.)
                             .gap(8.)
-                            .child(icon(&icons::LENS, 20.).color(p.muted_foreground))
+                            .child(gestures::draw(gesture, shell.motion.now, "search",
+                                &icons::LENS, false, 20., p.muted_foreground))
                             .child(input)
                             .child(
                                 control(p, "close-panel", "Close · Esc", Startup::dismiss)
@@ -1229,9 +1254,19 @@ pub(super) fn view(
         body = body.child(col().size(width, 64.).absolute(0., 0.).window_drag());
     }
     let mut right = width - if stacked { 12. } else { frame.trailing + 12. };
-    let mut tool = |el: El, glyph, label: &'static str| {
+    let mut tool = |el: El, glyph: &'static Icon, label: &'static str| {
         right -= size + 8.;
-        pill(p, el.help(label), glyph, size).absolute(right, toolbar_y)
+        let ink = p.sidebar_foreground;
+        let face = if glyph.name == icons::MODE.name && s.dark.is_some() {
+            gestures::theme(dark, s.progress("theme").unwrap_or(1.), size * 0.45, ink)
+        } else {
+            let action = if glyph.name == icons::REFRESH.name { "refresh" }
+                else if glyph.name == icons::SETTINGS.name { "settings" }
+                else { "" };
+            gestures::draw(gesture, shell.motion.now, action, glyph, false, size * 0.45, ink)
+        };
+        pill_face(p, el.help(label), size)
+            .child(face.absolute(size * 0.275, size * 0.275)).absolute(right, toolbar_y)
     };
     if session.shortcut(company.id, Operation::Users).is_ok() {
         body = body.child(tool(
@@ -1300,6 +1335,7 @@ pub(super) fn view(
                 .is_ok_and(|root| std::fs::write(root.join("Shoppi/theme"), value).is_ok());
             if saved {
                 s.dark = Some(!dark);
+                s.animate("theme", tx);
             } else {
                 s.feedback("Unable to save theme.", tx);
             }

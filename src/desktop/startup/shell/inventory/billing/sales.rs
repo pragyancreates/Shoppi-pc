@@ -246,6 +246,7 @@ impl Bill {
     }
 
     fn pick_product(&mut self, item: &Item) {
+        self.counted_item = None;
         self.created = Some(item.id.clone());
         self.fields[3] = TextEdit::new(&item.name);
         self.sale.reset_line();
@@ -273,6 +274,8 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
                 }
             }
             b.pick_product(&product);
+            b.counted_item = Some(product.id.clone());
+            s.animate("quantity", tx);
             tx.focus_when_shown("barcode", true);
         }
         Err(_) => s.feedback("No unique match. Check barcode, model or SKU.", tx),
@@ -356,8 +359,11 @@ fn field(b: &Bill, p: &Palette, n: usize, name: &str, hint: &str, w: f32) -> El 
     )
     .on_edit(move |s: &mut Startup| {
         let b = &mut s.shell.bill;
-        if n == 3 && b.created.take().is_some() {
-            b.sale.reset_line();
+        if n == 3 {
+            b.counted_item = None;
+            if b.created.take().is_some() {
+                b.sale.reset_line();
+            }
         }
         if n == 0 && b.buyer.take().is_some() {
             b.fields[8] = TextEdit::new("");
@@ -751,27 +757,50 @@ pub(super) fn upper(
     el
 }
 
-pub(super) fn items(b: &Bill, p: &Palette, width: f32) -> El {
+pub(super) fn items(b: &Bill, p: &Palette, width: f32, progress: f32) -> El {
     let wide = width >= 590.;
     let text_width = if wide { width - 108. } else { width };
     let head=if wide {row().center_y()}else{col()}.gap(12.).child(col().w(text_width).child(caption("Electronics Items & Model Details").font(HEADING).wrap())
         .child(caption("Type to search catalog items, or add new electronics if not present in inventory").font(SMALL).color(p.muted_foreground).wrap()))
         .child(outline(control(p,"add-line","Add Item",Startup::add_line),p).size(96.,32.).child(row().center_y().gap(4.).child(icon(&icons::PLUS,14.)).child(caption("Add Item").font(XS))));
-    col().w(width).gap(12.).child(head).child(
-        input(
+    // Scans preserve distinct price and serial lines. Count the selected SKU
+    // for display only, including the pending line exactly once.
+    let mut count = None;
+    let mut input_width = width;
+    if let Some(id) = &b.counted_item {
+        let mut units = b.lines.iter().filter(|l| &l.product.id == id)
+            .map(|l| i128::from(l.units)).sum::<i128>();
+        if b.created.as_ref() == Some(id) {
+            units += b.fields[4].text.trim().parse::<i64>().unwrap_or(0).max(0) as i128;
+        }
+        if units > 0 {
+            let dy = 14. * (1. - progress).powi(2);
+            let badge = (units.to_string().len() as f32 * 9. + 40.).max(96.).min(width * 0.6);
+            input_width -= badge;
+            count = Some(row().w(badge).h(32.).clip_rounded(4.).center().gap(5.)
+                .child(caption("Qty").font(SMALL))
+                .child(caption(units.to_string()).label(format!("Item quantity {units}")).color(p.primary).font(HEADING)
+                    .transform_matrix([1., 0., 0., 1., 0., dy])));
+        }
+    }
+    let scanner = input(
             p,
             &b.sale.scan,
             "barcode",
             "Scan or enter barcode / model / SKU",
             "Scan or enter barcode / model / SKU",
-            width,
+            input_width,
             false,
         )
         .h(36.)
         .py(9.)
         .on_edit(|s: &mut Startup| &mut s.shell.bill.sale.scan)
-        .on_submit(scan),
-    )
+        .on_submit(scan);
+    let scanner = match count {
+        Some(qty) => row().w(width).center_y().child(scanner).child(qty),
+        None => scanner,
+    };
+    col().w(width).gap(12.).child(head).child(scanner)
 }
 
 pub(super) fn line_card(b: &Bill, p: &Palette, session: &Session, id: u64, width: f32) -> El {

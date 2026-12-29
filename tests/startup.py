@@ -218,7 +218,7 @@ if "setup" in groups:
     (root / "Shoppi").mkdir(exist_ok=True)
     (root / "Shoppi/motion-off").write_bytes(b"off")
     replay("welcome-film", ["Tab", "Enter", {"paste": "North"}], "North",
-           size="1200x800", video=True, rapid=2, cadence=0.8, frame_ms=2000)
+           size="1200x800", video=True, rapid=2, cadence=1.1, frame_ms=2000)
     marker.rmdir()
     (root / "Shoppi/motion-off").unlink()
     for ms in (33, 1200, 6000, 14000):
@@ -429,6 +429,19 @@ if "setup" in groups:
     replay("back-products", opened + ["Tab", "Enter"], "Product types")
     replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
     data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+    for mode in ("normal", "off", "reduced"):
+        for ms in (140, 550):
+            stage = f"completion-{mode}-{ms}"
+            copy = Path(shutil.copytree(fresh, root / stage))
+            os.environ[data_home] = str(copy)
+            if mode == "off":
+                (copy / "Shoppi/motion-off").write_bytes(b"off")
+            replay(stage, opened + ["Enter"], "Your store is ready.", frame_ms=ms,
+                   video=ms == 550 and mode != "reduced", reduced=mode == "reduced")
+            assert "focused" in control_states(stage, "Add Item")
+            replay(f"empty-box-{mode}-{ms}", opened + ["g", "c"], "No products found.",
+                   size="1366x900", theme="dark", frame_ms=ms, reduced=mode == "reduced",
+                   video=ms == 550 and mode != "reduced")
     for stage, tabs, destination in (("add-item", 0, "Add Item"), ("new-invoice", 1, "New Invoice")):
         # Each run needs its own unfinished synthetic books: Done lasts one session.
         os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
@@ -916,6 +929,18 @@ if "commands" in groups:
         replay("post-print", review_paid + [previous, "Enter"], "Received ₹11.00", size="900x900")
         replay("post-print-history", clerk + ["g", "v", "Tab"], "North Leaf")
         os.environ[data_home] = str(fresh)
+    for mode in ("normal", "off", "reduced"):
+        for ms in (180, 520):
+            with tempfile.TemporaryDirectory() as folder:
+                copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
+                os.environ[data_home] = str(copy)
+                if mode == "off":
+                    (copy / "Shoppi/motion-off").write_bytes(b"off")
+                stage = f"saved-{mode}-{ms}"
+                replay(stage, review_paid + ["Enter"], "Posted INV/", frame_ms=ms,
+                       reduced=mode == "reduced", video=ms == 520 and mode != "reduced", size="900x900")
+                assert "focused" in control_states(stage, "Start New Invoice")
+                os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
     recent_sale = clerk + [{"type": "tap", "key": "activity-0"}]
@@ -939,6 +964,28 @@ if "commands" in groups:
     replay("thermal-reopen", preview, "Print directly · Virtual Roll · 55 mm", size="900x900")
     replay("invoice-print-cancel", preview + ["Escape"], "Saved invoice INV/", size="900x900")
     scan = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter", "Tab", "Tab", "Enter"]
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        replay("saved-rejected", invoice + [
+            dict(type="wheel", x=500, y=500, dy=-16000, precise=True),
+            dict(type="tap", key="post-sale")],
+               "Add a line first.", size="1080x900", frame_ms=180)
+        assert "Posted INV/" not in (output / "saved-rejected-tree.json").read_text(encoding="utf-8")
+        os.environ[data_home] = str(fresh)
+    for mode in ("normal", "off", "reduced"):
+        for ms in (65, 350):
+            with tempfile.TemporaryDirectory() as folder:
+                copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
+                os.environ[data_home] = str(copy)
+                if mode == "off":
+                    (copy / "Shoppi/motion-off").write_bytes(b"off")
+                stage = f"quantity-{mode}-{ms}"
+                scans = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter"] * 3
+                replay(stage, scans, "2. North Leaf", size="1080x900", frame_ms=ms,
+                       rapid=4, reduced=mode == "reduced", video=ms == 350 and mode != "reduced")
+                assert "focused" in control_states(stage, "Scan or enter barcode / model / SKU")
+                assert control_node(stage, "Item quantity 3")
+                os.environ[data_home] = str(fresh)
     replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")

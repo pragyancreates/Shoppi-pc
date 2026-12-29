@@ -139,6 +139,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     details: [TextEdit; 5],
     created: Option<String>,
     lines: Vec<DraftLine>,
+    counted_item: Option<String>,
 }
 impl Default for Bill {
     fn default() -> Self {
@@ -177,12 +178,14 @@ impl Default for Bill {
             details: [""; 5].map(TextEdit::new),
             created: None,
             lines: vec![],
+            counted_item: None,
         }
     }
 }
 impl Bill {
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
         self.sale.menu = None;
+        self.counted_item = None;
         self.confirm_discard = false;
         self.edit_line = None;
         self.debt = false;
@@ -203,6 +206,7 @@ impl Bill {
     }
 
     pub(super) fn created_item(&mut self, key: String, name: &str) {
+        self.counted_item = None;
         self.fields[3] = TextEdit::new(name);
         self.created = Some(key);
     }
@@ -398,6 +402,8 @@ impl Startup {
                         browser.pending = false;
                     }
                     self.preview_document(preview::Source::Invoice(r.invoice), tx);
+                } else {
+                    self.animate("saved", tx);
                 }
             }
             Err(e) => {
@@ -712,6 +718,7 @@ impl Startup {
                     return;
                 }
                 b.message.clear();
+                b.counted_item = Some(row.product.id.clone());
                 b.lines.push(row);
                 b.fields[10] = TextEdit::new("");
             }
@@ -722,6 +729,7 @@ impl Startup {
         for (i, value) in ["", "1", "", ""].into_iter().enumerate() {
             b.fields[i + 3] = TextEdit::new(value)
         }
+        self.animate("quantity", tx);
         self.focus_product(tx);
     }
 }
@@ -861,7 +869,7 @@ pub(in crate::desktop::startup::shell) fn view(
         ));
     }
     el = sales::upper(el, s, p, session, id, width);
-    let mut items = sales::items(b, p, width);
+    let mut items = sales::items(b, p, width, s.progress("quantity").unwrap_or(1.));
     for (index, row) in b.lines.iter().enumerate() {
         let product = &row.product;
         let mut parts = vec![format!("{}. {}", index + 1, product.name)];
@@ -913,6 +921,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 &format!("Remove line {}", index + 1),
                 move |s, _| {
                     s.shell.bill.lines.remove(index);
+                    s.shell.bill.counted_item = None;
                 },
             ));
     }

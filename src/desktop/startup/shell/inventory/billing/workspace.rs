@@ -32,12 +32,16 @@ pub(in crate::desktop::startup::shell) fn workspace(
         return view(el, s, p, session, id, width);
     }
     if !b.message.is_empty() && b.history.is_some() {
-        el = el.child(
+        let mut status = row().center_y().gap(6.);
+        if let Some(t) = s.progress("saved") {
+            status = status.child(super::super::super::gestures::check((t * 1.6).min(1.), p.primary));
+        }
+        el = el.child(status.child(
             caption(b.message.clone())
                 .role("status")
                 .label(b.message.clone())
                 .wrap(),
-        );
+        ));
     }
     b.history
         .as_ref()

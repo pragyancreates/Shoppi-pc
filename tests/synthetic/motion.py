@@ -1,9 +1,19 @@
 """Native, timed gesture evidence kept separate from approved settled baselines."""
+import json
 import os
 from PIL import Image, ImageChops
 
 
-def sidebar(replay, login, root, home, output):
+def button_ink(output, stage, key, offset=None):
+    tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+    x, y, w, h = next(e["rect"] for e in tree["elements"] if e.get("key") == key)
+    cx, cy = round(x + (offset or w / 2)), round(y + h / 2)
+    with Image.open(output / f"{stage}.png") as image:
+        assert 12 <= cx <= image.width - 12 and 12 <= cy <= image.height - 12, stage
+        return image.convert("RGB").crop((cx - 12, cy - 12, cx + 12, cy + 12))
+
+
+def sidebar(replay, login, root, home, output, search, enter, preview):
     routes = [
         ("dashboard", "Dashboard", 320), ("invoices", "Create Invoice", 360),
         ("customers", "Customers", 300), ("daybook", "Daybook", 340),
@@ -22,17 +32,77 @@ def sidebar(replay, login, root, home, output):
     gestures = [tap("menu"), tap("menu")] + [tap("nav-" + route) for route, _, _ in routes]
     settings = [tap("settings"), "Left", "Left", dict(type="wheel", x=300, y=400, dy=-16000, precise=True)]
     # Keep one continuous take from the user's choice to the next action.
-    for mode in ("normal", "off"):
-        keys = login + ["?", "Escape"] + gestures + ["g", "c"]
+    for mode in ("normal", "off", "reduced"):
+        reduced = mode == "reduced"
+        # Help focuses its query. Leave that editor before issuing a navigation chord.
+        keys = login + ["?", "Escape"] + gestures + [tap("nav-dashboard"), "g", "c"]
         replay("rail-film-" + mode, keys, "Current page: Stock Catalog",
-               size="1080x920", frame_ms=700, cadence=.48, video=True, rapid=2,
+               size="1080x920", frame_ms=700, cadence=.48, video=True, rapid=2, reduced=reduced,
                theme="light" if mode == "normal" else "dark")
+        toolbar = [tap("refresh"), tap("theme"), tap("theme"), tap("open-search"),
+                   enter("catalog"), "Escape", search, enter("catalog")]
+        replay("tools-" + mode, login + toolbar, "Stock Catalog", size="1080x820",
+               frame_ms=520, cadence=.42, video=True, rapid=2, theme="light", reduced=reduced)
+        # Leave subsequent OS-theme scenarios independent of this local override.
+        (root / "typical" / "Shoppi/theme").unlink()
+        # Reach the offscreen system print button by keyboard through four paper sizes.
+        request = login + preview + ["Tab"] * 5 + [
+            dict(type="wheel", x=600, y=450, dy=-16000, precise=True), "Enter"]
+        os.environ["SHOPPI_PRINT_REPLAY"] = "accepted"
+        try:
+            replay("print-" + mode, request, "Print dialog requested.", size="1100x900",
+                   frame_ms=600, video=not reduced, reduced=reduced)
+            if mode == "normal":
+                replay("print-feed", request, "Print dialog requested.", size="1100x900", frame_ms=190)
+                for outcome, message in (("cancelled", "Print cancelled."), ("failed", "Cannot open print dialog.")):
+                    os.environ["SHOPPI_PRINT_REPLAY"] = outcome
+                    replay("print-" + outcome, request, message, size="1100x900", frame_ms=190)
+        finally:
+            os.environ.pop("SHOPPI_PRINT_REPLAY")
+        if mode == "normal":
+            def ink(stage):
+                return button_ink(output, "print-" + stage, "print-document", 22)
+            assert ImageChops.difference(ink("feed"), ink("normal")).getbbox()
+            assert not ImageChops.difference(ink("failed"), ink("cancelled")).getbbox()
+        if reduced:
+            break
         expect = "Off" if mode == "normal" else "On"
         replay("rail-switch-" + mode, login + settings + [tap("menu"), tap("interactive-animations")],
                "Interactive animations · " + expect, size="1080x920", frame_ms=500,
                rapid=2, video=True)
     os.environ[home] = str(root / "established")
-    for i, (route, label, duration) in enumerate(routes):
+    replay("tools-reverse", login + [tap("theme"), tap("theme")], "Switch to dark mode",
+           size="1080x820", frame_ms=400, theme="light", rapid=2, video=True)
+    for ms in (160, 460):
+        replay(f"tools-theme-{ms}", login + [tap("theme")], "Switch to light mode",
+               size="1366x900", theme="light", frame_ms=ms)
+        # Restore light before the next independent launch.
+        (root / "established" / "Shoppi/theme").unlink()
+    assert ImageChops.difference(button_ink(output, "tools-theme-160", "theme"),
+                                button_ink(output, "tools-theme-460", "theme")).getbbox()
+    for action, label, ms in (("refresh", "Local books refreshed.", 130),
+                              ("open-search", "Search items, pages, actions", 120)):
+        for at in (ms, 500):
+            replay(f"tools-{action}-{at}", login + [tap(action)], label, size="1366x900",
+                   frame_ms=at, theme="light")
+    assert ImageChops.difference(button_ink(output, "tools-refresh-130", "refresh"),
+                                button_ink(output, "tools-refresh-500", "refresh")).getbbox()
+    replay("tools-reduced", login + [tap("refresh"), search, enter("catalog")],
+           "Stock Catalog", size="780x680", scale=1.25, reduced=True, frame_ms=110)
+    for key, label in (("logout", "Choose a company"), ("change-password", "Current password")):
+        stage = "rail-exit-" + key
+        for mode in ("normal", "off", "reduced"):
+            marker = root / "established" / "Shoppi/motion-off"
+            if mode == "off":
+                marker.write_bytes(b"off")
+            name = stage + "-" + mode
+            replay(name, login + [tap("nav-tally-import"), tap(key)], label, size="1080x820",
+                   rapid=2, frame_ms=100, video=mode != "reduced", reduced=mode == "reduced")
+            if mode == "off":
+                marker.unlink()
+            tree = (output / f"{name}-tree.json").read_text(encoding="utf-8")
+            assert "Current page:" not in tree and "synthetic-pass" not in tree
+    for route, label, duration in routes:
         times = [duration // 2, duration + 100]
         if route == "suppliers":
             times += [150, 270]
@@ -42,12 +112,7 @@ def sidebar(replay, login, root, home, output):
             stage = f"rail-{route}-{ms}"
             replay(stage, login + [tap("nav-" + route)], f"Current page: {label}",
                    size="1366x900", frame_ms=ms)
-        # Fixed 44px buttons, 8px gaps and a 92px rail. Compare only the ink.
-        y = 96 + 52 * i
-        frames = []
-        for ms in times[:2]:
-            with Image.open(output / f"rail-{route}-{ms}.png") as image:
-                frames.append(image.convert("RGB").crop((34, y-12, 58, y+12)))
+        frames = [button_ink(output, f"rail-{route}-{ms}", "nav-" + route) for ms in times[:2]]
         assert ImageChops.difference(*frames).getbbox(), route
     replay("rail-expanded", login + [tap("menu"), tap("nav-customers")],
            "Current page: Customers", size="1366x1000", frame_ms=150, theme="dark")

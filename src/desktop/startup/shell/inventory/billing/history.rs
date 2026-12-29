@@ -32,6 +32,7 @@ impl Startup {
         if let Some(browser) = b.history.take() {
             b.parked = browser;
         }
+        self.shell.motion.gesture = None;
         b.opening_invoice = true;
         b.invoice_scroll = [0.; 2];
         tx.focus_when_shown("barcode", true);

@@ -100,7 +100,8 @@ pub(super) fn directory(
     let b = &s.shell.bill;
     let d = &b.directory;
     let ledgers = s.shell.current.slug == "ledgers";
-    let Ok(mut rows) = session.customers(id, &b.fields[0].text) else {
+    let Ok(result) = session.customer_page(id, &b.fields[0].text,
+        Some((d.page, ledgers)), if ledgers { d.activity } else { 0 }, d.outstanding) else {
         return el.child(caption("Cannot load customers."));
     };
     let wide = width >= 1120.;
@@ -135,20 +136,11 @@ pub(super) fn directory(
                 tools = tools.child(tab);
             }
         }
-        rows.retain(|c| match d.activity {
-            1 => c.count > 0 && c.receipt_count == 0,
-            2 => c.count == 0 && c.receipt_count > 0,
-            3 => c.count > 0 && c.receipt_count > 0,
-            _ => true,
-        });
     }
     if wide && ledgers {
         tools = tools.child(tabs_bar.absolute(width - 552., 18.));
     }
-    let original_len = rows.len();
-    if !ledgers {
-        rows.sort_by_key(|c| std::cmp::Reverse(c.total));
-    }
+    let original_len = result.matches;
     if wide && !ledgers {
         tools=tools.child(col().w(width-590.).gap(3.)
          .child(caption(format!("Customers ({original_len})")).font(Font::new(16.,600.)))
@@ -176,11 +168,8 @@ pub(super) fn directory(
             }),
     );
     if ledgers {
-        let count = rows.iter().filter(|c| c.due > 0).count();
-        let total = rows
-            .iter()
-            .try_fold(0_i64, |sum, c| sum.checked_add(c.due.max(0)));
-        let Some(total) = total else {
+        let count = result.debt_count;
+        let Ok(total) = i64::try_from(result.debt) else {
             return el.child(caption("Outstanding total too large."));
         };
         let summary = if wide { row() } else { col() };
@@ -215,14 +204,12 @@ pub(super) fn directory(
         } else {
             debt_filter
         });
-        if d.outstanding {
-            rows.retain(|c| c.due > 0);
-        }
+
     } else {
         tools =
             tools.child(button(p, "new-customer", "New customer", Startup::new_customer).w(162.));
     }
-    let len = rows.len();
+    let len = result.matches;
     let page = d.page.min(len.saturating_sub(1) / 25);
     let tools = tools.w(width).padding(if ledgers { 12. } else { 16. });
     let mut table = glass::card(col().w(width), p).radius(12.);
@@ -281,7 +268,7 @@ pub(super) fn directory(
     if len == 0 {
         table = table.child(caption("No customers found.").padding(20.));
     }
-    for c in rows.into_iter().skip(page * 25).take(25) {
+    for c in result.rows {
         let key = c.id.clone();
         let open = d.expanded == key;
         let cells = if ledgers {
@@ -634,7 +621,7 @@ pub(super) fn ledger(
         .padding(16.)
         .w_full()
         .fill(p.muted.alpha(0.30));
-    let Ok(rows) = session.ledger(id, &c.id) else {
+    let Ok(history) = session.ledger_page(id, &c.id, d.history, dedicated && c.due > 0) else {
         return el.child(caption("Ledger unavailable."));
     };
     if dedicated {
@@ -687,7 +674,7 @@ pub(super) fn ledger(
                         ),
                 );
             }
-            for v in rows.iter().filter(|v| v.kind == "Sales" && v.due > 0) {
+            for v in &history.outstanding {
                 let entry = if width >= 720. {
                     row().center_y()
                 } else {
@@ -756,11 +743,11 @@ pub(super) fn ledger(
     let mut el = glass::card(col().padding(16.).w_full().gap(6.), p)
         .radius(12.)
         .child(
-            caption(format!("History ({})", rows.len()))
+            caption(format!("History ({})", history.matches))
                 .font(Font::new(14., 600.))
                 .label("Transaction history"),
         );
-    let page = d.history.min(rows.len().saturating_sub(1) / 25);
+    let page = d.history.min(history.matches.saturating_sub(1) / 25);
     let admin = session.shortcut(id, Operation::ReverseReceipt).is_ok();
     let labels = [
         "Date",
@@ -782,7 +769,7 @@ pub(super) fn ledger(
             true,
         ));
     }
-    for v in rows.iter().skip(page * 25).take(25) {
+    for v in &history.rows {
         let sale = v.kind == "Sales";
         let status = if !sale {
             "Received".to_owned()
@@ -897,7 +884,7 @@ pub(super) fn ledger(
         outer.child(el),
         p,
         page,
-        rows.len(),
+        history.matches,
         "Ledger",
         move |s, tx, n| {
             s.shell.bill.directory.history = n;
@@ -962,12 +949,11 @@ impl Day {
 
     pub(super) fn load(&self, session: &Session, id: u64, export: bool) -> Option<Book> {
         let (from, to) = self.range(session, id)?;
-        let read = if export {
-            Session::export_daybook
+        if export {
+            session.export_daybook(id, (&from, &to), self.kind, &self.fields[0].text)
         } else {
-            Session::daybook
-        };
-        read(session, id, (&from, &to), self.kind, &self.fields[0].text).ok()
+            session.daybook_page(id, (&from, &to), self.kind, &self.fields[0].text, self.page)
+        }.ok()
     }
 }
 
@@ -1132,8 +1118,8 @@ pub(in crate::desktop::startup::shell) fn view(
     let parent = el;
     let mut el = super::super::super::glass::card(col().w(width).py(20.).gap(12.), p).radius(20.);
     let width = width - 2.;
-    let page = d.page.min(book.rows.len().saturating_sub(1) / 25);
-    let total = book.rows.len();
+    let page = d.page.min(book.matches.saturating_sub(1) / 25);
+    let total = book.matches;
     let first = (page * 25 + 1).min(total);
     let last = (page * 25 + 25).min(total);
     el = el.child(
@@ -1200,7 +1186,7 @@ pub(in crate::desktop::startup::shell) fn view(
     if width >= 840. {
         table = table.child(line(labels.map(String::from), true));
     }
-    for v in book.rows.iter().skip(page * 25).take(25) {
+    for v in &book.rows {
         table = table.child(col().w_full().h(1.).fill(p.border));
         if v.reference {
             table = table.child(preview::open(
@@ -1234,7 +1220,7 @@ pub(in crate::desktop::startup::shell) fn view(
         parent.child(el.child(table)),
         p,
         page,
-        book.rows.len(),
+        book.matches,
         "Daybook",
         |s, tx, n| {
             s.shell.day.page = n;

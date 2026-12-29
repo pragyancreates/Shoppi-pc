@@ -544,7 +544,7 @@ pub(super) fn upper(
         ));
     if b.buyer.is_none() && !b.fields[0].text.trim().is_empty() {
         buyer = buyer.child(button(p, "new-customer", "New customer", Startup::new_customer).w(w));
-        if let Ok(rows) = session.customers(id, &b.fields[0].text) {
+        if let Ok(rows) = session.buyer_suggestions(id, &b.fields[0].text) {
             for c in rows.into_iter().take(6) {
                 let desc = format!(
                     "{} · {} · {} · {} orders",

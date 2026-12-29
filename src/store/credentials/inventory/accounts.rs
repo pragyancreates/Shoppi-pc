@@ -27,9 +27,19 @@ pub struct Entry {
 
 #[derive(Default)]
 pub struct Book {
+    /// Full match count even when only one page is retained.
+    pub matches: usize,
+    pub outstanding: Vec<Outstanding>,
     pub rows: Vec<Entry>,
     pub debit: i64,
     pub credit: i64,
+}
+
+pub struct Outstanding {
+    pub number: String,
+    pub date: String,
+    pub debit: i64,
+    pub due: i64,
 }
 
 // Reference entries carry explicit sides, including journals with both sides.
@@ -112,6 +122,11 @@ fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
     assert!(s.export_daybook(11, ("", ""), "", "").is_err());
     let book = s.export_daybook(10, ("2026-01-31", "2026-02-01"), "", "particulars")?;
     assert_eq!((book.rows.len(), book.debit, book.credit), (60, 2020, 8080));
+    for page in [0, 1, 2, usize::MAX] {
+        let part = s.daybook_page(10, ("2026-01-31", "2026-02-01"), "", "particulars", page)?;
+        assert_eq!((part.matches, part.debit, part.credit), (60, book.debit, book.credit));
+        assert!(part.rows.iter().map(|r| &r.key).eq(book.rows.iter().skip(page.min(2)*25).take(25).map(|r| &r.key)));
+    }
     let bytes = book.csv()?;
     let rows = csv::Reader::from_reader(bytes.as_slice())
         .records()
@@ -184,11 +199,22 @@ impl Session {
         if buyer.is_empty() {
             return Err("Select a customer".into());
         }
-        Ok(self.activity(id, Some(buyer), ("", ""), "", "")?.rows)
+        Ok(self.activity(id, Some(buyer), ("", ""), "", "", None)?.rows)
     }
 
     pub fn daybook(&self, id: u64, dates: (&str, &str), kind: &str, search: &str) -> Result<Book> {
-        self.activity(id, None, dates, kind, search)
+        self.activity(id, None, dates, kind, search, None)
+    }
+
+    pub fn daybook_page(&self, id: u64, dates: (&str, &str), kind: &str, search: &str, page: usize) -> Result<Book> {
+        self.activity(id, None, dates, kind, search, Some((page, false)))
+    }
+
+    pub fn ledger_page(&self, id: u64, buyer: &str, page: usize, debts: bool) -> Result<Book> {
+        if buyer.is_empty() {
+            return Err("Select a customer".into());
+        }
+        self.activity(id, Some(buyer), ("", ""), "", "", Some((page, debts)))
     }
 
     fn activity(
@@ -198,6 +224,7 @@ impl Session {
         dates: (&str, &str),
         kind: &str,
         search: &str,
+        window: Option<(usize, bool)>,
     ) -> Result<Book> {
         let a = self.authorize(id, Operation::Billing)?;
         let range = |d: &str| -> Result<String> {
@@ -277,6 +304,20 @@ impl Session {
                 .credit
                 .checked_add(entry.credit)
                 .ok_or("Credit overflow")?;
+            // Validate and sum every match. Roll the retained page forward until
+            // the requested one, so removing the last row clamps to the last page.
+            let index = result.matches;
+            result.matches += 1;
+            if let Some((page, debts)) = window {
+                if debts && entry.kind == "Sales" && entry.due > 0 {
+                    result.outstanding.push(Outstanding {
+                        number: entry.number.clone(), date: entry.date.clone(),
+                        debit: entry.debit, due: entry.due,
+                    });
+                }
+                if index / 25 > page { continue; }
+                if index % 25 == 0 { result.rows.clear(); }
+            }
             result.rows.push(entry);
         }
         // Roll back any schema initialization on previously empty books.

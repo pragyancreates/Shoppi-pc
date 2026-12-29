@@ -43,6 +43,16 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
                    enter("catalog"), "Escape", search, enter("catalog")]
         replay("tools-" + mode, login + toolbar, "Stock Catalog", size="1080x820",
                frame_ms=520, cadence=.42, video=True, rapid=2, theme="light", reduced=reduced)
+        if mode != "normal":
+            # A disabled morph must also suppress Rune's implicit palette fade.
+            for ms in (65, 460):
+                (root / "typical" / "Shoppi/theme").unlink()
+                replay(f"theme-{mode}-{ms}", login + [tap("theme")], "Switch to light mode",
+                       size="1080x820", frame_ms=ms, theme="light", reduced=reduced)
+            with Image.open(output / f"theme-{mode}-65.png") as first, \
+                 Image.open(output / f"theme-{mode}-460.png") as last:
+                # Use the empty header between search and the action buttons.
+                assert first.getpixel((660, 30)) == last.getpixel((660, 30)), mode
         # Leave subsequent OS-theme scenarios independent of this local override.
         (root / "typical" / "Shoppi/theme").unlink()
         # Reach the offscreen system print button by keyboard through four paper sizes.
@@ -87,7 +97,7 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
                    frame_ms=at, theme="light")
     assert ImageChops.difference(button_ink(output, "tools-refresh-130", "refresh"),
                                 button_ink(output, "tools-refresh-500", "refresh")).getbbox()
-    replay("tools-reduced", login + [tap("refresh"), search, enter("catalog")],
+    replay("tools-compact-reduced", login + [tap("refresh"), search, enter("catalog")],
            "Stock Catalog", size="780x680", scale=1.25, reduced=True, frame_ms=110)
     for key, label in (("logout", "Choose a company"), ("change-password", "Current password")):
         stage = "rail-exit-" + key

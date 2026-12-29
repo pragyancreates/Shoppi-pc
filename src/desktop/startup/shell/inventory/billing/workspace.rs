@@ -32,14 +32,18 @@ pub(in crate::desktop::startup::shell) fn workspace(
         return view(el, s, p, session, id, width);
     }
     if !b.message.is_empty() && b.history.is_some() {
-        let mut status = row().center_y().gap(6.);
+        // The editor has already closed. Keep the posted amount stationary as
+        // the check finishes, without shifting the history controls underneath.
+        let mut mark = col().size(22., 22.);
         if let Some(t) = s.progress("saved") {
-            status = status.child(super::super::super::gestures::check((t * 1.6).min(1.), p.primary));
+            let check = super::super::super::gestures::check((t * 1.6).min(1.), p.primary);
+            mark = mark.child(check.opacity(((1. - t) * 6.).min(1.)));
         }
-        el = el.child(status.child(
+        el = el.child(row().w(width).center_y().gap(6.).child(mark).child(
             caption(b.message.clone())
                 .role("status")
                 .label(b.message.clone())
+                .w(width - 28.)
                 .wrap(),
         ));
     }

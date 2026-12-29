@@ -455,6 +455,9 @@ impl Startup {
     pub(super) fn animate(&mut self, slug: &'static str, tx: &mut Tx) {
         if self.animations && !self.system_still.get() {
             self.shell.motion.activate(slug, tx);
+        } else {
+            // Land implicit Rune color and layout tracks on this same input frame.
+            tx.settle();
         }
     }
 

@@ -522,3 +522,69 @@ impl Session {
         self.catalog_item(id, key)
     }
 }
+
+// Snapshot of 4a2e52b lookup for paired hosted measurements only.
+#[cfg(test)]
+impl Session {
+    pub fn baseline_customers(&self, id: u64, term: &str) -> Result<Vec<Customer>> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let db = &a.books;
+        if !db.table_exists(None, "buyer_profiles")? {
+            return Ok(vec![]);
+        }
+        db.execute_batch(PROFILES)?;
+        let term = term.trim().to_lowercase();
+        let mut rows = vec![];
+        // Aggregate each company history once. Joining sales by company alone
+        // otherwise scans all invoices again for every customer on every frame.
+        let mut query=db.prepare("WITH purchases AS (
+            SELECT s.buyer,count(i.id) AS visits,sum(i.grand_total) AS total,
+                   sum(i.grand_total-s.collected) AS unpaid
+            FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
+            WHERE s.company_id=?1 AND s.buyer<>'' GROUP BY s.buyer
+        ), paid AS (
+            SELECT buyer,count(DISTINCT receipt) AS receipts,sum(amount) AS total,sum(amount) FILTER (WHERE invoice IS NULL) AS opening
+            FROM receipt_allocations WHERE company=?1 GROUP BY buyer
+        )
+            SELECT b.id,b.name,b.phone,b.village,coalesce(p.visits,0),coalesce(p.total,0),
+            coalesce(p.unpaid,0)+coalesce(d.amount,0)-coalesce(a.total,0),
+            coalesce(d.amount,0),coalesce(d.amount,0)-coalesce(a.opening,0),
+            coalesce(c.email,''),coalesce(c.address,''),coalesce(c.state,''),coalesce(c.postal,''),coalesce(c.gstin,''),
+            coalesce(o.as_of,''),coalesce(o.note,''),coalesce(a.receipts,0),coalesce(a.total,0)
+            FROM buyer_profiles b LEFT JOIN buyer_contacts c ON c.company=b.company AND c.buyer=b.id
+            LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id
+            LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer
+            LEFT JOIN purchases p ON p.buyer=b.id LEFT JOIN paid a ON a.buyer=b.id
+            WHERE b.company=?1 ORDER BY b.name COLLATE NOCASE,b.id")?;
+        for row in query.query_map([&a.slots.company], |r| {
+            Ok(Customer {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                phone: r.get(2)?,
+                village: r.get(3)?,
+                count: r.get(4)?,
+                total: r.get(5)?,
+                due: r.get(6)?,
+                opening: r.get(7)?,
+                opening_due: r.get(8)?,
+                contact: Contact { email:r.get(9)?, address:r.get(10)?, state:r.get(11)?, postal:r.get(12)?, gstin:r.get(13)? },
+                as_of: r.get(14)?,
+                note: r.get(15)?,
+                receipt_count: r.get(16)?,
+                receipts: r.get(17)?,
+            })
+        })? {
+            let p = row?;
+            if let Some(score) = [&p.name, &p.phone, &p.village, &p.contact.gstin]
+                .into_iter()
+                .filter_map(|v| rank(v, &term))
+                .min()
+            {
+                rows.push((score, p))
+            }
+        }
+        rows.sort_by_key(|r| r.0);
+        Ok(rows.into_iter().map(|r| r.1).collect())
+    }
+
+}

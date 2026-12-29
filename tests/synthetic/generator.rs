@@ -666,6 +666,66 @@ fn generate_synthetic_books() -> Result<()> {
         assert!(reopened.invoice_count(id ^ 1).is_err());
         let db = &reopened.authorize(id, Operation::Inventory)?.books;
         let mut timings = serde_json::json!({"unlock_ms":unlock_ms});
+        if name == "typical" {
+            // Re-open for each sample. Do not include authentication or fixture generation.
+            // These are storage timings, not frame times or disk-cold OS measurements.
+            let mut samples = vec![];
+            for round in 0..5 {
+                let session = store.unlock(OWNER)?;
+                let mut sample = serde_json::json!({});
+                macro_rules! measure {
+                    ($label:literal,$expr:expr) => {{
+                        let t = Instant::now();
+                        let value = std::hint::black_box($expr);
+                        sample[$label] = (t.elapsed().as_micros() as u64).into();
+                        value
+                    }}
+                }
+                let old = || -> Result<_> {
+                    let inbox = session.inbox(id)?;
+                    let board = session.dashboard(id)?;
+                    let rows = session.stock_report(id, 90)?;
+                    let alerts = rows.iter().filter(|r| !r.archived && r.kind == "Tracked")
+                        .filter(|r| !r.recent_alerts().is_empty()).count();
+                    Ok((board.counts(), inbox.events.iter().filter(|e| !e.read).count(), alerts))
+                };
+                let new = || -> Result<_> {
+                    let badge = session.display_inbox(id, false)?;
+                    let view = session.display_dashboard(id)?;
+                    Ok((view.board.counts(), badge.unread, view.alerts.len()))
+                };
+                if round % 2 == 0 {
+                    let prior = measure!("uncached",old()?);
+                    assert_eq!(prior, measure!("first",new()?));
+                    assert_eq!(prior, measure!("repeat",new()?));
+                } else {
+                    let first = measure!("first",new()?);
+                    assert_eq!(first, measure!("repeat",new()?));
+                    assert_eq!(first, measure!("uncached",old()?));
+                }
+                let prior = measure!("lookup_full", session.baseline_customers(id,"a")?);
+                let hits = measure!("lookup_six", session.buyer_suggestions(id,"a")?);
+                assert_eq!(hits.len(), 6);
+                for (a,b) in prior.iter().zip(&hits) {
+                    assert_eq!((&a.id,a.count,&a.contact.address,&a.contact.gstin,&a.contact.state),
+                               (&b.id,b.count,&b.contact.address,&b.contact.gstin,&b.contact.state));
+                }
+                let mut all = measure!("directory_full", session.baseline_customers(id,"")?);
+                all.sort_by_key(|c| std::cmp::Reverse(c.total));
+                let page = measure!("directory_page", session.customer_page(id,"",Some((2,false)),0,false)?);
+                assert_eq!(page.matches, all.len());
+                assert!(page.rows.iter().map(|c| &c.id).eq(all.iter().skip(50).take(25).map(|c| &c.id)));
+                let book = measure!("book_full",session.daybook(id, ("",""), "", "")?);
+                let part = measure!("book_page",session.daybook_page(id, ("",""), "", "", 2)?);
+                assert_eq!((book.rows.len(),book.debit,book.credit),(part.matches,part.debit,part.credit));
+                assert!(part.rows.iter().map(|v| &v.key).eq(book.rows.iter().skip(50).take(25).map(|v| &v.key)));
+                let stock = session.stock_report(id, 90)?;
+                let csv = measure!("csv_avoided",planning::stock_csv(&stock)?);
+                sample["csv_bytes"] = csv.len().into();
+                samples.push(sample);
+            }
+            timings["phase_a_us"] = samples.into();
+        }
         let digest = if p.items == 0 {
             assert!(reopened.setup_state(id)?.is_some());
             format!("{:x}", Sha256::digest(b"empty-onboarding-v1"))

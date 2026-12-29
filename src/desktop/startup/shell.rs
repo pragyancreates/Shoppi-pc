@@ -4,6 +4,7 @@ pub(super) mod icons;
 use inventory::billing::reports;
 mod inventory;
 pub(super) use inventory::report_pdf;
+mod gestures;
 mod help;
 mod planning;
 pub(super) use planning::toggle;
@@ -273,6 +274,7 @@ enum Panel {
 
 #[derive(Default)]
 struct Motion {
+    gesture: Option<gestures::Gesture>,
     now: f64,
     opened: Option<f64>,
     closing: Option<(Panel, f64)>,
@@ -280,11 +282,28 @@ struct Motion {
 }
 
 impl Motion {
+    fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
+        self.now = tx.clock();
+        self.gesture = gestures::Gesture::start(slug, self.now);
+        if self.gesture.is_some() {
+            tx.instant();
+            tx.wake_at(self.now + 1. / 60.);
+        }
+    }
+
+    fn active(&self) -> bool {
+        self.gesture.is_some()
+            || self.opened.is_some()
+            || self.closing.is_some()
+            || self.page.is_some()
+    }
+
     fn tick(&mut self, tx: &mut Tx) -> bool {
-        if self.opened.is_none() && self.closing.is_none() && self.page.is_none() {
+        if !self.active() {
             return false;
         }
         self.now = tx.clock();
+        self.gesture = self.gesture.filter(|g| g.progress(self.now) < 1.);
         self.opened = self.opened.filter(|start| self.now - start < 0.2);
         self.page = self.page.filter(|start| self.now - start < 0.18);
         self.closing = self.closing.filter(|(_, start)| self.now - start < 0.15);
@@ -406,6 +425,25 @@ impl Default for Shell {
 }
 
 impl Startup {
+    pub(super) fn toggle_animations(&mut self, tx: &mut Tx) {
+        let saved = super::Store::local_root().is_ok_and(|root| {
+            let path = root.join("Shoppi/motion-off");
+            if self.animations {
+                std::fs::write(path, b"off").is_ok()
+            } else {
+                std::fs::remove_file(path).is_ok()
+            }
+        });
+        if !saved {
+            self.feedback("Unable to save animation preference.", tx);
+            return;
+        }
+        self.animations = !self.animations;
+        self.shell.motion = Motion::default();
+        tx.settle();
+        tx.focus_when_shown("interactive-animations", true);
+    }
+
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
@@ -619,7 +657,13 @@ impl Startup {
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         let closing = self.shell.motion.closing.is_some();
-        let moving = self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx);
+        let stopped = (!self.animations || self.system_still.get()) && self.shell.motion.active();
+        if stopped {
+            self.shell.motion = Motion::default();
+            tx.settle();
+        }
+        let moving =
+            stopped | self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx);
         if closing && self.shell.motion.closing.is_none() {
             self.shell.search = TextEdit::new("");
         }
@@ -685,6 +729,7 @@ impl Startup {
         self.shell.feedback = None;
         self.after_setup = None;
         self.settings = destination.slug == "settings";
+        self.shell.motion.activate(destination.slug, tx);
         self.shell.current = destination;
         if destination.slug == "help" {
             self.shell.faq = TextEdit::new("");
@@ -769,6 +814,14 @@ impl Shell {
 }
 
 fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
+    pill_face(p, el, size).child(
+        icon(glyph, size * 0.45)
+            .color(p.sidebar_foreground)
+            .absolute(size * 0.275, size * 0.275),
+    )
+}
+
+fn pill_face(p: &theme::Palette, el: El, size: f32) -> El {
     el.size(size, size)
         .radius(size / 2.)
         .center()
@@ -777,11 +830,6 @@ fn pill(p: &theme::Palette, el: El, glyph: &'static Icon, size: f32) -> El {
         .shadow(1., 3., Color::default().alpha(0.08))
         .hover(p.sidebar_accent)
         .press(p.sidebar_border)
-        .child(
-            icon(glyph, size * 0.45)
-                .color(p.sidebar_foreground)
-                .absolute(size * 0.275, size * 0.275),
-        )
 }
 
 pub(super) fn view(
@@ -798,6 +846,7 @@ pub(super) fn view(
     };
     let company = &s.companies[*i];
     let shell = &s.shell;
+    let gesture = shell.motion.gesture.filter(|_| !reduced);
     let allowed = |route: Route| route.allowed(session, company.id);
     if !allowed(shell.current) {
         return body.child(caption("Access denied."));
@@ -1262,10 +1311,27 @@ pub(super) fn view(
         .child(refresh)
         .child(toggle)
         .child(
-            utility(
-                control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
-                &icons::MENU,
-                menu,
+            pill_face(
+                p,
+                control(p, "menu", menu, |s, tx| {
+                    s.shell.expanded ^= true;
+                    s.shell.motion.activate("menu", tx);
+                })
+                .help(menu)
+                .help_side(rune::Side::Right),
+                44.,
+            )
+            .child(
+                gestures::draw(
+                    gesture,
+                    shell.motion.now,
+                    "menu",
+                    &icons::MENU,
+                    expanded,
+                    19.8,
+                    p.sidebar_foreground,
+                )
+                .absolute(12.1, 12.1),
             )
             .absolute(if compact { 10. } else { inset }, 16.),
         );
@@ -1752,7 +1818,15 @@ pub(super) fn view(
         } else {
             route.glyph()
         };
-        let mut item = row().center().gap(10.).child(icon(glyph, 20.).color(fg));
+        let mut item = row().center().gap(10.).child(gestures::draw(
+            gesture,
+            shell.motion.now,
+            route.slug,
+            glyph,
+            expanded,
+            20.,
+            fg,
+        ));
         if expanded {
             item = item.child(caption(route.label).color(fg));
         }

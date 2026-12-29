@@ -7,6 +7,7 @@ mod settings;
 mod shell;
 mod signin;
 mod updates;
+mod welcome;
 const PASSWORD_CHANGED: &str = "Password changed. Sign in again.";
 use std::{fs, io, path::Path};
 
@@ -67,6 +68,9 @@ enum Page {
 struct Startup {
     updates: updates::State,
     connected: connected::State,
+    welcome: welcome::Scene,
+    animations: bool,
+    system_still: std::cell::Cell<bool>,
     dark: Option<bool>,
     shell: shell::Shell,
     companies: Vec<Company>,
@@ -95,6 +99,11 @@ impl Startup {
         Self {
             updates: Default::default(),
             connected: Default::default(),
+            welcome: welcome::Scene::new(matches!(page, Page::Create), None),
+            animations: Store::local_root()
+                .ok()
+                .is_none_or(|root| !root.join("Shoppi/motion-off").exists()),
+            system_still: Default::default(),
             dark: Store::local_root()
                 .ok()
                 .and_then(|root| fs::read(root.join("Shoppi/theme")).ok())
@@ -126,6 +135,11 @@ impl Startup {
             // Discard any running workspace animation before displaying a different session.
             tx.settle();
         }
+        let retain_details = matches!(
+            (&self.page, &page),
+            (Page::Offline, Page::Create) | (Page::Create, Page::Offline)
+        );
+        self.welcome.change(&self.page, &page, tx);
         let focus = match page {
             Page::Create if matches!(self.page, Page::Cloud) => "cloud",
             Page::Create => "offline",
@@ -148,8 +162,10 @@ impl Startup {
         self.managing = false;
         self.settings = false;
         self.editor = settings::Editor::default();
-        self.name = TextEdit::new("");
-        self.admin = TextEdit::new("");
+        if !retain_details {
+            self.name = TextEdit::new("");
+            self.admin = TextEdit::new("");
+        }
         self.password = TextEdit::new("");
         self.replacement = TextEdit::new("");
         self.delivered = false;
@@ -410,6 +426,11 @@ enum StaffAction {
 }
 
 fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
+    let system_still =
+        cx.system_reduced_motion() || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
+    s.system_still.set(system_still);
+    let reduced = system_still || !s.animations;
+    cx.reduced_motion(reduced);
     let wizard = matches!(
         s.page,
         Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud
@@ -449,7 +470,14 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     };
     match &s.page {
         Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud => {
-            onboarding::creation(body, s, p, cx.window_size().0)
+            let (width, height) = cx.window_size();
+            let artwork =
+                s.welcome
+                    .layout(&s.page, width, height, system_still, cx.window_focused());
+            if s.welcome.needs_wake() {
+                cx.wake_at_wall_time(cx.wall_time() + std::time::Duration::from_millis(17));
+            }
+            onboarding::creation(body, s, p, width, artwork)
         }
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
@@ -533,9 +561,6 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                     .on_focus(true)
                     .delay(0.),
             );
-            let reduced =
-                cx.system_reduced_motion() || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
-            cx.reduced_motion(reduced);
             shell::view(body, s, p, cx.window_size(), dark, reduced)
         }
         Page::ChangePassword(i, _) => body
@@ -580,17 +605,26 @@ pub(super) fn run() {
         "Shoppi",
         (900.0, 600.0),
         || {
-            Startup::launch(
-                Store::local_root()
-                    .map_err(|_| io::ErrorKind::NotFound.into())
-                    .and_then(|root| companies(&root)),
-            )
+            let Ok(root) = Store::local_root() else {
+                return Startup::launch(Err(io::ErrorKind::NotFound.into()));
+            };
+            let mut state = Startup::launch(companies(&root));
+            state.welcome = welcome::Scene::new(
+                matches!(state.page, Page::Create),
+                Some(root.join("Shoppi/welcome-consumed")),
+            );
+            state
         },
         view,
     );
     spec.poll = Some(|s, _, tx| {
         let updates_changed = s.updates.poll(tx);
-        s.poll_connected(tx) || s.check_idle(false, tx) || s.poll_shell(tx) || updates_changed
+        let welcome_changed = s.welcome.poll(tx);
+        s.poll_connected(tx)
+            || s.check_idle(false, tx)
+            || s.poll_shell(tx)
+            || updates_changed
+            || welcome_changed
     });
     theme::fonts(&mut spec);
     rune::App::new(spec)
@@ -700,10 +734,18 @@ fn first_company_keeps_one_headline_and_focuses_the_form_immediately() {
             rt.frame(0.02);
         }
         let tree = rt.accessibility_tree();
-        let headings = tree.nodes.iter().filter(|(_, n)| n.label() == Some("Organize your shop")).count();
+        let headings = tree
+            .nodes
+            .iter()
+            .filter(|(_, n)| n.label() == Some("Organize your shop"))
+            .count();
         assert_eq!(headings, usize::from(action != "cloud"), "{action}");
         if action == "offline" {
-            assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Company name")));
+            assert!(
+                tree.nodes
+                    .iter()
+                    .any(|(id, n)| *id == tree.focus && n.label() == Some("Company name"))
+            );
         }
     }
 }

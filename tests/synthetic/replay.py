@@ -258,6 +258,8 @@ def capture(replay, login, search, enter, output):
         preview = history + ["Tab"]*3 + ["Enter", "Tab", "Enter"]
         check("typical", "preview", preview, "Amount in words", "900x900")
         check("typical", "roll", preview + ["Tab"]*3 + ["Enter"], "55 mm", "900x900")
+        from synthetic.motion import sidebar
+        sidebar(replay, login, root, home, output)
         if (root / "stress").exists():
             check("stress", "dashboard", [], "Workspace: Dashboard")
             check("stress", "catalog", ["g", "c"], "Workspace: Stock Catalog")

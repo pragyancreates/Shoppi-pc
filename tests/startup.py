@@ -79,7 +79,7 @@ output.mkdir(exist_ok=True)
 png = output / "window.png"
 tree = output / "tree.json"
 for flag, path in [("--snap", png), ("--tree", tree)]:
-    subprocess.run([binary, flag, path, "--settle"], check=True, timeout=60)
+    subprocess.run([binary, flag, path, "--at", "0.2"], check=True, timeout=60)
 
 with Image.open(png) as image:
     if image.format != "PNG" or image.convert("RGB").getcolors(1) is not None:
@@ -102,11 +102,11 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
 
 
 def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
-           frame_ms=None, reduced=False, rapid=0):
+           frame_ms=None, reduced=False, rapid=0, video=False, cadence=.2):
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
-                   t=i * .2) for i, key in enumerate(keys, 1)]
+                   t=i * cadence) for i, key in enumerate(keys, 1)]
     if rapid:
         start = events[-rapid]["t"]
         for i, event in enumerate(events[-rapid:]):
@@ -131,6 +131,15 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         env["SHOPPI_REDUCE_MOTION"] = "1"
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
                "--scale", str(scale), "--snap", output / f"{stage}.png"]
+    if video:
+        import imageio_ffmpeg
+        # Supply the same FFmpeg build inside both offline runner environments.
+        encoder = root / ("ffmpeg.exe" if windows else "ffmpeg")
+        if not encoder.exists():
+            shutil.copy2(imageio_ffmpeg.get_ffmpeg_exe(), encoder)
+        env["PATH"] = str(root) + os.pathsep + env["PATH"]
+        frames = round((events[-1]["t"] + frame_ms / 1000) * 60) + 1
+        command.extend(["--video", output / f"{stage}.mp4", "--frames", str(frames)])
     if stage.startswith("dataset-"):
         if stage.startswith("dataset-typical-0"):
             env["SHOPPI_INVOICE_AS_OF"] = "2026-03-31"
@@ -141,7 +150,7 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         from synthetic.replay import measure
         measure(command, env, output, stage)
     else:
-        subprocess.run(command, check=True, timeout=90, env=env)
+        subprocess.run(command, check=True, timeout=480 if video else 90, env=env)
     if not windows and "sa_family=AF_INET" in trace.read_text(errors="replace"):
         raise AssertionError(f"Network request during {stage}")
     data = target.read_text(encoding="utf-8")
@@ -150,7 +159,44 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
 
 
 if "setup" in groups:
+    # Reset only the empty fixture's activation marker between independent replays.
+    marker = root / "Shoppi/welcome-consumed"
+    replay("welcome-still", ["Tab"], "Organize your shop", reduced=True, video=True,
+           size="1366x768", scale=1.25, frame_ms=400)
+    replay("welcome-compact", ["Tab"], "Organize your shop", size="420x680", frame_ms=600, video=True)
+    for viewport in ("1920x1080", "1366x768"):
+        replay(f"welcome-final-{viewport}", [dict(type="tap", key="offline")],
+               "Company name", size=viewport, frame_ms=1500)
+        marker.rmdir()
+    replay("welcome-retry", [dict(type="tap", key="cloud"), dict(type="tap", key="back"),
+           dict(type="tap", key="offline"), {"paste": "North"}, dict(type="tap", key="prepare"),
+           dict(type="tap", key="back"), dict(type="tap", key="offline")], "North",
+           size="1366x768", frame_ms=200)
+    marker.rmdir()
+    (root / "Shoppi").mkdir(exist_ok=True)
+    (root / "Shoppi/motion-off").write_bytes(b"off")
+    replay("welcome-film", ["Tab", "Enter", {"paste": "North"}], "North",
+           size="1200x800", video=True, rapid=2, cadence=0.8, frame_ms=2000)
+    marker.rmdir()
+    (root / "Shoppi/motion-off").unlink()
+    for ms in (33, 1200, 6000, 14000):
+        replay(f"welcome-drift-{ms}", ["Tab"], "Organize your shop", frame_ms=ms, size="1200x800")
+    for ms in (17, 350, 700, 1100, 1500):
+        replay(f"welcome-assembly-{ms}", ["Tab", "Enter"], "Company name", frame_ms=ms, size="1200x800")
+        marker.rmdir()
+
+    def artwork(stage):
+        with Image.open(output / f"welcome-{stage}.png") as image:
+            return image.convert("RGB").crop((0, 0, 655, 800)).tobytes()
+
+    assert artwork("drift-33") != artwork("drift-1200")
+    assert artwork("assembly-350") != artwork("assembly-700")
+    assert artwork("assembly-1100") == artwork("assembly-1500")
+    replay("welcome-back", [dict(type="tap", key="offline"), dict(type="tap", key="back")],
+           "Organize your shop", size="1200x800", frame_ms=300)
+    assert artwork("back") == artwork("assembly-1500")
     replay("offline", ["Tab", "Enter"], "Company name")
+    assert "Organize your shop" not in (output / "offline-tree.json").read_text(encoding="utf-8")
     replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")
     replay("cloud-small", ["Tab", "Tab", "Enter", "Enter"], "Cloud password", size="420x680")
     subprocess.run([binary, "--synthetic-book", "store-sale-neighbor"], cwd=root, check=True, timeout=90)
@@ -995,6 +1041,24 @@ if "commands" in groups:
     replay("cache-cancel", settings + [tap("clear-cache"), tap("cancel-cache")], "Clear cached data")
     replay("clear-cache", settings + [tap("clear-cache"), tap("confirm-cache")], "Local cache cleared.")
     bottom = dict(type="wheel", x=300, y=400, dy=-16000, precise=True)
+    motion = settings + [bottom]
+    replay("motion-default", motion, "Interactive animations · On")
+    replay("motion-off", motion + [tap("interactive-animations")], "Interactive animations · Off")
+    replay("motion-restart", motion, "Interactive animations · Off")
+    replay("motion-keyboard", motion + [tap("interactive-animations"), "Enter"],
+           "Interactive animations · Off")
+    replay("motion-company", other + login("south-pass")[2:] + [tap("settings"), "Left", "Left", bottom],
+           "Interactive animations · Off", reduced=True)
+    for action, keys, expected in (("search", [search], "Export Items CSV"), ("help", ["?"], "N V"), ("dismiss", ["?", "Escape"], "Workspace: Dashboard"),
+                                   ("page", ["g", "c"], "Workspace: Stock Catalog")):
+        frames = []
+        for ms in (33, 250):
+            stage = f"motion-{action}-disabled-{ms}"
+            replay(stage, clerk + keys, expected, frame_ms=ms, size="900x680")
+            with Image.open(output / f"{stage}.png") as image:
+                frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
+        assert sum(x != y for x, y in zip(frames[0].getdata(), frames[1].getdata())) < 500, stage
+    replay("motion-on", motion + [tap("interactive-animations")], "Interactive animations · On")
     presets = profile + ["Left"]
     library = presets + [bottom, tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]

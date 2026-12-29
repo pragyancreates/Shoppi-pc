@@ -1377,6 +1377,14 @@ fn system(s: &Startup, p: &theme::Palette, width: f32, id: u64) -> El {
     };
     col().gap(24.).child(database).child(info).child(
         panel(p, width)
+            .child(control(p, "interactive-animations",
+                if s.animations { "Interactive animations · On" } else { "Interactive animations · Off" },
+                Startup::toggle_animations)
+                .role("switch").checked(s.animations).min_h(36.)
+                .child(row().center_y().gap(12.)
+                    .child(super::shell::toggle(p, s.animations))
+                    .child(caption("Interactive animations"))))
+            .child(hint(p, "Animate icons, transitions and actions while you work. First-time company setup is separate."))
             .child(caption(format!(
                 "Lock after inactivity · Current: {duration}"
             )))

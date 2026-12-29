@@ -48,7 +48,11 @@ fn panel() -> El {
     col().w_full().gap(10.)
 }
 
-fn frame(body: El, p: &theme::Palette, w: f32, title: &str, steps: &[&str], current: usize, form: El) -> El {
+fn frame(body: El, p: &theme::Palette, w: f32, title: &str, steps: &[&str], current: usize, form: El, artwork: Option<super::welcome::Layout>) -> El {
+    let w = match artwork.as_ref() {
+        Some(super::welcome::Layout::Wide(art, _)) => w - art,
+        _ => w,
+    };
     let width = (w - 32.).clamp(1., 640.);
     let mut progress = row().w_full().gap(6.).center();
     for (i, label) in steps.iter().enumerate() {
@@ -66,18 +70,28 @@ fn frame(body: El, p: &theme::Palette, w: f32, title: &str, steps: &[&str], curr
                 .color(if active { p.foreground } else { p.muted_foreground }));
         }
     }
-    let mut content = col().w(width).gap(16.)
-        .child(text("Shoppi").font(theme::TITLE).color(p.primary))
-        .child(caption(title).font(TextStyle::new(24., 700.).lh(32.).tracking(-0.6)));
+    let mut content = col().w(width).gap(16.);
+    if !matches!(artwork, Some(super::welcome::Layout::Wide(..))) {
+        content = content.child(text("Shoppi").font(theme::TITLE).color(p.primary));
+        if artwork.is_some() {
+            content = content.child(caption("Organize your shop").font(theme::DISPLAY.lh(42.)));
+        }
+    }
+    content = content.child(caption(title).font(TextStyle::new(24., 700.).lh(32.).tracking(-0.6)));
     if !steps.is_empty() { content = content.child(progress); }
     content = content.child(form.padding(if w < 480. { 14. } else { 24. })
         .fill(p.card).radius(12.).border(1., p.border).shadow(3., 12., Color::default().alpha(0.07)));
+    if let Some(super::welcome::Layout::Wide(_, scene)) = artwork {
+        return body.child(row().w_full().h_full().child(scene).child(
+            col().w(w).h_full().scroll(ScrollSpec::default()).py(32.)
+                .child(row().child(col().w((w-width)/2.)).child(content))));
+    }
     body.radial_gradient([0.1, 0.], w.max(400.) * 0.7, [(0., p.primary.alpha(0.12)), (1., p.background)])
         .scroll(ScrollSpec::default()).py(24.)
         .child(row().child(col().w(((w - width) / 2.).max(0.))).child(content))
 }
 
-pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
+pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32, artwork: Option<super::welcome::Layout>) -> El {
     let back = || button(p, "back", "Back to storage choices", |s, tx| s.go(Page::Create, tx));
     let field = |edit: &TextEdit, label: &str| super::super::field(p, edit, label.into()).w_full();
     let steps = ["Storage", "Administrator", "Recovery"];
@@ -94,7 +108,7 @@ pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El 
             ("Create a company", 0, s.updates.view(form, p))
         }
         Page::Cloud => return frame(body, p, w, "Cloud company", &[], 0,
-            notice(s.cloud_form(p).child(back()), s, p)),
+            notice(s.cloud_form(p).child(back()), s, p), None),
         Page::Offline => ("Create offline company", 1, notice(panel(), s, p)
             .child(caption("Company name · This label will be visible before sign-in."))
             .child(field(&s.name, "Company name").key("company-name")
@@ -129,7 +143,7 @@ pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32) -> El 
         }
         _ => return body,
     };
-    frame(body, p, w, title, &steps, current, form)
+    frame(body, p, w, title, &steps, current, form, artwork)
 }
 
 fn done(body: El, p: &theme::Palette) -> El {
@@ -234,13 +248,13 @@ impl Startup {
 
 pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
     if matches!(s.after_setup, Some(AfterSetup::Done)) {
-        return frame(root, p, w, "Setup complete", &[], 0, done(panel(), p));
+        return frame(root, p, w, "Setup complete", &[], 0, done(panel(), p), None);
     }
     let logout = button(p, "logout", "Sign out or switch company", |s, tx| s.go(Page::Picker, tx));
     let Some(Setup::Admin(profile)) = &s.setup else {
         let guidance = "Ask an Admin to finish company setup, then sign in again.";
         return frame(root, p, w, "Store setup", &[], 0,
-            panel().child(caption(guidance).label(guidance)).child(logout));
+            panel().child(caption(guidance).label(guidance)).child(logout), None);
     };
     let back = || button(p, "back", "Back", |s, tx| s.advance(Action::Back, tx));
     let skip = || button(p, "skip", "Skip", |s, tx| s.advance(Action::Skip, tx));
@@ -293,7 +307,7 @@ pub(super) fn view(root: El, s: &Startup, p: &theme::Palette, w: f32) -> El {
         }
     };
     frame(root, p, w, &title, &steps, current,
-        body.child(col().w_full().h(1.).fill(p.border)).child(logout))
+        body.child(col().w_full().h(1.).fill(p.border)).child(logout), None)
 }
 
 #[cfg(all(test, feature = "encrypted"))]

@@ -229,7 +229,7 @@ if "setup" in groups:
     replay("welcome-resumed", paused + [{"focus": True}], "Organize your shop",
            size="1200x800", frame_ms=900)
     replay("welcome-resize", ["Tab", dict(type="resize", dw=-200, dh=-80, dur=.15),
-                              dict(type="tap", key="offline"), {"paste": "North"}],
+                              dict(type="tap", key="offline", hold=.01), {"paste": "North"}],
            "North", size="1200x800", cadence=.5, rapid=2, frame_ms=350, video=True)
     marker.rmdir()
     drags = [dict(type="drag", key="welcome-4", dx=398, dy=14, dur=.36),

@@ -122,7 +122,25 @@ assertions when the corresponding tickets land.
 
 ## Visual review and comparison
 
-The workspace group (release uses all) indexes 01–34 in dataset-index.json.
+The workspace group (release uses all) indexes references 01–44 and 50–61
+in dataset-index.json. The five connected-service references 45–49 share
+the external handoff required by D4. Keep that replay separate from the
+56 native reference states. Never authenticate an external service in a replay.
+
+For a private visual review before verification, dispatch Desktop CI with
+suite `parity-preview` on the integration branch. The six jobs capture light
+mode at 100% for each system at 1366×768, 1920×1080 and 1910×980. The last
+size matches the content area of the private browser captures. Download
+the startup artifacts and pair each parity PNG with the same stem followed
+by `-tree.json`. Preview artifacts cannot be used as approval manifests.
+The full and release suites retain the exact visual comparison.
+
+Use [parity_cases.py](parity_cases.py) for the new routes. The imports
+profile supplies imported vouchers without live purchase commitments,
+seller details, a local staff account, preset usage and muted notifications.
+Use typical for live orders, global search, populated alerts, migration,
+category and reorder settings, the browser handoff and local database counts.
+
 References 04–09 and 19–30 use typical for billing, customers, ledgers
 and the catalog. Native Rune renders the entire offscreen client
 at the requested logical size and scale. The PNG and accessibility root
@@ -155,8 +173,13 @@ missing captures even when the shared images match. A size, fixture or index mis
 
 ### Approved comparison set
 
-The owner approved the Windows and Linux screenshots from
+The original approval covered the Windows and Linux screenshots from
 [release run 52285747561](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52285747561)
 at `bc00b105e01ada07eb3f234b44686cf31234a2c0`. The immutable baseline is
 `586517fa252a9842e93e07f50f8a993b7dac0a4a`. It contains 46 synthetic
 client images and paired trees per platform. No masks or tolerances apply.
+
+The subsequent owner-approved set for tickets 123–130 is pinned at
+`0741fcd2a14bbd919559acd2e9fdedab38cf43ec`. It preserves the previous
+46 comparisons and adds 108 from `44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260`
+per platform. Preserve those 154 comparisons when reviewing new states.

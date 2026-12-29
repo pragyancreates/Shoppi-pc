@@ -107,15 +107,23 @@ fn lines(mut el: El, po: &Purchases, p: &theme::Palette, session: &Session, id: 
     };
     for (i, r) in po.rows.iter().enumerate() {
         let mut item = col()
-            .w(if wide { w - 369. } else { w - 26. })
+            .w(if wide { w - 370. } else { w - 26. })
             .gap(4.)
             .child(muted("Item"))
             .child(label(r.name.clone()).wrap());
         if let Ok(product) = session.catalog_item(id, &r.key) {
             item = item.child(
-                muted(&format!("{} · {}", product.sku, product.model))
-                    .font(TextStyle::new(12., 400.).mono().lh(16.))
-                    .wrap(),
+                muted(&format!(
+                    "{} · {}",
+                    product.sku,
+                    if product.model.trim().is_empty() {
+                        "No model number"
+                    } else {
+                        &product.model
+                    }
+                ))
+                .font(TextStyle::new(12., 400.).mono().lh(16.))
+                .wrap(),
             );
         }
         let qty = input(
@@ -164,22 +172,32 @@ fn lines(mut el: El, po: &Purchases, p: &theme::Palette, session: &Session, id: 
         .radius(10.)
         .hover(p.muted)
         .child(rune::icon(&icons::CROSS, 16.).color(p.muted_foreground));
-        let mut group = if wide { row().center_y() } else { col() };
-        let mut numbers = if w >= 365. { row().center_y() } else { col() };
+        let mut group = if wide { row() } else { col() };
+        let mut numbers = if w >= 370. { row() } else { col() };
         numbers = numbers
             .gap(8.)
             .child(col().gap(4.).child(muted("Qty")).child(qty))
             .child(col().gap(4.).child(muted("Unit cost")).child(cost))
             .child(
-                col().gap(4.).w(89.).child(muted("Total")).child(
-                    caption(amount)
-                        .font(TextStyle::new(12., 500.).mono().lh(20.))
-                        .wrap(),
+                col().gap(4.).w(90.).child(muted("Total")).child(
+                    col().min_h(32.).center_y().child(
+                        caption(amount)
+                            .font(TextStyle::new(12., 500.).mono().lh(20.))
+                            .wrap(),
+                    ),
                 ),
             )
-            .child(remove);
+            .child(if w >= 370. {
+                col().child(col().h(20.)).child(remove)
+            } else {
+                remove
+            });
+        if wide {
+            numbers = col().child(col().h(20.)).child(numbers);
+        }
         group = group
             .min_h(98.)
+            .fill(p.muted.alpha(0.3))
             .gap(8.)
             .padding(12.)
             .border(1., p.border)

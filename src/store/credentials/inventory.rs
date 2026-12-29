@@ -1,4 +1,6 @@
+mod query;
 use super::{Operation, Result, Session, uuid};
+pub use query::PaletteQuery;
 use rusqlite::{Connection, params};
 
 #[cfg(all(test, feature = "encrypted"))]

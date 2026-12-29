@@ -57,7 +57,7 @@ pub(super) fn inbox(
         .size(24., 24.)
         .center()
         .radius(12.)
-        .focus_ring(2., 0., p.ring)
+        .focus_ring(1., 0., p.ring)
         .hover(p.muted)
         .child(icon(&icons::CROSS, 16.).color(p.muted_foreground));
     let layer = col().absolute(0., 0.).size(width, height);

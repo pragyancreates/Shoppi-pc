@@ -222,7 +222,7 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
             .collect();
     }
     let mut rows = Vec::new();
-    if let Ok(items) = session.search_items(company, &q) {
+    if let Ok(items) = session.palette_items(company, &q) {
         rows.extend(
             items
                 .into_iter()
@@ -452,7 +452,7 @@ impl Startup {
             Command::Launch(a) if session.shortcut(id, a.operation).is_ok() => a.slug,
             Command::Item(item, _)
                 if session
-                    .search_items(id, self.shell.search.text.as_str())
+                    .palette_items(id, self.shell.search.text.as_str())
                     .is_ok_and(|rows| rows.iter().any(|(key, _)| key == item)) =>
             {
                 "catalog"
@@ -879,10 +879,48 @@ pub(super) fn view(
                     )
                     .child(col().size(inner, 1.).fill(p.border));
                 let rows = commands(session, company.id, &shell.search.text);
+                let parsed = crate::store::inventory::PaletteQuery::parse(&shell.search.text);
+                let filters = |empty| {
+                    let mut badges = col().gap(4.).px(8.);
+                    if let Some(query) = &parsed {
+                        let mut line = row().gap(4.);
+                        let mut used = 0.;
+                        for value in query.badges(empty) {
+                            let w = (value.chars().count() as f32 * 6. + 16.).min(inner - 55.);
+                            if used > 0. && used + w > inner - 55. {
+                                badges = badges.child(line);
+                                line = row().gap(4.);
+                                used = 0.;
+                            }
+                            line = line.child(
+                                caption(value)
+                                    .font(rune::TextStyle::new(10., 500.).lh(14.))
+                                    .w(w)
+                                    .wrap()
+                                    .px(6.)
+                                    .py(2.)
+                                    .border(1., p.border)
+                                    .radius(6.),
+                            );
+                            used += w + 4.;
+                        }
+                        if used > 0. {
+                            badges = badges.child(line);
+                        }
+                    }
+                    badges
+                };
                 let mut list = col()
                     .key("command-list")
                     .w(inner)
-                    .h((height - 86.).clamp(64., if rows.is_empty() { 68. } else { 300. }))
+                    .h((height - 86.).clamp(
+                        64.,
+                        if rows.is_empty() && parsed.is_none() {
+                            68.
+                        } else {
+                            300.
+                        },
+                    ))
                     .scroll(ScrollSpec::default())
                     .px(8.)
                     .py(4.);
@@ -897,19 +935,29 @@ pub(super) fn view(
                             .py(20.),
                     );
                 }
+                if rows.is_empty() && parsed.is_some() {
+                    list = list.child(filters(true));
+                }
                 let mut group = "";
                 let width = inner - 31.;
                 for (i, command) in rows.into_iter().enumerate() {
                     if group != command.group() {
                         group = command.group();
                         list = list.child(
-                            caption(group)
-                                .label(group)
-                                .font(rune::TextStyle::new(12., 500.).lh(16.))
-                                .px(8.)
-                                .py(6.)
-                                .color(p.muted_foreground),
+                            caption(if group == "Items" && parsed.is_some() {
+                                "Search Results"
+                            } else {
+                                group
+                            })
+                            .label(group)
+                            .font(rune::TextStyle::new(12., 500.).lh(16.))
+                            .px(8.)
+                            .py(6.)
+                            .color(p.muted_foreground),
                         );
+                    }
+                    if i == 0 && parsed.is_some() && group == "Items" {
+                        list = list.child(filters(false));
                     }
                     let name = command.label().to_owned();
                     let glyph = match &command {

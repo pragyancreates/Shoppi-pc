@@ -884,7 +884,14 @@ impl Startup {
             } else {
                 "Choose a unique category name."
             };
-            tx.focus_when_shown("category-name", true);
+            tx.focus_when_shown(
+                if *remove {
+                    "cancel-category"
+                } else {
+                    "category-name"
+                },
+                true,
+            );
         }
     }
 }

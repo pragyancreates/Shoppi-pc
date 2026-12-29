@@ -412,7 +412,7 @@ if "help" in groups:
     one_file = manual + [enter(str(master))]
     replay("tally-missing", one_file, "Select Master and DayBook XML files.")
     replay("tally-clear", one_file + [dict(type="tap",key="clear-files")], "No files selected yet.")
-    parse_files = [dict(type="tap",key="parse")] + ["Left"] * 6
+    parse_files = [dict(type="wheel", x=400, y=410, dy=-1800, precise=True), dict(type="tap",key="parse")] + ["Left"] * 6
     day_field = dict(type="tap",key="xml-1")
     replay("tally-invalid", one_file + [day_field, enter(str(master))] + parse_files, "Check local XML paths")
     review = one_file + [day_field, enter(str(day))] + parse_files
@@ -433,9 +433,18 @@ if "help" in groups:
     preferences = alerts + [alert_tap("preferences")]
     change = preferences + [alert_tap("pref-1")]
     replay("alert-cancel", change + ["Escape", alert_tap("notifications")], "Low Stock · Tea")
+    replay("alert-stock", alerts + [alert_tap("alert-tab-2")], "Low Stock · Tea")
+    replay("alert-orders", alerts + [alert_tap("alert-tab-3")], "No notifications")
     replay("alert-muted", change + [alert_tap("save-alerts"), alert_tap("notifications")], "No notifications")
     replay("alert-saved", preferences, "Low Stock Alerts · Off")
-    replay("owner-alert", north + ["Tab"] * 5 + ["Enter"], "Low Stock · Tea")
+    owner_notifications = north + ["Tab"] * 5 + ["Enter"]
+    replay("owner-alert", owner_notifications, "Low Stock · Tea")
+    replay("owner-read", owner_notifications + [alert_tap("read-all"), alert_tap("alert-tab-1")],
+           "No notifications")
+    replay("owner-read-history", owner_notifications, "Low Stock · Tea")
+    tree = json.loads((output / "owner-read-history-tree.json").read_text(encoding="utf8"))
+    dismiss = next(e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("dismiss-"))
+    replay("owner-dismiss", owner_notifications + [alert_tap(dismiss)], "No notifications")
     for size in ("420x680", "1920x990"):
         for scale in (1, 1.25, 1.5):
             for theme in ("light", "dark"):
@@ -995,6 +1004,29 @@ if "commands" in groups:
                     assert image.size == (round(width * scale), round(height * scale)), stage
     replay("staff-presets", clerk + ["g", "c"], "Commercial Equipment")
     replay("group-disable", commercial, "Enable General & Commercial (0/3)")
+    filtered_presets = presets + [tap("preset-library"), enter("Commercial Equipment")]
+    replay("library-search", filtered_presets, "AVAILABLE TO ADD", size="1366x900")
+    replay("library-add", filtered_presets + [tap("enable-commercial_equipment")],
+           "ENABLED FOR YOUR STORE", size="1366x900")
+    replay("library-reopen", presets, "Commercial Equipment · On")
+    replay("library-item", clerk + ["g", "c", "Enter", enter("Commercial Equipment")],
+           "Commercial Equipment", size="1366x900")
+    categories = profile + [tap("settings-tab-1")]
+    add_category = categories + [tap("add-category")]
+    replay("category-added", add_category + [enter("Solar parts"), tap("confirm-category")],
+           "Categories updated")
+    replay("category-duplicate", add_category + [enter("solar parts"), tap("confirm-category")],
+           "Choose a unique category name.")
+    edit_category = control_node("category-added", "Edit Solar parts")["key"]
+    replay("category-edited", categories + [bottom, tap(edit_category), "End", enter(" kit"), bottom,
+           tap("confirm-category")], "Edit Solar parts kit")
+    delete_category = control_node("category-edited", "Delete Solar parts kit")["key"]
+    remove = categories + [bottom, tap(delete_category), bottom]
+    replay("category-keep", remove + [tap("cancel-category")], "Edit Solar parts kit")
+    replay("category-delete", remove + [tap("confirm-category")], "Categories updated")
+    protected = control_node("category-added", "Delete Commercial Equipment")["key"]
+    replay("category-protected", categories + [bottom, tap(protected), tap("confirm-category")],
+           "Cannot delete a category used by items or presets.", size="1366x1900")
     replay("category-list", library + ["Tab"] * 7 + ["Enter"],
            "Televisions", size="420x680")
     replay("preset-list", library + ["Tab"] * 8 + ["Enter"],

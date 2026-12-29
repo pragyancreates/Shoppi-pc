@@ -398,7 +398,14 @@ pub(super) fn view(
     state: &State,
     insights: bool,
 ) -> El {
-    let mut bytes = None;
+    // Keep exactly the rows reviewed on screen. Encoding is an export action,
+    // never part of layout, scrolling or editing the destination.
+    use crate::store::inventory::planning::{Row, Spend};
+    enum Report {
+        Stock(Vec<Row>),
+        Suppliers(Vec<Spend>),
+    }
+    let report;
     if !insights {
         el = el
             .child(button(
@@ -427,8 +434,7 @@ pub(super) fn view(
             ))
             .wrap(),
         );
-        bytes = supplier_csv(&rows).ok();
-        for r in rows {
+        for r in &rows {
             let percent = |n: Option<usize>| n.map_or("unknown".to_owned(), |v| format!("{v}%"));
             el = el.child(chart(
                 p,
@@ -445,8 +451,8 @@ pub(super) fn view(
                 max,
             ));
 
-            for d in r.deliveries {
-                for l in d.lines {
+            for d in &r.deliveries {
+                for l in &d.lines {
                     el = el.child(
                         caption(format!(
                             "{} · {} · {} × ₹{:.2}",
@@ -460,6 +466,7 @@ pub(super) fn view(
                 }
             }
         }
+        report = Report::Suppliers(rows);
     } else {
         let Ok(mut rows) = session.stock_report(id, if insights { 90 } else { state.days }) else {
             return el.child(caption("Stock report unavailable."));
@@ -577,7 +584,6 @@ pub(super) fn view(
                 ))
                 .wrap(),
             );
-            bytes = stock_csv(&rows).ok();
             let mut trend = std::collections::BTreeMap::new();
             for m in rows.iter().flat_map(|r| &r.moves) {
                 let pair = trend
@@ -599,7 +605,7 @@ pub(super) fn view(
             }
             el = el.child(caption("Stock value and turnover").font(theme::TITLE));
         }
-        for r in rows {
+        for r in &rows {
             if insights {
                 let f = forecast(&r.moves, r.lead, r.units);
                 let urgent = f.remaining.zip(r.lead).is_some_and(|(d, l)| d <= l);
@@ -675,12 +681,13 @@ pub(super) fn view(
                     max,
                 ));
 
-                for m in r.moves {
+                for m in &r.moves {
                     el = el
                         .child(caption(format!("{} · {:+} · {}", m.day, m.units, m.reason)).wrap());
                 }
             }
         }
+        report = Report::Stock(rows);
     }
     if insights {
         return el;
@@ -689,7 +696,12 @@ pub(super) fn view(
     el.child(caption("Export all rows · new local .csv path")).child(inventory::inventory_field(p,&state.path,"New absolute CSV path".into()).key("report-path").on_edit(|s:&mut Startup|&mut s.shell.planning.path))
       .child(button(p,"report-save","Export all matches to CSV",move|s,tx|{
           let path=std::path::Path::new(s.shell.planning.path.text.trim());
-          let ok=matches!(&s.page,Page::Open(session,..) if session.shortcut(id,Settings).is_ok()) && path.extension().is_some_and(|v|v=="csv") && bytes.as_ref().is_some_and(|b|output::save_bytes(path,b).is_ok());
+          let ok=matches!(&s.page,Page::Open(session,..) if session.shortcut(id,Settings).is_ok()) && path.extension().is_some_and(|v|v=="csv") && path.is_absolute()
+              && !path.exists()
+              && (match &report {
+                  Report::Stock(rows) => stock_csv(rows),
+                  Report::Suppliers(rows) => supplier_csv(rows),
+              }).is_ok_and(|bytes| output::save_bytes(path, &bytes).is_ok());
           s.feedback(if ok{"Report saved."}else{"Enter a new local CSV path."},tx)
       }))
 }

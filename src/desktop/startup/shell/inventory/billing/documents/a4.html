@@ -22,8 +22,9 @@ small { display: block; font-size: 6pt }
 .goods td:nth-child(2) { text-align: left }
 .goods td:first-child, .goods td:nth-child(6) { text-align: center }
 .items td { border-top: none; border-bottom: none }
-.items { height: 138pt }
-.items tr:not(:last-child) { height: 1pt }
+/* Extend the final row on short bills. A fixed tbody height makes Chromium
+   place totals over overflowing items when the table crosses a page. */
+.items tr:last-child { height: var(--last-row, auto) }
 .totals td { padding: 2pt; vertical-align: middle }
 .totals td:nth-child(2) { text-align: right }
 .totals .total { height: 20pt; font-weight: bold }

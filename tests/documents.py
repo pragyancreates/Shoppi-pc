@@ -30,6 +30,8 @@ for name, width, height in [("daybook", 210, 297), ("A4", 210, 297), ("A5", 148,
             assert "SN<01>&A" in compact and "Nos." in compact
             assert "ThirtySixRupeesOnly" in compact
             assert compact.count("Grandtotal") == 1
+            assert compact.index("SKU079") < compact.index("Grandtotal")
+            assert "AuthorisedSignatory" in "".join(pdf[-1].get_text().split())
             assert all("DescriptionofGoods" in "".join(page.get_text().split())
                        for page in pdf if "SKU" in page.get_text())
         if name == "daybook":

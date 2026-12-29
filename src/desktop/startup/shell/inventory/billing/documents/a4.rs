@@ -32,7 +32,14 @@ pub fn render(v: &Invoice, bank: &[String; 4]) -> String {
         <col style='width:5.5%'><col style='width:6%'><col style='width:11%'></colgroup>
         <thead><tr><th>Sl.<br>No.</th><th>Description of Goods</th><th>Quantity</th>
         <th>Rate<br>(Incl. of Tax)</th><th>Rate</th><th>per</th><th>Disc.<br>%</th>
-        <th>Amount</th></tr></thead><tbody class=items>";
+        <th>Amount</th></tr></thead>";
+    let earlier_rows = v.lines.len().saturating_sub(1);
+    if earlier_rows < 7 {
+        let height = 138 - 20 * earlier_rows;
+        html += &format!("<tbody class=items style='--last-row:{height}pt'>");
+    } else {
+        html += "<tbody class=items>";
+    }
 
     let mut groups = BTreeMap::<Option<i64>, [i128; 4]>::new();
     for (n, line) in v.lines.iter().enumerate() {

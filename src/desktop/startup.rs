@@ -177,7 +177,7 @@ impl Startup {
         if self.cloud_idle(input, tx) {
             return true;
         }
-        self.flush_bill();
+        self.flush_bill(input, std::time::Duration::from_secs_f64(tx.clock()));
         let Page::Open(session, index, _) = &mut self.page else {
             return false;
         };

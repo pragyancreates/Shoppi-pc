@@ -139,6 +139,8 @@ pub(in crate::desktop::startup::shell) struct Bill {
     details: [TextEdit; 5],
     created: Option<String>,
     lines: Vec<DraftLine>,
+    lines_dirty: bool,
+    retry_after: Option<std::time::Instant>,
     counted_item: Option<String>,
 }
 impl Default for Bill {
@@ -178,6 +180,8 @@ impl Default for Bill {
             details: [""; 5].map(TextEdit::new),
             created: None,
             lines: vec![],
+            lines_dirty: false,
+            retry_after: None,
             counted_item: None,
         }
     }
@@ -237,6 +241,12 @@ impl Bill {
         self.history.as_ref().is_some_and(|h| h.pending)
     }
 
+    // Restore initializes both copies together. All incremental edits go here.
+    fn edit_lines(&mut self) -> &mut Vec<DraftLine> {
+        self.lines_dirty = true;
+        &mut self.lines
+    }
+
     fn snapshot(&self) -> Draft {
         Draft {
             submission: self.submission.unwrap_or_default(),
@@ -252,6 +262,10 @@ impl Bill {
         }
     }
 
+    pub(in crate::desktop::startup::shell) fn retry_pending(&self) -> bool {
+        self.retry_after.is_some_and(|until| std::time::Instant::now() < until)
+    }
+
     pub(in crate::desktop::startup::shell) fn flush(&mut self, session: &Session, id: u64) {
         let Some(prev) = &self.last else { return };
         if prev
@@ -264,20 +278,22 @@ impl Bill {
                 .iter()
                 .zip(&self.contact)
                 .all(|(a, b)| a == b.text.as_str())
-            && prev.entry.as_ref() == Some(&self.sale.snapshot())
+            && prev.entry.as_ref().is_some_and(|entry| self.sale.matches_saved(entry))
             && prev.buyer == self.buyer
             && prev.created == self.created
             && prev.profile == self.profile
             && prev.payment == self.payment
             && prev.counter == self.counter
-            && prev.lines == self.lines
+            && !self.lines_dirty
         {
             self.failed = false;
             return;
         }
         let draft = self.snapshot();
         self.failed = session.autosave(id, &draft).is_err();
+        self.retry_after = self.failed.then(|| std::time::Instant::now() + std::time::Duration::from_millis(500));
         if !self.failed {
+            self.lines_dirty = false;
             self.saved = true;
             self.last = Some(draft);
         }
@@ -325,6 +341,8 @@ impl Startup {
         b.buyer = d.buyer;
         b.created = d.created;
         b.lines = d.lines;
+        b.lines_dirty = false;
+        b.retry_after = None;
         b.payment = d.payment;
         b.counter = d.counter;
         if b.profile.is_some() {
@@ -653,7 +671,8 @@ impl Startup {
         };
         updated.product.price = price;
         updated.product.gst = rate;
-        b.lines[*n] = updated;
+        let index = *n;
+        b.edit_lines()[index] = updated;
         self.dismiss_editor(tx);
     }
 
@@ -719,7 +738,7 @@ impl Startup {
                 }
                 b.message.clear();
                 b.counted_item = Some(row.product.id.clone());
-                b.lines.push(row);
+                b.edit_lines().push(row);
                 b.fields[10] = TextEdit::new("");
             }
             Err(message) => return self.feedback(message, tx),
@@ -920,7 +939,7 @@ pub(in crate::desktop::startup::shell) fn view(
                 &format!("remove-{index}"),
                 &format!("Remove line {}", index + 1),
                 move |s, _| {
-                    s.shell.bill.lines.remove(index);
+                    s.shell.bill.edit_lines().remove(index);
                     s.shell.bill.counted_item = None;
                 },
             ));

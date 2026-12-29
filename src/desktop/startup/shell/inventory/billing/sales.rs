@@ -55,6 +55,18 @@ impl From<InvoiceEntry> for Entry {
     }
 }
 impl Entry {
+    pub(super) fn matches_saved(&self, saved: &InvoiceEntry) -> bool {
+        self.phone.text.as_str() == saved.phone
+            && self.gstin.text.as_str() == saved.gstin
+            && self.address.text.as_str() == saved.address
+            && self.terms == saved.terms
+            && self.scan.text.as_str() == saved.scan
+            && self.model.text.as_str() == saved.model
+            && self.hsn.text.as_str() == saved.hsn
+            && self.rate.text.as_str() == saved.rate
+            && self.gst.text.as_str() == saved.gst
+    }
+
     pub(super) fn snapshot(&self) -> InvoiceEntry {
         InvoiceEntry {
             phone: self.phone.text.to_string(),
@@ -268,7 +280,7 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
                 let Ok(line) = b.pending_line(session, s.companies[*i].id) else {
                     return s.feedback("Finish the current line first.", tx);
                 };
-                b.lines.push(line);
+                b.edit_lines().push(line);
                 for (index, value) in [(4, "1"), (5, ""), (6, ""), (10, "")] {
                     b.fields[index] = TextEdit::new(value);
                 }
@@ -1157,4 +1169,14 @@ pub(super) fn payment(mut el: El, b: &Bill, p: &Palette, width: f32, total: i64)
     .radius(12.)
     .child(item(&icons::TICK, "Save Invoice", p.primary_foreground));
     el.child(actions.child(cancel).child(share).child(print).child(post))
+}
+
+#[test]
+fn entry_checks_edits_without_building_a_second_snapshot() {
+    let mut entry = Entry::default();
+    let snapshot = entry.snapshot();
+    assert!(entry.matches_saved(&snapshot));
+    entry.model = TextEdit::new("synthetic model");
+    assert!(!entry.matches_saved(&snapshot));
+    assert!(entry.matches_saved(&entry.snapshot()));
 }

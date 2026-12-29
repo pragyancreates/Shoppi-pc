@@ -671,11 +671,14 @@ impl Startup {
         tx.wake_at(until);
     }
 
-    pub(super) fn flush_bill(&mut self) {
+    pub(super) fn flush_bill(&mut self, input: bool, now: std::time::Duration) {
         if self.shell.current.slug == "invoices"
             && let Page::Open(session, i, ..) = &self.page
         {
-            self.shell.bill.flush(session, self.companies[*i].id);
+            // Never defer a final attempt at the lock deadline or explicit checkout.
+            if input || !self.shell.bill.retry_pending() || session.idle_deadline().is_some_and(|t| t <= now) {
+                self.shell.bill.flush(session, self.companies[*i].id);
+            }
         }
     }
 

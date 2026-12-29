@@ -2,6 +2,9 @@ use super::{El, Page, Startup, Tx, col, text, theme};
 use rune::{Color, Icon, TextStyle, icon, oklch_mapped as ink};
 use std::{cell::Cell, f32::consts::TAU, path::PathBuf};
 
+mod motion;
+const GATHER_MS: f32 = 720.;
+
 pub(super) enum Layout {
     Compact,
     Wide(f32, El),
@@ -9,8 +12,7 @@ pub(super) enum Layout {
 
 pub(super) struct Scene {
     eligible: bool,
-    dropped: [Option<(f32, f32)>; 20],
-    held: Option<usize>,
+    field: Box<motion::Field>,
     marker: Option<PathBuf>,
     drift: f32,
     gathering: Option<f64>,
@@ -27,12 +29,11 @@ impl Scene {
         let eligible = empty && marker.as_ref().is_none_or(|p| !p.exists());
         Self {
             eligible,
-            dropped: [None; 20],
-            held: None,
+            field: Box::new(motion::Field::new()),
             marker,
             drift: 0.,
             gathering: None,
-            elapsed: if eligible { 0. } else { 1100. },
+            elapsed: if eligible { 0. } else { GATHER_MS },
             last: None,
             running: Cell::new(false),
         }
@@ -40,7 +41,7 @@ impl Scene {
 
     pub fn change(&mut self, from: &Page, to: &Page, tx: &mut Tx) {
         self.running.set(false);
-        self.held = None;
+        self.field.held = None;
         self.last = None;
         if !self.eligible {
             return;
@@ -59,7 +60,7 @@ impl Scene {
             self.running.set(true);
             tx.wake_at(tx.clock() + 1. / 60.);
         } else if self.gathering.take().is_some() {
-            self.elapsed = 1100.;
+            self.elapsed = GATHER_MS;
         }
         if !matches!(
             to,
@@ -77,20 +78,22 @@ impl Scene {
         if !self.running.get() {
             self.last = None;
             if self.gathering.take().is_some() {
-                self.elapsed = 1100.;
+                self.elapsed = GATHER_MS;
             }
             return false;
         }
         let now = tx.clock();
         if let Some(start) = self.gathering {
             self.elapsed = ((now - start) * 1000.) as f32;
-            if self.elapsed >= 1099.9 {
-                self.elapsed = 1100.;
+            if self.elapsed >= GATHER_MS - 0.1 {
+                self.elapsed = GATHER_MS;
                 self.gathering = None;
                 self.running.set(false);
             }
         } else if let Some(prev) = self.last.replace(now) {
-            self.drift += (now - prev).min(0.05) as f32;
+            let seconds = (now - prev).clamp(0., 0.06) as f32;
+            self.drift += seconds;
+            self.field.advance(self.drift * 0.5, seconds);
         }
         tx.instant();
         if self.running.get() {
@@ -116,8 +119,8 @@ impl Scene {
         }
         let width = (w * 0.55).min(w - 390.);
         self.running
-            .set(!reduced && focused && self.elapsed < 1100.);
-        let ms = if reduced { 1100. } else { self.elapsed };
+            .set(!reduced && focused && self.elapsed < GATHER_MS);
+        let ms = if reduced { GATHER_MS } else { self.elapsed };
         Some(Layout::Wide(width, artwork(width, h, self, ms)))
     }
 }
@@ -133,7 +136,7 @@ impl Scene {
         if ms > 0. || self.gathering.is_some() {
             return item;
         }
-        item.cursor(if self.held == Some(id) {
+        item.cursor(if self.field.held == Some(id) {
             rune::Cursor::Grabbing
         } else {
             rune::Cursor::Grab
@@ -147,44 +150,34 @@ impl Scene {
             {
                 return;
             }
-            match drag.phase {
-                rune::Phase::Down => {
-                    scene.held = Some(id);
-                    drag.data_xy = [x, y];
-                }
-                rune::Phase::Move => {}
-                rune::Phase::Up => scene.held = None,
+            let field = &mut scene.field;
+            if matches!(drag.phase, rune::Phase::Down) {
+                field.grab(id);
+                drag.data_xy = [x, y];
             }
-            // Use window travel from the original grab, independent of redraws.
-            // Store fractions so drops survive resizing and the final gathering.
-            let margin = if id < 4 { 0.09 } else { 0.065 };
-            scene.dropped[id] = Some((
-                ((drag.data_xy[0] + drag.dx) / w).clamp(margin, 1. - margin),
-                ((drag.data_xy[1] + drag.dy) / h).clamp(0.19, 0.87),
-            ));
+            if field.held != Some(id) {
+                return;
+            }
+            field.move_to(
+                id,
+                [
+                    (drag.data_xy[0] + drag.dx) / w,
+                    (drag.data_xy[1] + drag.dy) / h,
+                ],
+                drag.dx.hypot(drag.dy),
+            );
+            if matches!(drag.phase, rune::Phase::Up) {
+                field.release(
+                    id,
+                    if drag.cancelled || drag.escaped {
+                        [0.; 2]
+                    } else {
+                        drag.velocity
+                    },
+                );
+            }
             tx.instant();
         })
-    }
-
-    fn pose(
-        &self,
-        index: usize,
-        (w, h): (f32, f32),
-        (x, y, angle): (f32, f32, f32),
-        (tx, ty): (f32, f32),
-        progress: f32,
-    ) -> (f32, f32, f32) {
-        let phase = index as f32;
-        let a = phase * 2.4 + TAU * self.drift / (5. + (phase * 1.7) % 3.);
-        let ox = x * w / 100. + (2. + phase % 4.) * a.cos();
-        let oy = y * h / 100. + (4. + phase % 5.) * a.sin();
-        let (ox, oy) = self.dropped[index].map_or((ox, oy), |(x, y)| (x * w, y * h));
-        let left = 1. - progress;
-        (
-            tx + (ox - tx) * left,
-            ty + (oy - ty) * left - 0.12 * h * progress * left,
-            angle.to_radians() * left,
-        )
     }
 }
 
@@ -212,61 +205,91 @@ outline!(
     "M24 81V25Q24 19 30 19H70Q76 19 76 25V81L67 75 58 81 50 75 42 81 33 75Z M37 35H63M37 46H63M37 57H54"
 );
 
-fn artwork(width: f32, height: f32, scene: &Scene, ms: f32) -> El {
-    let w = width.min(height * 1.22);
-    let h = w * 0.81;
-    let top = (height - h) / 2.;
-    let left = (width - w) / 2.;
+outline!(
+    BARCODE,
+    "M15 33V19H30 M70 19H85V33 M85 67V81H70 M30 81H15V67 M26 31V68 M35 31V68 M40 31V68 M49 31V68 M59 31V68 M64 31V68 M74 31V68"
+);
+outline!(
+    BASKET,
+    "M13 43H87L78 78Q77 82 72 82H28Q23 82 22 78Z M27 43L43 19M73 43L57 19 M36 55L38 70 M50 55V70 M64 55L62 70"
+);
+outline!(
+    BAG,
+    "M23 33H77L83 81Q83 86 77 86H23Q17 86 17 81Z M37 43V25A13 13 0 0 1 63 25V43 M34 51Q50 70 66 51"
+);
+outline!(
+    COIN,
+    "M84 50A34 34 0 1 1 16 50A34 34 0 1 1 84 50 M37 32H64 M37 41H64 M42 32C60 32 60 52 41 52H38L57 71"
+);
+
+// Match the prototype's local font stack without distributing the user's fonts.
+static FLOATING: std::sync::LazyLock<&'static str> = std::sync::LazyLock::new(|| {
+    ["Bookman Old Style", "URW Bookman", "Bookman"]
+        .into_iter()
+        .find(|family| rune::text::family_maps(family, 'O') == Some(true))
+        .unwrap_or("Fraunces")
+});
+
+fn artwork(w: f32, h: f32, scene: &Scene, ms: f32) -> El {
+    scene.field.size.set([w, h]);
+    let unit = w.min(h * 1.22);
     let green = ink(0.37, 0.079, 163.);
-    let drift = 0.045 * (TAU * scene.drift / 14.).sin() * (1. - ease(ms, 0., 800.));
-    let mut art = col().size(w, h).role("img").label("Organize your shop");
-    let size = w * 0.155;
-    for (i, (shape, start, end, finish)) in [
-        (&PARCEL, (22., 34., -12.), 15., 400.),
-        (&VAN, (45., 69., 6.), 36., 760.),
-        (&TAG, (74., 25., 15.), 57., 725.),
-        (&PAPER, (86., 62., -9.), 74., 800.),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let p = if i == 1 {
-            0.86 * ease(ms, 120., 460.) + 0.14 * ease(ms, 460., finish)
-        } else {
-            ease(ms, 120., finish)
-        };
-        let (mut x, y, mut angle) = scene.pose(i, (w, h), start, (w * end / 100., h * 0.49), p);
-        let beat = (p * TAU).sin() * (1. - p);
-        let mut object = col().size(size, size).child(icon(shape, size).color(green));
-        match i {
-            1 => {
-                x -= w * 0.009 * (ease(ms, 470., 625.) - ease(ms, 625., 760.));
-                if p > 0. && p < 1. {
-                    for axle in [0.46, 0.87] {
-                        object = object.child(
-                            col()
-                                .size(size * 0.018, size * 0.102)
-                                .fill(green)
-                                .rotate(p * TAU)
-                                .absolute(size * (axle - 0.009), size * 0.589),
-                        );
-                    }
-                }
+    let p = ease(ms, 0., GATHER_MS);
+    let mut art = col()
+        .size(w, h)
+        .role("img")
+        .label("Organize your shop")
+        .on_pointer_move(move |s: &mut Startup, point| {
+            if s.welcome.eligible && s.welcome.elapsed == 0. {
+                s.welcome.field.pointer = [
+                    (point.x / w - 0.5).clamp(-0.5, 0.5),
+                    (point.y / h - 0.5).clamp(-0.5, 0.5),
+                ];
             }
-            2 => angle += beat * 0.42,
-            3 => object = object.scale_xy(1., 1. - 0.35 * (p * TAU / 2.).sin()),
-            _ => {}
+        });
+    let size = unit * 0.155;
+    for (id, shape, end) in [
+        (0, &PARCEL, 0.15),
+        (1, &VAN, 0.36),
+        (2, &TAG, 0.57),
+        (3, &PAPER, 0.74),
+        (20, &BARCODE, 0.57),
+        (21, &BASKET, 0.15),
+        (22, &BAG, 0.36),
+        (23, &COIN, 0.74),
+    ] {
+        if id >= 20 && p >= 1. {
+            continue;
         }
+        let target = (w * 0.5 + unit * (end - 0.5), h * 0.5 - unit * 0.008);
+        let (x, y, mut angle, mut scale) = scene.field.pose(id, scene.drift * 0.5, target, p);
+        if id == 2 {
+            angle += 0.28 * (p * TAU).sin() * (1. - p)
+        }
+        if id >= 20 {
+            scale -= 0.99 * p
+        }
+        let object = col().size(size, size).child(icon(shape, size).color(green));
         art = art.child(
             scene
-                .piece(object, i, (x, y), (w, h), ms)
+                .piece(object, id, (x, y), (w, h), ms)
+                .opacity(if id >= 20 {
+                    (scale * 1.7 - 0.03).clamp(0., 1.)
+                } else {
+                    1.
+                })
                 .rotate(angle)
-                .absolute(x - size / 2., y - size / 2.),
+                .scale(scale)
+                .absolute(x - size * 0.5, y - size * 0.5),
         );
     }
     art = letters(art, w, h, scene, ms);
-    col()
-        .size(width, height)
+    // Fade the wave offsets to zero as the pieces settle, so the final
+    // illustration is stable regardless of the point of activation.
+    let wave = |period: f32| (TAU * scene.drift / period).sin() * (1. - p);
+    let (a, b, c) = (wave(15.), wave(11.), wave(19.));
+    let mut panel = col()
+        .size(w, h)
         .clip_rounded(0.)
         .linear_gradient(
             0.85,
@@ -274,10 +297,10 @@ fn artwork(width: f32, height: f32, scene: &Scene, ms: f32) -> El {
         )
         .child(
             col()
-                .size(width, height)
+                .size(w, h)
                 .radial_gradient(
-                    [0.04 + drift, 0.],
-                    width * 0.67,
+                    [0.04 + a * 0.045, b * 0.04],
+                    w * (0.67 + b * 0.065),
                     [
                         (0., ink(0.32, 0.08, 158.)),
                         (0.2, ink(0.48, 0.12, 157.)),
@@ -286,20 +309,51 @@ fn artwork(width: f32, height: f32, scene: &Scene, ms: f32) -> El {
                     ],
                 )
                 .absolute(0., 0.),
+        );
+    for (center, radius, alpha) in [
+        ([0.27 + b * 0.085, 0.18 - a * 0.06], 0.42, 0.16),
+        ([0.98 - c * 0.075, 0.98 + b * 0.06], 0.61, 0.46),
+    ] {
+        let tint = ink(0.72, 0.128, 161.);
+        panel = panel.child(
+            col()
+                .size(w, h)
+                .radial_gradient(
+                    center,
+                    w * radius,
+                    [(0., tint.alpha(alpha)), (1., tint.alpha(0.))],
+                )
+                .absolute(0., 0.),
         )
-        .child(art.absolute(left, top))
-        .child(
-            text("Shoppi")
-                .font(TextStyle::new(26., 900.))
-                .color(Color::WHITE)
-                .absolute(width * 0.055, 24.),
-        )
+    }
+    if p < 1. {
+        for (ch, x, y, tilt) in [("O", 0.61, -0.07, 0.29), ("s", -0.045, 0.64, -0.32)] {
+            panel = panel.child(
+                text(ch)
+                    .font(
+                        TextStyle::new(unit * 0.58, 540.)
+                            .family(rune::Family::Named("Fraunces"))
+                            .italic(),
+                    )
+                    .color(green.alpha(0.065 * (1. - p)))
+                    .rotate(tilt)
+                    .a11y_hidden()
+                    .absolute(w * x, h * y),
+            );
+        }
+    }
+    panel.child(art.absolute(0., 0.)).child(
+        text("Shoppi")
+            .font(TextStyle::new(26., 900.))
+            .color(Color::WHITE)
+            .absolute(w * 0.055, 24.),
+    )
 }
 
 fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
     const ROMAN: &str = "Organize your";
     const ITALIC: &str = "shop";
-    // Same two runs and Fraunces styling as the original sign-in artwork.
+    let unit = w.min(h * 1.22);
     let font = |size| {
         TextStyle {
             size,
@@ -308,102 +362,69 @@ fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
         .lh(size * 1.03)
         .tracking(-size * 0.035)
     };
-    let origins = [
-        (8., 45., -9.),
-        (19., 57., 11.),
-        (34., 23., -14.),
-        (36., 44., 8.),
-        (47., 30., -9.),
-        (52., 50., 10.),
-        (61., 23., -8.),
-        (89., 30., 13.),
-        (8., 77., 8.),
-        (20., 85., -11.),
-        (29., 65., 13.),
-        (34., 82., -7.),
-        (54., 83., -13.),
-        (68., 69., 8.),
-        (77., 81., -5.),
-        (91., 85., 10.),
-    ];
-    let mut em = (w * 0.122).min(98.);
+    let base = (unit * 0.122).min(98.);
+    let mut em = base;
     for _ in 0..2 {
-        em *= (w * 0.82 / rune::text::advance(ROMAN, font(em)).max(1.)).min(1.);
+        em *= (unit * 0.82 / rune::text::advance(ROMAN, font(em)).max(1.)).min(1.);
     }
     let style = font(em);
-    let black = ink(0.2, 0.012, 155.);
+    let p = ease(ms, 0., GATHER_MS);
+    let mix = ease(ms, GATHER_MS * 0.35, GATHER_MS * 0.9);
     let letters = ROMAN
         .char_indices()
         .filter(|(_, c)| *c != ' ')
         .map(|(j, c)| (j, c, false))
         .chain(ITALIC.char_indices().map(|(j, c)| (j, c, true)));
     for (i, (byte, ch, italic)) in letters.enumerate() {
-        let (run, face) = if italic {
-            (ITALIC, style.italic())
+        let (run, face, color) = if italic {
+            (ITALIC, style.italic(), ink(0.48, 0.14, 155.))
         } else {
-            (ROMAN, style)
+            (ROMAN, style, ink(0.2, 0.012, 155.))
         };
-        let at = |index| rune::text::measure_byte_x_with(run, index, face, Default::default());
-        let cursor = w * 0.085 + at(byte);
+        let at = |j| rune::text::measure_byte_x_with(run, j, face, Default::default());
+        let cursor = w * 0.5 - unit * 0.415 + at(byte);
         let advance = at(byte + ch.len_utf8()) - at(byte);
-        let delay = if italic {
-            650. + (i - 12) as f32 * 32.
-        } else if i >= 8 {
-            410. + (i - 8) as f32 * 7.
-        } else {
-            250. + i as f32 * 21.
-        };
-        let p = ease(ms, delay, delay + if italic { 204. } else { 219. });
-        let (mut x, mut y, a) = scene.pose(
-            i + 4,
-            (w, h),
-            origins[i],
-            (
-                cursor + advance / 2.,
-                h * 0.695 + if italic { em * 1.03 } else { 0. },
-            ),
-            p,
+        let target = (
+            cursor + advance / 2.,
+            h * 0.5 + unit * 0.158 + if italic { em * 1.03 } else { 0. },
         );
-        // Give “your” a lower path across the baseline while “Organize”
-        // descends. The runs meet only as the final word starts to land.
-        if i == 0 {
-            // Sweep the O around the parcel's left side before it reaches the baseline.
-            x = (x - w * 0.13 * p * (1. - p)).max(em * 0.46);
-            y += h * 0.33 * p * (1. - p);
-        }
-        if italic {
-            y += h * 0.27 * p * (1. - p);
-        }
-        if (8..12).contains(&i) {
-            y += h * 0.49 * p * (1. - p);
-        }
-        let letter = text((if ch == 'i' { 'ı' } else { ch }).to_string())
-            .font(face)
-            .color(if italic { ink(0.48, 0.14, 155.) } else { black })
-            .a11y_hidden();
+        let id = i + 4;
+        let (x, y, angle, scale) = scene.field.pose(id, scene.drift * 0.5, target, p);
         let hit = advance.max(28.);
-        let mut group = col()
-            .size(hit, em * 1.03)
-            .child(letter.absolute((hit - advance) / 2., 0.));
-        if i == 5 {
-            let drop = ease(ms, 950., 1030.);
-            let bounce = ease(ms, 1030., 1060.) - ease(ms, 1060., 1100.);
-            let dy = em * (0.34 + 0.2 * (1. - drop) + 0.045 * bounce);
-            let radius = em * 0.067;
+        let mut group = col().size(hit, em * 1.03);
+        let label = ch.to_string();
+        if mix < 1. {
+            let loose = TextStyle::new(base, 460.)
+                .family(rune::Family::Named(*FLOATING))
+                .lh(base * 1.03)
+                .tracking(-base * 0.035);
+            let loose = if italic { loose.italic() } else { loose };
+            let width = rune::text::advance(&label, loose);
             group = group.child(
-                col()
-                    .size(radius * 2., radius * 2.)
-                    .radius(radius)
-                    .fill(black)
+                text(label.clone())
+                    .font(loose)
+                    .color(color)
                     .a11y_hidden()
-                    .absolute(hit / 2. - radius, em * 0.515 - radius - dy),
+                    .opacity(1. - mix)
+                    .scale(1. - 0.13 * mix)
+                    .absolute((hit - width) * 0.5, (em - base) * 0.515),
             );
         }
-        let scale = 0.79 + 0.21 * p;
+        if mix > 0. {
+            group = group.child(
+                text(label)
+                    .font(face)
+                    .color(color)
+                    .a11y_hidden()
+                    .opacity(mix)
+                    .scale(0.87 + 0.13 * mix)
+                    .absolute((hit - advance) * 0.5, 0.),
+            );
+        }
         art = art.child(
             scene
-                .piece(group, i + 4, (x, y), (w, h), ms)
-                .rotate(a)
+                .piece(group, id, (x, y), (w, h), ms)
+                .rotate(angle)
                 .scale(scale)
                 .absolute(x - hit / 2., y - em * 0.515),
         );

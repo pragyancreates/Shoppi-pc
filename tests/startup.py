@@ -239,11 +239,16 @@ if "setup" in groups:
     dropped = json.loads((output / "welcome-dropped-tree.json").read_text(encoding="utf8"))
     pieces = {e["key"]: e["rect"] for e in dropped["elements"]
               if (e.get("key") or "").startswith("welcome-")}
-    assert len(pieces) == 20 and pieces["welcome-4"][0] > 380 and pieces["welcome-0"][1] > 350, pieces
+    assert len(pieces) == 24 and pieces["welcome-4"][0] > 320 and pieces["welcome-0"][1] > 410, pieces
+    # Throw toward the outer right wall and let the piece return to autonomous motion.
+    replay("welcome-throw", [dict(type="drag", key="welcome-4", dx=530, dy=0, dur=.15)],
+           "Organize your shop", size="1200x800", video=True, frame_ms=2200)
+    replay("welcome-press", [dict(type="tap", key="welcome-23", hold=.38)],
+           "Organize your shop", size="1200x800", video=True, frame_ms=1100)
     replay("welcome-drag", drags + [dict(type="tap", key="offline")], "Company name",
            size="1200x800", cadence=.65, video=True, frame_ms=1500)
     marker.rmdir()
-    for ms in (17, 350, 700, 1100, 1500):
+    for ms in (17, 350, 700, 750, 1100, 1500):
         replay(f"welcome-assembly-{ms}", ["Tab", "Enter"], "Company name", frame_ms=ms, size="1200x800")
         marker.rmdir()
 
@@ -261,8 +266,17 @@ if "setup" in groups:
     for key in ("offline", "cloud"):
         assert positions("drift-33")[key] == positions("drift-14000")[key]
     assert artwork("drift-33") != artwork("drift-1200")
+    assert positions("drift-33")["welcome-10"][0] - positions("drift-6000")["welcome-10"][0] > 25
+    assert 0 < positions("throw")["welcome-4"][0] < 640
+    for name in ("drift-33", "assembly-350", "assembly-750"):
+        tree = json.loads((output / f"welcome-{name}-tree.json").read_text(encoding="utf8"))
+        letters = [e for e in tree["elements"] if len(e.get("text") or "") == 1
+                   and e.get("textStyle", {}).get("family") in
+                   ("Fraunces", "Bookman Old Style", "URW Bookman", "Bookman")]
+        # All letters cross-fade together, without waiting for their reading order.
+        assert len(letters) == (32 if name == "assembly-350" else 16), (name, len(letters))
     assert artwork("assembly-350") != artwork("assembly-700")
-    assert artwork("drag") == artwork("assembly-1100") == artwork("assembly-1500")
+    assert artwork("drag") == artwork("assembly-750") == artwork("assembly-1100") == artwork("assembly-1500")
     replay("welcome-back", [dict(type="tap", key="offline"), dict(type="tap", key="back")],
            "Organize your shop", size="1200x800", frame_ms=300)
     assert artwork("back") == artwork("assembly-1500")

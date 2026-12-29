@@ -60,3 +60,35 @@ License-Expression: Apache-2.0
 Location: /home/runner/.local/lib/python3.14/site-packages
 Requires: 
 Required-by: 
+
+Additional references 35-44 and 50-61
+3ddcfe252e4a4835140f45f27d174dc8222c088c ubuntu26 20261214.36.1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Name: pillow
+Version: 13.0.0
+Summary: Python Imaging Library (fork)
+Home-page: https://python-pillow.org
+Author: 
+Author-email: Jeffrey 'Alex' Clark <aclark@aclark.net>
+License-Expression: MIT-CMU
+Location: /home/runner/.local/lib/python3.14/site-packages
+Requires: 
+Required-by: 
+---
+Name: zxing-cpp
+Version: 3.2.3
+Summary: Python bindings for the zxing-cpp barcode library
+Home-page: https://github.com/zxing-cpp/zxing-cpp
+Author: 
+Author-email: zxing-cpp community <zxingcpp@gmail.com>
+License-Expression: Apache-2.0
+Location: /home/runner/.local/lib/python3.14/site-packages
+Requires: 
+Required-by: 

@@ -7483,5 +7483,5386 @@
       ]
     ],
     "count": 10
+  },
+  {
+    "stage": "dataset-imports-51-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-1366x768-light-1.png",
+    "tree": "dataset-imports-51-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-52-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-1366x768-light-1.png",
+    "tree": "dataset-imports-52-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-53-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-1366x768-light-1.png",
+    "tree": "dataset-imports-53-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-54-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-1366x768-light-1.png",
+    "tree": "dataset-imports-54-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-55-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-1366x768-light-1.png",
+    "tree": "dataset-typical-55-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-1366x768-light-1.png",
+    "tree": "dataset-typical-56-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-1366x768-light-1.png",
+    "tree": "dataset-imports-57-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-58-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-1366x768-light-1.png",
+    "tree": "dataset-imports-58-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-59-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-1366x768-light-1.png",
+    "tree": "dataset-imports-59-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-60-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-1366x768-light-1.png",
+    "tree": "dataset-imports-60-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-61-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-1366x768-light-1.png",
+    "tree": "dataset-imports-61-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-1366x768-light-1.png",
+    "tree": "dataset-imports-40-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-41-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-1366x768-light-1.png",
+    "tree": "dataset-imports-41-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-42-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-1366x768-light-1.png",
+    "tree": "dataset-typical-42-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-43-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-1366x768-light-1.png",
+    "tree": "dataset-typical-43-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-44-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-1366x768-light-1.png",
+    "tree": "dataset-imports-44-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-50-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-1366x768-light-1.png",
+    "tree": "dataset-typical-50-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-39-1366x768-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-1366x768-light-1.png",
+    "tree": "dataset-typical-39-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-1366x768-light-1.png",
+    "tree": "dataset-imports-35-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-1366x768-light-1.png",
+    "tree": "dataset-imports-36-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-37-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-1366x768-light-1.png",
+    "tree": "dataset-imports-37-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-38-1366x768-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1366x768",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-1366x768-light-1.png",
+    "tree": "dataset-imports-38-1366x768-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-51-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-1920x1080-light-1.png",
+    "tree": "dataset-imports-51-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-52-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-1920x1080-light-1.png",
+    "tree": "dataset-imports-52-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-53-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-1920x1080-light-1.png",
+    "tree": "dataset-imports-53-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-54-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-1920x1080-light-1.png",
+    "tree": "dataset-imports-54-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-55-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-1920x1080-light-1.png",
+    "tree": "dataset-typical-55-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-1920x1080-light-1.png",
+    "tree": "dataset-typical-56-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-1920x1080-light-1.png",
+    "tree": "dataset-imports-57-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-58-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-1920x1080-light-1.png",
+    "tree": "dataset-imports-58-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-59-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-1920x1080-light-1.png",
+    "tree": "dataset-imports-59-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-60-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-1920x1080-light-1.png",
+    "tree": "dataset-imports-60-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-61-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-1920x1080-light-1.png",
+    "tree": "dataset-imports-61-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-1920x1080-light-1.png",
+    "tree": "dataset-imports-40-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-41-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-1920x1080-light-1.png",
+    "tree": "dataset-imports-41-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-42-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-1920x1080-light-1.png",
+    "tree": "dataset-typical-42-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-43-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-1920x1080-light-1.png",
+    "tree": "dataset-typical-43-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-44-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-1920x1080-light-1.png",
+    "tree": "dataset-imports-44-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-50-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-1920x1080-light-1.png",
+    "tree": "dataset-typical-50-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-39-1920x1080-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-1920x1080-light-1.png",
+    "tree": "dataset-typical-39-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-1920x1080-light-1.png",
+    "tree": "dataset-imports-35-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-1920x1080-light-1.png",
+    "tree": "dataset-imports-36-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-37-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-1920x1080-light-1.png",
+    "tree": "dataset-imports-37-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-imports-38-1920x1080-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1920x1080",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-1920x1080-light-1.png",
+    "tree": "dataset-imports-38-1920x1080-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-imports-51-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-1536x864-light-1.25.png",
+    "tree": "dataset-imports-51-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-52-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-1536x864-light-1.25.png",
+    "tree": "dataset-imports-52-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-53-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-1536x864-light-1.25.png",
+    "tree": "dataset-imports-53-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-54-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-1536x864-light-1.25.png",
+    "tree": "dataset-imports-54-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-55-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-1536x864-light-1.25.png",
+    "tree": "dataset-typical-55-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-1536x864-light-1.25.png",
+    "tree": "dataset-typical-56-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-1536x864-light-1.25.png",
+    "tree": "dataset-imports-57-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-58-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-1536x864-light-1.25.png",
+    "tree": "dataset-imports-58-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-59-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-1536x864-light-1.25.png",
+    "tree": "dataset-imports-59-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-60-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-1536x864-light-1.25.png",
+    "tree": "dataset-imports-60-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-61-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-1536x864-light-1.25.png",
+    "tree": "dataset-imports-61-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-1536x864-light-1.25.png",
+    "tree": "dataset-imports-40-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-41-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-1536x864-light-1.25.png",
+    "tree": "dataset-imports-41-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-42-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-1536x864-light-1.25.png",
+    "tree": "dataset-typical-42-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-43-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-1536x864-light-1.25.png",
+    "tree": "dataset-typical-43-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-44-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-1536x864-light-1.25.png",
+    "tree": "dataset-imports-44-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-50-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-1536x864-light-1.25.png",
+    "tree": "dataset-typical-50-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-39-1536x864-light-1.25",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-1536x864-light-1.25.png",
+    "tree": "dataset-typical-39-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-1536x864-light-1.25.png",
+    "tree": "dataset-imports-35-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-1536x864-light-1.25.png",
+    "tree": "dataset-imports-36-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-37-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-1536x864-light-1.25.png",
+    "tree": "dataset-imports-37-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-38-1536x864-light-1.25",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1536x864",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1536,
+      864
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-1536x864-light-1.25.png",
+    "tree": "dataset-imports-38-1536x864-light-1.25-tree.json",
+    "scale": 1.25,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-51-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-1280x720-light-1.5.png",
+    "tree": "dataset-imports-51-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-52-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-1280x720-light-1.5.png",
+    "tree": "dataset-imports-52-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-53-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-1280x720-light-1.5.png",
+    "tree": "dataset-imports-53-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-54-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-1280x720-light-1.5.png",
+    "tree": "dataset-imports-54-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-55-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-1280x720-light-1.5.png",
+    "tree": "dataset-typical-55-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-1280x720-light-1.5.png",
+    "tree": "dataset-typical-56-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-1280x720-light-1.5.png",
+    "tree": "dataset-imports-57-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-58-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-1280x720-light-1.5.png",
+    "tree": "dataset-imports-58-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-59-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-1280x720-light-1.5.png",
+    "tree": "dataset-imports-59-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-60-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-1280x720-light-1.5.png",
+    "tree": "dataset-imports-60-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-61-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-1280x720-light-1.5.png",
+    "tree": "dataset-imports-61-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-1280x720-light-1.5.png",
+    "tree": "dataset-imports-40-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-41-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-1280x720-light-1.5.png",
+    "tree": "dataset-imports-41-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-42-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-1280x720-light-1.5.png",
+    "tree": "dataset-typical-42-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-43-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-1280x720-light-1.5.png",
+    "tree": "dataset-typical-43-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-44-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-1280x720-light-1.5.png",
+    "tree": "dataset-imports-44-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-50-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-1280x720-light-1.5.png",
+    "tree": "dataset-typical-50-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-39-1280x720-light-1.5",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-1280x720-light-1.5.png",
+    "tree": "dataset-typical-39-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-1280x720-light-1.5.png",
+    "tree": "dataset-imports-35-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-1280x720-light-1.5.png",
+    "tree": "dataset-imports-36-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-37-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-1280x720-light-1.5.png",
+    "tree": "dataset-imports-37-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-38-1280x720-light-1.5",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "1280x720",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-1280x720-light-1.5.png",
+    "tree": "dataset-imports-38-1280x720-light-1.5-tree.json",
+    "scale": 1.5,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-51-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-420x680-light-1.png",
+    "tree": "dataset-imports-51-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets · selected"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-imports-52-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-420x680-light-1.png",
+    "tree": "dataset-imports-52-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets · selected"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-imports-53-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-420x680-light-1.png",
+    "tree": "dataset-imports-53-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets · selected"
+      ],
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-imports-54-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-420x680-light-1.png",
+    "tree": "dataset-imports-54-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets · selected"
+      ],
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 6
+  },
+  {
+    "stage": "dataset-typical-55-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-420x680-light-1.png",
+    "tree": "dataset-typical-55-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-420x680-light-1.png",
+    "tree": "dataset-typical-56-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-420x680-light-1.png",
+    "tree": "dataset-imports-57-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-imports-58-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-420x680-light-1.png",
+    "tree": "dataset-imports-58-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-imports-59-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-420x680-light-1.png",
+    "tree": "dataset-imports-59-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-imports-60-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-420x680-light-1.png",
+    "tree": "dataset-imports-60-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Sign out or switch company",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 10
+  },
+  {
+    "stage": "dataset-imports-61-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-420x680-light-1.png",
+    "tree": "dataset-imports-61-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-420x680-light-1.png",
+    "tree": "dataset-imports-40-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-imports-41-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-420x680-light-1.png",
+    "tree": "dataset-imports-41-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-42-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-420x680-light-1.png",
+    "tree": "dataset-typical-42-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ],
+      [
+        "intersection",
+        "35 items",
+        "Edit Washing Machines"
+      ],
+      [
+        "intersection",
+        "110 items",
+        "Edit Kitchen Appliances"
+      ],
+      [
+        "intersection",
+        "35 items",
+        "Edit Power & Electrical"
+      ],
+      [
+        "intersection",
+        "88 items",
+        "Edit Mobile & Computing"
+      ],
+      [
+        "intersection",
+        "42 items",
+        "Edit Air Cooler Series 1"
+      ],
+      [
+        "intersection",
+        "29 items",
+        "Edit FrostFree Fridge Series 2"
+      ],
+      [
+        "intersection",
+        "29 items",
+        "Delete FrostFree Fridge Series 2"
+      ],
+      [
+        "intersection",
+        "38 items",
+        "Edit Inverter AC Series 2"
+      ],
+      [
+        "intersection",
+        "37 items",
+        "Edit Induction Hob Series 2"
+      ],
+      [
+        "intersection",
+        "37 items",
+        "Delete Induction Hob Series 2"
+      ],
+      [
+        "intersection",
+        "44 items",
+        "Edit Water Heater Series 2"
+      ],
+      [
+        "intersection",
+        "38 items",
+        "Edit Soundbar Series 2"
+      ],
+      [
+        "intersection",
+        "42 items",
+        "Edit USB Cable Series 2"
+      ],
+      [
+        "intersection",
+        "36 items",
+        "Edit Air Cooler Series 2"
+      ]
+    ],
+    "count": 19
+  },
+  {
+    "stage": "dataset-typical-43-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-420x680-light-1.png",
+    "tree": "dataset-typical-43-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults · selected"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-imports-44-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-420x680-light-1.png",
+    "tree": "dataset-imports-44-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users · selected"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-50-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-420x680-light-1.png",
+    "tree": "dataset-typical-50-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Reorder Defaults"
+      ],
+      [
+        "horizontal overflow",
+        "Users"
+      ],
+      [
+        "horizontal overflow",
+        "WhatsApp Business"
+      ],
+      [
+        "horizontal overflow",
+        "System · selected"
+      ],
+      [
+        "horizontal overflow",
+        "Presets"
+      ]
+    ],
+    "count": 5
+  },
+  {
+    "stage": "dataset-typical-39-420x680-light-1",
+    "profile": "typical",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-420x680-light-1.png",
+    "tree": "dataset-typical-39-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-420x680-light-1.png",
+    "tree": "dataset-imports-35-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-420x680-light-1.png",
+    "tree": "dataset-imports-36-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-37-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-420x680-light-1.png",
+    "tree": "dataset-imports-37-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Sign out or switch company",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 11
+  },
+  {
+    "stage": "dataset-imports-38-420x680-light-1",
+    "profile": "imports",
+    "theme": "light",
+    "viewport": "420x680",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      420,
+      680
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-420x680-light-1.png",
+    "tree": "dataset-imports-38-420x680-light-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      420,
+      680
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Sign out or switch company",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Change password",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Search pages · Ctrl+K",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to dark mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expand navigation",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 11
+  },
+  {
+    "stage": "dataset-imports-51-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "51",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-51-1366x768-dark-1.png",
+    "tree": "dataset-imports-51-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-52-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "52",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-52-1366x768-dark-1.png",
+    "tree": "dataset-imports-52-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-53-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "53",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-53-1366x768-dark-1.png",
+    "tree": "dataset-imports-53-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-54-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "54",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-54-1366x768-dark-1.png",
+    "tree": "dataset-imports-54-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Close",
+        "Create custom preset"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-typical-55-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "55",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-55-1366x768-dark-1.png",
+    "tree": "dataset-typical-55-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-56-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "56",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-56-1366x768-dark-1.png",
+    "tree": "dataset-typical-56-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-57-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "57",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-57-1366x768-dark-1.png",
+    "tree": "dataset-imports-57-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-58-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "58",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-58-1366x768-dark-1.png",
+    "tree": "dataset-imports-58-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread · selected",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-59-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "59",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-59-1366x768-dark-1.png",
+    "tree": "dataset-imports-59-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock · selected"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-60-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "60",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-60-1366x768-dark-1.png",
+    "tree": "dataset-imports-60-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Manage staff",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Avenora Electronics & Appliances  ·  owner",
+        "Notifications"
+      ],
+      [
+        "intersection",
+        "Unread",
+        "Stock"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-61-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "61",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-61-1366x768-dark-1.png",
+    "tree": "dataset-imports-61-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-40-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "40",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-40-1366x768-dark-1.png",
+    "tree": "dataset-imports-40-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-41-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "41",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-41-1366x768-dark-1.png",
+    "tree": "dataset-imports-41-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-42-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "42",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-42-1366x768-dark-1.png",
+    "tree": "dataset-typical-42-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-43-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "43",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-43-1366x768-dark-1.png",
+    "tree": "dataset-typical-43-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-44-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "44",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-44-1366x768-dark-1.png",
+    "tree": "dataset-imports-44-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-50-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "50",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-50-1366x768-dark-1.png",
+    "tree": "dataset-typical-50-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-typical-39-1366x768-dark-1",
+    "profile": "typical",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "39",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "e0d01fb2bfea0b1b8a54fda5c00c8f0cb4447a6291bab8bd500747b435b3614a",
+    "png": "dataset-typical-39-1366x768-dark-1.png",
+    "tree": "dataset-typical-39-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [],
+    "count": 0
+  },
+  {
+    "stage": "dataset-imports-35-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "35",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-35-1366x768-dark-1.png",
+    "tree": "dataset-imports-35-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "intersection",
+        "Created From",
+        "Choose start date"
+      ],
+      [
+        "intersection",
+        "Created To",
+        "Choose end date"
+      ]
+    ],
+    "count": 2
+  },
+  {
+    "stage": "dataset-imports-36-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "36",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-36-1366x768-dark-1.png",
+    "tree": "dataset-imports-36-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ]
+    ],
+    "count": 1
+  },
+  {
+    "stage": "dataset-imports-37-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "37",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-37-1366x768-dark-1.png",
+    "tree": "dataset-imports-37-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
+  },
+  {
+    "stage": "dataset-imports-38-1366x768-dark-1",
+    "profile": "imports",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "reference": "38",
+    "platform": "Linux",
+    "revision": "3ddcfe252e4a4835140f45f27d174dc8222c088c",
+    "environment": "environment.txt",
+    "client": [
+      0,
+      0,
+      1366,
+      768
+    ],
+    "fixture_version": 1,
+    "digest": "d820c09e6568ec3f11ce2b854a55ad4c2f11a372d368adc7ee47110738a2d2d5",
+    "png": "dataset-imports-38-1366x768-dark-1.png",
+    "tree": "dataset-imports-38-1366x768-dark-1-tree.json",
+    "scale": 1,
+    "pixels": [
+      1366,
+      768
+    ],
+    "candidates": [
+      [
+        "horizontal overflow",
+        "Next"
+      ],
+      [
+        "intersection",
+        "Manage staff",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Settings",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Notifications · 0 unread",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Refresh",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Switch to light mode",
+        "New Purchase Order"
+      ],
+      [
+        "intersection",
+        "Expected date",
+        "Choose expected delivery"
+      ]
+    ],
+    "count": 7
   }
 ]

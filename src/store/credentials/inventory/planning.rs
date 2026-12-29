@@ -972,3 +972,169 @@ pub fn stock_csv(rows: &[Row]) -> Result<Vec<u8>> {
     }
     Ok(csv.into_inner()?)
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn catalog_search_text_and_reporting_categories() -> Result<()> {
+    use super::super::Store;
+    let owner = ("owner", "synthetic owner");
+    let root = std::env::temp_dir().join(new_id()?);
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let store = Store::new(&root, id)?;
+    let session = store.unlock(owner)?;
+    session.set_classification(id, "group:grocery", true)?;
+    let preset = session.save_custom(id, None, "Blend", "chai", "Origin", "")?;
+    let mut keys = vec![];
+    for (name, category, key) in [
+        ("Built-in", "", "tea_coffee"),
+        ("Stored", "Spices", ""),
+        ("Custom", "Blends", preset.as_str()),
+        ("None", "", ""),
+    ] {
+        let values: &[(&str, &str)] = if key == preset { &[("Origin","Assam")] } else { &[] };
+        keys.push(session.save_item(id, &Item {
+            name: name.into(), category: category.into(), preset: key.into(),
+            kind: "Tracked".into(), opening: 2, cost: 25,
+            ..Item::default()
+        }, values)?);
+    }
+    let check = |label: &str| -> Result<()> {
+        let rows = session.stock_report(id, 30)?;
+        let catalog = session.catalog(id, "", "Active", false, 0)?;
+        let bytes = stock_csv(&rows)?;
+        let csv = csv::Reader::from_reader(bytes.as_slice()).records()
+            .collect::<std::result::Result<Vec<_>,_>>()?;
+        assert_eq!(catalog.len(), 4);
+        assert_eq!(rows.len(), 4);
+        for (index, key) in keys.iter().enumerate() {
+            let item = catalog.iter().find(|i| i.id == *key).ok_or("Missing catalog item")?;
+            let row = rows.iter().find(|r| r.key == *key).ok_or("Missing report item")?;
+            let exported = csv.iter().find(|r| r.get(1) == Some(key.as_str())).ok_or("Missing CSV row")?;
+            println!("STOCKPROBE category {label}: {} | {} | {} | {}", item.name, item.category,row.category,&exported[4]);
+            assert_eq!(row.category, &exported[4]);
+            assert_eq!(row.value(), 50);
+            assert_eq!(&exported[8], "50");
+            if index == 0 {
+                assert!(item.category.ends_with(label));
+                assert_eq!(row.category, label);
+            } else {
+                assert_eq!(item.category, ["","Spices","Blends",""][index]);
+            }
+        }
+        Ok(())
+    };
+    let slug = super::super::registry::PRESETS.iter().find(|p| p.0=="tea_coffee").unwrap().2;
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    let original: String = db.query_row("SELECT name FROM categories WHERE slug=?", [slug], |r| r.get(0))?;
+    check(&original)?;
+    session.change_category(id, Some(slug), Some("Pantry"))?;
+    check("Pantry")?;
+    session.set_classification(id, "group:grocery", false)?;
+    check("Pantry")?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn stock_profile() -> Result<()> {
+    use super::super::Store;
+    use std::{time::Instant, hint::black_box};
+    let owner = ("owner","synthetic owner");
+    let root = std::env::temp_dir().join(new_id()?);
+    let store = Store::new(&root, 21)?;
+    store.setup(owner)?;
+    let session = store.unlock(owner)?;
+    let db = &session.authorize(21, Operation::Inventory)?.books;
+    db.execute_batch("CREATE TABLE bench_dates(company TEXT, created TEXT, n INTEGER);
+        WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<100000)
+        INSERT INTO bench_dates SELECT '21', datetime('2026-11-01 00:00:00', '-'||(i%1000)||' days'), i FROM seq;
+        INSERT INTO bench_dates VALUES
+        ('21','2026-10-01T23:30:00-01:00',100001),
+        ('21','2026-11-01 00:00:00.001',100002),
+        ('21','2026-10-01 23:59:59.999',100003),
+        ('21','2026-11-01 04:00:00+05:30',100004),
+        ('21','2026-11-01 00:00:00.000',100005),
+        ('21','2026-10-02 00:00:00.001',100006),
+        ('21','2026-10-01 23:59:59.999',100007),
+        ('21','2026-10-02 00:00:00',100008);")?;
+    for dense in [false,true] {
+        if dense {
+            db.execute_batch("UPDATE bench_dates SET created=datetime('2026-11-01','-'||(n%30)||' days') WHERE n<=100000")?;
+        }
+        let mut statements = vec![];
+        for cond in ["julianday(?1)-julianday(created) BETWEEN 0 AND ?2", "julianday(created) BETWEEN julianday(?1)-?2 AND julianday(?1)", "created BETWEEN datetime(?1,'-'||?2||' days') AND ?1"] {
+            let sql = format!("SELECT rowid,cast(julianday(?1)-julianday(created) AS INTEGER),strftime('%w',created,'localtime') IN ('0','6') FROM bench_dates WHERE company='21' AND {cond} ORDER BY created,rowid");
+            let params=("2026-11-01 00:00:00",30);
+            let plan = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}"))?.query_map(params, |r| r.get::<_,String>(3))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            println!("STOCKPROBE {dense} {cond} {plan:?}");
+            statements.push(db.prepare(&sql)?);
+        }
+        for days in [30,90,365] {
+            for round in 0..4 {
+                let mut rows=[vec![],vec![],vec![]];
+                for j in 0..3 {
+                    let k=if round%2==0 {j} else {2-j};
+                    let start=Instant::now();
+                    rows[k]=statements[k].query_map(("2026-11-01 00:00:00",days),|r| Ok((r.get::<_,usize>(0)?,r.get::<_,usize>(1)?,r.get::<_,bool>(2)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+                    let us=start.elapsed().as_micros();
+                    println!("STOCKPROBE date {dense} {days} {k} {} {} {us}", rows[k].len(),statements[k].reset_status(rusqlite::StatementStatus::FullscanStep));
+                }
+                assert_eq!(rows[0],rows[1]);
+                assert_ne!(rows[0],rows[2]);
+            }
+        }
+    }
+    let mut cases = vec![];
+    for n in [0,1,3,5,8,20,90] {
+        cases.push((0..n).map(|i| Movement {
+            units:if i%5==0 {2} else {-3},age:(n-1-i)%31,day:String::new(),
+            reason:"Sale A".into(),weekend:i%7==1
+        }).collect::<Vec<_>>());
+    }
+    for round in 0..8 {
+        for j in 0..3 {
+            let k=if round%2==0 {j} else {2-j};
+            let start=Instant::now();
+            let mut count=0;
+            for i in 0..50000 {
+                let line = black_box(cases[i%cases.len()].as_slice());
+                let alerts=match k {
+                    0 => forecast(line,None,black_box(2)).alerts,
+                    1 => alerts_only(line),
+                    _ => black_box(forecast(line,Some(3),black_box(2))).alerts,
+                };
+                count+=black_box(alerts).len();
+            }
+            println!("STOCKPROBE forecast {k} {count} {}",start.elapsed().as_micros());
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+fn alerts_only(moves:&[Movement])->Vec<&'static str>{
+    let (mut total, mut weekends, mut counts) = (0., 0, 0);
+    let mut alerts = vec![];
+    for (n, m) in moves.iter().enumerate() {
+        let qty = (m.units as f64).abs();
+        if n >= 5 {
+            if total > 0. && qty * n as f64 > total * 3. && !alerts.contains(&"Quantity spike") {
+                alerts.push("Quantity spike")
+            }
+            if m.weekend && weekends * 10 < n && !alerts.contains(&"Unusual weekend") {
+                alerts.push("Unusual weekend")
+            }
+        }
+        if m.age <= 7 && !m.reason.starts_with("Sale ") && !m.reason.starts_with("PO/") {
+            counts += 1
+        }
+        weekends += usize::from(m.weekend);
+        total += qty;
+    }
+    if counts > 3 && moves.len() >= 5 {
+        alerts.push("Frequent adjustments")
+    }
+    alerts
+}

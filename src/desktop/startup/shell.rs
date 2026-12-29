@@ -1223,6 +1223,7 @@ pub(super) fn view(
     } else {
         36.
     };
+    let menu_size = if stacked { size } else { 44. };
     let toolbar_y = if stacked { frame.height + 2. } else { 16. };
     if frame.height > 0. {
         body = body.child(col().size(width, 64.).absolute(0., 0.).window_drag());
@@ -1353,7 +1354,7 @@ pub(super) fn view(
                     s.shell.expanded ^= true;
                     s.shell.motion.activate("menu", tx);
                 }),
-                if stacked { size } else { 44. },
+                menu_size,
             )
             .child(
                 gestures::draw(
@@ -1362,13 +1363,10 @@ pub(super) fn view(
                     "menu",
                     &icons::MENU,
                     expanded,
-                    19.8,
+                    menu_size * 0.45,
                     p.sidebar_foreground,
                 )
-                .absolute(
-                    if stacked { 6.1 } else { 12.1 },
-                    if stacked { 6.1 } else { 12.1 },
-                ),
+                .absolute(menu_size * 0.275, menu_size * 0.275),
             )
             .help(menu)
             .help_side(rune::Side::Right)

@@ -308,6 +308,29 @@ pub struct Delivery {
     pub lines: Vec<Line>,
 }
 
+impl Delivery {
+    // Both the order detail and supplier report display names and units from
+    // the order snapshot, even if the current catalog has since changed.
+    pub(super) fn from_row(row: &rusqlite::Row<'_>, ordered: &[Line]) -> Result<Self> {
+        let (_, _, mut lines): (String, i64, Vec<Line>) =
+            serde_json::from_str(&row.get::<_, String>(3)?)?;
+        for line in &mut lines {
+            let source = ordered
+                .iter()
+                .find(|o| o.item == line.item)
+                .ok_or("Order line missing")?;
+            line.name.clone_from(&source.name);
+            line.unit.clone_from(&source.unit);
+        }
+        Ok(Self {
+            voucher: row.get(0)?,
+            day: row.get(1)?,
+            amount: row.get(2)?,
+            lines,
+        })
+    }
+}
+
 #[derive(Default)]
 pub struct History {
     pub deliveries: Vec<Delivery>,
@@ -544,22 +567,7 @@ impl Session {
         let mut q=a.books.prepare("SELECT voucher,day,amount,request FROM deliveries WHERE company=? AND number=? ORDER BY rowid")?;
         let mut rows = q.query(args)?;
         while let Some(r) = rows.next()? {
-            let (_, _, mut lines): (String, i64, Vec<Line>) =
-                serde_json::from_str(&r.get::<_, String>(3)?)?;
-            for line in &mut lines {
-                let source = previous
-                    .iter()
-                    .find(|o| o.item == line.item)
-                    .ok_or("Order line missing")?;
-                line.name.clone_from(&source.name);
-                line.unit.clone_from(&source.unit);
-            }
-            history.deliveries.push(Delivery {
-                voucher: r.get(0)?,
-                day: r.get(1)?,
-                amount: r.get(2)?,
-                lines,
-            });
+            history.deliveries.push(Delivery::from_row(r, &previous)?);
         }
         Ok(history)
     }

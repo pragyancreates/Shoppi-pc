@@ -823,10 +823,27 @@ impl Session {
         } else {
             ""
         };
+        // Legacy books may have either optional table. Each join is unique on
+        // (company, item), so duplicates and the lookahead row keep their order.
+        let (details, detail_join) = if db.table_exists(None, "item_details")? {
+            (
+                "coalesce(d.unit,''),coalesce(d.description,''),d.lead,d.safety",
+                "LEFT JOIN item_details d ON d.company=i.company_id AND d.item=i.id",
+            )
+        } else {
+            ("'','',NULL,NULL", "")
+        };
+        let (plan, plan_join) = if db.table_exists(None, "plans")? {
+            ("p.point,p.qty", "LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id")
+        } else {
+            ("NULL,NULL", "")
+        };
         let order = if descending { "DESC" } else { "ASC" };
         let sql = format!(
             "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
-            coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs FROM stock_items i
+            coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs,
+            category,archived,{details},{plan}
+            FROM stock_items i {detail_join} {plan_join}
             WHERE company_id=?1 AND (?5 IS NULL OR id=?5) AND archived=(?2='Archived')
             AND (?6='' OR category=?6) AND (?7='' OR brand=?7) AND (?8='' OR supplier=?8)
             AND (?2 IN ('Active','Archived') OR kind=?2 OR (?2='Needs Details' AND needs))
@@ -834,7 +851,7 @@ impl Session {
                 barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
             ORDER BY name COLLATE NOCASE {order},id {order} LIMIT 11 OFFSET ?4"
         );
-        let mut items: Vec<Item> = db
+        let items: Vec<Item> = db
             .prepare(&sql)?
             .query_map(
                 (
@@ -866,42 +883,83 @@ impl Session {
                         kind: r.get(14)?,
                         opening: r.get(15)?,
                         needs: r.get(16)?,
-                        ..Item::default()
+                        category: r.get(17)?,
+                        archived: r.get(18)?,
+                        unit: r.get(19)?,
+                        description: r.get(20)?,
+                        lead: r.get(21)?,
+                        safety: r.get(22)?,
+                        point: r.get(23)?,
+                        quantity: r.get(24)?,
                     })
                 },
             )?
             .collect::<rusqlite::Result<_>>()?;
-        for item in &mut items {
-            (item.category, item.archived) = db.query_row(
-                "SELECT category,archived FROM stock_items WHERE company_id=? AND id=?",
-                (&active.slots.company, &item.id),
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )?;
-            if db.table_exists(None, "item_details")? {
-                use rusqlite::OptionalExtension;
-                if let Some((unit,description,lead,safety)) = db.query_row(
-                    "SELECT unit,description,lead,safety FROM item_details WHERE company=? AND item=?",
-                    (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()? {
-                    item.unit=unit; item.description=description; item.lead=lead; item.safety=safety;
-                }
-            }
-            if db.table_exists(None, "plans")? {
-                use rusqlite::OptionalExtension;
-                if let Some((point, quantity)) = db
-                    .query_row(
-                        "SELECT point,qty FROM plans WHERE company=? AND item=?",
-                        (&active.slots.company, &item.id),
-                        |r| Ok((r.get(0)?, r.get(1)?)),
-                    )
-                    .optional()?
-                {
-                    item.point = point;
-                    item.quantity = quantity;
-                }
-            }
-        }
         Ok(items)
     }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn catalog_preserves_lookahead_and_legacy_item_defaults() -> Result<()> {
+    let store = super::Store::new(&std::env::temp_dir().join(new_id()?), 30)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let session = store.unlock(owner)?;
+    let mut expected = vec![];
+    for n in 0..12 {
+        let mut item = Item {
+            name: "Tea".into(),
+            kind: "Tracked".into(),
+            sku: format!("tea-{n}"),
+            brand: "Estate".into(),
+            category: "Drinks".into(),
+            unit: "box".into(),
+            description: format!("Batch {n}"),
+            lead: Some(3),
+            safety: Some(1.5),
+            point: Some(n),
+            quantity: Some(0),
+            archived: n == 11,
+            ..Item::default()
+        };
+        item.id = session.save_item(30, &item, &[])?;
+        expected.push(item);
+    }
+    let archived = expected.pop().unwrap();
+    expected.sort_by(|a, b| b.id.cmp(&a.id));
+    let db = &session.authorize(30, Operation::Inventory)?.books;
+    for details in [true, false] {
+        for plans in [true, false] {
+            let tx = db.unchecked_transaction()?;
+            if !details {
+                tx.execute_batch("DROP TABLE item_details")?;
+            }
+            if !plans {
+                tx.execute_batch("DROP TABLE plans")?;
+            }
+            let legacy = |mut item: Item| {
+                if !details {
+                    item.unit.clear();
+                    item.description.clear();
+                    item.lead = None;
+                    item.safety = None;
+                }
+                if !plans {
+                    item.point = None;
+                    item.quantity = None;
+                }
+                item
+            };
+            let rows = session.catalog_filtered(
+                30, "tea", "Active", true, 0, None, ["Drinks", "Estate", ""],
+            )?;
+            assert!(rows.into_iter().eq(expected.iter().cloned().map(legacy)));
+            assert!(session.catalog(30, "", "Archived", false, 0)? == [legacy(archived.clone())]);
+            tx.rollback()?;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(all(test, feature = "encrypted"))]

@@ -318,6 +318,24 @@ pub struct Movement {
     age: usize,
     weekend: bool,
 }
+
+const MOVEMENT_WINDOW: &str = "SELECT item,created,reason,delta,
+    cast(julianday('now')-julianday(created) as integer),
+    strftime('%w',created,'localtime') IN ('0','6') FROM adjustments
+    WHERE company=?1 AND julianday('now')-julianday(created) BETWEEN 0 AND ?2";
+
+impl Movement {
+    fn from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            day: row.get(1)?,
+            reason: row.get(2)?,
+            units: row.get(3)?,
+            age: row.get(4)?,
+            weekend: row.get(5)?,
+        })
+    }
+}
+
 pub struct Row {
     pub key: String,
     pub name: String,
@@ -393,9 +411,7 @@ impl Session {
                 .cloned()
                 .unwrap_or_default();
         }
-        let mut q=db.prepare("SELECT item,created,reason,delta,cast(julianday('now')-julianday(created) as integer),
-                strftime('%w',created,'localtime') IN ('0','6') FROM adjustments
-                WHERE company=? AND julianday('now')-julianday(created) BETWEEN 0 AND ? ORDER BY created,rowid")?;
+        let mut q = db.prepare(&format!("{MOVEMENT_WINDOW} ORDER BY created,rowid"))?;
         let mut index: std::collections::HashMap<_, _> = rows
             .iter_mut()
             .map(|r| (r.key.as_str(), &mut r.moves))
@@ -403,13 +419,7 @@ impl Session {
         let mut cursor = q.query((&a.slots.company, days))?;
         while let Some(r) = cursor.next()? {
             if let Some(list) = index.get_mut(r.get::<_, String>(0)?.as_str()) {
-                list.push(Movement {
-                    day: r.get(1)?,
-                    reason: r.get(2)?,
-                    units: r.get(3)?,
-                    age: r.get(4)?,
-                    weekend: r.get(5)?,
-                });
+                list.push(Movement::from_row(r)?);
             }
         }
         Ok(rows)
@@ -500,6 +510,99 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
     Ok(())
 }
 
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn spend_keeps_order_labels_and_final_receipt_dates_across_500_orders() -> Result<()> {
+    let store = super::super::Store::new(&std::env::temp_dir().join(new_id()?), 80)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let supplier = s.save_supplier(80, "", "Original", "")?;
+    let item = s.save_item(80, &Item {
+        name: "Tea, Assam".into(), kind: "Tracked".into(), ..Item::default()
+    }, &[])?;
+    let number = s.submit_order(80, None, &supplier, "2026-01-05", &[orders::Line::new(&item, 3, 10)])?;
+    assert!(s.spend(80)?.is_empty());
+    let first = s.receive(80, &number, 1, "first", &[orders::Line::new(&item, 1, 12)])?;
+    let last = s.receive(80, &number, 2, "last", &[orders::Line::new(&item, 2, 13)])?;
+    s.save_supplier(80, &supplier, "Renamed", "")?;
+    let db = &s.authorize(80, Operation::Settings)?.books;
+    db.execute("UPDATE order_dates SET created='2026-01-01'", [])?;
+    db.execute("UPDATE deliveries SET day='2026-01-03' WHERE token='first'", [])?;
+    db.execute("UPDATE deliveries SET day='2026-01-07' WHERE token='last'", [])?;
+    let rows = s.spend(80)?;
+    let row = &rows[0];
+    assert_eq!(row.name, "Original");
+    assert_eq!((row.amount, row.complete, row.lead(), row.accuracy(), row.on_time()),
+               (38, 1, Some(6), Some(100), Some(0)));
+    assert_eq!(row.deliveries[0].voucher, first);
+    assert_eq!(row.deliveries[1].voucher, last);
+    let bytes = supplier_csv(&rows)?;
+    let history = s.order_history(80, &number)?;
+    let mut expected = rows;
+    expected[0].deliveries = history.deliveries;
+    assert_eq!(bytes, supplier_csv(&expected)?);
+
+    // Undelivered orders have no spend and require no history reconstruction.
+    let mut open = s.order(80, &number)?;
+    open.revision = 1;
+    open.deliveries = 0;
+    open.status = "Submitted".into();
+    open.lines[0].received = 0;
+    open.party = "Renamed".into();
+    let tx = db.unchecked_transaction()?;
+    for n in 2..=500 {
+        open.number = format!("PO/{n}");
+        tx.execute("INSERT INTO purchase_versions VALUES('80',?,1,?)",
+                   (&open.number, serde_json::to_string(&open)?))?;
+    }
+    tx.commit()?;
+    assert_eq!(s.orders(80)?.len(), 500);
+    assert_eq!(supplier_csv(&s.spend(80)?)?, bytes);
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn single_plan_uses_only_its_own_movements_and_shares_vendor_lead() -> Result<()> {
+    let store = super::super::Store::new(&std::env::temp_dir().join(new_id()?), 81)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let vendor = s.save_supplier(81, "", "Mill", "")?;
+    let add = |name: &str| s.save_item(81, &Item {
+        name: name.into(), kind: "Tracked".into(), opening: 1000,
+        supplier: vendor.clone(), ..Item::default()
+    }, &[]);
+    let tea = add("Tea")?;
+    let coffee = add("Coffee")?;
+    s.adjust(81, &tea, -9, "Sale A")?;
+    s.adjust(81, &coffee, -800, "Sale B")?;
+    assert!(s.change_plan(81, &tea, Change::Apply).is_err());
+    s.change_plan(81, &tea, Change::Hide(true))?;
+    s.change_plan(81, &tea, Change::Lead(5))?;
+    let rows = s.stock_report(81, 90)?;
+    assert_eq!(rows.len(), 2);
+    assert!(rows.iter().all(|r| r.lead == Some(5) && r.hidden == (r.key == tea)));
+    let row = rows.iter().find(|r| r.key == tea).unwrap();
+    let expected = forecast(&row.moves, row.lead, row.units).suggested.unwrap();
+    s.change_plan(81, &tea, Change::Hide(false))?;
+    s.change_plan(81, &tea, Change::Apply)?;
+    assert!(s.change_plan(81, &tea, Change::Apply).is_err());
+    let applied = s.stock_report(81, 90)?;
+    let plan = applied.iter().find(|r| r.key == tea).unwrap();
+    assert_eq!((plan.point, plan.qty), expected);
+    assert!(plan.applied && !plan.hidden);
+    assert!(applied.iter().any(|r| r.key == coffee && !r.applied));
+    s.change_plan(81, &tea, Change::Undo)?;
+    assert!(s.change_plan(81, &tea, Change::Undo).is_err());
+    let restored = s.stock_report(81, 90)?.into_iter().find(|r| r.key == tea).unwrap();
+    assert_eq!((restored.point, restored.qty), (row.point, row.qty));
+    s.archive_item(81, &tea)?;
+    assert!(s.change_plan(81, &tea, Change::Hide(true)).is_err());
+    Ok(())
+}
+
 #[derive(Default)]
 pub struct Spend {
     pub name: String,
@@ -527,37 +630,63 @@ impl Spend {
 impl Session {
     pub fn spend(&self, id: u64) -> Result<Vec<Spend>> {
         let a = self.authorize(id, Operation::Settings)?;
-        let mut by_supplier = std::collections::BTreeMap::new();
-        for order in self.orders(id)? {
-            let history = self.order_history(id, &order.number)?;
-            if history.deliveries.is_empty() {
-                continue;
+        // Keep the latest order snapshots and their delivery facts consistent.
+        let tx = a.books.unchecked_transaction()?;
+        let orders = self.orders(id)?;
+        if orders.is_empty() {
+            return Ok(vec![]);
+        }
+        let (lead, dates) = if tx.table_exists(None, "order_dates")? {
+            (
+                "max(1,cast(julianday(d.day)-julianday(o.created) as integer))",
+                "LEFT JOIN order_dates o ON o.company=d.company AND o.number=d.number",
+            )
+        } else {
+            ("NULL", "")
+        };
+        let mut by_order: std::collections::HashMap<_, _> = orders
+            .iter()
+            .map(|order| (order.number.as_str(), (&order.lines, Vec::new(), None::<u64>)))
+            .collect();
+        let mut query = tx.prepare(&format!(
+            "SELECT d.voucher,d.day,d.amount,d.request,d.number,{lead}
+             FROM deliveries d {dates} WHERE d.company=? ORDER BY d.rowid"
+        ))?;
+        let mut rows = query.query([&a.slots.company])?;
+        while let Some(row) = rows.next()? {
+            let number: String = row.get(4)?;
+            if let Some((lines, deliveries, last_lead)) = by_order.get_mut(number.as_str()) {
+                deliveries.push(orders::Delivery::from_row(row, lines)?);
+                *last_lead = row.get(5)?;
             }
+        }
+
+        // Preserve latest-revision order between purchases and insertion order
+        // within a purchase. The last delivery determines lead time and punctuality.
+        let mut by_supplier = std::collections::BTreeMap::new();
+        for order in &orders {
+            let Some((_, deliveries, days)) = by_order.remove(order.number.as_str()) else {
+                continue;
+            };
+            let Some(last) = deliveries.last() else { continue };
             let entry = by_supplier
-                .entry(order.supplier)
+                .entry(&order.supplier)
                 .or_insert_with(Spend::default);
-            entry.name = order.party;
+            entry.name.clone_from(&order.party);
             if order.status == "Received" {
                 entry.complete += 1;
                 entry.lines += order.lines.len();
                 entry.matched += order.lines.iter().filter(|l| l.qty == l.received).count();
-                if let Some(last) = history.deliveries.last()
-                    && a.books.table_exists(None, "order_dates")?
-                {
-                    let days:Option<u64>=a.books.query_row("SELECT max(1,cast(julianday(?)-julianday(min(created)) as integer)) FROM order_dates WHERE company=? AND number=?",(&last.day,&a.slots.company,&order.number),|r|r.get(0))?;
-                    if let Some(days) = days {
-                        entry.lead_days += days;
-                        entry.lead_count += 1
-                    }
+                if let Some(days) = days {
+                    entry.lead_days += days;
+                    entry.lead_count += 1;
                 }
-                if !order.due.is_empty()
-                    && let Some(last) = history.deliveries.last()
-                {
+                if !order.due.is_empty() {
                     entry.dated += 1;
                     entry.punctual += usize::from(last.day <= order.due);
                 }
             }
-            for delivery in history.deliveries {
+            for delivery in deliveries {
                 entry.amount += i128::from(delivery.amount);
                 entry.deliveries.push(delivery);
             }
@@ -660,21 +789,31 @@ impl Session {
     pub fn change_plan(&self, id: u64, key: &str, change: Change) -> Result<()> {
         let a = self.authorize(id, Operation::Settings)?;
         let tx = a.books.unchecked_transaction()?;
-        let row = self
-            .stock_report(id, 90)?
-            .into_iter()
-            .find(|r| r.key == key && !r.archived && r.kind == "Tracked")
-            .ok_or("Inactive item")?;
+        use rusqlite::OptionalExtension;
+        if !tx.table_exists(None, "opening_movements")? {
+            return Err("Inactive item".into());
+        }
+        tx.execute_batch(PLANS)?;
         let c = &a.slots.company;
+        let (vendor, applied): (String, bool) = tx
+            .query_row(
+                "SELECT coalesce(i.supplier,''),coalesce(p.applied,0)
+                 FROM stock_items i LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id
+                 WHERE i.company_id=? AND i.id=? AND i.archived=0 AND i.kind='Tracked'",
+                (c, key),
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
+            .ok_or("Inactive item")?;
         tx.execute(
             "INSERT OR IGNORE INTO plans(company,item) VALUES(?,?)",
             (c, key),
         )?;
         match change {
-            Change::Lead(days) if (0..=365).contains(&days) && !row.vendor.is_empty() => {
+            Change::Lead(days) if (0..=365).contains(&days) && !vendor.is_empty() => {
                 tx.execute(
                     "INSERT OR REPLACE INTO lead_times VALUES(?,?,?)",
-                    (c, row.vendor, days),
+                    (c, vendor, days),
                 )?;
             }
             Change::Hide(h) => {
@@ -683,13 +822,26 @@ impl Session {
                     (h, c, key),
                 )?;
             }
-            Change::Apply if !row.applied => {
-                let (point, qty) = forecast(&row.moves, row.lead, row.units)
+            Change::Apply if !applied => {
+                tx.execute_batch(MOVEMENTS)?;
+                let (units, lead): (i64, Option<i64>) = tx.query_row(
+                    "SELECT coalesce(b.units,i.opening),l.days
+                     FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
+                     LEFT JOIN lead_times l ON l.company=i.company_id AND l.supplier=i.supplier
+                     WHERE i.company_id=? AND i.id=?",
+                    (c, key),
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )?;
+                let moves = tx
+                    .prepare(&format!("{MOVEMENT_WINDOW} AND item=?3 ORDER BY created,rowid"))?
+                    .query_map((c, 90, key), Movement::from_row)?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                let (point, qty) = forecast(&moves, lead, units)
                     .suggested
                     .ok_or("Missing lead time")?;
                 tx.execute("UPDATE plans SET previous_point=point,previous_qty=qty,point=?,qty=?,applied=1 WHERE company=? AND item=?",(point,qty,c,key))?;
             }
-            Change::Undo if row.applied => {
+            Change::Undo if applied => {
                 tx.execute("UPDATE plans SET point=previous_point,qty=previous_qty,applied=0 WHERE company=? AND item=?",(c,key))?;
             }
             _ => return Err("Check reorder settings".into()),

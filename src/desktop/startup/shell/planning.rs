@@ -693,12 +693,13 @@ pub(super) fn view(
         return el;
     }
 
+    let report = std::sync::Arc::new(report);
     el.child(caption("Export all rows · new local .csv path")).child(inventory::inventory_field(p,&state.path,"New absolute CSV path".into()).key("report-path").on_edit(|s:&mut Startup|&mut s.shell.planning.path))
       .child(button(p,"report-save","Export all matches to CSV",move|s,tx|{
           let path=std::path::Path::new(s.shell.planning.path.text.trim());
           let ok=matches!(&s.page,Page::Open(session,..) if session.shortcut(id,Settings).is_ok()) && path.extension().is_some_and(|v|v=="csv") && path.is_absolute()
               && !path.exists()
-              && (match &report {
+              && (match report.as_ref() {
                   Report::Stock(rows) => stock_csv(rows),
                   Report::Suppliers(rows) => supplier_csv(rows),
               }).is_ok_and(|bytes| output::save_bytes(path, &bytes).is_ok());

@@ -18,7 +18,7 @@ fn input(p: &theme::Palette, edit: &TextEdit, key: &str, name: &str, hint: &str,
         .radius(10.)
         .fill(p.background)
         .placeholder(hint.to_owned(), p.muted_foreground)
-        .shadow(1., 2., Color::default().alpha(0.08))
+        .shadow(1., 3., Color::default().alpha(0.12))
 }
 
 fn supplier(
@@ -127,6 +127,7 @@ fn lines(mut el: El, po: &Purchases, p: &theme::Palette, session: &Session, id: 
             80.,
         )
         .h(32.)
+        .font(TextStyle::new(12., 400.).mono().lh(16.))
         .on_edit(move |s: &mut Startup| &mut s.shell.po.rows[i].qty);
         let cost = input(
             p,
@@ -137,6 +138,7 @@ fn lines(mut el: El, po: &Purchases, p: &theme::Palette, session: &Session, id: 
             110.,
         )
         .h(32.)
+        .font(TextStyle::new(12., 400.).mono().lh(16.))
         .on_edit(move |s: &mut Startup| &mut s.shell.po.rows[i].cost);
         let amount = r
             .qty
@@ -193,11 +195,20 @@ fn lines(mut el: El, po: &Purchases, p: &theme::Palette, session: &Session, id: 
             .and_then(|l| crate::store::inventory::orders::total(&l).ok())
             .map_or_else(|| "—".into(), |v| format!("₹{}", reports::money(v)));
         el = el.child(col().w(w).h(1.).fill(p.border)).child(
-            caption(format!("Total: {amount}"))
-                .font(TextStyle::new(16., 600.).mono().lh(24.))
-                .color(p.primary)
+            row()
                 .w(w)
-                .align(Align::End),
+                .gap(4.)
+                .center_y()
+                .child(
+                    label("Total:")
+                        .w((w - 4. - amount.chars().count() as f32 * 9.65).max(40.))
+                        .align(Align::End),
+                )
+                .child(
+                    caption(amount)
+                        .font(TextStyle::new(16., 700.).mono().lh(24.))
+                        .color(p.primary),
+                ),
         );
     }
     el
@@ -413,7 +424,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
                     .color(p.foreground)
                     .border(1., p.border)
                     .focus_ring(1., 0., p.ring)
-                    .shadow(1., 2., Color::default().alpha(0.08))
+                    .shadow(1., 3., Color::default().alpha(0.12))
                     .on_edit(|s: &mut Startup| &mut s.shell.po.notes),
             ),
         );

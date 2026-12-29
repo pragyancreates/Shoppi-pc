@@ -7,7 +7,16 @@ def cases(size, interactions=False):
     alerts = [tap("notifications")]
     prefs = alerts + [tap("preferences")]
     settings = [tap("settings")]
-    presets = settings + [tap("settings-tab-6")]
+    width = int(size.split("x")[0])
+
+    def tab(i):
+        return settings + (["Left"] * (7-i) if width < 850 and i > 3 else
+                           ["Right"] * i if width < 850 else [tap(f"settings-tab-{i}")])
+
+    def scroll(delta):
+        return dict(type="wheel", x=width//2, y=440, dy=-delta, precise=True)
+
+    presets = tab(6)
     custom = presets + [tap("create-template")]
     orders = ["g", "p"]
     history = orders + [dict(type="tap", key="po-history")]
@@ -16,11 +25,12 @@ def cases(size, interactions=False):
     extra = [
         ("38-calendar", "imports", selected + [tap("po-date"), {"paste": "2028-02-01"}, tap("calendar-2")], "Choose date"),
         ("39-manual", "typical", tally + [tap("manual-xml")], "Master XML"),
-        ("40-state", "imports", settings + [tap("setting-2")], "Gujarat"),
-        ("42-add", "typical", settings + [tap("settings-tab-1"), tap("add-category")], "Category name"),
-        ("50-confirm", "typical", settings + [tap("settings-tab-5"), tap("clear-cache")], "Confirm clear"),
-        ("54-typed", "imports", custom + [tap("add-field"), tap("type-0"), tap("field-type-0-2")], "Options"),
-        ("53-invalid", "imports", custom + [tap("save-template")], "Enter a label"),
+        ("40-state", "imports", settings + [scroll(365), tap("setting-2")], "Gujarat"),
+        ("42-add", "typical", tab(1) + [tap("add-category")], "Category name"),
+        ("50-confirm", "typical", tab(5) + [tap("clear-cache")], "Confirm clear"),
+        ("54-typed", "imports", custom + [tap("add-field"), scroll(800), tap("type-0"), scroll(800), tap("field-type-0-2"), scroll(800)], "Options"),
+        ("53-invalid", "imports", custom + [scroll(800), tap("save-template")], "Enter a label"),
+        ("56-result", "typical", palette + [{"paste": "Veltrix"}, "Down", "Enter"], "Overview"),
         ("56-empty", "typical", palette + [{"paste": "unmatched-query-381"}], "No matches"),
         ("59-live", "typical", alerts + [tap("alert-tab-2")], "Stock · selected"),
         ("60-live", "typical", alerts + [tap("alert-tab-3")], "PO · selected"),
@@ -40,11 +50,11 @@ def cases(size, interactions=False):
         ("61", "imports", prefs, "Low Stock Alerts · Off"),
         ("40", "imports", settings, "Seller Profile"),
         ("41", "imports", settings + [dict(type="wheel", x=int(size.split("x")[0])//2,y=440,dy=-365 if size=="1910x980" else -2400,precise=True)], "Account number"),
-        ("42", "typical", settings + [tap("settings-tab-1")], "Add Category"),
-        ("43", "typical", settings + [tap("settings-tab-2")], "Reset to Defaults"),
-        ("44", "imports", settings + [tap("settings-tab-3")], "Primary Owner"),
-        ("handoff", "typical", settings + [tap("settings-tab-4")], "WhatsApp status in browser"),
-        ("50", "typical", settings + [tap("settings-tab-5")], "System Information"),
+        ("42", "typical", tab(1), "Add Category"),
+        ("43", "typical", tab(2), "Reset to Defaults"),
+        ("44", "imports", tab(3), "Primary Owner"),
+        ("handoff", "typical", tab(4), "WhatsApp status in browser"),
+        ("50", "typical", tab(5), "System Information"),
         ("39", "typical", tally, "Choose Tally files"),
         ("35", "imports", orders, "No purchase orders created"),
         ("36", "imports", history, "IMP/300"),

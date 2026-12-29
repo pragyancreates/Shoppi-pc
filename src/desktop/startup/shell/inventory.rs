@@ -1835,3 +1835,11 @@ fn supplier_detail(
     }
     el
 }
+
+impl State {
+    pub(super) fn open_search_result(&mut self, item: Item, tx: &mut Tx) {
+        self.opener = "inventory-search".into();
+        self.product = Some(item);
+        tx.focus_when_shown("overview-tab", true);
+    }
+}

@@ -155,6 +155,21 @@ impl Startup {
 fn label(name: impl Into<String>) -> El {
     caption(name.into()).font(TextStyle::new(14., 500.).lh(20.))
 }
+fn form_label(p: &theme::Palette, name: &str) -> El {
+    if let Some(text) = name.strip_suffix(" *") {
+        row()
+            .gap(4.)
+            .child(label(text))
+            .child(label("*").color(p.destructive))
+    } else if let Some(text) = name.strip_suffix(" (optional)") {
+        row()
+            .gap(4.)
+            .child(label(text))
+            .child(label("(optional)").color(p.muted_foreground))
+    } else {
+        label(name)
+    }
+}
 fn primary(el: El, p: &theme::Palette, name: &str) -> El {
     glass::primary(el, p)
         .h(36.)
@@ -519,7 +534,7 @@ pub(in crate::desktop::startup) fn dialog(
         panel = panel.child(caption(state.error).role("status").color(p.destructive));
     }
     let field = |i: usize, name: &str, key: &str, placeholder: &str, width: f32| {
-        col().w(width).gap(4.).child(label(name)).child(
+        col().w(width).gap(4.).child(form_label(p, name)).child(
             crate::desktop::field(p, &d.edits[i], name.into())
                 .key(key.to_owned())
                 .focus_ring(1., 0., p.ring)
@@ -528,7 +543,7 @@ pub(in crate::desktop::startup) fn dialog(
                 .fill(p.background)
                 .radius(10.)
                 .border(1., p.border)
-                .shadow(1., 2., Color::default().alpha(0.09))
+                .shadow(1., 3., Color::default().alpha(0.12))
                 .on_edit(move |s: &mut Startup| &mut s.draft().edits[i]),
         )
     };
@@ -578,7 +593,7 @@ pub(in crate::desktop::startup) fn dialog(
             .map_or("Choose a category", |r| r.1.as_str());
         let mut field = col()
             .gap(4.)
-            .child(label(name))
+            .child(form_label(p, name))
             .child(picker(p, key, selected, i, inner, state.menu));
         if state.menu == Some(i) {
             let mut menu = col()
@@ -689,7 +704,7 @@ pub(in crate::desktop::startup) fn dialog(
                 format!("{}/12 fields · every field stays optional", d.fields.len()),
             )))
             .child(
-                action(p, "add-field", "+   Add field", |s, _| {
+                control(p, "add-field", "Add field", |s, _| {
                     if s.draft().fields.len() < 12 {
                         s.draft().manual_keys.push(false);
                         s.draft().fields.push(([""; 3].map(TextEdit::new), 0));
@@ -697,7 +712,20 @@ pub(in crate::desktop::startup) fn dialog(
                         s.editor.presets.menu = None;
                     }
                 })
-                .w(104.)
+                .size(104., 32.)
+                .radius(12.)
+                .center()
+                .border(1., p.border)
+                .fill(p.card)
+                .hover(p.muted)
+                .shadow(1., 3., Color::default().alpha(0.12))
+                .child(
+                    row()
+                        .center_y()
+                        .gap(10.)
+                        .child(icon(&icons::PLUS, 16.))
+                        .child(label("Add field").font(TextStyle::new(12., 500.))),
+                )
                 .disabled(d.fields.len() >= 12),
             ),
     );
@@ -863,7 +891,7 @@ fn picker(
     .radius(10.)
     .border(1., p.border)
     .fill(p.card)
-    .shadow(1., 2., Color::default().alpha(0.09))
+    .shadow(1., 3., Color::default().alpha(0.12))
     .child(
         row()
             .center_y()

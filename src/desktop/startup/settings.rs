@@ -596,6 +596,16 @@ fn action(
     name: &str,
     handler: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
 ) -> El {
+    let glyph = match key {
+        "clear-cache" => Some(&icons::TRASH),
+        "refresh-books" => Some(&icons::REFRESH),
+        "add-category" => Some(&icons::PLUS),
+        _ => None,
+    };
+    let mut content = row().center_y().gap(8.);
+    if let Some(icon_path) = glyph {
+        content = content.child(icon(icon_path, 16.));
+    }
     control(p, key, name, handler)
         .min_h(32.)
         .px(12.)
@@ -604,7 +614,8 @@ fn action(
         .fill(p.card)
         .border(1., p.border)
         .hover(p.muted)
-        .child(caption(name.to_owned()).font(TextStyle::new(12., 500.)))
+        .shadow(1., 3., Color::default().alpha(0.1))
+        .child(content.child(caption(name.to_owned()).font(TextStyle::new(12., 500.))))
 }
 
 fn profile(s: &Startup, p: &theme::Palette, width: f32) -> El {
@@ -889,7 +900,7 @@ fn categories(s: &Startup, p: &theme::Palette, w: f32) -> El {
             .center_y()
             .child(muted(p, format!("{} categories", rows.len())).w(w - 130.))
             .child(
-                action(p, "add-category", "+   Add Category", |s, tx| {
+                action(p, "add-category", "Add Category", |s, tx| {
                     s.editor.category = Some((String::new(), TextEdit::new(""), false));
                     s.notice = "";
                     tx.focus_when_shown("category-name", true);
@@ -1021,7 +1032,7 @@ fn users(s: &Startup, p: &theme::Palette, w: f32) -> El {
         .child(row().gap(8.).center_y().child(icon(&icons::PEOPLE,20.).color(p.primary)).child(title(format!("Store Team & Roles ({})",staff.len()))))
         .child(hint(p,"Manage your store’s authenticated team members. Each user signs in using their username.")))
         .child(glass::primary(control(p,"add-user","Add Store User",|s,tx|s.team(true,tx)),p)
-            .size(133.,32.).radius(12.).center().child(caption("+  Add Store User").font(TextStyle::new(12.,600.)).color(p.primary_foreground)));
+            .size(133.,32.).radius(12.).center().child(row().center_y().gap(6.).child(icon(&icons::USER_PLUS,16.).color(p.primary_foreground)).child(caption("Add Store User").font(TextStyle::new(12.,600.)).color(p.primary_foreground))));
     let mut table = glass::card(col().w(w), p).radius(16.);
     let wide = w >= 820.;
     let widths = [0.24, 0.15, 0.25, 0.09, 0.19, 0.08];
@@ -1216,7 +1227,7 @@ fn system(s: &Startup, p: &theme::Palette, width: f32, id: u64) -> El {
         col()
     };
     cache=cache.w(w).gap(8.).padding(16.).border(1.,p.border).radius(16.)
-        .child(col().w(if wide {w-340.}else{w-34.}).gap(4.).child(caption("Refresh Local Cache").font(TextStyle::new(14.,600.)))
+        .child(col().w(if wide {w-398.}else{w-34.}).gap(4.).child(caption("Refresh Local Cache").font(TextStyle::new(14.,600.)))
             .child(hint(p,"Clear local cached data and reload this company’s records. Database records are not deleted.")));
     if s.editor.confirm_cache {
         cache = cache
@@ -1257,7 +1268,28 @@ fn system(s: &Startup, p: &theme::Palette, width: f32, id: u64) -> El {
                         .center_y()
                         .gap(8.)
                         .child(icon(&icons::DATABASE, 20.).color(p.primary))
-                        .child(title("Store Database & Maintenance").w(w - 28.)),
+                        .child(title("Store Database & Maintenance").w(if wide {
+                            w - 190.
+                        } else {
+                            w - 28.
+                        }))
+                        .child(if wide {
+                            row()
+                                .gap(4.)
+                                .center_y()
+                                .px(10.)
+                                .h(24.)
+                                .radius(12.)
+                                .fill(p.primary.alpha(0.1))
+                                .child(icon(&icons::SHIELD_CHECK, 14.).color(p.primary))
+                                .child(
+                                    caption("Database open")
+                                        .font(TextStyle::new(12., 600.).mono())
+                                        .color(p.primary),
+                                )
+                        } else {
+                            col()
+                        }),
                 )
                 .child(muted(
                     p,

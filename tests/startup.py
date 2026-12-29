@@ -979,8 +979,9 @@ if "commands" in groups:
     replay("timeout-default", settings, "Current: 15 minutes")
     replay("cache-cancel", settings + [tap("clear-cache"), tap("cancel-cache")], "Clear cached data")
     replay("clear-cache", settings + [tap("clear-cache"), tap("confirm-cache")], "Local cache cleared.")
-    presets = profile + [tap("settings-tab-6")]
-    library = presets + [tap("classifications")]
+    bottom = dict(type="wheel", x=300, y=400, dy=-16000, precise=True)
+    presets = profile + ["Left"]
+    library = presets + [bottom, tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]
     replay("group-enable", commercial, "Disable General & Commercial (3/3)")
     assert "focused" in control_states("group-enable", "Disable General & Commercial (3/3)")
@@ -1031,7 +1032,7 @@ if "commands" in groups:
     replay("typed-restart", presets, "Solar kit")
     tree = json.loads((output / "typed-restart-tree.json").read_text(encoding="utf8"))
     edit_key = [e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("edit-custom:")][-1]
-    replay("typed-reopen", presets + [tap(edit_key)], "Edit custom preset", size="1366x1080")
+    replay("typed-reopen", presets + [bottom, tap(edit_key)], "Edit custom preset", size="1366x1080")
     assert control_node("typed-reopen", "field-key-0", "key")["value"] == "wattage"
     assert control_node("typed-reopen", "field-detail-0", "key")["value"] == "W"
     replay("timeout-save", settings + [tap("idle-5")], "Current: 5 minutes")
@@ -1039,17 +1040,18 @@ if "commands" in groups:
     shop = profile + [tap("setting-0")]
     replay("shop-details", shop, "North Market", size="420x680")
     assert "focused" in control_states("shop-details", "Store name")
-    save = [tap("save-profile")]
+    save = [bottom, tap("save-profile")]
     replay("shop-invalid", shop + [tap("setting-1"), enter("invalid")] + save, "15-character GSTIN")
     assert "focused" in control_states("shop-invalid", "GSTIN")
-    replay("shop-save", shop + [tap("setting-1"), enter("07ABCDE1234F1Z5"), tap("setting-3"), "End",
+    replay("shop-save", shop + [tap("setting-1"), enter("07ABCDE1234F1Z5"), dict(type="wheel", x=300, y=400, dy=-420, precise=True), tap("setting-3"), "End",
            "Backspace", "Backspace", "Backspace", enter("nw")] + save, "Shop details saved")
     assert "focused" in control_states("shop-save", "Shop Owner Info · selected")
     replay("shop-restart", shop, "07ABCDE1234F1Z5", theme="dark", size="1920x990")
     assert control_node("shop-restart", "Invoice prefix")["value"] == "NW"
     contact = profile + [tap("setting-4")]
-    replay("contact-save", contact + [tap("setting-5"), enter("north@example.test"), tap("setting-6"),
-           enter("Test Lane"), tap("setting-8"), enter("Delhi"), tap("setting-9"), enter("110001")]
+    replay("contact-save", contact + [tap("setting-6"),
+           enter("Test Lane"), dict(type="wheel", x=300, y=400, dy=-395, precise=True),
+           tap("setting-8"), enter("Delhi"), tap("setting-9"), enter("110001"), tap("setting-5"), enter("north@example.test")]
            + save, "Shop details saved", theme="light")
     replay("contact-restart", contact, "north@example.test", theme="light", size="420x680", scale=1.25)
     assert control_node("contact-restart", "Pincode")["value"] == "110001"

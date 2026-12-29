@@ -464,8 +464,12 @@ impl Startup {
             return self.feedback("Finish or cancel the current purchase first.", tx);
         }
         if self.navigate(&format!("/app/{slug}"), tx) && !matches!(command, Command::Page(_)) {
-            if matches!(command, Command::Item(..)) {
+            if let Command::Item(key, _) = command
+                && let Page::Open(session, _, _) = &self.page
+                && let Ok(item) = session.catalog_item(id, key)
+            {
                 self.shell.inventory.search = TextEdit::new(self.shell.search.text.as_str());
+                self.shell.inventory.open_search_result(item, tx);
             }
             if matches!(command, Command::Launch(a) if a.label == "Export Items CSV") {
                 tx.focus_when_shown("catalog-file", true);
@@ -911,6 +915,7 @@ pub(super) fn view(
                     let glyph = match &command {
                         Command::Page(route) if route.slug == "movements" => &icons::ARROWS,
                         Command::Page(route) if route.slug == "purchase-orders" => &icons::CART,
+                        Command::Page(route) if route.slug == "settings" => &icons::GEAR,
                         Command::Page(route) => route.glyph(),
                         Command::Launch(_) => &icons::PLUS,
                         Command::Item(..) => &icons::BOX,

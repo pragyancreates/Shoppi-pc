@@ -21,7 +21,7 @@ pub(super) enum Source {
 }
 
 impl Source {
-    fn html(&self, s: &Startup, paper: Paper) -> Option<String> {
+    fn html(&self, s: &Startup, paper: Paper, reviewed: &Document) -> Option<String> {
         if let (Self::Invoice(key), Paper::A4) = (self, paper) {
             let Page::Open(session, i, ..) = &s.page else {
                 return None;
@@ -35,7 +35,7 @@ impl Source {
             let bank = session.invoice_bank(company.id).ok()?;
             return Some(documents::a4(&sale, &bank));
         }
-        Some(self.document(s, paper)?.html(paper))
+        Some(reviewed.html(paper))
     }
 
     fn surface(&self) -> Surface {
@@ -75,9 +75,8 @@ impl Source {
                 documents::receipt(&session.receipt_document(id, buyer, key).ok()?)
             }
             Self::AfterPayment(key) | Self::Statement(key) => {
-                let customers = session.customers(id, "").ok()?;
-                let customer = customers.iter().find(|c| c.id == *key)?;
-                documents::statement(customer, &session.ledger(id, key).ok()?)
+                let customer = session.statement_customer(id, key).ok()?;
+                documents::statement(&customer, &session.ledger(id, key).ok()?)
             }
             Self::Daybook => documents::daybook(&s.shell.day.load(session, id, true)?),
         };
@@ -184,7 +183,15 @@ fn closing_a_pending_preview_cancels_before_submission() {
     assert!(paper::render_pdf("", || true).is_err());
 }
 
+type Revision = (u64, i64, String);
+
+fn revision(s: &Startup) -> Option<Revision> {
+    let Page::Open(session, i, ..) = &s.page else { return None };
+    session.display_revision(s.companies[*i].id, Operation::Export).ok()
+}
+
 pub(super) struct Preview {
+    reviewed: std::cell::OnceCell<Option<(Revision, Document)>>,
     delivery: Option<Delivery>,
     source: Source,
     paper: Paper,
@@ -207,6 +214,7 @@ impl Startup {
         let paper = source.surface().read(&dir);
         self.shell.bill.preview = Some(Preview {
             source,
+            reviewed: Default::default(),
             delivery: None,
             paper,
             settings: false,
@@ -246,7 +254,8 @@ impl Startup {
         let message = match preview.delivery.take().expect("ready job") {
             Delivery::Rendering(render, target) => {
                 let authorized = matches!(&self.page, Page::Open(session, i, ..)
-                    if session.shortcut(self.companies[*i].id, Operation::Export).is_ok());
+                    if preview.reviewed.get().and_then(Option::as_ref).is_some_and(|(stamp, _)|
+                        session.display_revision(self.companies[*i].id, Operation::Export).as_ref().ok() == Some(stamp)));
                 if !authorized {
                     "Document unavailable. Check access."
                 } else if let Ok(Ok(bytes)) = render.worker.join() {
@@ -275,6 +284,9 @@ impl Startup {
         if preview.delivery.is_some() {
             return self.feedback("Document output in progress.", tx);
         }
+        let Some(doc) = preview.review(self) else {
+            return self.feedback("Document changed or unavailable. Reopen to review.", tx);
+        };
         let path = Path::new(self.shell.bill.path.text.trim());
         if let Action::Csv = action {
             let Page::Open(session, i, ..) = &self.page else {
@@ -285,7 +297,7 @@ impl Startup {
                 .day
                 .load(session, self.companies[*i].id, true)
                 .and_then(|book| book.csv().ok());
-            let saved = matches!(preview.source, Source::Daybook)
+            let saved = preview.review(self).is_some() && matches!(preview.source, Source::Daybook)
                 && path.extension().is_some_and(|x| x == "csv")
                 && bytes.is_some_and(|b| output::save_bytes(path, &b).is_ok());
             return self.feedback(
@@ -297,7 +309,7 @@ impl Startup {
                 tx,
             );
         }
-        let Some(html) = preview.source.html(self, preview.paper) else {
+        let Some(html) = preview.source.html(self, preview.paper, doc).filter(|_| preview.review(self).is_some()) else {
             return self.feedback("Document unavailable. Check access.", tx);
         };
         let target = match action {
@@ -362,7 +374,10 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
             if let Some(preview) = &mut s.shell.bill.preview
                 && preview.source.surface() == surface
             {
-                preview.paper = paper;
+                if preview.paper != paper {
+                    preview.reviewed.take();
+                    preview.paper = paper;
+                }
                 if surface == Surface::Statement {
                     preview.formats = false;
                     tx.focus_when_shown("statement-size", true);
@@ -376,6 +391,17 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
 }
 
 impl Preview {
+    // A changed book must be reviewed explicitly. Never substitute a new
+    // document during scrolling or between the preview and delivery.
+    fn review(&self, s: &Startup) -> Option<&Document> {
+        let current = revision(s)?;
+        let (stamp, doc) = self.reviewed.get_or_init(|| {
+            let doc = self.source.document(s, self.paper)?;
+            (revision(s)? == current).then(|| (current.clone(), doc))
+        }).as_ref()?;
+        (stamp == &current).then_some(doc)
+    }
+
     pub(super) fn statement(&self) -> bool {
         self.source.surface() == Surface::Statement && !self.settings
     }
@@ -385,7 +411,7 @@ impl Preview {
         s: &Startup,
         p: &theme::Palette,
         width: f32,
-        doc: Document,
+        doc: &Document,
     ) -> El {
         use super::super::super::{control, icons};
         use rune::{Align, TextStyle as Font, col, row};
@@ -569,7 +595,7 @@ impl Preview {
             sheet = sheet.child(cells(values, false));
         }
         sheet = sheet.child(line());
-        for (n, value) in doc.footer.into_iter().enumerate() {
+        for (n, value) in doc.footer.iter().cloned().enumerate() {
             sheet = sheet.child(
                 caption(value)
                     .w(inner)
@@ -592,7 +618,7 @@ impl Preview {
 
     pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette, width: f32) -> El {
         if self.statement()
-            && let Some(doc) = self.source.document(s, self.paper)
+            && let Some(doc) = self.review(s)
         {
             return self.statement_view(el, s, p, width, doc);
         }
@@ -620,7 +646,7 @@ impl Preview {
         if surface != Surface::Daybook {
             el = choices(el, p, surface, self.paper);
         }
-        let Some(doc) = self.source.document(s, self.paper) else {
+        let Some(doc) = self.review(s) else {
             let source = self.source.clone();
             return el.child(caption("Document unavailable.")).child(button(
                 p,
@@ -680,7 +706,7 @@ impl Preview {
                 .join(" · ");
             sheet = sheet.child(caption(line).wrap());
         }
-        for value in doc.footer {
+        for value in doc.footer.iter().cloned() {
             sheet = sheet.child(caption(value).wrap());
         }
         let mut print = button(p, "print-document", "System print…", |s, tx| {

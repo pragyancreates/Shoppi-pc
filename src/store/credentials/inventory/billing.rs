@@ -44,6 +44,8 @@ fn duplicate_buyers_have_independent_totals_and_drafts_do_not_post() -> Result<(
     assert!(session.customers(id ^ 1, "").is_err());
     assert_eq!(session.customers(id, "003")?[0].id, second);
     assert_eq!(session.customers(id, "nrt")?[0].id, first);
+    assert_eq!(session.statement_customer(id, &second)?.id, second);
+    assert!(session.statement_customer(id, "missing").is_err());
     assert_eq!(session.buyer_suggestions(id, "nrt")?[0].id, first);
     assert_eq!(session.customer_page(id, "", Some((9, true)), 0, false)?.matches, 2);
     let buyer = u128::from_str_radix(&first.replace('-', ""), 16)?.to_be_bytes();
@@ -365,6 +367,16 @@ impl Session {
     // None is the full ranked lookup. A directory request retains a single
     // page, with activity totals calculated before the outstanding-only filter.
     pub fn customer_page(&self, id: u64, term: &str, request: Option<(usize, bool)>, activity: usize, debt_only: bool) -> Result<CustomerPage> {
+        self.read_customers(id, term, request, activity, debt_only, None)
+    }
+
+    pub fn statement_customer(&self, id: u64, key: &str) -> Result<Customer> {
+        self.read_customers(id, "", None, 0, false, Some(key))?.rows.pop()
+            .ok_or_else(|| "Unknown customer".into())
+    }
+
+    fn read_customers(&self, id: u64, term: &str, request: Option<(usize, bool)>,
+        activity: usize, debt_only: bool, key: Option<&str>) -> Result<CustomerPage> {
         let a = self.authorize(id, Operation::Billing)?;
         let db = &a.books;
         let mut page = CustomerPage::default();
@@ -379,10 +391,10 @@ impl Session {
             SELECT s.buyer,count(i.id) AS visits,sum(i.grand_total) AS total,
                    sum(i.grand_total-s.collected) AS unpaid
             FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
-            WHERE s.company_id=?1 AND s.buyer<>'' GROUP BY s.buyer
+            WHERE s.company_id=?1 AND s.buyer<>'' AND (?5 IS NULL OR s.buyer=?5) GROUP BY s.buyer
         ), paid AS (
             SELECT buyer,count(DISTINCT receipt) AS receipts,sum(amount) AS total,sum(amount) FILTER (WHERE invoice IS NULL) AS opening
-            FROM receipt_allocations WHERE company=?1 GROUP BY buyer
+            FROM receipt_allocations WHERE company=?1 AND (?5 IS NULL OR buyer=?5) GROUP BY buyer
         ), ranked AS (
             SELECT b.id,b.name,b.phone,b.village,coalesce(p.visits,0) AS visits,coalesce(p.total,0) AS spend,
             coalesce(p.unpaid,0)+coalesce(d.amount,0)-coalesce(a.total,0) AS due,
@@ -394,7 +406,7 @@ impl Session {
             LEFT JOIN opening_details o ON o.company=b.company AND o.buyer=b.id
             LEFT JOIN opening_debts d ON b.company=d.company AND b.id=d.buyer
             LEFT JOIN purchases p ON p.buyer=b.id LEFT JOIN paid a ON a.buyer=b.id
-            WHERE b.company=?1
+            WHERE b.company=?1 AND (?5 IS NULL OR b.id=?5)
         )
         SELECT * FROM ranked WHERE score IS NOT NULL AND CASE ?3
             WHEN 1 THEN visits>0 AND payments=0
@@ -402,7 +414,7 @@ impl Session {
             WHEN 3 THEN visits>0 AND payments>0
             ELSE 1 END
         ORDER BY CASE WHEN ?4 THEN spend END DESC, score, name COLLATE NOCASE, id")?;
-        let mut cursor = query.query(rusqlite::params![a.slots.company, term, activity as i64, request.is_some() && !ledger])?;
+        let mut cursor = query.query(rusqlite::params![a.slots.company, term, activity as i64, request.is_some() && !ledger, key])?;
         while let Some(r) = cursor.next()? {
             let due: i64 = r.get(6)?;
             if ledger && due > 0 {

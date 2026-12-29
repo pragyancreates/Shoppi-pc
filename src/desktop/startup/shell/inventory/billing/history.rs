@@ -273,151 +273,156 @@ impl Browser {
         let can_print = session
             .shortcut(id, crate::store::Operation::Export)
             .is_ok();
-        for row in rows {
-            let label = format!(
-                "{} · {} · {} · {} · ₹{} · Due ₹{}",
-                row.number,
-                row.date,
-                row.buyer,
-                row.first,
-                decimal(row.total),
-                decimal(row.due)
-            );
-            let mut items = row.first;
-            if !row.model.is_empty() {
-                items.push_str(&format!("\nModel: {}", row.model));
-            }
-            if row.lines > 1 {
-                items.push_str(&format!("\n+ {} more", row.lines - 1));
-            }
-            let status = if row.due == 0 {
-                "Paid"
-            } else if row.due == row.total {
-                "Unpaid"
-            } else {
-                "Partial"
-            };
-            let tone = if row.due == 0 {
-                p.primary
-            } else {
-                p.destructive
-            };
-            let mut buyer = row.buyer.replacen(" · ", "\n", 1);
-            if !row.phone.is_empty() && !buyer.contains(&row.phone) {
-                buyer.push_str(&format!("\n{}", row.phone));
-            }
-            let [central, state, integrated] = row.tax_parts;
-            let tax = if integrated > 0 {
-                format!("₹{}\nIGST", money(integrated))
-            } else if central > 0 || state > 0 {
-                format!(
-                    "₹{}\nCGST {}\nSGST {}",
-                    money(row.gst),
-                    money(central),
-                    money(state)
-                )
-            } else {
-                format!("₹{}", money(row.gst))
-            };
-            let cells = table_row(
-                p,
-                data,
-                labels,
-                [
+        // Lazy virtual rows remove offscreen actions from Tab order. Keep every
+        // action addressable while reusing unchanged cells across view commits.
+        for row in &rows {
+            let version = (id, row, data.to_bits(), wide, can_print, can_delete, std::ptr::from_ref(p));
+            let line = rune::memo(format!("invoice-row-{}", row.key), version, || {
+                let label = format!(
+                    "{} · {} · {} · {} · ₹{} · Due ₹{}",
                     row.number,
                     row.date,
-                    buyer,
-                    items,
-                    format!("₹{}", money(row.taxable)),
-                    tax,
-                    if row.due > 0 {
-                        format!("₹{}\n₹{} due", money(row.total), money(row.due))
-                    } else {
-                        format!("₹{}", money(row.total))
-                    },
-                ],
-                fractions,
-                4,
-                false,
-            );
-            let line = if wide { rune::row().center_y() } else { col() };
-            let print_key = row.key.clone();
-            let delete_key = row.key.clone();
-            let open = control(p, &format!("open-{}", row.key), "View", move |s, tx| {
-                if let Some(h) = &mut s.shell.bill.history {
-                    h.key = Some(row.key.clone());
-                    tx.scroll_to("workspace", 0., 0.);
-                    tx.focus_when_shown("back-history", true);
+                    row.buyer,
+                    row.first,
+                    decimal(row.total),
+                    decimal(row.due)
+                );
+                let mut items = row.first.clone();
+                if !row.model.is_empty() {
+                    items.push_str(&format!("\nModel: {}", row.model));
                 }
-            })
-            .size(36., 36.)
-            .radius(18.)
-            .center()
-            .hover(p.muted)
-            .help("View invoice")
-            .child(rune::icon(&icons::BOOK, 16.).color(p.primary))
-            .label(label);
-            let mut actions = rune::row().gap(6.).center_y().child(open);
-            if can_print {
-                actions = actions.child(
-                    control(
-                        p,
-                        &format!("print-{print_key}"),
-                        "Preview and print invoice",
-                        move |s, tx| {
-                            if let Some(h) = &mut s.shell.bill.history {
-                                h.key = Some(print_key.clone());
-                                s.preview_document(preview::Source::Invoice(print_key.clone()), tx);
-                            }
-                        },
+                if row.lines > 1 {
+                    items.push_str(&format!("\n+ {} more", row.lines - 1));
+                }
+                let status = if row.due == 0 {
+                    "Paid"
+                } else if row.due == row.total {
+                    "Unpaid"
+                } else {
+                    "Partial"
+                };
+                let tone = if row.due == 0 {
+                    p.primary
+                } else {
+                    p.destructive
+                };
+                let mut buyer = row.buyer.replacen(" · ", "\n", 1);
+                if !row.phone.is_empty() && !buyer.contains(&row.phone) {
+                    buyer.push_str(&format!("\n{}", row.phone));
+                }
+                let [central, state, integrated] = row.tax_parts;
+                let tax = if integrated > 0 {
+                    format!("₹{}\nIGST", money(integrated))
+                } else if central > 0 || state > 0 {
+                    format!(
+                        "₹{}\nCGST {}\nSGST {}",
+                        money(row.gst),
+                        money(central),
+                        money(state)
                     )
-                    .size(36., 36.)
-                    .center()
-                    .hover(p.muted)
-                    .radius(18.)
-                    .child(rune::icon(&icons::PRINT, 16.).color(p.foreground)),
-                );
-            }
-            if can_delete {
-                actions = actions.child(
-                    control(
-                        p,
-                        &format!("delete-{delete_key}"),
-                        "Review invoice deletion",
-                        move |s, tx| {
-                            if let Some(h) = &mut s.shell.bill.history {
-                                h.key = Some(delete_key.clone());
-                                h.confirm = true;
-                                tx.focus_when_shown("cancel-delete", true);
-                                tx.scroll_center("cancel-delete");
-                            }
+                } else {
+                    format!("₹{}", money(row.gst))
+                };
+                let cells = table_row(
+                    p,
+                    data,
+                    labels,
+                    [
+                        row.number.clone(),
+                        row.date.clone(),
+                        buyer,
+                        items,
+                        format!("₹{}", money(row.taxable)),
+                        tax,
+                        if row.due > 0 {
+                            format!("₹{}\n₹{} due", money(row.total), money(row.due))
+                        } else {
+                            format!("₹{}", money(row.total))
                         },
-                    )
-                    .size(36., 36.)
-                    .center()
-                    .hover(p.muted)
-                    .radius(18.)
-                    .child(rune::icon(&icons::ARCHIVE, 16.).color(p.muted_foreground)),
+                    ],
+                    fractions,
+                    4,
+                    false,
                 );
-            }
-            table = table.child(col().w_full().h(1.).fill(p.border)).child(
-                line.hover(p.muted.alpha(0.5)).child(cells).child(
-                    rune::row()
-                        .gap(6.)
-                        .center_y()
-                        .child(
-                            caption(status.to_uppercase())
-                                .w(68.)
-                                .px(7.)
-                                .py(4.)
-                                .radius(14.)
-                                .font(TextStyle::new(11., 600.).mono())
-                                .fill(tone.alpha(0.10))
-                                .color(tone),
+                let line = if wide { rune::row().center_y() } else { col() };
+                let print_key = row.key.clone();
+                let delete_key = row.key.clone();
+                let open_key = row.key.clone();
+                let open = control(p, &format!("open-{}", row.key), "View", move |s, tx| {
+                    if let Some(h) = &mut s.shell.bill.history {
+                        h.key = Some(open_key.clone());
+                        tx.scroll_to("workspace", 0., 0.);
+                        tx.focus_when_shown("back-history", true);
+                    }
+                })
+                .size(36., 36.)
+                .radius(18.)
+                .center()
+                .hover(p.muted)
+                .help("View invoice")
+                .child(rune::icon(&icons::BOOK, 16.).color(p.primary))
+                .label(label);
+                let mut actions = rune::row().gap(6.).center_y().child(open);
+                if can_print {
+                    actions = actions.child(
+                        control(
+                            p,
+                            &format!("print-{print_key}"),
+                            "Preview and print invoice",
+                            move |s, tx| {
+                                if let Some(h) = &mut s.shell.bill.history {
+                                    h.key = Some(print_key.clone());
+                                    s.preview_document(preview::Source::Invoice(print_key.clone()), tx);
+                                }
+                            },
                         )
-                        .child(actions),
-                ),
-            );
+                        .size(36., 36.)
+                        .center()
+                        .hover(p.muted)
+                        .radius(18.)
+                        .child(rune::icon(&icons::PRINT, 16.).color(p.foreground)),
+                    );
+                }
+                if can_delete {
+                    actions = actions.child(
+                        control(
+                            p,
+                            &format!("delete-{delete_key}"),
+                            "Review invoice deletion",
+                            move |s, tx| {
+                                if let Some(h) = &mut s.shell.bill.history {
+                                    h.key = Some(delete_key.clone());
+                                    h.confirm = true;
+                                    tx.focus_when_shown("cancel-delete", true);
+                                    tx.scroll_center("cancel-delete");
+                                }
+                            },
+                        )
+                        .size(36., 36.)
+                        .center()
+                        .hover(p.muted)
+                        .radius(18.)
+                        .child(rune::icon(&icons::ARCHIVE, 16.).color(p.muted_foreground)),
+                    );
+                }
+                line.hover(p.muted.alpha(0.5)).child(cells).child(
+                        rune::row()
+                            .gap(6.)
+                            .center_y()
+                            .child(
+                                caption(status.to_uppercase())
+                                    .w(68.)
+                                    .px(7.)
+                                    .py(4.)
+                                    .radius(14.)
+                                    .font(TextStyle::new(11., 600.).mono())
+                                    .fill(tone.alpha(0.10))
+                                    .color(tone),
+                            )
+                            .child(actions),
+                    )
+            });
+            table = table.child(col().w_full().h(1.).fill(p.border)).child(line);
         }
         el = el
             .child(table)

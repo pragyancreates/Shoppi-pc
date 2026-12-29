@@ -3,6 +3,7 @@ use rusqlite::{Connection, Row, params};
 
 pub const PAGE: usize = 50;
 
+#[derive(Hash)]
 pub struct Summary {
     pub more: bool,
     pub matches: usize,

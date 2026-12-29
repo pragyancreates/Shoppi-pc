@@ -81,19 +81,26 @@ impl Session {
 
     fn display_cache(&self, id: u64) -> Result<std::cell::RefMut<'_, Cache>> {
         let a = self.authorize(id, Operation::Inventory)?;
-        let db = &a.books;
-        if !db.is_autocommit() { return Err("Display during write".into()); }
-        // total_changes sees local writes, data_version sees other connections.
-        let stamp = (
-            db.total_changes(),
-            db.query_row("PRAGMA data_version", [], |r| r.get::<_, i64>(0))?,
-            db.query_row("SELECT date('now','localtime')", [], |r| r.get::<_, String>(0))?,
-        );
+        let stamp = Self::book_revision(&a.books)?;
         let mut cache = a.overview.borrow_mut();
         if cache.stamp.as_ref() != Some(&stamp) {
             *cache = Cache { stamp: Some(stamp), ..Cache::default() };
         }
         Ok(cache)
+    }
+
+    pub fn display_revision(&self, id: u64, op: Operation) -> Result<(u64, i64, String)> {
+        Self::book_revision(&self.authorize(id, op)?.books)
+    }
+
+    fn book_revision(db: &rusqlite::Connection) -> Result<(u64, i64, String)> {
+        if !db.is_autocommit() { return Err("Display during write".into()); }
+        // total_changes sees local writes, data_version sees other connections.
+        Ok((
+            db.total_changes(),
+            db.query_row("PRAGMA data_version", [], |r| r.get::<_, i64>(0))?,
+            db.query_row("SELECT date('now','localtime')", [], |r| r.get::<_, String>(0))?,
+        ))
     }
 
     pub(super) fn due_orders(&self, id: u64) -> Result<Arc<Vec<orders::Order>>> {

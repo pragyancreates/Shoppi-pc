@@ -1670,14 +1670,22 @@ pub(super) fn view(
             )
         }
         "analytics" | "ai-insights" => {
-            content = planning::view(
-                content,
-                p,
-                session,
-                company.id,
-                &shell.planning,
-                shell.current.slug == "ai-insights",
-            )
+            let insights = shell.current.slug == "ai-insights";
+            let render = || planning::view(content, p, session, company.id, &shell.planning, insights);
+            // Keep full movement text, keyboard targets and export rows together.
+            // Reuse only after a fresh access check. Rolling age can change
+            // between commits even if no writes have taken place.
+            content = if shell.request.is_none() && !s.settings
+                && let Ok(stamp) = session.display_revision(company.id, Operation::Inventory)
+            {
+                let second = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default().as_secs();
+                let version = (company.id, stamp, insights, &shell.planning,
+                    page_width.to_bits(), std::ptr::from_ref(p), second);
+                rune::memo("analytics-content", version, render)
+            } else {
+                render()
+            };
         }
         "purchase-orders" => {
             content = inventory::billing::purchases::view(

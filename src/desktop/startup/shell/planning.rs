@@ -3,6 +3,7 @@ use super::*;
 use crate::desktop::startup::output;
 use crate::store::inventory::planning::{Action, Change, Inbox, forecast, stock_csv, supplier_csv};
 
+#[derive(Hash)]
 pub(super) struct State {
     pub open: bool,
     pub tab: usize,
@@ -270,90 +271,97 @@ pub(super) fn inbox(
             })),
         );
     }
-    let mut list = col()
-        .key("alert-list")
-        .w(inner)
-        .h((height - 170.).max(80.))
-        .scroll(ScrollSpec::default());
-    if state.error {
-        list = list.child(caption("Cannot update alerts.").role("status"));
-    }
-    if inbox.orders_unavailable {
-        list = list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
-    }
-    let mut empty = true;
-    for e in &inbox.events {
-        let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
-        if match state.tab {
-            1 => e.read,
-            2 => !stock,
-            3 => stock,
-            _ => false,
-        } {
-            continue;
+    // Preserve the full focus and accessibility tree, including read and
+    // dismiss controls outside the viewport. Only build it when inputs change.
+    let version = (id, inner.to_bits(), height.to_bits(), state.tab, state.error,
+        inbox.orders_unavailable, &inbox.events, std::ptr::from_ref(p));
+    let list = rune::memo("notification-rows", version, || {
+        let mut list = col()
+            .key("alert-list")
+            .w(inner)
+            .h((height - 170.).max(80.))
+            .scroll(ScrollSpec::default());
+        if state.error {
+            list = list.child(caption("Cannot update alerts.").role("status"));
         }
-        empty = false;
-        let label = caption(e.label.clone())
-            .font(TextStyle::new(14., 500.))
-            .w(inner - 96.)
-            .wrap();
-        let content = if e.read {
-            label
-        } else {
-            action(
-                &format!("read-{}", e.id),
-                &format!("Mark read · {}", e.label),
-                Action::Read(e.id.clone()),
-            )
-            .child(label)
-        };
-        list = list.child(
-            row()
-                .center_y()
-                .w(inner - 12.)
-                .gap(10.)
-                .padding(12.)
-                .fill(if e.read {
-                    p.background
-                } else {
-                    p.primary.alpha(0.05)
-                })
-                .child(
-                    icon(if stock { &icons::BOX } else { &icons::CART }, 16.).color(if e.read {
-                        p.muted_foreground
-                    } else {
-                        p.primary
-                    }),
+        if inbox.orders_unavailable {
+            list = list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
+        }
+        let mut empty = true;
+        for e in &inbox.events {
+            let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
+            if match state.tab {
+                1 => e.read,
+                2 => !stock,
+                3 => stock,
+                _ => false,
+            } {
+                continue;
+            }
+            empty = false;
+            let label = caption(e.label.clone())
+                .font(TextStyle::new(14., 500.))
+                .w(inner - 96.)
+                .wrap();
+            let content = if e.read {
+                label
+            } else {
+                action(
+                    &format!("read-{}", e.id),
+                    &format!("Mark read · {}", e.label),
+                    Action::Read(e.id.clone()),
                 )
-                .child(content)
-                .child(
-                    action(
-                        &format!("alert-dismiss-{}", e.id),
-                        "Dismiss",
-                        Action::Dismiss(e.id.clone()),
+                .child(label)
+            };
+            list = list.child(
+                row()
+                    .center_y()
+                    .w(inner - 12.)
+                    .gap(10.)
+                    .padding(12.)
+                    .fill(if e.read {
+                        p.background
+                    } else {
+                        p.primary.alpha(0.05)
+                    })
+                    .child(
+                        icon(if stock { &icons::BOX } else { &icons::CART }, 16.).color(if e.read {
+                            p.muted_foreground
+                        } else {
+                            p.primary
+                        }),
                     )
-                    .size(24., 24.)
+                    .child(content)
+                    .child(
+                        action(
+                            &format!("alert-dismiss-{}", e.id),
+                            "Dismiss",
+                            Action::Dismiss(e.id.clone()),
+                        )
+                        .size(24., 24.)
+                        .center()
+                        .hover(p.muted)
+                        .child(icon(&icons::CROSS, 14.)),
+                    ),
+            );
+        }
+        if empty {
+            list = list.child(
+                col()
+                    .w(inner)
+                    .h(220.)
                     .center()
-                    .hover(p.muted)
-                    .child(icon(&icons::CROSS, 14.)),
-                ),
-        );
-    }
-    if empty {
-        list = list.child(
-            col()
-                .w(inner)
-                .h(220.)
-                .center()
-                .gap(8.)
-                .child(icon(&icons::BELL, 32.).color(p.muted_foreground))
-                .child(
-                    caption("No notifications")
-                        .color(p.muted_foreground)
-                        .font(TextStyle::new(14., 400.).lh(20.)),
-                ),
-        );
-    }
+                    .gap(8.)
+                    .child(icon(&icons::BELL, 32.).color(p.muted_foreground))
+                    .child(
+                        caption("No notifications")
+                            .color(p.muted_foreground)
+                            .font(TextStyle::new(14., 400.).lh(20.)),
+                    ),
+            );
+        }
+        list
+    });
     let divider = || col().size(inner, 1.).fill(p.border);
     layer.child(
         sheet

@@ -90,6 +90,7 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     Ok(())
 }
 
+#[derive(Hash)]
 pub struct Alert {
     pub id: String,
     pub label: String,

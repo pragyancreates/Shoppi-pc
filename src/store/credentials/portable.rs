@@ -4,7 +4,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use rusqlite::{Connection, types::ValueRef};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, path::Path};
+use std::{collections::BTreeMap, io::Write, path::Path};
 use zeroize::Zeroizing;
 
 const CHUNK: usize = 65536;
@@ -28,7 +28,8 @@ impl Snapshot {
     }
 }
 
-fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)> {
+// Keep the canonical writer identical for review and both verification paths.
+fn write_records(db: &Connection, company: &str, output: &mut impl Write) -> Result<Value> {
     validate(db)?;
     // Build only application-owned DDL in memory. A future column may contain
     // device-only information and must be classified before leaving the PC.
@@ -36,7 +37,6 @@ fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)
     schema.execute_batch(crate::store::BASE)?;
     schema.execute_batch(sales::SCHEMA)?;
     schema.execute_batch(include_str!("restore.sql"))?;
-    let mut output = Zeroizing::new(Vec::new());
     let mut totals = BTreeMap::new();
     let mut names =
         db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")?;
@@ -73,7 +73,7 @@ fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)
             &mut *output,
             &json!({"table":name,"fields":q.column_names()}),
         )?;
-        output.push(b'\n');
+        output.write_all(b"\n")?;
         let mut rows = q.query([])?;
         let mut count = 0usize;
         while let Some(r) = rows.next()? {
@@ -93,12 +93,33 @@ fn records(db: &Connection, company: &str) -> Result<(Zeroizing<Vec<u8>>, Value)
                 });
             }
             serde_json::to_writer(&mut *output, &values)?;
-            output.push(b'\n');
+            output.write_all(b"\n")?;
             count += 1;
         }
         totals.insert(name, count);
     }
-    Ok((output, json!(totals)))
+    Ok(json!(totals))
+}
+
+// The unconsumed suffix borrows the reviewed bytes. None means a mismatch.
+// Keep accepting writes even after a mismatch so all schema and scope checks run.
+struct Comparison<'a>(Option<&'a [u8]>);
+
+impl Write for Comparison<'_> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0 = self.0.and_then(|remaining| remaining.strip_prefix(bytes));
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn compare_records(db: &Connection, company: &str, reviewed: &[u8]) -> Result<(bool, Value)> {
+    let mut sink = Comparison(Some(reviewed));
+    let counts = write_records(db, company, &mut sink)?;
+    Ok((matches!(sink.0, Some([])), counts))
 }
 
 impl Session {
@@ -120,7 +141,8 @@ impl Session {
             staff.insert(name, json!({"role":role,"owner":false}));
         }
         let tx = active.books.unchecked_transaction()?;
-        let (payload, totals) = records(&tx, &id.to_string())?;
+        let mut payload = Zeroizing::new(Vec::new());
+        let totals = write_records(&tx, &id.to_string(), &mut *payload)?;
         tx.commit()?;
         let parts: Vec<_> = payload
             .chunks(CHUNK)
@@ -148,12 +170,49 @@ impl Session {
             self.backup(id, login, path)?;
         }
         let backup = Store::verify_backup(path, id, login)?;
-        let (copy, _) = records(&backup, &id.to_string())?;
-        if copy.as_slice() != snapshot.payload.as_slice() {
+        let (matches, _) = compare_records(&backup, &id.to_string(), &snapshot.payload)?;
+        if !matches {
             return Err("Backup differs from review".into());
         }
         Ok(())
     }
+}
+
+#[test]
+fn comparison_stream_matches_canonical_records_and_exact_length() -> Result<()> {
+    let db = Connection::open_in_memory()?;
+    for table in ["plans", "company_settings", "tally_batches"] {
+        db.execute_batch(backup::known_table(table).ok_or(DENIED)?)?;
+    }
+    db.execute_batch(
+        "INSERT INTO plans(company,item) VALUES ('42','Tea');
+         INSERT INTO company_settings VALUES
+            (1,'Synthetic 茶','','','','','','','','','','','','','',10,25,90,1.5);
+         INSERT INTO tally_batches VALUES ('42',x'00ff',zeroblob(100000),1,'owner')",
+    )?;
+    let mut payload = Zeroizing::new(Vec::new());
+    let counts = write_records(&db, "42", &mut *payload)?;
+    assert!(payload.len() > 2 * CHUNK);
+    let text = std::str::from_utf8(&payload)?;
+    assert!(text.contains(r#"{"f":"3ff8000000000000"}"#));
+    assert!(text.contains(r#"{"b":"AP8="}"#));
+    assert!(text.contains(r#"["42","Tea",null,null,null,null,"#));
+    let (matches, verified_counts) = compare_records(&db, "42", &payload)?;
+    assert!(matches);
+    assert_eq!(verified_counts, counts);
+    assert!(!compare_records(&db, "42", &payload[..payload.len() - 1])?.0);
+    payload.push(0);
+    assert!(!compare_records(&db, "42", &payload)?.0);
+    payload.pop();
+    payload[CHUNK] ^= 1;
+    assert!(!compare_records(&db, "42", &payload)?.0);
+    payload[CHUNK] ^= 1;
+    db.execute("UPDATE plans SET item='tea'", [])?;
+    assert!(!compare_records(&db, "42", &payload)?.0);
+    assert!(compare_records(&db, "41", &payload).is_err());
+    db.execute_batch("ALTER TABLE tally_batches ADD COLUMN future_data TEXT")?;
+    assert!(compare_records(&db, "42", &payload).is_err());
+    Ok(())
 }
 
 #[cfg(all(test, feature = "encrypted"))]
@@ -176,6 +235,15 @@ fn portable_batches_exclude_device_values_and_fail_closed_on_unknown_fields() ->
     let after = s.portable(42, "empty", owner)?;
     assert_eq!(before.transfer, after.transfer);
     assert!(!std::str::from_utf8(&after.payload)?.contains(owner.1));
+    let copy = root.join("review.shoppi");
+    s.safety_copy(42, owner, &copy, &before)?;
+    s.safety_copy(42, owner, &copy, &after)?;
+    let mut changed = after;
+    changed.payload[0] ^= 1;
+    assert_eq!(
+        s.safety_copy(42, owner, &copy, &changed).unwrap_err().to_string(),
+        "Backup differs from review"
+    );
     db.execute_batch("ALTER TABLE invoices ADD COLUMN provider_token TEXT")?;
     assert!(s.portable(42, "empty", owner).is_err());
     drop(s);

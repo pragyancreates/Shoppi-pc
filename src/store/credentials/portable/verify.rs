@@ -51,8 +51,8 @@ impl Snapshot {
             insert = Some(db.prepare(&format!("INSERT INTO {name} VALUES({marks})"))?);
         }
         drop(insert);
-        let (copy, counts) = records(&db, source)?;
-        if copy.as_slice() != self.payload.as_slice() || counts != m["counts"] {
+        let (matches, counts) = compare_records(&db, source, &self.payload)?;
+        if !matches || counts != m["counts"] {
             return Err("Record fields, order or counts changed".into());
         }
         if !db.table_exists(None, "sales")? {

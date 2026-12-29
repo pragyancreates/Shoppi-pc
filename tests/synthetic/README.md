@@ -191,3 +191,12 @@ platform. Capture completed before a later workspace accessibility assertion
 failed. Baseline `d36fcbe794cb00b04c8cb6df0764d7143e317ebf` preserves the
 154 earlier comparisons and adds 132 per platform for 286 exact comparisons
 on each OS. References 45–49 use the external browser handoff.
+
+For #142 the owner approved the integrated Windows header in
+[Desktop CI 52475190885](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52475190885)
+at `357c8ba6e910ad14dc0c5bf2a12949284f414caf`. All six startup checks
+passed. All 286 Windows images changed, including the space reserved above
+drawers for the caption controls. Baseline `65d67872521572c3cd8184b5ccf78d25344ba6a8`
+replaces those Windows images and trees and retains the Linux set unchanged.
+The setup job also captures the real restored and maximized Windows client
+in `native-restored.png` and `native-maximized.png`.

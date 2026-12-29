@@ -36,6 +36,15 @@ fn dashboard_respects_tracking_and_reorder_boundary() -> Result<()> {
     let before = s.display_dashboard(76)?;
     assert!(s.display_dashboard(77).is_err());
     assert!(Arc::ptr_eq(&before, &s.display_dashboard(76)?));
+    let second = store.unlock(owner)?;
+    let changed = second.save_item(76, &Item {
+        name:"External".into(), kind:"Tracked".into(), opening:10,
+        ..Item::default()
+    }, &[])?;
+    assert_eq!(s.display_dashboard(76)?.board.counts()[0],4);
+    second.archive_item(76, &changed)?;
+    assert_eq!(s.display_dashboard(76)?.board.counts()[0],3);
+    drop(second);
     let mut settings = s.settings(76)?;
     settings.name = "North".into();
     settings.state = "18".into();

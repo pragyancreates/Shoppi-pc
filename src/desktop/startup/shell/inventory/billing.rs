@@ -248,6 +248,8 @@ impl Bill {
     }
 
     fn snapshot(&self) -> Draft {
+        #[cfg(test)]
+        SNAPSHOTS.with(|v| v.set(v.get()+1));
         Draft {
             submission: self.submission.unwrap_or_default(),
             fields: self.fields.each_ref().map(|e| e.text.to_string()),
@@ -1067,5 +1069,45 @@ fn cloud_report_prints_only_the_selected_page_to_a_new_pdf() -> std::io::Result<
     };
     report_pdf("Synthetic South", &report, &path)?;
     assert!(report_pdf("Synthetic South", &report, &path).is_err());
+    Ok(())
+}
+
+#[cfg(test)]
+thread_local! { static SNAPSHOTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
+#[cfg(all(test, feature="encrypted"))]
+#[test]
+fn phase_a_large_draft() -> std::result::Result<(),Box<dyn std::error::Error>> {
+    let root = std::env::temp_dir().join(format!("draft-{:x?}", uuid()?));
+    let store = crate::store::Store::new(&root, 10)?;
+    let owner = ("owner","synthetic owner");
+    store.setup(owner)?;
+    let session = store.unlock(owner)?;
+    let mut bill = Bill::default();
+    bill.submission = Some(uuid()?);
+    bill.last = Some(bill.snapshot());
+    for n in 0..200 {
+        bill.edit_lines().push(DraftLine {
+            product: Item { name:format!("Product {n}"), ..Default::default() },
+            units:1, discount:None, note:String::new(), serials:vec![],
+        });
+    }
+    bill.flush(&session,10);
+    assert!(!bill.failed && !bill.lines_dirty);
+    SNAPSHOTS.with(|v| v.set(0));
+    for _ in 0..1000 { bill.flush(&session,10); }
+    SNAPSHOTS.with(|v| assert_eq!(v.get(),0));
+    bill.edit_lines()[199].units=2;
+    bill.sale.model=TextEdit::new("last key 茶");
+    bill.flush(&session,11);
+    assert!(bill.failed && bill.lines_dirty && bill.retry_pending());
+    assert_eq!(session.recover(10)?.unwrap().lines[199].units,1);
+    bill.flush(&session,10);
+    assert!(!bill.failed && !bill.lines_dirty && !bill.retry_pending());
+    drop(session);
+    let draft=store.unlock(owner)?.recover(10)?.unwrap();
+    assert_eq!(draft.lines.len(),200);
+    assert_eq!(draft.lines[199].units,2);
+    assert_eq!(draft.entry.unwrap().model,"last key 茶");
     Ok(())
 }

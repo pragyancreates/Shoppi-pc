@@ -89,6 +89,16 @@ fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
     let db = &s.authorize(10, Operation::Billing)?.books;
     db.execute_batch(REFERENCES)?;
     for n in 0..60 {
+        if [0,24,25,26,50,51].contains(&n) {
+            let full=s.daybook(10,("",""),"","")?;
+            assert_eq!(full.rows.len(),n);
+            for page in [0,1,2,usize::MAX] {
+                let part=s.daybook_page(10,("",""),"","",page)?;
+                let offset=page.min(n.saturating_sub(1)/25)*25;
+                assert_eq!((part.matches,part.debit,part.credit),(n,full.debit,full.credit));
+                assert!(part.rows.iter().map(|x| &x.key).eq(full.rows.iter().skip(offset).take(25).map(|x| &x.key)));
+            }
+        }
         let kind = TYPES[n % 6];
         let (debit, credit) = if matches!(kind, "Sales" | "Payment") {
             (101, 0)

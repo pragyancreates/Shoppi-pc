@@ -190,8 +190,13 @@ fn revision(s: &Startup) -> Option<Revision> {
     session.display_revision(s.companies[*i].id, Operation::Export).ok()
 }
 
+struct Reviewed {
+    stamp: std::cell::RefCell<Revision>,
+    doc: Document,
+}
+
 pub(super) struct Preview {
-    reviewed: std::cell::OnceCell<Option<(Revision, Document)>>,
+    reviewed: std::cell::OnceCell<Reviewed>,
     delivery: Option<Delivery>,
     source: Source,
     paper: Paper,
@@ -254,8 +259,9 @@ impl Startup {
         let message = match preview.delivery.take().expect("ready job") {
             Delivery::Rendering(render, target) => {
                 let authorized = matches!(&self.page, Page::Open(session, i, ..)
-                    if preview.reviewed.get().and_then(Option::as_ref).is_some_and(|(stamp, _)|
-                        session.display_revision(self.companies[*i].id, Operation::Export).as_ref().ok() == Some(stamp)));
+                    if preview.reviewed.get().is_some_and(|review|
+                        session.display_revision(self.companies[*i].id, Operation::Export).as_ref().ok()
+                            == Some(&*review.stamp.borrow())));
                 if !authorized {
                     "Document unavailable. Check access."
                 } else if let Ok(Ok(bytes)) = render.worker.join() {
@@ -395,11 +401,35 @@ impl Preview {
     // document during scrolling or between the preview and delivery.
     fn review(&self, s: &Startup) -> Option<&Document> {
         let current = revision(s)?;
-        let (stamp, doc) = self.reviewed.get_or_init(|| {
-            let doc = self.source.document(s, self.paper)?;
-            (revision(s)? == current).then(|| (current.clone(), doc))
-        }).as_ref()?;
-        (stamp == &current).then_some(doc)
+        if let Some(review) = self.reviewed.get() {
+            let stamp = review.stamp.borrow();
+            if *stamp == current {
+                return Some(&review.doc);
+            }
+            if stamp.1 != current.1 || stamp.2 != current.2
+                || matches!(self.source, Source::Invoice(_) | Source::Daybook)
+            {
+                return None;
+            }
+        }
+        let doc = self.source.document(s, self.paper)?;
+        let after = revision(s)?;
+        // Reading old books may initialize invoice seals in a transaction
+        // that is then rolled back. SQLite still advances total_changes.
+        // Only this thread can write locally during the synchronous read.
+        // A different connection or date must invalidate the whole read.
+        if after.1 != current.1 || after.2 != current.2 {
+            return None;
+        }
+        if let Some(review) = self.reviewed.get() {
+            // Another local read may have initialized the same temporary
+            // schema. Keep the original only if every displayed field agrees.
+            if doc != review.doc { return None; }
+            *review.stamp.borrow_mut() = after;
+            return Some(&review.doc);
+        }
+        self.reviewed.set(Reviewed { stamp: after.into(), doc }).ok()?;
+        self.reviewed.get().map(|review| &review.doc)
     }
 
     pub(super) fn statement(&self) -> bool {

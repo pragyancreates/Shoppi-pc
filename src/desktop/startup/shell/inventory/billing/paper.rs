@@ -101,7 +101,7 @@ fn device_defaults_are_independent() {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, PartialEq)]
 pub struct Document {
     pub title: String,
     pub header: Vec<String>,

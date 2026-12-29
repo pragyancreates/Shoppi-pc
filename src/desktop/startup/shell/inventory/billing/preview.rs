@@ -21,6 +21,23 @@ pub(super) enum Source {
 }
 
 impl Source {
+    fn html(&self, s: &Startup, paper: Paper) -> Option<String> {
+        if let (Self::Invoice(key), Paper::A4) = (self, paper) {
+            let Page::Open(session, i, ..) = &s.page else {
+                return None;
+            };
+            let company = &s.companies[*i];
+            session.shortcut(company.id, Operation::Export).ok()?;
+            let mut sale = session.invoice(company.id, key).ok()?;
+            if sale.seller.is_empty() {
+                sale.seller.clone_from(&company.label);
+            }
+            let bank = session.invoice_bank(company.id).ok()?;
+            return Some(documents::a4(&sale, &bank));
+        }
+        Some(self.document(s, paper)?.html(paper))
+    }
+
     fn surface(&self) -> Surface {
         match self {
             Self::Order(_) => Surface::Order,
@@ -152,10 +169,9 @@ impl Startup {
                 tx,
             );
         }
-        let Some(document) = preview.source.document(self, preview.paper) else {
+        let Some(html) = preview.source.html(self, preview.paper) else {
             return self.feedback("Document unavailable. Check access.", tx);
         };
-        let html = document.html(preview.paper);
         let message = match action {
             Action::Direct => {
                 if matches!(preview.source, Source::Invoice(_))

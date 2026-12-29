@@ -440,6 +440,13 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         && !wizard
         && !matches!(s.page, Page::Login(_) | Page::Picker);
     let p = theme::apply(cx, dark);
+    let frame = cx.chrome_insets();
+    let (width, height) = cx.window_size();
+    let workspace = matches!(s.page, Page::Open(..)) && !wizard && !s.managing;
+    let size = (width, height);
+    if frame.height > 0. {
+        cx.caption_color(p.foreground);
+    }
     let field = |edit: &TextEdit, label| super::field(p, edit, label);
     let body = col()
         .on_any_press(|s: &mut Startup, _, _, tx| {
@@ -468,9 +475,8 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             s.go(Page::Picker, tx)
         })
     };
-    match &s.page {
+    let page = match &s.page {
         Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud => {
-            let (width, height) = cx.window_size();
             let artwork =
                 s.welcome
                     .layout(&s.page, width, height, system_still, cx.window_focused());
@@ -479,9 +485,9 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             }
             onboarding::creation(body, s, p, width, height, artwork)
         }
-        Page::Picker => signin::view(s, p, cx.window_size(), None),
-        Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
-        Page::Open(..) if wizard => onboarding::view(body, s, p, cx.window_size().0),
+        Page::Picker => signin::view(s, p, size, None),
+        Page::Login(i) => signin::view(s, p, size, Some(*i)),
+        Page::Open(..) if wizard => onboarding::view(body, s, p, width),
         Page::Open(session, index, _) if s.managing => {
             let body = standard(body);
             let Ok(rows) = session.staff(s.companies[*index].id) else {
@@ -561,7 +567,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                     .on_focus(true)
                     .delay(0.),
             );
-            shell::view(body, s, p, cx.window_size(), dark, reduced)
+            shell::view(body, s, p, size, dark, reduced, frame)
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!(
@@ -597,7 +603,17 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
         Page::Unavailable => body.child(caption(
             "Cannot read local companies. Check storage access and restart Shoppi.",
         )),
+    };
+    if frame.height == 0. || workspace {
+        return page;
     }
+    // Keep the sign-in and setup backgrounds behind the window buttons.
+    col().size(width, height).child(page).child(
+        col()
+            .size(width, frame.height)
+            .window_drag()
+            .absolute(0., 0.),
+    )
 }
 
 pub(super) fn run() {
@@ -627,8 +643,10 @@ pub(super) fn run() {
             || welcome_changed
     });
     theme::fonts(&mut spec);
-    rune::App::new(spec)
-        .on_key_capture(|s, event, tx| s.check_idle(true, tx) || s.shell_key(event, tx))
+    let app = rune::App::new(spec);
+    #[cfg(windows)]
+    let app = app.titlebar(rune::Titlebar::new(32.));
+    app.on_key_capture(|s, event, tx| s.check_idle(true, tx) || s.shell_key(event, tx))
         .run();
 }
 

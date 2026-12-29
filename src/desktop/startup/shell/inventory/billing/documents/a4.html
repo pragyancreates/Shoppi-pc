@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Tax Invoice</title>
+<style>
+@page { size: A4 portrait; margin: 9mm }
+body { margin: 0; color: black; background: white; font: 7.5pt/1.24 Arial, sans-serif; overflow-wrap: anywhere }
+h1 { font-size: 12pt; line-height: 22pt; margin: 0; text-align: center }
+table { border-collapse: collapse; table-layout: fixed; width: 100%; font: inherit }
+td, th, .box { border: .5pt solid black; padding: 1pt 3pt; vertical-align: top }
+td,th { box-sizing: border-box }
+tr, header, .box, .totals, .gst, section { break-inside: avoid }
+header { display: flex }
+header table { width: 50% }
+header table + table { margin-left: -.5pt; flex-grow: 1 }
+header tr { height: 25pt }
+header tr:first-child { height: 30pt }
+header tr:last-child { height: 40pt }
+header .seller { height: 80pt }
+header .consignee { height: 50pt }
+small { display: block; font-size: 6pt }
+.goods, .box, .gst, .bank { margin-top: -.5pt }
+.goods th { font-weight: normal; vertical-align: middle; line-height: 9pt; padding: 0 }
+.goods td { text-align: right; padding: 2pt }
+.goods td:nth-child(2) { text-align: left }
+.goods td:first-child, .goods td:nth-child(6) { text-align: center }
+.items td { border-top: none; border-bottom: none }
+/* Extend the final row on short bills. A fixed tbody height makes Chromium
+   place totals over overflowing items when the table crosses a page. */
+.items tr:last-child { height: var(--last-row, auto) }
+.totals td { padding: 2pt; vertical-align: middle }
+.totals td:nth-child(2) { text-align: right }
+.totals .total { height: 20pt; font-weight: bold }
+.box { padding: 3pt; min-height: 11pt }
+.gst td, .gst th { text-align: center; padding: 3pt }
+.gst td { text-align: right }
+.bank td { height: 55pt; padding: 3pt }
+.bank tr:last-child td { height: 65pt; vertical-align: bottom; text-align: right }
+aside { float: right }
+footer { text-align: center; margin-top: 8pt }
+</style>
+<h1>Tax Invoice</h1>

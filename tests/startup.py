@@ -40,6 +40,39 @@ def visible(pid):
     ]).returncode == 0
 
 
+def check_frame(ui):
+    from ctypes.wintypes import POINT, RECT
+    from PIL import ImageGrab
+    hwnd = ctypes.c_void_p(ui.FindWindowW(None, "Shoppi"))
+    style = ui.GetWindowLongW(hwnd, -16)
+    assert style & 0x000F0000 == 0x000F0000  # resize, system menu, maximize and minimize
+    for command, maximized in [(3, True), (9, False)]:
+        ui.ShowWindow(hwnd, command)
+        time.sleep(0.5)
+        assert bool(ui.IsZoomed(hwnd)) == maximized
+        bounds, origin = RECT(), POINT()
+        assert ui.GetWindowRect(hwnd, ctypes.byref(bounds))
+        assert ui.ClientToScreen(hwnd, ctypes.byref(origin))
+        # Allow the invisible resize border, but no extra caption above the client.
+        assert origin.y - bounds.top <= origin.x - bounds.left + 2
+        client = RECT()
+        assert ui.GetClientRect(hwnd, ctypes.byref(client))
+        scale = ui.GetDpiForWindow(hwnd) / 96
+        def hit(x, y):
+            point = ((origin.y + round(y * scale)) & 65535) << 16
+            point |= (origin.x + round(x * scale)) & 65535
+            return ui.SendMessageW(hwnd, 0x84, 0, point)  # WM_NCHITTEST
+        assert hit(100, 16) == 2  # HTCAPTION
+        assert [hit(client.right / scale - x, 16) for x in (115, 69, 23)] == [8, 9, 20]
+        if not maximized:
+            assert hit(100, 1) == 12  # HTTOP
+        folder = Path("startup")
+        folder.mkdir(exist_ok=True)
+        state = "maximized" if maximized else "restored"
+        ImageGrab.grab(bbox=(origin.x, origin.y, origin.x + client.right,
+                             origin.y + client.bottom)).save(folder / f"native-{state}.png")
+
+
 launch_start = time.monotonic()
 with subprocess.Popen([binary]) as app:
     try:
@@ -55,6 +88,13 @@ with subprocess.Popen([binary]) as app:
             raise TimeoutError("No visible Shoppi window")
         if windows:
             ui = ctypes.windll.user32
+            if "setup" in groups:
+                check_frame(ui)
+                with binary.open("rb") as exe:
+                    exe.seek(0x3C)
+                    pe = int.from_bytes(exe.read(4), "little")
+                    exe.seek(pe + 24 + 68)
+                    assert int.from_bytes(exe.read(2), "little") == 2, "Expected Windows GUI subsystem"
             hwnd = ctypes.c_void_p(ui.FindWindowW("Static", "Shoppi session monitor"))
             owner = ctypes.c_ulong()
             ui.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
@@ -444,8 +484,7 @@ if "workspace" in groups:
 
 
 def rail_state(stage):
-    tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
-    nav = next(n for n in tree["accessibility"]["children"] if n.get("key") == "navigation")
+    nav = control_node(stage, "navigation", "key")
     focused = next(n for n in nav["children"] if "focused" in n.get("states", []))
     return focused["name"], nav["scroll"][1]
 
@@ -458,6 +497,14 @@ if "workspace" in groups:
     name, offset = rail_state("scroll-before")
     assert name == "Help & Shortcuts" and offset > 0, (name, offset)
     assert rail_state("scroll-after") == (name, offset)
+    if windows:
+        for stage in ("scroll-before", "scroll-after"):
+            buttons = control_node(stage, "rune-caption", "key")["children"]
+            assert [button["name"] for button in buttons] == ["Minimize", "Maximize", "Close"]
+            left, top, _, height = buttons[0]["bounds"]
+            for key in ("menu", "open-search", "staff", "settings", "theme", "notifications", "refresh"):
+                x, y, width, _ = control_node(stage, key, "key")["bounds"]
+                assert x + width <= left or y >= top + height, (stage, key)
     for stage in ("active-company", "staff-login"):
         workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
         for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):

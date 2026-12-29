@@ -117,6 +117,19 @@ impl Session {
         Ok(rows)
     }
 
+    /// Payment instructions for exported bills use the company's current deposit account.
+    pub fn invoice_bank(&self, id: u64) -> Result<[String; 4]> {
+        let db = &self.authorize(id, Operation::Export)?.books;
+        if !db.table_exists(None, "company_settings")? {
+            return Ok(Default::default());
+        }
+        Ok(db.query_row(
+            "SELECT holder,bank,account,branch_ifsc FROM company_settings WHERE id=1",
+            [],
+            |r| Ok([r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?]),
+        )?)
+    }
+
     pub fn invoice(&self, id: u64, key: &str) -> Result<Invoice> {
         let a = self.authorize(id, Operation::Billing)?;
         let tx = a.books.unchecked_transaction()?;

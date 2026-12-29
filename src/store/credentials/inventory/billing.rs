@@ -450,11 +450,15 @@ impl Session {
                 buyer_rank(b.name,b.phone,b.village,coalesce(c.gstin,''),?2) AS score
             FROM buyer_profiles b LEFT JOIN buyer_contacts c ON c.company=b.company AND c.buyer=b.id
             WHERE b.company=?1 AND score IS NOT NULL
-            ORDER BY score,b.name COLLATE NOCASE,b.id LIMIT 6)
-            SELECT h.*,(SELECT count(i.id) FROM sales s JOIN invoices i
-                ON i.company_id=s.company_id AND i.id=s.invoice_id
-                WHERE s.company_id=?1 AND s.buyer=h.id AND s.buyer<>'')
-            FROM hits h ORDER BY score,name COLLATE NOCASE,id")?;
+            ORDER BY score,b.name COLLATE NOCASE,b.id LIMIT 6
+        ), visits AS (
+            SELECT s.buyer,count(i.id) AS orders
+            FROM sales s JOIN invoices i ON i.company_id=s.company_id AND i.id=s.invoice_id
+            WHERE s.company_id=?1 AND s.buyer<>'' AND s.buyer IN (SELECT id FROM hits)
+            GROUP BY s.buyer
+        )
+        SELECT h.*,coalesce(v.orders,0) FROM hits h LEFT JOIN visits v ON v.buyer=h.id
+        ORDER BY h.score,h.name COLLATE NOCASE,h.id")?;
         Ok(q.query_map((&a.slots.company, term.trim().to_lowercase()), |r| Ok(Customer {
             id:r.get(0)?, name:r.get(1)?, phone:r.get(2)?, village:r.get(3)?, count:r.get(8)?,
             contact:Contact {address:r.get(4)?, state:r.get(5)?, gstin:r.get(6)?, ..Default::default()},

@@ -9,6 +9,8 @@ def sidebar(replay, login, root, home, output):
         ("customers", "Customers", 300), ("daybook", "Daybook", 340),
         ("ledgers", "Ledgers", 380), ("catalog", "Stock Catalog", 440),
         ("suppliers", "Suppliers", 420), ("purchase-orders", "Purchase Orders", 300),
+        ("tally-import", "Tally XML Import", 320), ("settings", "Settings", 340),
+        ("help", "Help & Shortcuts", 280),
     ]
 
     def tap(key):
@@ -23,11 +25,11 @@ def sidebar(replay, login, root, home, output):
     for mode in ("normal", "off"):
         keys = login + ["?", "Escape"] + gestures + ["g", "c"]
         replay("rail-film-" + mode, keys, "Current page: Stock Catalog",
-               size="1080x820", frame_ms=700, cadence=.48, video=True, rapid=2,
+               size="1080x920", frame_ms=700, cadence=.48, video=True, rapid=2,
                theme="light" if mode == "normal" else "dark")
         expect = "Off" if mode == "normal" else "On"
         replay("rail-switch-" + mode, login + settings + [tap("menu"), tap("interactive-animations")],
-               "Interactive animations · " + expect, size="1080x820", frame_ms=500,
+               "Interactive animations · " + expect, size="1080x920", frame_ms=500,
                rapid=2, video=True)
     os.environ[home] = str(root / "established")
     for i, (route, label, duration) in enumerate(routes):

@@ -687,3 +687,23 @@ fn clean_launch_names_both_storage_choices() {
         }
     }
 }
+
+#[cfg(test)]
+#[test]
+fn first_company_keeps_one_headline_and_focuses_the_form_immediately() {
+    let state = Startup::launch(Ok(vec![]));
+    let mut rt = rune::Runtime::new(state, view, (1440., 900.), rune::Env::new(false, 1.));
+    rt.frame(0.1);
+    for action in ["", "cloud", "back", "offline", "back"] {
+        if !action.is_empty() {
+            rt.click(action);
+            rt.frame(0.02);
+        }
+        let tree = rt.accessibility_tree();
+        let headings = tree.nodes.iter().filter(|(_, n)| n.label() == Some("Organize your shop")).count();
+        assert_eq!(headings, usize::from(action != "cloud"), "{action}");
+        if action == "offline" {
+            assert!(tree.nodes.iter().any(|(id, n)| *id == tree.focus && n.label() == Some("Company name")));
+        }
+    }
+}

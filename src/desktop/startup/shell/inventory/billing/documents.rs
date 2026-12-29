@@ -294,11 +294,11 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
             // The hosted queue captures the exact PDF handed off for direct printing.
             let preferences = root.join("virtual-queue");
             super::thermal::configure(&preferences, "Virtual Roll", paper)?;
-            super::thermal::send(
+            super::thermal::send_pdf(
                 &preferences,
                 "Virtual Roll",
                 paper,
-                &doc.html(paper),
+                &paper::pdf(&doc.html(paper))?,
                 |queue, file, width| {
                     assert_eq!(queue, "Virtual Roll");
                     assert_eq!(width, paper);

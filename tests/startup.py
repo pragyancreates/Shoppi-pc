@@ -112,7 +112,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         for i, event in enumerate(events[-rapid:]):
             event["t"] = start + i * .033333333
     if idle:
-        events.append({"type": "key", "name": "Left", "t": events[-1]["t"] + idle})
+        # Move focus after the idle interval without changing the active Settings tab.
+        events.append({"type": "key", "name": "Tab", "t": events[-1]["t"] + idle})
     script.write_text(json.dumps(events))
     trace = root / "network.trace"
     prefix = [] if windows else ["strace", "-f", "-e", "trace=connect,sendto,sendmsg,sendmmsg",
@@ -446,7 +447,8 @@ if "help" in groups:
     replay("owner-read-history", owner_notifications, "Low Stock · Tea")
     tree = json.loads((output / "owner-read-history-tree.json").read_text(encoding="utf8"))
     dismiss = next(e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("dismiss-"))
-    replay("owner-dismiss", owner_notifications + [alert_tap(dismiss)], "No notifications")
+    notification_footer = dict(type="wheel", x=400, y=410, dy=-1800, precise=True)
+    replay("owner-dismiss", owner_notifications + [notification_footer, alert_tap(dismiss)], "No notifications")
     for size in ("420x680", "1920x990"):
         for scale in (1, 1.25, 1.5):
             for theme in ("light", "dark"):

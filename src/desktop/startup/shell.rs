@@ -2069,7 +2069,13 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
             assert_eq!(rows.first().map(Command::label), Some(action.label));
             assert!(commands(&session, id.wrapping_add(1), action.label).is_empty());
         }
-        assert!(commands(&session, id, "Movements").is_empty());
+        // The palette links to dashboard activity without exposing a standalone route.
+        let movements = commands(&session, id, "Movements");
+        assert!(matches!(
+            movements.as_slice(),
+            [Command::Page(route)] if route.slug == "movements" && route.allowed(&session, id)
+        ));
+        assert!(commands(&session, id.wrapping_add(1), "Movements").is_empty());
         assert_eq!(
             commands(&session, id, "Settings").is_empty(),
             login == clerk

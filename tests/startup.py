@@ -103,6 +103,7 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
 
 def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
            frame_ms=None, reduced=False, rapid=0, video=False, cadence=.2):
+    print(f"Native replay {stage}", flush=True)
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
     events = [dict({"type": "key", "name": key} if isinstance(key, str) else key,
@@ -181,8 +182,8 @@ if "setup" in groups:
     (root / "Shoppi/motion-off").unlink()
     for ms in (33, 1200, 6000, 14000):
         replay(f"welcome-drift-{ms}", ["Tab"], "Organize your shop", frame_ms=ms, size="1200x800", video=ms == 14000)
-    drags = [dict(type="drag", key="welcome-4", dx=410, dy=-60, dur=.36),
-             dict(type="drag", key="welcome-0", dx=110, dy=170, dur=.36)]
+    drags = [dict(type="drag", key="welcome-4", dx=398, dy=14, dur=.36),
+             dict(type="drag", key="welcome-0", dx=-36, dy=178, dur=.36)]
     replay("welcome-dropped", drags, "Organize your shop", size="1200x800",
            cadence=.65, frame_ms=550)
     dropped = json.loads((output / "welcome-dropped-tree.json").read_text(encoding="utf8"))

@@ -12,7 +12,9 @@ def sidebar(replay, login, root, home, output):
     ]
 
     def tap(key):
-        return dict(type="tap", key=key)
+        # Release before the next 33ms input. Rune's default 80ms hold
+        # overlaps rapid clicks and shifts the sampled midpoint.
+        return dict(type="tap", key=key, hold=.01)
 
     os.environ[home] = str(root / "typical")
     gestures = [tap("menu"), tap("menu")] + [tap("nav-" + route) for route, _, _ in routes]
@@ -21,7 +23,7 @@ def sidebar(replay, login, root, home, output):
     for mode in ("normal", "off"):
         keys = login + ["?", "Escape"] + gestures + ["g", "c"]
         replay("rail-film-" + mode, keys, "Current page: Stock Catalog",
-               size="1080x820", frame_ms=700, cadence=.48, video=True,
+               size="1080x820", frame_ms=700, cadence=.48, video=True, rapid=2,
                theme="light" if mode == "normal" else "dark")
         expect = "Off" if mode == "normal" else "On"
         replay("rail-switch-" + mode, login + settings + [tap("menu"), tap("interactive-animations")],
@@ -29,9 +31,9 @@ def sidebar(replay, login, root, home, output):
                rapid=2, video=True)
     os.environ[home] = str(root / "established")
     for i, (route, label, duration) in enumerate(routes):
-        times = [duration // 2, duration + 80]
+        times = [duration // 2, duration + 100]
         if route == "suppliers":
-            times += [135, 285]
+            times += [150, 270]
         if route == "catalog":
             times += [110, 330]
         for ms in times:
@@ -52,5 +54,7 @@ def sidebar(replay, login, root, home, output):
                frame_ms=ms, size="1366x900")
     replay("rail-rapid", login + [tap("menu"), tap("menu"), tap("nav-dashboard")],
            "Current page: Dashboard", rapid=3, frame_ms=650, size="900x680", video=True)
+    replay("rail-interrupt", login + [tap("nav-suppliers"), tap("nav-customers"), tap("nav-catalog")],
+           "Current page: Stock Catalog", rapid=3, frame_ms=110, size="1366x900")
     replay("rail-reduced", login + ["g", "c"], "Current page: Stock Catalog",
            size="900x680", theme="dark", scale=1.25, reduced=True, frame_ms=110)

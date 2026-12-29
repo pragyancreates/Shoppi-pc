@@ -157,7 +157,7 @@ impl Scene {
             }
             // Use window travel from the original grab, independent of redraws.
             // Store fractions so drops survive resizing and the final gathering.
-            let margin = if id < 4 { 0.09 } else { 0.06 };
+            let margin = if id < 4 { 0.09 } else { 0.065 };
             scene.dropped[id] = Some((
                 ((drag.data_xy[0] + drag.dx) / w).clamp(margin, 1. - margin),
                 ((drag.data_xy[1] + drag.dy) / h).clamp(0.19, 0.87),
@@ -309,8 +309,8 @@ fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
         .tracking(-size * 0.035)
     };
     let origins = [
-        (9., 37., -9.),
-        (14., 56., 11.),
+        (8., 45., -9.),
+        (19., 57., 11.),
         (34., 23., -14.),
         (36., 44., 8.),
         (47., 30., -9.),
@@ -319,10 +319,10 @@ fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
         (89., 30., 13.),
         (8., 77., 8.),
         (20., 85., -11.),
-        (26., 64., 13.),
+        (29., 65., 13.),
         (34., 82., -7.),
-        (58., 84., -13.),
-        (67., 59., 8.),
+        (54., 83., -13.),
+        (68., 69., 8.),
         (77., 81., -5.),
         (91., 85., 10.),
     ];
@@ -354,7 +354,7 @@ fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
             250. + i as f32 * 21.
         };
         let p = ease(ms, delay, delay + if italic { 204. } else { 219. });
-        let (x, mut y, a) = scene.pose(
+        let (mut x, mut y, a) = scene.pose(
             i + 4,
             (w, h),
             origins[i],
@@ -366,6 +366,14 @@ fn letters(mut art: El, w: f32, h: f32, scene: &Scene, ms: f32) -> El {
         );
         // Give “your” a lower path across the baseline while “Organize”
         // descends. The runs meet only as the final word starts to land.
+        if i == 0 {
+            // Sweep the O around the parcel's left side before it reaches the baseline.
+            x = (x - w * 0.13 * p * (1. - p)).max(em * 0.46);
+            y += h * 0.33 * p * (1. - p);
+        }
+        if italic {
+            y += h * 0.27 * p * (1. - p);
+        }
         if (8..12).contains(&i) {
             y += h * 0.49 * p * (1. - p);
         }

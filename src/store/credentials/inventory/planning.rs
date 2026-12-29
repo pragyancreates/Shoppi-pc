@@ -647,7 +647,7 @@ impl Session {
         };
         let mut by_order: std::collections::HashMap<_, _> = orders
             .iter()
-            .map(|order| (order.number.as_str(), (&order.lines, Vec::new(), None::<u64>)))
+            .map(|order| (order.number.as_str(), (orders::OrderLines::new(&order.lines), Vec::new(), None::<u64>)))
             .collect();
         let mut query = tx.prepare(&format!(
             "SELECT d.voucher,d.day,d.amount,d.request,d.number,{lead}

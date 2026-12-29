@@ -308,17 +308,88 @@ pub struct Delivery {
     pub lines: Vec<Line>,
 }
 
+// Avoid building a map for short orders or a single lookup on a large one.
+// Reuse the first line for duplicate IDs, as the original linear search did.
+const INDEX_MIN_LINES: usize = 128;
+
+pub(super) struct OrderLines<'a> {
+    lines: &'a [Line],
+    index: Option<std::collections::HashMap<&'a str, &'a Line>>,
+    probes: usize,
+}
+
+impl<'a> OrderLines<'a> {
+    pub(super) fn new(lines: &'a [Line]) -> Self {
+        Self { lines, index: None, probes: 0 }
+    }
+
+    fn lookup(&mut self, item: &str) -> Option<&'a Line> {
+        if self.lines.len() < INDEX_MIN_LINES || self.probes < INDEX_MIN_LINES / 2 {
+            self.probes = self.probes.saturating_add(1);
+            return self.lines.iter().find(|line| line.item == item);
+        }
+        let lines = self.lines;
+        let index = self.index.get_or_insert_with(|| {
+            let mut map = std::collections::HashMap::with_capacity(lines.len());
+            for line in lines {
+                map.entry(line.item.as_str()).or_insert(line);
+            }
+            map
+        });
+        index.get(item).copied()
+    }
+}
+
+fn collect_removed(removed: &mut Vec<Line>, previous: Vec<Line>, current: &[Line]) {
+    if previous.len() < INDEX_MIN_LINES / 2 || current.len() < INDEX_MIN_LINES {
+        removed.extend(previous.into_iter().filter(|l| !current.iter().any(|c| c.item == l.item)));
+        return;
+    }
+    let present: std::collections::HashSet<_> =
+        current.iter().map(|line| line.item.as_str()).collect();
+    removed.extend(previous.into_iter().filter(|line| !present.contains(line.item.as_str())));
+}
+
+#[test]
+fn revision_lookup_preserves_removal_order_and_first_labels() {
+    for n in [1, 8, 32, 64, 128, 512, 1024] {
+        let mut ordered: Vec<_> = (0..n).map(|i| {
+            let mut line = Line::new(&format!("item-{i}"), 1, 500);
+            line.name = format!("First {i}");
+            line.unit = "box".into();
+            line
+        }).collect();
+        ordered.push(Line::new("item-0", 2, 900));
+        let mut previous = ordered.clone();
+        previous.reverse();
+        for line in previous.iter_mut().skip(1).step_by(3) {
+            line.item.push_str("-removed");
+        }
+        let expected: Vec<_> = previous.iter()
+            .filter(|l| !ordered.iter().any(|o| o.item == l.item))
+            .map(|l| l.item.clone()).collect();
+        let mut removed = vec![];
+        collect_removed(&mut removed, previous, &ordered);
+        assert!(removed.iter().map(|l| &l.item).eq(&expected));
+
+        let mut source = OrderLines::new(&ordered);
+        for line in ordered.iter().rev() {
+            let first = ordered.iter().find(|o| o.item == line.item).unwrap();
+            let found = source.lookup(&line.item).unwrap();
+            assert_eq!((&found.name, &found.unit), (&first.name, &first.unit));
+        }
+        assert!(source.lookup("missing").is_none());
+    }
+}
+
 impl Delivery {
     // Both the order detail and supplier report display names and units from
     // the order snapshot, even if the current catalog has since changed.
-    pub(super) fn from_row(row: &rusqlite::Row<'_>, ordered: &[Line]) -> Result<Self> {
+    pub(super) fn from_row(row: &rusqlite::Row<'_>, ordered: &mut OrderLines<'_>) -> Result<Self> {
         let (_, _, mut lines): (String, i64, Vec<Line>) =
             serde_json::from_str(&row.get::<_, String>(3)?)?;
         for line in &mut lines {
-            let source = ordered
-                .iter()
-                .find(|o| o.item == line.item)
-                .ok_or("Order line missing")?;
+            let source = ordered.lookup(&line.item).ok_or("Order line missing")?;
             line.name.clone_from(&source.name);
             line.unit.clone_from(&source.unit);
         }
@@ -557,17 +628,14 @@ impl Session {
         )?;
         for json in q.query_map(args, |r| r.get::<_, String>(0))? {
             let order: Order = serde_json::from_str(&json?)?;
-            history.removed.extend(
-                previous
-                    .into_iter()
-                    .filter(|l| !order.lines.iter().any(|current| current.item == l.item)),
-            );
+            collect_removed(&mut history.removed, previous, &order.lines);
             previous = order.lines;
         }
         let mut q=a.books.prepare("SELECT voucher,day,amount,request FROM deliveries WHERE company=? AND number=? ORDER BY rowid")?;
         let mut rows = q.query(args)?;
+        let mut source = OrderLines::new(&previous);
         while let Some(r) = rows.next()? {
-            history.deliveries.push(Delivery::from_row(r, &previous)?);
+            history.deliveries.push(Delivery::from_row(r, &mut source)?);
         }
         Ok(history)
     }

@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        768.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 768.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#070c09ff"
     },
     {
-      "path": "#0/#0",
+      "path": "rune-frame/#0/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -56,7 +80,7 @@
       "fill": "#070c09ff"
     },
     {
-      "path": "#0/#0/logout",
+      "path": "rune-frame/#0/#0/logout",
       "role": "button",
       "rect": [
         24.0,
@@ -92,7 +116,7 @@
       ]
     },
     {
-      "path": "#0/#0/logout/#0",
+      "path": "rune-frame/#0/#0/logout/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -115,7 +139,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/change-password",
+      "path": "rune-frame/#0/#0/change-password",
       "role": "button",
       "rect": [
         24.0,
@@ -151,7 +175,7 @@
       ]
     },
     {
-      "path": "#0/#0/change-password/#0",
+      "path": "rune-frame/#0/#0/change-password/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -174,10 +198,32 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/staff",
+      "path": "rune-frame/#0/#0/#2",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        64.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": true,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/#0/staff",
       "role": "button",
       "rect": [
-        1310.0,
+        1172.0,
         16.0,
         36.0,
         36.0
@@ -210,10 +256,10 @@
       ]
     },
     {
-      "path": "#0/#0/staff/#0",
+      "path": "rune-frame/#0/#0/staff/#0",
       "role": "icon",
       "rect": [
-        1319.91,
+        1181.91,
         25.91,
         16.2,
         16.2
@@ -233,10 +279,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/settings",
+      "path": "rune-frame/#0/#0/settings",
       "role": "button",
       "rect": [
-        1266.0,
+        1128.0,
         16.0,
         36.0,
         36.0
@@ -269,10 +315,10 @@
       ]
     },
     {
-      "path": "#0/#0/settings/#0",
+      "path": "rune-frame/#0/#0/settings/#0",
       "role": "icon",
       "rect": [
-        1275.91,
+        1137.91,
         25.91,
         16.2,
         16.2
@@ -292,7 +338,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/open-search",
+      "path": "rune-frame/#0/#0/open-search",
       "role": "button",
       "rect": [
         104.0,
@@ -328,7 +374,7 @@
       ]
     },
     {
-      "path": "#0/#0/open-search/#0",
+      "path": "rune-frame/#0/#0/open-search/#0",
       "role": "icon",
       "rect": [
         113.91,
@@ -351,7 +397,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/open-search/#1",
+      "path": "rune-frame/#0/#0/open-search/#1",
       "role": "text",
       "rect": [
         494.0,
@@ -395,7 +441,7 @@
       ]
     },
     {
-      "path": "#0/#0/open-search/#2",
+      "path": "rune-frame/#0/#0/open-search/#2",
       "role": "text",
       "rect": [
         144.0,
@@ -438,10 +484,10 @@
       ]
     },
     {
-      "path": "#0/#0/notifications",
+      "path": "rune-frame/#0/#0/notifications",
       "role": "button",
       "rect": [
-        1222.0,
+        1084.0,
         16.0,
         36.0,
         36.0
@@ -474,10 +520,10 @@
       ]
     },
     {
-      "path": "#0/#0/notifications/#0",
+      "path": "rune-frame/#0/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        1231.91,
+        1093.91,
         25.91,
         16.2,
         16.2
@@ -497,10 +543,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/notifications/#1",
+      "path": "rune-frame/#0/#0/notifications/#1",
       "role": "text",
       "rect": [
-        1236.0,
+        1098.0,
         11.0,
         25.83,
         13.75
@@ -533,17 +579,17 @@
       ],
       "baseline": 21.0,
       "inkBounds": [
-        1239.0,
+        1101.0,
         11.0,
         19.82,
         13.75
       ]
     },
     {
-      "path": "#0/#0/refresh",
+      "path": "rune-frame/#0/#0/refresh",
       "role": "button",
       "rect": [
-        1178.0,
+        1040.0,
         16.0,
         36.0,
         36.0
@@ -576,10 +622,10 @@
       ]
     },
     {
-      "path": "#0/#0/refresh/#0",
+      "path": "rune-frame/#0/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        1187.91,
+        1049.91,
         25.91,
         16.2,
         16.2
@@ -599,10 +645,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/theme",
+      "path": "rune-frame/#0/#0/theme",
       "role": "button",
       "rect": [
-        1134.0,
+        996.0,
         16.0,
         36.0,
         36.0
@@ -635,10 +681,10 @@
       ]
     },
     {
-      "path": "#0/#0/theme/#0",
+      "path": "rune-frame/#0/#0/theme/#0",
       "role": "icon",
       "rect": [
-        1143.91,
+        1005.91,
         25.91,
         16.2,
         16.2
@@ -658,7 +704,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/menu",
+      "path": "rune-frame/#0/#0/menu",
       "role": "button",
       "rect": [
         24.0,
@@ -694,7 +740,7 @@
       ]
     },
     {
-      "path": "#0/#0/menu/#0",
+      "path": "rune-frame/#0/#0/menu/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -717,12 +763,12 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/#9",
+      "path": "rune-frame/#0/#0/#10",
       "role": "text",
       "rect": [
         574.0,
         14.0,
-        540.0,
+        402.0,
         17.5
       ],
       "opacity": 1.0,
@@ -760,7 +806,7 @@
       ]
     },
     {
-      "path": "#0/#0/#10",
+      "path": "rune-frame/#0/#0/#11",
       "role": "text",
       "rect": [
         574.0,
@@ -803,7 +849,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation",
+      "path": "rune-frame/#0/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -828,7 +874,7 @@
       "clips": true
     },
     {
-      "path": "#0/#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         24.0,
@@ -865,7 +911,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -888,7 +934,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -911,7 +957,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         24.0,
@@ -948,7 +994,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -971,7 +1017,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -994,7 +1040,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-customers",
+      "path": "rune-frame/#0/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         24.0,
@@ -1031,7 +1077,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1054,7 +1100,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1077,7 +1123,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         24.0,
@@ -1114,7 +1160,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1137,7 +1183,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1160,7 +1206,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         24.0,
@@ -1197,7 +1243,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1220,7 +1266,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1243,7 +1289,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         24.0,
@@ -1288,7 +1334,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1311,7 +1357,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1334,7 +1380,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         24.0,
@@ -1371,7 +1417,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1394,7 +1440,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1417,7 +1463,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         24.0,
@@ -1454,7 +1500,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1477,7 +1523,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1500,7 +1546,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         24.0,
@@ -1537,7 +1583,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1560,7 +1606,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1583,7 +1629,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-settings",
+      "path": "rune-frame/#0/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         24.0,
@@ -1620,7 +1666,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1643,7 +1689,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1666,7 +1712,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/navigation/nav-help",
+      "path": "rune-frame/#0/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         24.0,
@@ -1703,7 +1749,7 @@
       ]
     },
     {
-      "path": "#0/#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1726,7 +1772,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1749,7 +1795,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#0/workspace",
+      "path": "rune-frame/#0/#0/workspace",
       "role": "group",
       "rect": [
         92.0,
@@ -1774,7 +1820,7 @@
       "clips": true
     },
     {
-      "path": "#0/#0/workspace/#0",
+      "path": "rune-frame/#0/#0/workspace/#0",
       "role": "text",
       "rect": [
         108.0,
@@ -1818,7 +1864,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#1",
+      "path": "rune-frame/#0/#0/workspace/#1",
       "role": "group",
       "rect": [
         108.0,
@@ -1841,7 +1887,7 @@
       "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner"
     },
     {
-      "path": "#0/#0/workspace/#2",
+      "path": "rune-frame/#0/#0/workspace/#2",
       "role": "group",
       "rect": [
         108.0,
@@ -1864,7 +1910,7 @@
       "baseline": 297.0
     },
     {
-      "path": "#0/#0/workspace/#2/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1886,7 +1932,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#0",
       "role": "text",
       "rect": [
         124.0,
@@ -1929,7 +1975,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -1971,7 +2017,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#1/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#1/#0",
       "role": "text",
       "rect": [
         140.0,
@@ -2014,7 +2060,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/new-record",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/new-record",
       "role": "button",
       "rect": [
         1184.0,
@@ -2058,7 +2104,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/new-record/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/new-record/#0",
       "role": "text",
       "rect": [
         1219.53,
@@ -2101,7 +2147,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/inventory-search",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/inventory-search",
       "role": "textbox",
       "rect": [
         140.0,
@@ -2147,7 +2193,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/inventory-filter",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/inventory-filter",
       "role": "button",
       "rect": [
         944.0,
@@ -2183,7 +2229,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/inventory-filter/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/inventory-filter/#0",
       "role": "text",
       "rect": [
         981.2,
@@ -2226,7 +2272,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5",
       "role": "group",
       "rect": [
         628.0,
@@ -2249,7 +2295,7 @@
       "baseline": 148.0
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5/catalog-file",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5/catalog-file",
       "role": "textbox",
       "rect": [
         628.0,
@@ -2289,7 +2335,7 @@
       "baseline": 148.0
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5/export",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5/export",
       "role": "button",
       "rect": [
         912.0,
@@ -2325,7 +2371,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5/export/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5/export/#0",
       "role": "text",
       "rect": [
         935.61,
@@ -2368,7 +2414,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5/import",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5/import",
       "role": "button",
       "rect": [
         1042.0,
@@ -2404,7 +2450,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/#5/import/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/#5/import/#0",
       "role": "text",
       "rect": [
         1065.55,
@@ -2447,7 +2493,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/sort",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/sort",
       "role": "button",
       "rect": [
         1116.0,
@@ -2483,7 +2529,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/sort/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/sort/#0",
       "role": "text",
       "rect": [
         1161.19,
@@ -2526,7 +2572,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-0",
       "role": "button",
       "rect": [
         376.0,
@@ -2552,7 +2598,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-0/#0",
       "role": "group",
       "rect": [
         386.0,
@@ -2575,7 +2621,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-0/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-0/#0/#0",
       "role": "text",
       "rect": [
         386.0,
@@ -2618,7 +2664,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-0/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-0/#0/#1",
       "role": "icon",
       "rect": [
         528.0,
@@ -2641,7 +2687,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-1",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-1",
       "role": "button",
       "rect": [
         564.0,
@@ -2667,7 +2713,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-1/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-1/#0",
       "role": "group",
       "rect": [
         574.0,
@@ -2690,7 +2736,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-1/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-1/#0/#0",
       "role": "text",
       "rect": [
         574.0,
@@ -2733,7 +2779,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-1/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-1/#0/#1",
       "role": "icon",
       "rect": [
         700.0,
@@ -2756,7 +2802,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-2",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-2",
       "role": "button",
       "rect": [
         736.0,
@@ -2782,7 +2828,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-2/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-2/#0",
       "role": "group",
       "rect": [
         746.0,
@@ -2805,7 +2851,7 @@
       "baseline": 258.5
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-2/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-2/#0/#0",
       "role": "text",
       "rect": [
         746.0,
@@ -2848,7 +2894,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#0/facet-2/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#0/facet-2/#0/#1",
       "role": "icon",
       "rect": [
         908.0,
@@ -2871,7 +2917,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2913,7 +2959,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2936,7 +2982,7 @@
       "baseline": 338.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2959,7 +3005,7 @@
       "baseline": 338.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3002,7 +3048,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#1",
       "role": "text",
       "rect": [
         396.2,
@@ -3045,7 +3091,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#2",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#2",
       "role": "text",
       "rect": [
         549.7,
@@ -3088,7 +3134,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#3",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#3",
       "role": "text",
       "rect": [
         751.7,
@@ -3131,7 +3177,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#4",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#4",
       "role": "text",
       "rect": [
         905.2,
@@ -3174,7 +3220,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#0/#5",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#0/#5",
       "role": "text",
       "rect": [
         1049.0,
@@ -3217,7 +3263,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#0/#1",
       "role": "text",
       "rect": [
         1158.0,
@@ -3260,7 +3306,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3282,7 +3328,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -3305,7 +3351,7 @@
       "baseline": 375.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3328,7 +3374,7 @@
       "baseline": 375.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#0",
       "role": "group",
       "rect": [
         136.0,
@@ -3351,7 +3397,7 @@
       "baseline": 375.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3394,7 +3440,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#0/#1",
       "role": "text",
       "rect": [
         136.0,
@@ -3437,7 +3483,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#1",
       "role": "text",
       "rect": [
         396.2,
@@ -3480,7 +3526,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#2",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#2",
       "role": "group",
       "rect": [
         549.7,
@@ -3503,7 +3549,7 @@
       "baseline": 375.0
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#2/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#2/#0",
       "role": "text",
       "rect": [
         549.7,
@@ -3546,7 +3592,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#2/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#2/#1",
       "role": "text",
       "rect": [
         549.7,
@@ -3589,7 +3635,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#3",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#3",
       "role": "text",
       "rect": [
         751.7,
@@ -3632,7 +3678,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#4",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#4",
       "role": "text",
       "rect": [
         905.2,
@@ -3675,7 +3721,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#0/#5",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#0/#5",
       "role": "text",
       "rect": [
         1049.0,
@@ -3718,7 +3764,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1",
       "role": "group",
       "rect": [
         1158.0,
@@ -3741,7 +3787,7 @@
       "baseline": 386.5
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/details-00000003-0000-0000-0000-0000000004b0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/details-00000003-0000-0000-0000-0000000004b0",
       "role": "button",
       "rect": [
         1158.0,
@@ -3767,7 +3813,7 @@
       "baseline": 386.5
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/details-00000003-0000-0000-0000-0000000004b0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/details-00000003-0000-0000-0000-0000000004b0/#0",
       "role": "icon",
       "rect": [
         1168.0,
@@ -3790,7 +3836,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/select-00000003-0000-0000-0000-0000000004b0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/select-00000003-0000-0000-0000-0000000004b0",
       "role": "button",
       "rect": [
         1200.0,
@@ -3816,7 +3862,7 @@
       "baseline": 386.5
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/select-00000003-0000-0000-0000-0000000004b0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/select-00000003-0000-0000-0000-0000000004b0/#0",
       "role": "icon",
       "rect": [
         1210.0,
@@ -3839,7 +3885,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/edit-00000003-0000-0000-0000-0000000004b0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/edit-00000003-0000-0000-0000-0000000004b0",
       "role": "button",
       "rect": [
         1242.0,
@@ -3865,7 +3911,7 @@
       "baseline": 386.5
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/edit-00000003-0000-0000-0000-0000000004b0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/edit-00000003-0000-0000-0000-0000000004b0/#0",
       "role": "icon",
       "rect": [
         1252.0,
@@ -3888,7 +3934,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/archive-00000003-0000-0000-0000-0000000004b0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/archive-00000003-0000-0000-0000-0000000004b0",
       "role": "button",
       "rect": [
         1284.0,
@@ -3914,7 +3960,7 @@
       "baseline": 386.5
     },
     {
-      "path": "#0/#0/workspace/#2/#1/#2/#1/archive-00000003-0000-0000-0000-0000000004b0/#0",
+      "path": "rune-frame/#0/#0/workspace/#2/#1/#2/#1/archive-00000003-0000-0000-0000-0000000004b0/#0",
       "role": "icon",
       "rect": [
         1294.0,
@@ -3937,7 +3983,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#0/workspace/#2/#2",
+      "path": "rune-frame/#0/#0/workspace/#2/#2",
       "role": "text",
       "rect": [
         124.0,
@@ -3980,7 +4026,7 @@
       ]
     },
     {
-      "path": "#0/#0/workspace/#2/#3",
+      "path": "rune-frame/#0/#0/workspace/#2/#3",
       "role": "text",
       "rect": [
         124.0,
@@ -4023,13 +4069,35 @@
       ]
     },
     {
-      "path": "#0/#1",
+      "path": "rune-frame/#0/#1",
       "role": "group",
       "rect": [
         0.0,
-        0.0,
+        32.0,
         1366.0,
-        768.0
+        736.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/#1/#0",
+      "role": "group",
+      "rect": [
+        0.0,
+        32.0,
+        1366.0,
+        736.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4045,13 +4113,13 @@
       "fill": "#000000cc"
     },
     {
-      "path": "#0/#1/record-drawer",
+      "path": "rune-frame/#0/#1/#0/record-drawer",
       "role": "dialog",
       "rect": [
         806.0,
-        0.0,
+        32.0,
         560.0,
-        768.0
+        736.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4067,7 +4135,7 @@
       "fill": "#070c09ff",
       "key": "record-drawer",
       "label": "Orvanta Soundbar",
-      "baseline": 39.0,
+      "baseline": 71.0,
       "shadows": [
         {
           "x": -8.0,
@@ -4080,11 +4148,11 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#0",
       "role": "text",
       "rect": [
         826.0,
-        20.0,
+        52.0,
         384.0,
         26.0
       ],
@@ -4114,20 +4182,20 @@
         157.48,
         26.0
       ],
-      "baseline": 39.0,
+      "baseline": 71.0,
       "inkBounds": [
         826.0,
-        20.0,
+        52.0,
         157.48,
         26.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#1",
       "role": "text",
       "rect": [
         826.0,
-        58.0,
+        90.0,
         520.0,
         13.75
       ],
@@ -4157,20 +4225,20 @@
         130.81,
         13.75
       ],
-      "baseline": 68.0,
+      "baseline": 100.0,
       "inkBounds": [
         826.0,
-        58.0,
+        90.0,
         130.81,
         13.75
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#2",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#2",
       "role": "group",
       "rect": [
         826.0,
-        83.75,
+        115.75,
         520.0,
         1.0
       ],
@@ -4188,13 +4256,13 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body",
       "role": "group",
       "rect": [
         826.0,
-        96.75,
+        128.75,
         520.0,
-        626.0
+        594.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4209,15 +4277,15 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "drawer-body",
-      "baseline": 124.75,
+      "baseline": 156.75,
       "clips": true
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#0",
       "role": "group",
       "rect": [
         831.0,
-        101.75,
+        133.75,
         510.0,
         36.0
       ],
@@ -4233,14 +4301,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 124.75
+      "baseline": 156.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#0/overview-tab",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#0/overview-tab",
       "role": "button",
       "rect": [
         831.0,
-        101.75,
+        133.75,
         249.0,
         36.0
       ],
@@ -4259,7 +4327,7 @@
       "key": "overview-tab",
       "label": "Overview",
       "borderColor": "#1c221eff",
-      "baseline": 124.75,
+      "baseline": 156.75,
       "shadows": [
         {
           "x": 0.0,
@@ -4272,11 +4340,11 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#0/overview-tab/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#0/overview-tab/#0",
       "role": "text",
       "rect": [
         924.86,
-        109.75,
+        141.75,
         61.3,
         20.0
       ],
@@ -4306,20 +4374,20 @@
         61.3,
         20.0
       ],
-      "baseline": 124.75,
+      "baseline": 156.75,
       "inkBounds": [
         924.86,
-        109.75,
+        141.75,
         61.29,
         20.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#0/history-tab",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#0/history-tab",
       "role": "button",
       "rect": [
         1088.0,
-        101.75,
+        133.75,
         249.0,
         36.0
       ],
@@ -4338,7 +4406,7 @@
       "key": "history-tab",
       "label": "History",
       "borderColor": "#1c221eff",
-      "baseline": 124.75,
+      "baseline": 156.75,
       "shadows": [
         {
           "x": 0.0,
@@ -4351,11 +4419,11 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#0/history-tab/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#0/history-tab/#0",
       "role": "text",
       "rect": [
         1189.06,
-        109.75,
+        141.75,
         46.88,
         20.0
       ],
@@ -4385,20 +4453,20 @@
         46.88,
         20.0
       ],
-      "baseline": 124.75,
+      "baseline": 156.75,
       "inkBounds": [
         1189.06,
-        109.75,
+        141.75,
         46.87,
         20.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#1",
       "role": "group",
       "rect": [
         831.0,
-        153.75,
+        185.75,
         510.0,
         114.0
       ],
@@ -4415,14 +4483,14 @@
       "loopPhase": null,
       "fill": "#00000000",
       "borderColor": "#1c221eff",
-      "baseline": 180.75
+      "baseline": 212.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#1/#0",
       "role": "text",
       "rect": [
         1028.73,
-        169.75,
+        201.75,
         114.55,
         15.0
       ],
@@ -4452,20 +4520,20 @@
         114.55,
         15.0
       ],
-      "baseline": 180.75,
+      "baseline": 212.75,
       "inkBounds": [
         1028.73,
-        169.75,
+        201.75,
         114.54,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#1/#1",
       "role": "text",
       "rect": [
         1077.0,
-        190.75,
+        222.75,
         18.0,
         37.5
       ],
@@ -4495,20 +4563,20 @@
         18.0,
         37.5
       ],
-      "baseline": 219.75,
+      "baseline": 251.75,
       "inkBounds": [
         1077.0,
-        190.75,
+        222.75,
         18.0,
         37.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#1/#2",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#1/#2",
       "role": "text",
       "rect": [
         1074.52,
-        234.25,
+        266.25,
         22.98,
         17.5
       ],
@@ -4538,20 +4606,20 @@
         22.98,
         17.5
       ],
-      "baseline": 247.25,
+      "baseline": 279.25,
       "inkBounds": [
         1074.52,
-        234.25,
+        266.25,
         22.97,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2",
       "role": "group",
       "rect": [
         831.0,
-        283.75,
+        315.75,
         510.0,
         44.5
       ],
@@ -4567,14 +4635,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 298.75
+      "baseline": 330.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#0",
       "role": "group",
       "rect": [
         831.0,
-        287.75,
+        319.75,
         249.0,
         36.5
       ],
@@ -4590,14 +4658,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 298.75
+      "baseline": 330.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        287.75,
+        319.75,
         249.0,
         15.0
       ],
@@ -4627,20 +4695,20 @@
         82.81,
         15.0
       ],
-      "baseline": 298.75,
+      "baseline": 330.75,
       "inkBounds": [
         831.0,
-        287.75,
+        319.75,
         82.81,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        306.75,
+        338.75,
         249.0,
         17.5
       ],
@@ -4670,20 +4738,20 @@
         79.88,
         17.5
       ],
-      "baseline": 319.75,
+      "baseline": 351.75,
       "inkBounds": [
         831.0,
-        306.75,
+        338.75,
         79.87,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#1",
       "role": "group",
       "rect": [
         1088.0,
-        287.75,
+        319.75,
         249.0,
         36.5
       ],
@@ -4699,14 +4767,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 298.75
+      "baseline": 330.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        287.75,
+        319.75,
         249.0,
         15.0
       ],
@@ -4736,20 +4804,20 @@
         33.41,
         15.0
       ],
-      "baseline": 298.75,
+      "baseline": 330.75,
       "inkBounds": [
         1088.0,
-        287.75,
+        319.75,
         33.4,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#2/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#2/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        306.75,
+        338.75,
         249.0,
         17.5
       ],
@@ -4779,20 +4847,20 @@
         50.8,
         17.5
       ],
-      "baseline": 319.75,
+      "baseline": 351.75,
       "inkBounds": [
         1088.0,
-        306.75,
+        338.75,
         50.79,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3",
       "role": "group",
       "rect": [
         831.0,
-        344.25,
+        376.25,
         510.0,
         44.5
       ],
@@ -4808,14 +4876,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 359.25
+      "baseline": 391.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#0",
       "role": "group",
       "rect": [
         831.0,
-        348.25,
+        380.25,
         249.0,
         36.5
       ],
@@ -4831,14 +4899,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 359.25
+      "baseline": 391.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        348.25,
+        380.25,
         249.0,
         15.0
       ],
@@ -4868,20 +4936,20 @@
         70.19,
         15.0
       ],
-      "baseline": 359.25,
+      "baseline": 391.25,
       "inkBounds": [
         831.0,
-        348.25,
+        380.25,
         70.18,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        367.25,
+        399.25,
         249.0,
         17.5
       ],
@@ -4911,20 +4979,20 @@
         88.25,
         17.5
       ],
-      "baseline": 380.25,
+      "baseline": 412.25,
       "inkBounds": [
         831.0,
-        367.25,
+        399.25,
         88.24,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#1",
       "role": "group",
       "rect": [
         1088.0,
-        348.25,
+        380.25,
         249.0,
         36.5
       ],
@@ -4940,14 +5008,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 359.25
+      "baseline": 391.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        348.25,
+        380.25,
         249.0,
         15.0
       ],
@@ -4977,20 +5045,20 @@
         93.31,
         15.0
       ],
-      "baseline": 359.25,
+      "baseline": 391.25,
       "inkBounds": [
         1088.0,
-        348.25,
+        380.25,
         93.31,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#3/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#3/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        367.25,
+        399.25,
         249.0,
         17.5
       ],
@@ -5020,20 +5088,20 @@
         17.23,
         17.5
       ],
-      "baseline": 380.25,
+      "baseline": 412.25,
       "inkBounds": [
         1088.0,
-        367.25,
+        399.25,
         17.22,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4",
       "role": "group",
       "rect": [
         831.0,
-        404.75,
+        436.75,
         510.0,
         44.5
       ],
@@ -5049,14 +5117,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 419.75
+      "baseline": 451.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#0",
       "role": "group",
       "rect": [
         831.0,
-        408.75,
+        440.75,
         249.0,
         36.5
       ],
@@ -5072,14 +5140,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 419.75
+      "baseline": 451.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        408.75,
+        440.75,
         249.0,
         15.0
       ],
@@ -5109,20 +5177,20 @@
         70.36,
         15.0
       ],
-      "baseline": 419.75,
+      "baseline": 451.75,
       "inkBounds": [
         831.0,
-        408.75,
+        440.75,
         70.36,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        427.75,
+        459.75,
         249.0,
         17.5
       ],
@@ -5152,20 +5220,20 @@
         65.28,
         17.5
       ],
-      "baseline": 440.75,
+      "baseline": 472.75,
       "inkBounds": [
         831.0,
-        427.75,
+        459.75,
         65.27,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#1",
       "role": "group",
       "rect": [
         1088.0,
-        408.75,
+        440.75,
         249.0,
         36.5
       ],
@@ -5181,14 +5249,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 419.75
+      "baseline": 451.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        408.75,
+        440.75,
         249.0,
         15.0
       ],
@@ -5218,20 +5286,20 @@
         58.0,
         15.0
       ],
-      "baseline": 419.75,
+      "baseline": 451.75,
       "inkBounds": [
         1088.0,
-        408.75,
+        440.75,
         58.0,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#4/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#4/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        427.75,
+        459.75,
         249.0,
         17.5
       ],
@@ -5261,20 +5329,20 @@
         65.48,
         17.5
       ],
-      "baseline": 440.75,
+      "baseline": 472.75,
       "inkBounds": [
         1088.0,
-        427.75,
+        459.75,
         65.48,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5",
       "role": "group",
       "rect": [
         831.0,
-        465.25,
+        497.25,
         510.0,
         44.5
       ],
@@ -5290,14 +5358,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 480.25
+      "baseline": 512.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#0",
       "role": "group",
       "rect": [
         831.0,
-        469.25,
+        501.25,
         249.0,
         36.5
       ],
@@ -5313,14 +5381,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 480.25
+      "baseline": 512.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        469.25,
+        501.25,
         249.0,
         15.0
       ],
@@ -5350,20 +5418,20 @@
         89.08,
         15.0
       ],
-      "baseline": 480.25,
+      "baseline": 512.25,
       "inkBounds": [
         831.0,
-        469.25,
+        501.25,
         89.08,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        488.25,
+        520.25,
         249.0,
         17.5
       ],
@@ -5393,20 +5461,20 @@
         22.98,
         17.5
       ],
-      "baseline": 501.25,
+      "baseline": 533.25,
       "inkBounds": [
         831.0,
-        488.25,
+        520.25,
         22.97,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#1",
       "role": "group",
       "rect": [
         1088.0,
-        469.25,
+        501.25,
         249.0,
         36.5
       ],
@@ -5422,14 +5490,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 480.25
+      "baseline": 512.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        469.25,
+        501.25,
         249.0,
         15.0
       ],
@@ -5459,20 +5527,20 @@
         102.88,
         15.0
       ],
-      "baseline": 480.25,
+      "baseline": 512.25,
       "inkBounds": [
         1088.0,
-        469.25,
+        501.25,
         102.86,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#5/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#5/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        488.25,
+        520.25,
         249.0,
         17.5
       ],
@@ -5502,20 +5570,20 @@
         8.77,
         17.5
       ],
-      "baseline": 501.25,
+      "baseline": 533.25,
       "inkBounds": [
         1088.0,
-        488.25,
+        520.25,
         8.76,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6",
       "role": "group",
       "rect": [
         831.0,
-        525.75,
+        557.75,
         510.0,
         44.5
       ],
@@ -5531,14 +5599,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 540.75
+      "baseline": 572.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#0",
       "role": "group",
       "rect": [
         831.0,
-        529.75,
+        561.75,
         249.0,
         36.5
       ],
@@ -5554,14 +5622,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 540.75
+      "baseline": 572.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        529.75,
+        561.75,
         249.0,
         15.0
       ],
@@ -5591,20 +5659,20 @@
         47.94,
         15.0
       ],
-      "baseline": 540.75,
+      "baseline": 572.75,
       "inkBounds": [
         831.0,
-        529.75,
+        561.75,
         47.93,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        548.75,
+        580.75,
         249.0,
         17.5
       ],
@@ -5634,20 +5702,20 @@
         50.52,
         17.5
       ],
-      "baseline": 561.75,
+      "baseline": 593.75,
       "inkBounds": [
         831.0,
-        548.75,
+        580.75,
         50.51,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#1",
       "role": "group",
       "rect": [
         1088.0,
-        529.75,
+        561.75,
         249.0,
         36.5
       ],
@@ -5663,14 +5731,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 540.75
+      "baseline": 572.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        529.75,
+        561.75,
         249.0,
         15.0
       ],
@@ -5700,20 +5768,20 @@
         22.75,
         15.0
       ],
-      "baseline": 540.75,
+      "baseline": 572.75,
       "inkBounds": [
         1088.0,
-        529.75,
+        561.75,
         22.74,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#6/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#6/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        548.75,
+        580.75,
         249.0,
         17.5
       ],
@@ -5743,20 +5811,20 @@
         46.31,
         17.5
       ],
-      "baseline": 561.75,
+      "baseline": 593.75,
       "inkBounds": [
         1088.0,
-        548.75,
+        580.75,
         46.3,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7",
       "role": "group",
       "rect": [
         831.0,
-        586.25,
+        618.25,
         510.0,
         44.5
       ],
@@ -5772,14 +5840,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 601.25
+      "baseline": 633.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#0",
       "role": "group",
       "rect": [
         831.0,
-        590.25,
+        622.25,
         249.0,
         36.5
       ],
@@ -5795,14 +5863,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 601.25
+      "baseline": 633.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        590.25,
+        622.25,
         249.0,
         15.0
       ],
@@ -5832,20 +5900,20 @@
         23.69,
         15.0
       ],
-      "baseline": 601.25,
+      "baseline": 633.25,
       "inkBounds": [
         831.0,
-        590.25,
+        622.25,
         23.68,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        609.25,
+        641.25,
         249.0,
         17.5
       ],
@@ -5875,20 +5943,20 @@
         59.02,
         17.5
       ],
-      "baseline": 622.25,
+      "baseline": 654.25,
       "inkBounds": [
         831.0,
-        609.25,
+        641.25,
         59.01,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#1",
       "role": "group",
       "rect": [
         1088.0,
-        590.25,
+        622.25,
         249.0,
         36.5
       ],
@@ -5904,14 +5972,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 601.25
+      "baseline": 633.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        590.25,
+        622.25,
         249.0,
         15.0
       ],
@@ -5941,20 +6009,20 @@
         46.81,
         15.0
       ],
-      "baseline": 601.25,
+      "baseline": 633.25,
       "inkBounds": [
         1088.0,
-        590.25,
+        622.25,
         46.81,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#7/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#7/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        609.25,
+        641.25,
         249.0,
         17.5
       ],
@@ -5984,20 +6052,20 @@
         109.22,
         17.5
       ],
-      "baseline": 622.25,
+      "baseline": 654.25,
       "inkBounds": [
         1088.0,
-        609.25,
+        641.25,
         109.21,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8",
       "role": "group",
       "rect": [
         831.0,
-        646.75,
+        678.75,
         510.0,
         44.5
       ],
@@ -6013,14 +6081,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 661.75
+      "baseline": 693.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#0",
       "role": "group",
       "rect": [
         831.0,
-        650.75,
+        682.75,
         249.0,
         36.5
       ],
@@ -6036,14 +6104,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 661.75
+      "baseline": 693.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        650.75,
+        682.75,
         249.0,
         15.0
       ],
@@ -6073,20 +6141,20 @@
         79.48,
         15.0
       ],
-      "baseline": 661.75,
+      "baseline": 693.75,
       "inkBounds": [
         831.0,
-        650.75,
+        682.75,
         79.48,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        669.75,
+        701.75,
         249.0,
         17.5
       ],
@@ -6116,20 +6184,20 @@
         12.7,
         17.5
       ],
-      "baseline": 682.75,
+      "baseline": 714.75,
       "inkBounds": [
         831.0,
-        669.75,
+        701.75,
         12.7,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#1",
       "role": "group",
       "rect": [
         1088.0,
-        650.75,
+        682.75,
         249.0,
         36.5
       ],
@@ -6145,14 +6213,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 661.75
+      "baseline": 693.75
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        650.75,
+        682.75,
         249.0,
         15.0
       ],
@@ -6182,20 +6250,20 @@
         64.53,
         15.0
       ],
-      "baseline": 661.75,
+      "baseline": 693.75,
       "inkBounds": [
         1088.0,
-        650.75,
+        682.75,
         64.52,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#8/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#8/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        669.75,
+        701.75,
         249.0,
         17.5
       ],
@@ -6225,20 +6293,20 @@
         200.13,
         17.5
       ],
-      "baseline": 682.75,
+      "baseline": 714.75,
       "inkBounds": [
         1088.0,
-        669.75,
+        701.75,
         200.12,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9",
       "role": "group",
       "rect": [
         831.0,
-        707.25,
+        739.25,
         510.0,
         44.5
       ],
@@ -6254,14 +6322,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 722.25
+      "baseline": 754.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#0",
       "role": "group",
       "rect": [
         831.0,
-        711.25,
+        743.25,
         249.0,
         36.5
       ],
@@ -6277,14 +6345,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 722.25
+      "baseline": 754.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#0/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#0/#0",
       "role": "text",
       "rect": [
         831.0,
-        711.25,
+        743.25,
         249.0,
         15.0
       ],
@@ -6314,20 +6382,20 @@
         47.06,
         15.0
       ],
-      "baseline": 722.25,
+      "baseline": 754.25,
       "inkBounds": [
         831.0,
-        711.25,
+        743.25,
         47.05,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#0/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#0/#1",
       "role": "text",
       "rect": [
         831.0,
-        730.25,
+        762.25,
         249.0,
         17.5
       ],
@@ -6357,20 +6425,20 @@
         126.02,
         17.5
       ],
-      "baseline": 743.25,
+      "baseline": 775.25,
       "inkBounds": [
         831.0,
-        730.25,
+        762.25,
         126.01,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#1",
       "role": "group",
       "rect": [
         1088.0,
-        711.25,
+        743.25,
         249.0,
         36.5
       ],
@@ -6386,14 +6454,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 722.25
+      "baseline": 754.25
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#1/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#1/#0",
       "role": "text",
       "rect": [
         1088.0,
-        711.25,
+        743.25,
         249.0,
         15.0
       ],
@@ -6423,20 +6491,20 @@
         36.63,
         15.0
       ],
-      "baseline": 722.25,
+      "baseline": 754.25,
       "inkBounds": [
         1088.0,
-        711.25,
+        743.25,
         36.62,
         15.0
       ]
     },
     {
-      "path": "#0/#1/record-drawer/drawer-body/#9/#1/#1",
+      "path": "rune-frame/#0/#1/#0/record-drawer/drawer-body/#9/#1/#1",
       "role": "text",
       "rect": [
         1088.0,
-        730.25,
+        762.25,
         249.0,
         17.5
       ],
@@ -6466,68 +6534,20 @@
         12.7,
         17.5
       ],
-      "baseline": 743.25,
+      "baseline": 775.25,
       "inkBounds": [
         1088.0,
-        730.25,
+        762.25,
         12.7,
         17.5
       ]
     },
     {
-      "path": "#0/#1/record-drawer/close-product",
-      "role": "button",
-      "rect": [
-        1328.0,
-        12.0,
-        26.0,
-        26.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 13.0,
-      "focusable": true,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "close-product",
-      "label": "Close",
-      "baseline": 33.0
-    },
-    {
-      "path": "#0/#1/record-drawer/close-product/#0",
-      "role": "icon",
-      "rect": [
-        1333.0,
-        17.0,
-        16.0,
-        16.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "color": "#a1aba5ff"
-    },
-    {
-      "path": "#0/#1/record-drawer/#5",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#4",
       "role": "group",
       "rect": [
         1224.0,
-        18.0,
+        50.0,
         76.0,
         36.0
       ],
@@ -6543,14 +6563,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 44.0
+      "baseline": 76.0
     },
     {
-      "path": "#0/#1/record-drawer/#5/edit-product",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#4/edit-product",
       "role": "button",
       "rect": [
         1224.0,
-        18.0,
+        50.0,
         36.0,
         36.0
       ],
@@ -6569,14 +6589,14 @@
       "key": "edit-product",
       "label": "Edit product",
       "help": "Edit",
-      "baseline": 44.0
+      "baseline": 76.0
     },
     {
-      "path": "#0/#1/record-drawer/#5/edit-product/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#4/edit-product/#0",
       "role": "icon",
       "rect": [
         1234.0,
-        28.0,
+        60.0,
         16.0,
         16.0
       ],
@@ -6595,11 +6615,11 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/#1/record-drawer/#5/archive-product",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#4/archive-product",
       "role": "button",
       "rect": [
         1264.0,
-        18.0,
+        50.0,
         36.0,
         36.0
       ],
@@ -6618,14 +6638,14 @@
       "key": "archive-product",
       "label": "Archive product",
       "help": "Archive",
-      "baseline": 44.0
+      "baseline": 76.0
     },
     {
-      "path": "#0/#1/record-drawer/#5/archive-product/#0",
+      "path": "rune-frame/#0/#1/#0/record-drawer/#4/archive-product/#0",
       "role": "icon",
       "rect": [
         1274.0,
-        28.0,
+        60.0,
         16.0,
         16.0
       ],
@@ -6642,10 +6662,407 @@
       "loopPhase": null,
       "fill": "#00000000",
       "color": "#a1aba5ff"
+    },
+    {
+      "path": "rune-frame/#0/#1/#0/record-drawer/close-product",
+      "role": "button",
+      "rect": [
+        1328.0,
+        44.0,
+        26.0,
+        26.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 13.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "close-product",
+      "label": "Close",
+      "baseline": 65.0
+    },
+    {
+      "path": "rune-frame/#0/#1/#0/record-drawer/close-product/#0",
+      "role": "icon",
+      "rect": [
+        1333.0,
+        49.0,
+        16.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "color": "#a1aba5ff"
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        1246.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        1292.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "overflow: #0/#0/notifications/#1 3.8pt past its parent"
+    "overflow: rune-frame/#0/#0/notifications/#1 3.8pt past its parent"
   ],
   "title": "Shoppi",
   "accessibility": {
@@ -6658,173 +7075,21 @@
     "children": [
       {
         "bounds": [
-          24.0,
-          708.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          24.0,
-          656.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          1310.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          1266.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          104.0,
-          16.0,
-          448.0,
-          36.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          1222.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 863 unread",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          1178.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          1134.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "theme",
-        "name": "Switch to light mode",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          24.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          574.0,
-          14.0,
-          540.0,
-          17.5
-        ],
-        "name": "Avenora Electronics & Appliances  ·  owner",
-        "role": "label",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
-          574.0,
-          36.0,
-          168.0,
-          17.5
-        ],
-        "name": "Updated 12:00:00 UTC",
-        "role": "label",
-        "states": [
-          "disabled"
-        ]
-      },
-      {
-        "bounds": [
           0.0,
-          68.0,
-          92.0,
-          580.0
+          0.0,
+          1366.0,
+          768.0
         ],
         "children": [
           {
             "bounds": [
               24.0,
-              74.0,
+              708.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button",
             "states": [
               "disabled"
@@ -6833,12 +7098,12 @@
           {
             "bounds": [
               24.0,
-              126.0,
+              656.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button",
             "states": [
               "disabled"
@@ -6846,13 +7111,13 @@
           },
           {
             "bounds": [
-              24.0,
-              178.0,
-              44.0,
-              44.0
+              1172.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-customers",
-            "name": "Customers",
+            "key": "staff",
+            "name": "Manage staff",
             "role": "button",
             "states": [
               "disabled"
@@ -6860,96 +7125,12 @@
           },
           {
             "bounds": [
-              24.0,
-              230.0,
-              44.0,
-              44.0
+              1128.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-daybook",
-            "name": "Daybook",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              282.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Current page: Stock Catalog",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Suppliers",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Purchase Orders",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              24.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
+            "key": "settings",
             "name": "Settings",
             "role": "button",
             "states": [
@@ -6958,1129 +7139,1431 @@
           },
           {
             "bounds": [
+              104.0,
+              16.0,
+              448.0,
+              36.0
+            ],
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
+            "role": "button",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
+              1084.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "notifications",
+            "name": "Notifications · 863 unread",
+            "role": "button",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
+              1040.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
+              996.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "theme",
+            "name": "Switch to light mode",
+            "role": "button",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
               24.0,
-              594.0,
+              16.0,
               44.0,
               44.0
             ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
+            "key": "menu",
+            "name": "Expand navigation",
             "role": "button",
             "states": [
               "disabled"
             ]
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "disabled",
-          "clips"
-        ]
-      },
-      {
-        "bounds": [
-          92.0,
-          72.0,
-          1274.0,
-          696.0
-        ],
-        "children": [
+          },
           {
             "bounds": [
-              108.0,
+              574.0,
+              14.0,
+              402.0,
+              17.5
+            ],
+            "name": "Avenora Electronics & Appliances  ·  owner",
+            "role": "label",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
+              574.0,
+              36.0,
+              168.0,
+              17.5
+            ],
+            "name": "Updated 12:00:00 UTC",
+            "role": "label",
+            "states": [
+              "disabled"
+            ]
+          },
+          {
+            "bounds": [
+              0.0,
+              68.0,
               92.0,
-              1242.0,
-              32.0
-            ],
-            "name": "Workspace: Stock Catalog",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              108.0,
-              128.0,
-              1242.0,
-              1.0
-            ],
-            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
-            "role": "group",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              124.0,
-              133.0,
-              188.5,
-              17.5
-            ],
-            "name": "1200 items · 240 need details",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              140.0,
-              197.0,
-              1176.0,
-              15.0
-            ],
-            "name": "Needs details     Items missing key fields or awaiting review",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1184.0,
-              127.0,
-              148.0,
-              36.0
-            ],
-            "key": "new-record",
-            "name": "Add Item",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              140.0,
-              237.0,
-              224.0,
-              36.0
-            ],
-            "key": "inventory-search",
-            "name": "Search stock",
-            "placeholder": "Search products, SKU, model…",
-            "role": "text-input",
-            "selection": [
-              1,
-              8,
-              1,
-              8
-            ],
-            "states": [
-              "disabled"
-            ],
-            "value": "AV-01199"
-          },
-          {
-            "bounds": [
-              944.0,
-              237.0,
-              160.0,
-              36.0
-            ],
-            "key": "inventory-filter",
-            "name": "Show: Active",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              628.0,
-              127.0,
-              276.0,
-              36.0
-            ],
-            "key": "catalog-file",
-            "name": "Absolute file path",
-            "placeholder": "Absolute file path…",
-            "role": "text-input",
-            "selection": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "states": [
-              "disabled"
-            ],
-            "value": ""
-          },
-          {
-            "bounds": [
-              912.0,
-              127.0,
-              122.0,
-              36.0
-            ],
-            "key": "export",
-            "name": "Export CSV",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1042.0,
-              127.0,
-              122.0,
-              36.0
-            ],
-            "key": "import",
-            "name": "Import CSV",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1116.0,
-              237.0,
-              158.0,
-              36.0
-            ],
-            "key": "sort",
-            "name": "Name A–Z",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              376.0,
-              237.0,
-              176.0,
-              36.0
-            ],
-            "key": "facet-0",
-            "name": "All Groups / Categories",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              564.0,
-              237.0,
-              160.0,
-              36.0
-            ],
-            "key": "facet-1",
-            "name": "All Brands",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              736.0,
-              237.0,
-              196.0,
-              36.0
-            ],
-            "key": "facet-2",
-            "name": "All Suppliers",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              136.0,
-              323.0,
-              252.2,
-              20.0
-            ],
-            "name": "Item Name",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              396.2,
-              323.0,
-              145.5,
-              20.0
-            ],
-            "name": "Model Number",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              549.7,
-              323.0,
-              194.0,
-              20.0
-            ],
-            "name": "Brand / Preset",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              751.7,
-              323.0,
-              145.5,
-              20.0
-            ],
-            "name": "Stock Qty",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              905.2,
-              323.0,
-              135.8,
-              20.0
-            ],
-            "name": "Rate / Price (₹)",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1049.0,
-              323.0,
-              97.0,
-              20.0
-            ],
-            "name": "HSN Code",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1158.0,
-              324.3,
-              48.0,
-              17.5
-            ],
-            "name": "Actions",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              136.0,
-              360.0,
-              252.2,
-              20.0
-            ],
-            "name": "Orvanta Soundbar",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              136.0,
-              382.0,
-              252.2,
-              15.0
-            ],
-            "name": "AV-01199",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              396.2,
-              371.0,
-              145.5,
-              15.0
-            ],
-            "name": "Or-01199-711",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              549.7,
-              360.0,
-              194.0,
-              20.0
-            ],
-            "name": "Orvanta",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              549.7,
-              382.0,
-              194.0,
-              15.0
-            ],
-            "name": "Audio & Video",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              751.7,
-              371.0,
-              145.5,
-              15.0
-            ],
-            "name": "1  ·  Low stock",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              905.2,
-              368.5,
-              135.8,
-              20.0
-            ],
-            "name": "₹1,680.00",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1049.0,
-              368.5,
-              97.0,
-              20.0
-            ],
-            "name": "85",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1158.0,
-              360.5,
-              36.0,
-              36.0
-            ],
-            "key": "details-00000003-0000-0000-0000-0000000004b0",
-            "name": "Details for Orvanta Soundbar",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1200.0,
-              360.5,
-              36.0,
-              36.0
-            ],
-            "key": "select-00000003-0000-0000-0000-0000000004b0",
-            "name": "Select Orvanta Soundbar Or-01199-711",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1242.0,
-              360.5,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000003-0000-0000-0000-0000000004b0",
-            "name": "Edit Orvanta Soundbar",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              1284.0,
-              360.5,
-              36.0,
-              36.0
-            ],
-            "key": "archive-00000003-0000-0000-0000-0000000004b0",
-            "name": "Archive item Orvanta Soundbar",
-            "role": "button",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              124.0,
-              423.0,
-              1210.0,
-              17.5
-            ],
-            "name": "Page 1",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          },
-          {
-            "bounds": [
-              124.0,
-              452.5,
-              1208.0,
-              87.5
-            ],
-            "name": "Available presets: Television, Refrigerator, Washing Machine, Air Conditioner, Microwave / Oven, Chimney, Fan, Mixer Grinder, Electric Rice Cooker, Pressure Cooker, Induction Cooktop, Geyser, Air Cooler, Water Purifier / RO, Stabilizer, Inverter / UPS + Battery, Extension Board / Spike Guard, Electric Iron, Electric Kettle, Room Heater, Air Fryer, Vacuum Cleaner, Gas Stove, CCTV Camera, Air Purifier, Deep Freezer, Mobile Phone, Mobile Cover, Tempered Glass / Screen Guard, Charger / Adapter, Data Cable, Power Bank, Earphones / Earbuds / Neckband, Bluetooth Speaker, Smartwatch / Fitness Band, Fasteners, Hand Tools, Power Tools, Switch / Socket / MCB, Wire / Cable, LED Bulb / Tube / Light, Lock / Hinge / Handle, Paint / Adhesive / Tape, Battery, Water Pump",
-            "role": "label",
-            "states": [
-              "disabled"
-            ]
-          }
-        ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "disabled",
-          "clips"
-        ]
-      },
-      {
-        "bounds": [
-          806.0,
-          0.0,
-          560.0,
-          768.0
-        ],
-        "children": [
-          {
-            "bounds": [
-              826.0,
-              20.0,
-              384.0,
-              26.0
-            ],
-            "name": "Orvanta Soundbar",
-            "role": "label"
-          },
-          {
-            "bounds": [
-              826.0,
-              58.0,
-              520.0,
-              13.8
-            ],
-            "name": "●  Low stock      ●  Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-up",
-              "scroll-down",
-              "set-scroll-offset"
-            ],
-            "bounds": [
-              826.0,
-              96.8,
-              520.0,
-              626.0
+              580.0
             ],
             "children": [
               {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
                 "bounds": [
-                  831.0,
-                  101.8,
-                  249.0,
-                  36.0
+                  24.0,
+                  74.0,
+                  44.0,
+                  44.0
                 ],
-                "key": "overview-tab",
-                "name": "Overview",
+                "key": "nav-dashboard",
+                "name": "Dashboard",
                 "role": "button",
                 "states": [
-                  "focused"
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Daybook",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Current page: Stock Catalog",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Suppliers",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Purchase Orders",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Settings",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  24.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              }
+            ],
+            "key": "navigation",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "states": [
+              "disabled",
+              "clips"
+            ]
+          },
+          {
+            "bounds": [
+              92.0,
+              72.0,
+              1274.0,
+              696.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  108.0,
+                  92.0,
+                  1242.0,
+                  32.0
+                ],
+                "name": "Workspace: Stock Catalog",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  108.0,
+                  128.0,
+                  1242.0,
+                  1.0
+                ],
+                "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+                "role": "group",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  124.0,
+                  133.0,
+                  188.5,
+                  17.5
+                ],
+                "name": "1200 items · 240 need details",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  140.0,
+                  197.0,
+                  1176.0,
+                  15.0
+                ],
+                "name": "Needs details     Items missing key fields or awaiting review",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1184.0,
+                  127.0,
+                  148.0,
+                  36.0
+                ],
+                "key": "new-record",
+                "name": "Add Item",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  140.0,
+                  237.0,
+                  224.0,
+                  36.0
+                ],
+                "key": "inventory-search",
+                "name": "Search stock",
+                "placeholder": "Search products, SKU, model…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  8,
+                  1,
+                  8
+                ],
+                "states": [
+                  "disabled"
+                ],
+                "value": "AV-01199"
+              },
+              {
+                "bounds": [
+                  944.0,
+                  237.0,
+                  160.0,
+                  36.0
+                ],
+                "key": "inventory-filter",
+                "name": "Show: Active",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  628.0,
+                  127.0,
+                  276.0,
+                  36.0
+                ],
+                "key": "catalog-file",
+                "name": "Absolute file path",
+                "placeholder": "Absolute file path…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "states": [
+                  "disabled"
+                ],
+                "value": ""
+              },
+              {
+                "bounds": [
+                  912.0,
+                  127.0,
+                  122.0,
+                  36.0
+                ],
+                "key": "export",
+                "name": "Export CSV",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1042.0,
+                  127.0,
+                  122.0,
+                  36.0
+                ],
+                "key": "import",
+                "name": "Import CSV",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1116.0,
+                  237.0,
+                  158.0,
+                  36.0
+                ],
+                "key": "sort",
+                "name": "Name A–Z",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  376.0,
+                  237.0,
+                  176.0,
+                  36.0
+                ],
+                "key": "facet-0",
+                "name": "All Groups / Categories",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  564.0,
+                  237.0,
+                  160.0,
+                  36.0
+                ],
+                "key": "facet-1",
+                "name": "All Brands",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  736.0,
+                  237.0,
+                  196.0,
+                  36.0
+                ],
+                "key": "facet-2",
+                "name": "All Suppliers",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  136.0,
+                  323.0,
+                  252.2,
+                  20.0
+                ],
+                "name": "Item Name",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  396.2,
+                  323.0,
+                  145.5,
+                  20.0
+                ],
+                "name": "Model Number",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  549.7,
+                  323.0,
+                  194.0,
+                  20.0
+                ],
+                "name": "Brand / Preset",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  751.7,
+                  323.0,
+                  145.5,
+                  20.0
+                ],
+                "name": "Stock Qty",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  905.2,
+                  323.0,
+                  135.8,
+                  20.0
+                ],
+                "name": "Rate / Price (₹)",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1049.0,
+                  323.0,
+                  97.0,
+                  20.0
+                ],
+                "name": "HSN Code",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1158.0,
+                  324.3,
+                  48.0,
+                  17.5
+                ],
+                "name": "Actions",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  136.0,
+                  360.0,
+                  252.2,
+                  20.0
+                ],
+                "name": "Orvanta Soundbar",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  136.0,
+                  382.0,
+                  252.2,
+                  15.0
+                ],
+                "name": "AV-01199",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  396.2,
+                  371.0,
+                  145.5,
+                  15.0
+                ],
+                "name": "Or-01199-711",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  549.7,
+                  360.0,
+                  194.0,
+                  20.0
+                ],
+                "name": "Orvanta",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  549.7,
+                  382.0,
+                  194.0,
+                  15.0
+                ],
+                "name": "Audio & Video",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  751.7,
+                  371.0,
+                  145.5,
+                  15.0
+                ],
+                "name": "1  ·  Low stock",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  905.2,
+                  368.5,
+                  135.8,
+                  20.0
+                ],
+                "name": "₹1,680.00",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1049.0,
+                  368.5,
+                  97.0,
+                  20.0
+                ],
+                "name": "85",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1158.0,
+                  360.5,
+                  36.0,
+                  36.0
+                ],
+                "key": "details-00000003-0000-0000-0000-0000000004b0",
+                "name": "Details for Orvanta Soundbar",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1200.0,
+                  360.5,
+                  36.0,
+                  36.0
+                ],
+                "key": "select-00000003-0000-0000-0000-0000000004b0",
+                "name": "Select Orvanta Soundbar Or-01199-711",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1242.0,
+                  360.5,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000003-0000-0000-0000-0000000004b0",
+                "name": "Edit Orvanta Soundbar",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  1284.0,
+                  360.5,
+                  36.0,
+                  36.0
+                ],
+                "key": "archive-00000003-0000-0000-0000-0000000004b0",
+                "name": "Archive item Orvanta Soundbar",
+                "role": "button",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  124.0,
+                  423.0,
+                  1210.0,
+                  17.5
+                ],
+                "name": "Page 1",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              },
+              {
+                "bounds": [
+                  124.0,
+                  452.5,
+                  1208.0,
+                  87.5
+                ],
+                "name": "Available presets: Television, Refrigerator, Washing Machine, Air Conditioner, Microwave / Oven, Chimney, Fan, Mixer Grinder, Electric Rice Cooker, Pressure Cooker, Induction Cooktop, Geyser, Air Cooler, Water Purifier / RO, Stabilizer, Inverter / UPS + Battery, Extension Board / Spike Guard, Electric Iron, Electric Kettle, Room Heater, Air Fryer, Vacuum Cleaner, Gas Stove, CCTV Camera, Air Purifier, Deep Freezer, Mobile Phone, Mobile Cover, Tempered Glass / Screen Guard, Charger / Adapter, Data Cable, Power Bank, Earphones / Earbuds / Neckband, Bluetooth Speaker, Smartwatch / Fitness Band, Fasteners, Hand Tools, Power Tools, Switch / Socket / MCB, Wire / Cable, LED Bulb / Tube / Light, Lock / Hinge / Handle, Paint / Adhesive / Tape, Battery, Water Pump",
+                "role": "label",
+                "states": [
+                  "disabled"
+                ]
+              }
+            ],
+            "key": "workspace",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "states": [
+              "disabled",
+              "clips"
+            ]
+          },
+          {
+            "bounds": [
+              806.0,
+              32.0,
+              560.0,
+              736.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  826.0,
+                  52.0,
+                  384.0,
+                  26.0
+                ],
+                "name": "Orvanta Soundbar",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  826.0,
+                  90.0,
+                  520.0,
+                  13.8
+                ],
+                "name": "●  Low stock      ●  Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-up",
+                  "scroll-down",
+                  "set-scroll-offset"
+                ],
+                "bounds": [
+                  826.0,
+                  128.8,
+                  520.0,
+                  594.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      133.8,
+                      249.0,
+                      36.0
+                    ],
+                    "key": "overview-tab",
+                    "name": "Overview",
+                    "role": "button",
+                    "states": [
+                      "focused"
+                    ]
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      133.8,
+                      249.0,
+                      36.0
+                    ],
+                    "key": "history-tab",
+                    "name": "History",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1028.8,
+                      201.8,
+                      114.6,
+                      15.0
+                    ],
+                    "name": "QUANTITY ON HAND",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1077.0,
+                      222.8,
+                      18.0,
+                      37.5
+                    ],
+                    "name": "1",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1074.5,
+                      266.3,
+                      23.0,
+                      17.5
+                    ],
+                    "name": "pcs",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      319.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Model Number",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      338.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Or-01199-711",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      319.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Brand",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      338.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Orvanta",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      380.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Stock Group",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      399.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Audio & Video",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      380.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "HSN / SAC Code",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      399.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "85",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      440.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Selling Price",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      459.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "₹1,680.00",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      440.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Cost Price",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      459.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "₹1,260.00",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      501.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Unit of Measure",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      520.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "pcs",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      501.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Reorder Threshold",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      520.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "5",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      561.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Tracking",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      580.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Tracked",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      561.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "GST",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      580.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "18.00%",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      622.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "SKU",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      641.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "AV-01199",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      622.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Barcode",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      641.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "9900000001199",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      682.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Specifications",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      701.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "—",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      682.8,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Description",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      701.8,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Orvanta Soundbar Or-01199-711",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      743.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Supplier",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      831.0,
+                      762.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "Veslin Supply 0029",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      743.3,
+                      249.0,
+                      15.0
+                    ],
+                    "name": "Preset",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      1088.0,
+                      762.3,
+                      249.0,
+                      17.5
+                    ],
+                    "name": "—",
+                    "role": "label"
+                  }
+                ],
+                "key": "drawer-body",
+                "role": "scroll-view",
+                "scroll": [
+                  0.0,
+                  0.0,
+                  66.0
+                ],
+                "states": [
+                  "clips"
                 ]
               },
               {
                 "actions": [
                   "click",
-                  "focus",
-                  "scroll-into-view"
+                  "focus"
                 ],
                 "bounds": [
-                  1088.0,
-                  101.8,
-                  249.0,
+                  1224.0,
+                  50.0,
+                  36.0,
                   36.0
                 ],
-                "key": "history-tab",
-                "name": "History",
+                "key": "edit-product",
+                "name": "Edit product",
                 "role": "button"
               },
               {
                 "actions": [
-                  "scroll-into-view"
+                  "click",
+                  "focus"
                 ],
                 "bounds": [
-                  1028.8,
-                  169.8,
-                  114.6,
-                  15.0
+                  1264.0,
+                  50.0,
+                  36.0,
+                  36.0
                 ],
-                "name": "QUANTITY ON HAND",
-                "role": "label"
+                "key": "archive-product",
+                "name": "Archive product",
+                "role": "button"
               },
               {
                 "actions": [
-                  "scroll-into-view"
+                  "click",
+                  "focus"
                 ],
                 "bounds": [
-                  1077.0,
-                  190.8,
-                  18.0,
-                  37.5
-                ],
-                "name": "1",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1074.5,
-                  234.3,
-                  23.0,
-                  17.5
-                ],
-                "name": "pcs",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  287.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Model Number",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  306.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "Or-01199-711",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  287.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Brand",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  306.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "Orvanta",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  348.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Stock Group",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  367.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "Audio & Video",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  348.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "HSN / SAC Code",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  367.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "85",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  408.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Selling Price",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  427.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "₹1,680.00",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  408.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Cost Price",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  427.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "₹1,260.00",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  469.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Unit of Measure",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  488.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "pcs",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  469.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Reorder Threshold",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  488.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "5",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  529.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Tracking",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  548.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "Tracked",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  529.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "GST",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  548.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "18.00%",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  590.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "SKU",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  609.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "AV-01199",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  590.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Barcode",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  609.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "9900000001199",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  650.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Specifications",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  669.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "—",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  650.8,
-                  249.0,
-                  15.0
-                ],
-                "name": "Description",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  669.8,
-                  249.0,
-                  17.5
-                ],
-                "name": "Orvanta Soundbar Or-01199-711",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  711.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Supplier",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  831.0,
-                  730.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "Veslin Supply 0029",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  711.3,
-                  249.0,
-                  15.0
-                ],
-                "name": "Preset",
-                "role": "label"
-              },
-              {
-                "actions": [
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  1088.0,
-                  730.3,
-                  249.0,
-                  17.5
-                ],
-                "name": "—",
-                "role": "label"
+                  1328.0,
+                  44.0,
+                  26.0,
+                  26.0
+                ],
+                "key": "close-product",
+                "name": "Close",
+                "role": "button"
               }
             ],
-            "key": "drawer-body",
-            "role": "scroll-view",
-            "scroll": [
+            "key": "record-drawer",
+            "name": "Orvanta Soundbar",
+            "role": "dialog"
+          },
+          {
+            "bounds": [
+              1228.0,
               0.0,
-              0.0,
-              34.0
+              138.0,
+              32.0
             ],
-            "states": [
-              "clips"
-            ]
-          },
-          {
-            "actions": [
-              "click",
-              "focus"
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1228.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1274.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1320.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              1328.0,
-              12.0,
-              26.0,
-              26.0
-            ],
-            "key": "close-product",
-            "name": "Close",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus"
-            ],
-            "bounds": [
-              1224.0,
-              18.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-product",
-            "name": "Edit product",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus"
-            ],
-            "bounds": [
-              1264.0,
-              18.0,
-              36.0,
-              36.0
-            ],
-            "key": "archive-product",
-            "name": "Archive product",
-            "role": "button"
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "record-drawer",
-        "name": "Orvanta Soundbar",
-        "role": "dialog"
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

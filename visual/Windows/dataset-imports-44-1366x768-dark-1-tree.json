@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        768.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 768.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#070c09ff"
     },
     {
-      "path": "#0/logout",
+      "path": "rune-frame/#0/logout",
       "role": "button",
       "rect": [
         24.0,
@@ -70,7 +94,7 @@
       ]
     },
     {
-      "path": "#0/logout/#0",
+      "path": "rune-frame/#0/logout/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -93,7 +117,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/change-password",
+      "path": "rune-frame/#0/change-password",
       "role": "button",
       "rect": [
         24.0,
@@ -129,7 +153,7 @@
       ]
     },
     {
-      "path": "#0/change-password/#0",
+      "path": "rune-frame/#0/change-password/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -152,10 +176,32 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/staff",
+      "path": "rune-frame/#0/#2",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        64.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/staff",
       "role": "button",
       "rect": [
-        1310.0,
+        1172.0,
         16.0,
         36.0,
         36.0
@@ -188,10 +234,10 @@
       ]
     },
     {
-      "path": "#0/staff/#0",
+      "path": "rune-frame/#0/staff/#0",
       "role": "icon",
       "rect": [
-        1319.91,
+        1181.91,
         25.91,
         16.2,
         16.2
@@ -211,10 +257,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/settings",
+      "path": "rune-frame/#0/settings",
       "role": "button",
       "rect": [
-        1266.0,
+        1128.0,
         16.0,
         36.0,
         36.0
@@ -247,10 +293,10 @@
       ]
     },
     {
-      "path": "#0/settings/#0",
+      "path": "rune-frame/#0/settings/#0",
       "role": "icon",
       "rect": [
-        1275.91,
+        1137.91,
         25.91,
         16.2,
         16.2
@@ -270,7 +316,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search",
+      "path": "rune-frame/#0/open-search",
       "role": "button",
       "rect": [
         104.0,
@@ -306,7 +352,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#0",
+      "path": "rune-frame/#0/open-search/#0",
       "role": "icon",
       "rect": [
         113.91,
@@ -329,7 +375,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search/#1",
+      "path": "rune-frame/#0/open-search/#1",
       "role": "text",
       "rect": [
         494.0,
@@ -373,7 +419,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#2",
+      "path": "rune-frame/#0/open-search/#2",
       "role": "text",
       "rect": [
         144.0,
@@ -416,10 +462,10 @@
       ]
     },
     {
-      "path": "#0/notifications",
+      "path": "rune-frame/#0/notifications",
       "role": "button",
       "rect": [
-        1222.0,
+        1084.0,
         16.0,
         36.0,
         36.0
@@ -452,10 +498,10 @@
       ]
     },
     {
-      "path": "#0/notifications/#0",
+      "path": "rune-frame/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        1231.91,
+        1093.91,
         25.91,
         16.2,
         16.2
@@ -475,10 +521,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/refresh",
+      "path": "rune-frame/#0/refresh",
       "role": "button",
       "rect": [
-        1178.0,
+        1040.0,
         16.0,
         36.0,
         36.0
@@ -511,10 +557,10 @@
       ]
     },
     {
-      "path": "#0/refresh/#0",
+      "path": "rune-frame/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        1187.91,
+        1049.91,
         25.91,
         16.2,
         16.2
@@ -534,10 +580,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/theme",
+      "path": "rune-frame/#0/theme",
       "role": "button",
       "rect": [
-        1134.0,
+        996.0,
         16.0,
         36.0,
         36.0
@@ -570,10 +616,10 @@
       ]
     },
     {
-      "path": "#0/theme/#0",
+      "path": "rune-frame/#0/theme/#0",
       "role": "icon",
       "rect": [
-        1143.91,
+        1005.91,
         25.91,
         16.2,
         16.2
@@ -593,7 +639,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/menu",
+      "path": "rune-frame/#0/menu",
       "role": "button",
       "rect": [
         24.0,
@@ -629,7 +675,7 @@
       ]
     },
     {
-      "path": "#0/menu/#0",
+      "path": "rune-frame/#0/menu/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -652,7 +698,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation",
+      "path": "rune-frame/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -677,7 +723,7 @@
       "clips": true
     },
     {
-      "path": "#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         24.0,
@@ -714,7 +760,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -737,7 +783,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -760,7 +806,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         24.0,
@@ -797,7 +843,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -820,7 +866,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -843,7 +889,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-customers",
+      "path": "rune-frame/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         24.0,
@@ -880,7 +926,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -903,7 +949,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -926,7 +972,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         24.0,
@@ -963,7 +1009,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -986,7 +1032,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1009,7 +1055,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         24.0,
@@ -1046,7 +1092,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1069,7 +1115,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1092,7 +1138,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         24.0,
@@ -1129,7 +1175,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1152,7 +1198,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1175,7 +1221,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         24.0,
@@ -1212,7 +1258,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1235,7 +1281,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1258,7 +1304,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         24.0,
@@ -1295,7 +1341,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1318,7 +1364,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1341,7 +1387,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         24.0,
@@ -1378,7 +1424,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1401,7 +1447,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1424,7 +1470,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-settings",
+      "path": "rune-frame/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         24.0,
@@ -1469,7 +1515,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1492,7 +1538,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1515,7 +1561,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/navigation/nav-help",
+      "path": "rune-frame/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         24.0,
@@ -1552,7 +1598,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1575,7 +1621,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1598,7 +1644,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/workspace",
+      "path": "rune-frame/#0/workspace",
       "role": "group",
       "rect": [
         92.0,
@@ -1619,11 +1665,12 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
     {
-      "path": "#0/workspace/#0",
+      "path": "rune-frame/#0/workspace/#0",
       "role": "group",
       "rect": [
         204.0,
@@ -1646,7 +1693,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -1669,7 +1716,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/#0",
       "role": "text",
       "rect": [
         220.0,
@@ -1713,7 +1760,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#0/#1",
       "role": "text",
       "rect": [
         220.0,
@@ -1756,7 +1803,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1",
       "role": "group",
       "rect": [
         220.0,
@@ -1779,7 +1826,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-0",
       "role": "button",
       "rect": [
         224.0,
@@ -1804,7 +1851,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-0/#0",
       "role": "text",
       "rect": [
         235.92,
@@ -1847,7 +1894,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-1",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-1",
       "role": "button",
       "rect": [
         357.0,
@@ -1872,7 +1919,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-1/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-1/#0",
       "role": "text",
       "rect": [
         368.97,
@@ -1915,7 +1962,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-2",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-2",
       "role": "button",
       "rect": [
         452.0,
@@ -1940,7 +1987,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-2/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-2/#0",
       "role": "text",
       "rect": [
         464.11,
@@ -1983,7 +2030,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-3",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-3",
       "role": "button",
       "rect": [
         587.0,
@@ -2019,7 +2066,7 @@
       "cursor": "default"
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-3/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-3/#0",
       "role": "text",
       "rect": [
         598.8,
@@ -2062,7 +2109,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-4",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-4",
       "role": "button",
       "rect": [
         648.0,
@@ -2087,7 +2134,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-4/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-4/#0",
       "role": "text",
       "rect": [
         660.19,
@@ -2130,7 +2177,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-5",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-5",
       "role": "button",
       "rect": [
         803.0,
@@ -2155,7 +2202,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-5/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-5/#0",
       "role": "text",
       "rect": [
         814.88,
@@ -2198,7 +2245,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-6",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-6",
       "role": "button",
       "rect": [
         876.0,
@@ -2223,7 +2270,7 @@
       "baseline": 194.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-6/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-6/#0",
       "role": "text",
       "rect": [
         887.98,
@@ -2266,7 +2313,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#2",
       "role": "group",
       "rect": [
         220.0,
@@ -2289,7 +2336,7 @@
       "baseline": 256.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -2312,7 +2359,7 @@
       "baseline": 256.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -2335,7 +2382,7 @@
       "baseline": 256.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -2358,7 +2405,7 @@
       "baseline": 256.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0/#0/#0",
       "role": "icon",
       "rect": [
         220.0,
@@ -2381,7 +2428,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0/#0/#1",
       "role": "text",
       "rect": [
         248.0,
@@ -2424,7 +2471,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0/#1",
       "role": "text",
       "rect": [
         220.0,
@@ -2467,7 +2514,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-user",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-user",
       "role": "button",
       "rect": [
         1087.0,
@@ -2502,7 +2549,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-user/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-user/#0",
       "role": "group",
       "rect": [
         1099.13,
@@ -2525,7 +2572,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-user/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-user/#0/#0",
       "role": "icon",
       "rect": [
         1099.13,
@@ -2548,7 +2595,7 @@
       "color": "#0a0f0cff"
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-user/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-user/#0/#1",
       "role": "text",
       "rect": [
         1121.13,
@@ -2591,7 +2638,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1",
       "role": "group",
       "rect": [
         220.0,
@@ -2614,7 +2661,7 @@
       "baseline": 321.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/staff-query",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/staff-query",
       "role": "textbox",
       "rect": [
         220.0,
@@ -2654,7 +2701,7 @@
       "baseline": 321.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#1",
       "role": "icon",
       "rect": [
         232.0,
@@ -2677,7 +2724,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#2",
       "role": "group",
       "rect": [
         220.0,
@@ -2719,7 +2766,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -2742,7 +2789,7 @@
       "baseline": 384.0
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#0",
       "role": "text",
       "rect": [
         220.0,
@@ -2785,7 +2832,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#1",
       "role": "text",
       "rect": [
         459.52,
@@ -2828,7 +2875,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#2",
       "role": "text",
       "rect": [
         609.22,
@@ -2871,7 +2918,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#3",
       "role": "text",
       "rect": [
         858.72,
@@ -2914,7 +2961,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#4",
       "role": "text",
       "rect": [
         948.55,
@@ -2957,7 +3004,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#0/#5",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#0/#5",
       "role": "text",
       "rect": [
         1138.16,
@@ -3000,7 +3047,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#1",
       "role": "group",
       "rect": [
         220.0,
@@ -3022,7 +3069,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2",
       "role": "group",
       "rect": [
         220.0,
@@ -3045,7 +3092,7 @@
       "baseline": 444.38
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -3068,7 +3115,7 @@
       "baseline": 444.38
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#0/#0",
       "role": "text",
       "rect": [
         228.0,
@@ -3111,7 +3158,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#0/#1",
       "role": "text",
       "rect": [
         228.0,
@@ -3155,7 +3202,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#1",
       "role": "text",
       "rect": [
         459.52,
@@ -3198,7 +3245,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#2",
       "role": "text",
       "rect": [
         609.22,
@@ -3241,7 +3288,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#3",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#3",
       "role": "group",
       "rect": [
         858.72,
@@ -3264,7 +3311,7 @@
       "baseline": 450.25
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#3/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#3/#0",
       "role": "text",
       "rect": [
         866.72,
@@ -3308,7 +3355,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#4",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#4",
       "role": "text",
       "rect": [
         948.55,
@@ -3351,7 +3398,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2/#5",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2/#5",
       "role": "text",
       "rect": [
         1138.16,
@@ -3394,7 +3441,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#3",
       "role": "group",
       "rect": [
         220.0,
@@ -3416,7 +3463,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4",
       "role": "group",
       "rect": [
         220.0,
@@ -3439,7 +3486,7 @@
       "baseline": 533.0
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#0",
       "role": "group",
       "rect": [
         220.0,
@@ -3462,7 +3509,7 @@
       "baseline": 533.0
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#0/#0",
       "role": "text",
       "rect": [
         228.0,
@@ -3505,7 +3552,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#0/#1",
       "role": "text",
       "rect": [
         228.0,
@@ -3549,7 +3596,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#1",
       "role": "text",
       "rect": [
         459.52,
@@ -3592,7 +3639,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#2",
       "role": "text",
       "rect": [
         609.22,
@@ -3635,7 +3682,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#3",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#3",
       "role": "group",
       "rect": [
         858.72,
@@ -3658,7 +3705,7 @@
       "baseline": 545.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#3/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#3/#0",
       "role": "text",
       "rect": [
         866.72,
@@ -3702,7 +3749,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/#4",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/#4",
       "role": "text",
       "rect": [
         948.55,
@@ -3745,7 +3792,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/staff-1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/staff-1",
       "role": "button",
       "rect": [
         1138.16,
@@ -3770,7 +3817,7 @@
       "baseline": 550.63
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#4/staff-1/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/staff-1/#0",
       "role": "icon",
       "rect": [
         1146.16,
@@ -3791,11 +3838,360 @@
       "loopPhase": null,
       "fill": "#00000000",
       "color": "#eaf0edff"
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        1246.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        1292.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"#0/workspace/#0/#2\" (5 -> 3 unkeyed children; reused \"#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"#0/workspace/#0/#2/#1\" (7 -> 1 unkeyed children; reused \"#0/workspace/#0/#2/#1/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)"
+    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2\" (5 -> 3 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
+    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1\" (7 -> 1 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)"
   ],
   "title": "Shoppi",
   "pointer": {
@@ -3814,838 +4210,905 @@
     ],
     "children": [
       {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          708.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          656.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1310.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1266.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          104.0,
-          16.0,
-          448.0,
-          36.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1222.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 0 unread",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1178.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1134.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "theme",
-        "name": "Switch to light mode",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
         "bounds": [
           0.0,
-          68.0,
-          92.0,
-          580.0
+          0.0,
+          1366.0,
+          768.0
         ],
         "children": [
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              74.0,
+              708.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              126.0,
+              656.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
+            ],
+            "bounds": [
+              1172.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "staff",
+            "name": "Manage staff",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1128.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "settings",
+            "name": "Settings",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              104.0,
+              16.0,
+              448.0,
+              36.0
+            ],
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1084.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "notifications",
+            "name": "Notifications · 0 unread",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1040.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              996.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "theme",
+            "name": "Switch to light mode",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
             ],
             "bounds": [
               24.0,
-              178.0,
+              16.0,
               44.0,
               44.0
             ],
-            "key": "nav-customers",
-            "name": "Customers",
+            "key": "menu",
+            "name": "Expand navigation",
             "role": "button"
           },
           {
             "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
             ],
             "bounds": [
-              24.0,
-              230.0,
-              44.0,
-              44.0
+              0.0,
+              68.0,
+              92.0,
+              580.0
             ],
-            "key": "nav-daybook",
-            "name": "Daybook",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+            "children": [
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  74.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-dashboard",
+                "name": "Dashboard",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Daybook",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Stock Catalog",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Suppliers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Purchase Orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Current page: Settings",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              24.0,
-              282.0,
-              44.0,
-              44.0
+            "key": "navigation",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
             ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Stock Catalog",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Suppliers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Purchase Orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
-            "name": "Current page: Settings",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              594.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
-            "role": "button"
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "clips"
-        ]
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
-        "bounds": [
-          92.0,
-          72.0,
-          1274.0,
-          696.0
-        ],
-        "children": [
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              220.0,
-              96.0,
-              1002.0,
-              32.0
-            ],
-            "name": "Workspace: Settings",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              220.0,
-              128.0,
-              1002.0,
-              20.0
-            ],
-            "name": "System configuration and management",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              224.0,
-              176.0,
-              133.0,
-              28.0
-            ],
-            "key": "settings-tab-0",
-            "name": "Shop Owner Info",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              357.0,
-              176.0,
-              95.0,
-              28.0
-            ],
-            "key": "settings-tab-1",
-            "name": "Categories",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              452.0,
-              176.0,
-              135.0,
-              28.0
-            ],
-            "key": "settings-tab-2",
-            "name": "Reorder Defaults",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              587.0,
-              176.0,
-              61.0,
-              28.0
-            ],
-            "key": "settings-tab-3",
-            "name": "Users · selected",
-            "role": "button",
             "states": [
-              "focused"
+              "clips"
             ]
           },
           {
             "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
             ],
             "bounds": [
-              648.0,
-              176.0,
-              155.0,
-              28.0
+              92.0,
+              72.0,
+              1274.0,
+              696.0
             ],
-            "key": "settings-tab-4",
-            "name": "WhatsApp Business",
-            "role": "button"
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.0,
+                  96.0,
+                  1002.0,
+                  32.0
+                ],
+                "name": "Workspace: Settings",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.0,
+                  128.0,
+                  1002.0,
+                  20.0
+                ],
+                "name": "System configuration and management",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  224.0,
+                  176.0,
+                  133.0,
+                  28.0
+                ],
+                "key": "settings-tab-0",
+                "name": "Shop Owner Info",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  357.0,
+                  176.0,
+                  95.0,
+                  28.0
+                ],
+                "key": "settings-tab-1",
+                "name": "Categories",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  452.0,
+                  176.0,
+                  135.0,
+                  28.0
+                ],
+                "key": "settings-tab-2",
+                "name": "Reorder Defaults",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  587.0,
+                  176.0,
+                  61.0,
+                  28.0
+                ],
+                "key": "settings-tab-3",
+                "name": "Users · selected",
+                "role": "button",
+                "states": [
+                  "focused"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  648.0,
+                  176.0,
+                  155.0,
+                  28.0
+                ],
+                "key": "settings-tab-4",
+                "name": "WhatsApp Business",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  803.0,
+                  176.0,
+                  73.0,
+                  28.0
+                ],
+                "key": "settings-tab-5",
+                "name": "System",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  876.0,
+                  176.0,
+                  74.0,
+                  28.0
+                ],
+                "key": "settings-tab-6",
+                "name": "Presets",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  248.0,
+                  232.0,
+                  197.6,
+                  28.0
+                ],
+                "name": "Store Team & Roles (2)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.0,
+                  260.0,
+                  867.0,
+                  16.0
+                ],
+                "name": "Manage your store’s authenticated team members. Each user signs in using their username.",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1087.0,
+                  238.0,
+                  133.0,
+                  32.0
+                ],
+                "key": "add-user",
+                "name": "Add Store User",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "set-value",
+                  "replace-selected-text",
+                  "set-text-selection",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.0,
+                  300.0,
+                  384.0,
+                  36.0
+                ],
+                "key": "staff-query",
+                "name": "Search users",
+                "placeholder": "Search by name, username, or role…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "value": ""
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.0,
+                  372.0,
+                  239.5,
+                  16.0
+                ],
+                "name": "User / Name",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  459.5,
+                  372.0,
+                  149.7,
+                  16.0
+                ],
+                "name": "Username",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  609.2,
+                  372.0,
+                  249.5,
+                  16.0
+                ],
+                "name": "Assignment",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  858.7,
+                  364.0,
+                  89.8,
+                  32.0
+                ],
+                "name": "Assigned Role",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  948.6,
+                  372.0,
+                  189.6,
+                  16.0
+                ],
+                "name": "Permissions",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1138.2,
+                  372.0,
+                  79.8,
+                  16.0
+                ],
+                "name": "Actions",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  228.0,
+                  431.4,
+                  223.5,
+                  17.5
+                ],
+                "name": "owner",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  228.0,
+                  454.9,
+                  223.5,
+                  21.8
+                ],
+                "name": "Primary Owner",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  459.5,
+                  445.5,
+                  149.7,
+                  17.0
+                ],
+                "name": "@owner",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  609.2,
+                  445.5,
+                  249.5,
+                  17.0
+                ],
+                "name": "Avenora Electronics & Appliances",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  866.7,
+                  436.3,
+                  73.8,
+                  35.5
+                ],
+                "name": "Store Admin",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  948.6,
+                  428.5,
+                  189.6,
+                  51.0
+                ],
+                "name": "Full Store Access (Invoicing, Catalog, Daybook, Settings, Tally Import)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1138.2,
+                  446.0,
+                  53.8,
+                  16.0
+                ],
+                "name": "Protected",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  228.0,
+                  520.0,
+                  223.5,
+                  17.5
+                ],
+                "name": "fixture-user",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  228.0,
+                  543.5,
+                  223.5,
+                  21.8
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  459.5,
+                  534.1,
+                  149.7,
+                  17.0
+                ],
+                "name": "@fixture-user",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  609.2,
+                  534.1,
+                  249.5,
+                  17.0
+                ],
+                "name": "Avenora Electronics & Appliances",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  866.7,
+                  531.8,
+                  73.8,
+                  21.8
+                ],
+                "name": "Inventor",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  948.6,
+                  534.1,
+                  189.6,
+                  17.0
+                ],
+                "name": "Invoicing, Catalog, Daybook",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1138.2,
+                  526.6,
+                  32.0,
+                  32.0
+                ],
+                "key": "staff-1",
+                "name": "Manage fixture-user",
+                "role": "button"
+              }
+            ],
+            "key": "workspace",
+            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "states": [
+              "clips"
+            ]
           },
           {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
             "bounds": [
-              803.0,
-              176.0,
-              73.0,
-              28.0
-            ],
-            "key": "settings-tab-5",
-            "name": "System",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              876.0,
-              176.0,
-              74.0,
-              28.0
-            ],
-            "key": "settings-tab-6",
-            "name": "Presets",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              248.0,
-              232.0,
-              197.6,
-              28.0
-            ],
-            "name": "Store Team & Roles (2)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              220.0,
-              260.0,
-              867.0,
-              16.0
-            ],
-            "name": "Manage your store’s authenticated team members. Each user signs in using their username.",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1087.0,
-              238.0,
-              133.0,
+              1228.0,
+              0.0,
+              138.0,
               32.0
             ],
-            "key": "add-user",
-            "name": "Add Store User",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "set-value",
-              "replace-selected-text",
-              "set-text-selection",
-              "scroll-into-view"
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1228.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1274.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1320.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              220.0,
-              300.0,
-              384.0,
-              36.0
-            ],
-            "key": "staff-query",
-            "name": "Search users",
-            "placeholder": "Search by name, username, or role…",
-            "role": "text-input",
-            "selection": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "value": ""
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              220.0,
-              372.0,
-              239.5,
-              16.0
-            ],
-            "name": "User / Name",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              459.5,
-              372.0,
-              149.7,
-              16.0
-            ],
-            "name": "Username",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              609.2,
-              372.0,
-              249.5,
-              16.0
-            ],
-            "name": "Assignment",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              858.7,
-              364.0,
-              89.8,
-              32.0
-            ],
-            "name": "Assigned Role",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              948.6,
-              372.0,
-              189.6,
-              16.0
-            ],
-            "name": "Permissions",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1138.2,
-              372.0,
-              79.8,
-              16.0
-            ],
-            "name": "Actions",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              228.0,
-              431.4,
-              223.5,
-              17.5
-            ],
-            "name": "owner",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              228.0,
-              454.9,
-              223.5,
-              21.8
-            ],
-            "name": "Primary Owner",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              459.5,
-              445.5,
-              149.7,
-              17.0
-            ],
-            "name": "@owner",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              609.2,
-              445.5,
-              249.5,
-              17.0
-            ],
-            "name": "Avenora Electronics & Appliances",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              866.7,
-              436.3,
-              73.8,
-              35.5
-            ],
-            "name": "Store Admin",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              948.6,
-              428.5,
-              189.6,
-              51.0
-            ],
-            "name": "Full Store Access (Invoicing, Catalog, Daybook, Settings, Tally Import)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1138.2,
-              446.0,
-              53.8,
-              16.0
-            ],
-            "name": "Protected",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              228.0,
-              520.0,
-              223.5,
-              17.5
-            ],
-            "name": "fixture-user",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              228.0,
-              543.5,
-              223.5,
-              21.8
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              459.5,
-              534.1,
-              149.7,
-              17.0
-            ],
-            "name": "@fixture-user",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              609.2,
-              534.1,
-              249.5,
-              17.0
-            ],
-            "name": "Avenora Electronics & Appliances",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              866.7,
-              531.8,
-              73.8,
-              21.8
-            ],
-            "name": "Inventor",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              948.6,
-              534.1,
-              189.6,
-              17.0
-            ],
-            "name": "Invoicing, Catalog, Daybook",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1138.2,
-              526.6,
-              32.0,
-              32.0
-            ],
-            "key": "staff-1",
-            "name": "Manage fixture-user",
-            "role": "button"
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "clips"
-        ]
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

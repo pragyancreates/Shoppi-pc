@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        768.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 768.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#f6f9f7ff"
     },
     {
-      "path": "#0/#0",
+      "path": "rune-frame/#0/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -56,7 +80,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/#1",
+      "path": "rune-frame/#0/#1",
       "role": "group",
       "rect": [
         0.0,
@@ -78,7 +102,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/#2",
+      "path": "rune-frame/#0/#2",
       "role": "group",
       "rect": [
         0.0,
@@ -100,7 +124,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/logout",
+      "path": "rune-frame/#0/logout",
       "role": "button",
       "rect": [
         24.0,
@@ -136,7 +160,7 @@
       ]
     },
     {
-      "path": "#0/logout/#0",
+      "path": "rune-frame/#0/logout/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -159,7 +183,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/change-password",
+      "path": "rune-frame/#0/change-password",
       "role": "button",
       "rect": [
         24.0,
@@ -195,7 +219,7 @@
       ]
     },
     {
-      "path": "#0/change-password/#0",
+      "path": "rune-frame/#0/change-password/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -218,10 +242,32 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/staff",
+      "path": "rune-frame/#0/#5",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        64.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/staff",
       "role": "button",
       "rect": [
-        1310.0,
+        1172.0,
         16.0,
         36.0,
         36.0
@@ -254,10 +300,10 @@
       ]
     },
     {
-      "path": "#0/staff/#0",
+      "path": "rune-frame/#0/staff/#0",
       "role": "icon",
       "rect": [
-        1319.91,
+        1181.91,
         25.91,
         16.2,
         16.2
@@ -277,10 +323,10 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/settings",
+      "path": "rune-frame/#0/settings",
       "role": "button",
       "rect": [
-        1266.0,
+        1128.0,
         16.0,
         36.0,
         36.0
@@ -313,10 +359,10 @@
       ]
     },
     {
-      "path": "#0/settings/#0",
+      "path": "rune-frame/#0/settings/#0",
       "role": "icon",
       "rect": [
-        1275.91,
+        1137.91,
         25.91,
         16.2,
         16.2
@@ -336,7 +382,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/open-search",
+      "path": "rune-frame/#0/open-search",
       "role": "button",
       "rect": [
         104.0,
@@ -372,7 +418,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#0",
+      "path": "rune-frame/#0/open-search/#0",
       "role": "icon",
       "rect": [
         113.91,
@@ -395,7 +441,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/open-search/#1",
+      "path": "rune-frame/#0/open-search/#1",
       "role": "text",
       "rect": [
         494.0,
@@ -439,7 +485,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#2",
+      "path": "rune-frame/#0/open-search/#2",
       "role": "text",
       "rect": [
         144.0,
@@ -482,10 +528,10 @@
       ]
     },
     {
-      "path": "#0/notifications",
+      "path": "rune-frame/#0/notifications",
       "role": "button",
       "rect": [
-        1222.0,
+        1084.0,
         16.0,
         36.0,
         36.0
@@ -518,10 +564,10 @@
       ]
     },
     {
-      "path": "#0/notifications/#0",
+      "path": "rune-frame/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        1231.91,
+        1093.91,
         25.91,
         16.2,
         16.2
@@ -541,10 +587,10 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/notifications/#1",
+      "path": "rune-frame/#0/notifications/#1",
       "role": "text",
       "rect": [
-        1236.0,
+        1098.0,
         11.0,
         25.83,
         13.75
@@ -577,17 +623,17 @@
       ],
       "baseline": 21.0,
       "inkBounds": [
-        1239.0,
+        1101.0,
         11.0,
         19.82,
         13.75
       ]
     },
     {
-      "path": "#0/refresh",
+      "path": "rune-frame/#0/refresh",
       "role": "button",
       "rect": [
-        1178.0,
+        1040.0,
         16.0,
         36.0,
         36.0
@@ -620,10 +666,10 @@
       ]
     },
     {
-      "path": "#0/refresh/#0",
+      "path": "rune-frame/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        1187.91,
+        1049.91,
         25.91,
         16.2,
         16.2
@@ -643,10 +689,10 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/theme",
+      "path": "rune-frame/#0/theme",
       "role": "button",
       "rect": [
-        1134.0,
+        996.0,
         16.0,
         36.0,
         36.0
@@ -679,10 +725,10 @@
       ]
     },
     {
-      "path": "#0/theme/#0",
+      "path": "rune-frame/#0/theme/#0",
       "role": "icon",
       "rect": [
-        1143.91,
+        1005.91,
         25.91,
         16.2,
         16.2
@@ -702,7 +748,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/menu",
+      "path": "rune-frame/#0/menu",
       "role": "button",
       "rect": [
         24.0,
@@ -738,7 +784,7 @@
       ]
     },
     {
-      "path": "#0/menu/#0",
+      "path": "rune-frame/#0/menu/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -761,12 +807,12 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/#12",
+      "path": "rune-frame/#0/#13",
       "role": "text",
       "rect": [
         574.0,
         14.0,
-        540.0,
+        402.0,
         17.5
       ],
       "opacity": 1.0,
@@ -804,7 +850,7 @@
       ]
     },
     {
-      "path": "#0/#13",
+      "path": "rune-frame/#0/#14",
       "role": "text",
       "rect": [
         574.0,
@@ -847,7 +893,7 @@
       ]
     },
     {
-      "path": "#0/navigation",
+      "path": "rune-frame/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -872,7 +918,7 @@
       "clips": true
     },
     {
-      "path": "#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         24.0,
@@ -909,7 +955,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -932,7 +978,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -955,7 +1001,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         24.0,
@@ -992,7 +1038,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1015,7 +1061,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1038,7 +1084,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-customers",
+      "path": "rune-frame/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         24.0,
@@ -1075,7 +1121,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1098,7 +1144,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1121,7 +1167,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         24.0,
@@ -1158,7 +1204,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1181,7 +1227,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1204,7 +1250,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         24.0,
@@ -1241,7 +1287,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1264,7 +1310,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1287,7 +1333,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         24.0,
@@ -1324,7 +1370,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1347,7 +1393,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1370,7 +1416,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         24.0,
@@ -1414,7 +1460,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1437,7 +1483,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1460,7 +1506,7 @@
       "color": "#ffffffff"
     },
     {
-      "path": "#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         24.0,
@@ -1497,7 +1543,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1520,7 +1566,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1543,7 +1589,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         24.0,
@@ -1580,7 +1626,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1603,7 +1649,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1626,7 +1672,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-settings",
+      "path": "rune-frame/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         24.0,
@@ -1663,7 +1709,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1686,7 +1732,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1709,7 +1755,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-help",
+      "path": "rune-frame/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         24.0,
@@ -1746,7 +1792,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1769,7 +1815,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1792,7 +1838,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/workspace",
+      "path": "rune-frame/#0/workspace",
       "role": "group",
       "rect": [
         92.0,
@@ -1817,7 +1863,7 @@
       "clips": true
     },
     {
-      "path": "#0/workspace/#0",
+      "path": "rune-frame/#0/workspace/#0",
       "role": "text",
       "rect": [
         108.0,
@@ -1861,7 +1907,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#1",
+      "path": "rune-frame/#0/workspace/#1",
       "role": "group",
       "rect": [
         108.0,
@@ -1884,7 +1930,7 @@
       "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner"
     },
     {
-      "path": "#0/workspace/#2",
+      "path": "rune-frame/#0/workspace/#2",
       "role": "group",
       "rect": [
         108.0,
@@ -1907,7 +1953,7 @@
       "baseline": 289.0
     },
     {
-      "path": "#0/workspace/#2/#0",
+      "path": "rune-frame/#0/workspace/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1929,7 +1975,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/workspace/#2/#0/new-record",
+      "path": "rune-frame/#0/workspace/#2/#0/new-record",
       "role": "button",
       "rect": [
         1184.0,
@@ -1964,7 +2010,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/new-record/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/new-record/#0",
       "role": "text",
       "rect": [
         1211.92,
@@ -2007,7 +2053,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#0/#1",
       "role": "text",
       "rect": [
         124.0,
@@ -2050,7 +2096,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/inventory-search",
+      "path": "rune-frame/#0/workspace/#2/#0/inventory-search",
       "role": "textbox",
       "rect": [
         124.0,
@@ -2090,7 +2136,7 @@
       "baseline": 264.0
     },
     {
-      "path": "#0/workspace/#2/#0/inventory-filter",
+      "path": "rune-frame/#0/workspace/#2/#0/inventory-filter",
       "role": "button",
       "rect": [
         124.0,
@@ -2126,7 +2172,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/inventory-filter/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/inventory-filter/#0",
       "role": "text",
       "rect": [
         171.2,
@@ -2169,7 +2215,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#0/#4",
       "role": "group",
       "rect": [
         798.0,
@@ -2192,7 +2238,7 @@
       "baseline": 170.0
     },
     {
-      "path": "#0/workspace/#2/#0/#4/supplier-file",
+      "path": "rune-frame/#0/workspace/#2/#0/#4/supplier-file",
       "role": "textbox",
       "rect": [
         798.0,
@@ -2232,7 +2278,7 @@
       "baseline": 170.0
     },
     {
-      "path": "#0/workspace/#2/#0/#4/export-suppliers",
+      "path": "rune-frame/#0/workspace/#2/#0/#4/export-suppliers",
       "role": "button",
       "rect": [
         1056.0,
@@ -2268,7 +2314,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#4/export-suppliers/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#4/export-suppliers/#0",
       "role": "text",
       "rect": [
         1078.61,
@@ -2311,7 +2357,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#0/#5",
       "role": "text",
       "rect": [
         124.0,
@@ -2354,7 +2400,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1",
+      "path": "rune-frame/#0/workspace/#2/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2412,7 +2458,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2435,7 +2481,7 @@
       "baseline": 334.0
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2458,7 +2504,7 @@
       "baseline": 334.0
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -2501,7 +2547,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -2544,7 +2590,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -2587,7 +2633,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -2630,7 +2676,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -2673,7 +2719,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -2716,7 +2762,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -2759,7 +2805,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#0/#1",
       "role": "text",
       "rect": [
         1120.0,
@@ -2802,7 +2848,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2824,7 +2870,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -2847,7 +2893,7 @@
       "baseline": 379.0
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2870,7 +2916,7 @@
       "baseline": 379.0
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -2913,7 +2959,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -2956,7 +3002,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -2999,7 +3045,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -3042,7 +3088,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -3085,7 +3131,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -3128,7 +3174,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -3171,7 +3217,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -3194,7 +3240,7 @@
       "baseline": 397.5
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -3238,7 +3284,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/edit-00000001-0000-0000-0000-000000000001",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/edit-00000001-0000-0000-0000-000000000001",
       "role": "button",
       "rect": [
         1185.45,
@@ -3264,7 +3310,7 @@
       "baseline": 402.0
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/edit-00000001-0000-0000-0000-000000000001/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/edit-00000001-0000-0000-0000-000000000001/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -3287,7 +3333,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/stop-00000001-0000-0000-0000-000000000001",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/stop-00000001-0000-0000-0000-000000000001",
       "role": "button",
       "rect": [
         1227.45,
@@ -3313,7 +3359,7 @@
       "baseline": 402.0
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/stop-00000001-0000-0000-0000-000000000001/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/stop-00000001-0000-0000-0000-000000000001/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -3336,7 +3382,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/history-00000001-0000-0000-0000-000000000001",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/history-00000001-0000-0000-0000-000000000001",
       "role": "button",
       "rect": [
         1269.45,
@@ -3362,7 +3408,7 @@
       "baseline": 402.0
     },
     {
-      "path": "#0/workspace/#2/#1/#2/#1/history-00000001-0000-0000-0000-000000000001/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#2/#1/history-00000001-0000-0000-0000-000000000001/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -3385,7 +3431,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#3",
       "role": "group",
       "rect": [
         124.0,
@@ -3407,7 +3453,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#4",
       "role": "group",
       "rect": [
         124.0,
@@ -3430,7 +3476,7 @@
       "baseline": 468.0
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3453,7 +3499,7 @@
       "baseline": 468.0
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3496,7 +3542,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -3539,7 +3585,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -3582,7 +3628,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -3625,7 +3671,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -3668,7 +3714,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -3711,7 +3757,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -3754,7 +3800,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -3777,7 +3823,7 @@
       "baseline": 466.5
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -3821,7 +3867,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/edit-00000001-0000-0000-0000-000000000009",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/edit-00000001-0000-0000-0000-000000000009",
       "role": "button",
       "rect": [
         1185.45,
@@ -3847,7 +3893,7 @@
       "baseline": 471.0
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/edit-00000001-0000-0000-0000-000000000009/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/edit-00000001-0000-0000-0000-000000000009/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -3870,7 +3916,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/stop-00000001-0000-0000-0000-000000000009",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/stop-00000001-0000-0000-0000-000000000009",
       "role": "button",
       "rect": [
         1227.45,
@@ -3896,7 +3942,7 @@
       "baseline": 471.0
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/stop-00000001-0000-0000-0000-000000000009/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/stop-00000001-0000-0000-0000-000000000009/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -3919,7 +3965,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/history-00000001-0000-0000-0000-000000000009",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/history-00000001-0000-0000-0000-000000000009",
       "role": "button",
       "rect": [
         1269.45,
@@ -3945,7 +3991,7 @@
       "baseline": 471.0
     },
     {
-      "path": "#0/workspace/#2/#1/#4/#1/history-00000001-0000-0000-0000-000000000009/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#4/#1/history-00000001-0000-0000-0000-000000000009/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -3968,7 +4014,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#5",
       "role": "group",
       "rect": [
         124.0,
@@ -3990,7 +4036,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#6",
       "role": "group",
       "rect": [
         124.0,
@@ -4013,7 +4059,7 @@
       "baseline": 521.0
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -4036,7 +4082,7 @@
       "baseline": 521.0
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -4079,7 +4125,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -4122,7 +4168,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -4165,7 +4211,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -4208,7 +4254,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -4251,7 +4297,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -4294,7 +4340,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -4337,7 +4383,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -4360,7 +4406,7 @@
       "baseline": 519.5
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -4404,7 +4450,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/edit-00000001-0000-0000-0000-000000000011",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/edit-00000001-0000-0000-0000-000000000011",
       "role": "button",
       "rect": [
         1185.45,
@@ -4430,7 +4476,7 @@
       "baseline": 524.0
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/edit-00000001-0000-0000-0000-000000000011/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/edit-00000001-0000-0000-0000-000000000011/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -4453,7 +4499,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/stop-00000001-0000-0000-0000-000000000011",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/stop-00000001-0000-0000-0000-000000000011",
       "role": "button",
       "rect": [
         1227.45,
@@ -4479,7 +4525,7 @@
       "baseline": 524.0
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/stop-00000001-0000-0000-0000-000000000011/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/stop-00000001-0000-0000-0000-000000000011/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -4502,7 +4548,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/history-00000001-0000-0000-0000-000000000011",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/history-00000001-0000-0000-0000-000000000011",
       "role": "button",
       "rect": [
         1269.45,
@@ -4528,7 +4574,7 @@
       "baseline": 524.0
     },
     {
-      "path": "#0/workspace/#2/#1/#6/#1/history-00000001-0000-0000-0000-000000000011/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#6/#1/history-00000001-0000-0000-0000-000000000011/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -4551,7 +4597,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#7",
+      "path": "rune-frame/#0/workspace/#2/#1/#7",
       "role": "group",
       "rect": [
         124.0,
@@ -4573,7 +4619,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#8",
+      "path": "rune-frame/#0/workspace/#2/#1/#8",
       "role": "group",
       "rect": [
         124.0,
@@ -4596,7 +4642,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -4619,7 +4665,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -4662,7 +4708,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -4705,7 +4751,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -4748,7 +4794,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -4791,7 +4837,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -4834,7 +4880,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -4877,7 +4923,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -4920,7 +4966,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -4943,7 +4989,7 @@
       "baseline": 572.5
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -4987,7 +5033,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/edit-00000001-0000-0000-0000-000000000019",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/edit-00000001-0000-0000-0000-000000000019",
       "role": "button",
       "rect": [
         1185.45,
@@ -5013,7 +5059,7 @@
       "baseline": 577.0
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/edit-00000001-0000-0000-0000-000000000019/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/edit-00000001-0000-0000-0000-000000000019/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -5036,7 +5082,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/stop-00000001-0000-0000-0000-000000000019",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/stop-00000001-0000-0000-0000-000000000019",
       "role": "button",
       "rect": [
         1227.45,
@@ -5062,7 +5108,7 @@
       "baseline": 577.0
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/stop-00000001-0000-0000-0000-000000000019/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/stop-00000001-0000-0000-0000-000000000019/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -5085,7 +5131,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/history-00000001-0000-0000-0000-000000000019",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/history-00000001-0000-0000-0000-000000000019",
       "role": "button",
       "rect": [
         1269.45,
@@ -5111,7 +5157,7 @@
       "baseline": 577.0
     },
     {
-      "path": "#0/workspace/#2/#1/#8/#1/history-00000001-0000-0000-0000-000000000019/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#8/#1/history-00000001-0000-0000-0000-000000000019/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -5134,7 +5180,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#9",
+      "path": "rune-frame/#0/workspace/#2/#1/#9",
       "role": "group",
       "rect": [
         124.0,
@@ -5156,7 +5202,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#10",
+      "path": "rune-frame/#0/workspace/#2/#1/#10",
       "role": "group",
       "rect": [
         124.0,
@@ -5179,7 +5225,7 @@
       "baseline": 627.0
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -5202,7 +5248,7 @@
       "baseline": 627.0
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -5245,7 +5291,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -5288,7 +5334,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -5331,7 +5377,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -5374,7 +5420,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -5417,7 +5463,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -5460,7 +5506,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -5503,7 +5549,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -5526,7 +5572,7 @@
       "baseline": 625.5
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -5570,7 +5616,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/edit-00000001-0000-0000-0000-000000000021",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/edit-00000001-0000-0000-0000-000000000021",
       "role": "button",
       "rect": [
         1185.45,
@@ -5596,7 +5642,7 @@
       "baseline": 630.0
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/edit-00000001-0000-0000-0000-000000000021/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/edit-00000001-0000-0000-0000-000000000021/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -5619,7 +5665,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/stop-00000001-0000-0000-0000-000000000021",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/stop-00000001-0000-0000-0000-000000000021",
       "role": "button",
       "rect": [
         1227.45,
@@ -5645,7 +5691,7 @@
       "baseline": 630.0
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/stop-00000001-0000-0000-0000-000000000021/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/stop-00000001-0000-0000-0000-000000000021/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -5668,7 +5714,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/history-00000001-0000-0000-0000-000000000021",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/history-00000001-0000-0000-0000-000000000021",
       "role": "button",
       "rect": [
         1269.45,
@@ -5694,7 +5740,7 @@
       "baseline": 630.0
     },
     {
-      "path": "#0/workspace/#2/#1/#10/#1/history-00000001-0000-0000-0000-000000000021/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#10/#1/history-00000001-0000-0000-0000-000000000021/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -5717,7 +5763,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#11",
+      "path": "rune-frame/#0/workspace/#2/#1/#11",
       "role": "group",
       "rect": [
         124.0,
@@ -5739,7 +5785,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#12",
+      "path": "rune-frame/#0/workspace/#2/#1/#12",
       "role": "group",
       "rect": [
         124.0,
@@ -5762,7 +5808,7 @@
       "baseline": 680.0
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -5785,7 +5831,7 @@
       "baseline": 680.0
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -5828,7 +5874,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -5871,7 +5917,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -5914,7 +5960,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -5957,7 +6003,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -6000,7 +6046,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -6043,7 +6089,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -6086,7 +6132,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -6109,7 +6155,7 @@
       "baseline": 678.5
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -6153,7 +6199,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/edit-00000001-0000-0000-0000-000000000029",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/edit-00000001-0000-0000-0000-000000000029",
       "role": "button",
       "rect": [
         1185.45,
@@ -6179,7 +6225,7 @@
       "baseline": 683.0
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/edit-00000001-0000-0000-0000-000000000029/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/edit-00000001-0000-0000-0000-000000000029/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -6202,7 +6248,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/stop-00000001-0000-0000-0000-000000000029",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/stop-00000001-0000-0000-0000-000000000029",
       "role": "button",
       "rect": [
         1227.45,
@@ -6228,7 +6274,7 @@
       "baseline": 683.0
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/stop-00000001-0000-0000-0000-000000000029/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/stop-00000001-0000-0000-0000-000000000029/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -6251,7 +6297,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/history-00000001-0000-0000-0000-000000000029",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/history-00000001-0000-0000-0000-000000000029",
       "role": "button",
       "rect": [
         1269.45,
@@ -6277,7 +6323,7 @@
       "baseline": 683.0
     },
     {
-      "path": "#0/workspace/#2/#1/#12/#1/history-00000001-0000-0000-0000-000000000029/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#12/#1/history-00000001-0000-0000-0000-000000000029/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -6300,7 +6346,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#13",
+      "path": "rune-frame/#0/workspace/#2/#1/#13",
       "role": "group",
       "rect": [
         124.0,
@@ -6322,7 +6368,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#14",
+      "path": "rune-frame/#0/workspace/#2/#1/#14",
       "role": "group",
       "rect": [
         124.0,
@@ -6345,7 +6391,7 @@
       "baseline": 733.0
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -6368,7 +6414,7 @@
       "baseline": 733.0
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -6411,7 +6457,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -6454,7 +6500,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -6497,7 +6543,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -6540,7 +6586,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -6583,7 +6629,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -6626,7 +6672,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -6669,7 +6715,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -6692,7 +6738,7 @@
       "baseline": 731.5
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -6736,7 +6782,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/edit-00000001-0000-0000-0000-000000000031",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/edit-00000001-0000-0000-0000-000000000031",
       "role": "button",
       "rect": [
         1185.45,
@@ -6762,7 +6808,7 @@
       "baseline": 736.0
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/edit-00000001-0000-0000-0000-000000000031/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/edit-00000001-0000-0000-0000-000000000031/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -6785,7 +6831,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/stop-00000001-0000-0000-0000-000000000031",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/stop-00000001-0000-0000-0000-000000000031",
       "role": "button",
       "rect": [
         1227.45,
@@ -6811,7 +6857,7 @@
       "baseline": 736.0
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/stop-00000001-0000-0000-0000-000000000031/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/stop-00000001-0000-0000-0000-000000000031/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -6834,7 +6880,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/history-00000001-0000-0000-0000-000000000031",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/history-00000001-0000-0000-0000-000000000031",
       "role": "button",
       "rect": [
         1269.45,
@@ -6860,7 +6906,7 @@
       "baseline": 736.0
     },
     {
-      "path": "#0/workspace/#2/#1/#14/#1/history-00000001-0000-0000-0000-000000000031/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#14/#1/history-00000001-0000-0000-0000-000000000031/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -6883,7 +6929,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#15",
+      "path": "rune-frame/#0/workspace/#2/#1/#15",
       "role": "group",
       "rect": [
         124.0,
@@ -6905,7 +6951,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#16",
+      "path": "rune-frame/#0/workspace/#2/#1/#16",
       "role": "group",
       "rect": [
         124.0,
@@ -6928,7 +6974,7 @@
       "baseline": 786.0
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -6951,7 +6997,7 @@
       "baseline": 786.0
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -6994,7 +7040,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -7037,7 +7083,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -7080,7 +7126,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -7123,7 +7169,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -7166,7 +7212,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -7209,7 +7255,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -7252,7 +7298,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -7275,7 +7321,7 @@
       "baseline": 784.5
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -7319,7 +7365,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/edit-00000001-0000-0000-0000-000000000039",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/edit-00000001-0000-0000-0000-000000000039",
       "role": "button",
       "rect": [
         1185.45,
@@ -7345,7 +7391,7 @@
       "baseline": 789.0
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/edit-00000001-0000-0000-0000-000000000039/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/edit-00000001-0000-0000-0000-000000000039/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -7368,7 +7414,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/stop-00000001-0000-0000-0000-000000000039",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/stop-00000001-0000-0000-0000-000000000039",
       "role": "button",
       "rect": [
         1227.45,
@@ -7394,7 +7440,7 @@
       "baseline": 789.0
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/stop-00000001-0000-0000-0000-000000000039/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/stop-00000001-0000-0000-0000-000000000039/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -7417,7 +7463,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/history-00000001-0000-0000-0000-000000000039",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/history-00000001-0000-0000-0000-000000000039",
       "role": "button",
       "rect": [
         1269.45,
@@ -7443,7 +7489,7 @@
       "baseline": 789.0
     },
     {
-      "path": "#0/workspace/#2/#1/#16/#1/history-00000001-0000-0000-0000-000000000039/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#16/#1/history-00000001-0000-0000-0000-000000000039/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -7466,7 +7512,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#17",
+      "path": "rune-frame/#0/workspace/#2/#1/#17",
       "role": "group",
       "rect": [
         124.0,
@@ -7488,7 +7534,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#18",
+      "path": "rune-frame/#0/workspace/#2/#1/#18",
       "role": "group",
       "rect": [
         124.0,
@@ -7511,7 +7557,7 @@
       "baseline": 839.0
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -7534,7 +7580,7 @@
       "baseline": 839.0
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -7577,7 +7623,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -7620,7 +7666,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -7663,7 +7709,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -7706,7 +7752,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -7749,7 +7795,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -7792,7 +7838,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -7835,7 +7881,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -7858,7 +7904,7 @@
       "baseline": 837.5
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -7902,7 +7948,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/edit-00000001-0000-0000-0000-000000000041",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/edit-00000001-0000-0000-0000-000000000041",
       "role": "button",
       "rect": [
         1185.45,
@@ -7928,7 +7974,7 @@
       "baseline": 842.0
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/edit-00000001-0000-0000-0000-000000000041/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/edit-00000001-0000-0000-0000-000000000041/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -7951,7 +7997,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/stop-00000001-0000-0000-0000-000000000041",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/stop-00000001-0000-0000-0000-000000000041",
       "role": "button",
       "rect": [
         1227.45,
@@ -7977,7 +8023,7 @@
       "baseline": 842.0
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/stop-00000001-0000-0000-0000-000000000041/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/stop-00000001-0000-0000-0000-000000000041/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -8000,7 +8046,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/history-00000001-0000-0000-0000-000000000041",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/history-00000001-0000-0000-0000-000000000041",
       "role": "button",
       "rect": [
         1269.45,
@@ -8026,7 +8072,7 @@
       "baseline": 842.0
     },
     {
-      "path": "#0/workspace/#2/#1/#18/#1/history-00000001-0000-0000-0000-000000000041/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#18/#1/history-00000001-0000-0000-0000-000000000041/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -8049,7 +8095,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#19",
+      "path": "rune-frame/#0/workspace/#2/#1/#19",
       "role": "group",
       "rect": [
         124.0,
@@ -8071,7 +8117,7 @@
       "fill": "#e5e9e799"
     },
     {
-      "path": "#0/workspace/#2/#1/#20",
+      "path": "rune-frame/#0/workspace/#2/#1/#20",
       "role": "group",
       "rect": [
         124.0,
@@ -8094,7 +8140,7 @@
       "baseline": 892.0
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -8117,7 +8163,7 @@
       "baseline": 892.0
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -8160,7 +8206,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#1",
       "role": "text",
       "rect": [
         365.77,
@@ -8203,7 +8249,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#2",
       "role": "text",
       "rect": [
         503.13,
@@ -8246,7 +8292,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#3",
       "role": "text",
       "rect": [
         603.52,
@@ -8289,7 +8335,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#4",
       "role": "text",
       "rect": [
         703.92,
@@ -8332,7 +8378,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#5",
       "role": "text",
       "rect": [
         841.28,
@@ -8375,7 +8421,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#0/#6",
       "role": "text",
       "rect": [
         978.64,
@@ -8418,7 +8464,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1",
       "role": "group",
       "rect": [
         1126.0,
@@ -8441,7 +8487,7 @@
       "baseline": 890.5
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/#0",
       "role": "text",
       "rect": [
         1126.0,
@@ -8485,7 +8531,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/edit-00000001-0000-0000-0000-000000000049",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/edit-00000001-0000-0000-0000-000000000049",
       "role": "button",
       "rect": [
         1185.45,
@@ -8511,7 +8557,7 @@
       "baseline": 895.0
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/edit-00000001-0000-0000-0000-000000000049/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/edit-00000001-0000-0000-0000-000000000049/#0",
       "role": "icon",
       "rect": [
         1195.45,
@@ -8534,7 +8580,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/stop-00000001-0000-0000-0000-000000000049",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/stop-00000001-0000-0000-0000-000000000049",
       "role": "button",
       "rect": [
         1227.45,
@@ -8560,7 +8606,7 @@
       "baseline": 895.0
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/stop-00000001-0000-0000-0000-000000000049/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/stop-00000001-0000-0000-0000-000000000049/#0",
       "role": "icon",
       "rect": [
         1237.45,
@@ -8583,7 +8629,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/history-00000001-0000-0000-0000-000000000049",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/history-00000001-0000-0000-0000-000000000049",
       "role": "button",
       "rect": [
         1269.45,
@@ -8609,7 +8655,7 @@
       "baseline": 895.0
     },
     {
-      "path": "#0/workspace/#2/#1/#20/#1/history-00000001-0000-0000-0000-000000000049/#0",
+      "path": "rune-frame/#0/workspace/#2/#1/#20/#1/history-00000001-0000-0000-0000-000000000049/#0",
       "role": "icon",
       "rect": [
         1279.45,
@@ -8632,7 +8678,7 @@
       "color": "#626c66ff"
     },
     {
-      "path": "#0/workspace/#2/#2",
+      "path": "rune-frame/#0/workspace/#2/#2",
       "role": "text",
       "rect": [
         124.0,
@@ -8675,7 +8721,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/next",
+      "path": "rune-frame/#0/workspace/#2/next",
       "role": "button",
       "rect": [
         124.0,
@@ -8711,7 +8757,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/next/#0",
+      "path": "rune-frame/#0/workspace/#2/next/#0",
       "role": "text",
       "rect": [
         695.36,
@@ -8752,10 +8798,359 @@
         67.28,
         20.0
       ]
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e19131a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e191333",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        1246.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e19131a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e191333",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        1292.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "overflow: #0/notifications/#1 3.8pt past its parent"
+    "overflow: rune-frame/#0/notifications/#1 3.8pt past its parent"
   ],
   "title": "Shoppi",
   "accessibility": {
@@ -8767,2205 +9162,2271 @@
     ],
     "children": [
       {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          708.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          656.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1310.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1266.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          104.0,
-          16.0,
-          448.0,
-          36.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1222.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 3603 unread",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1178.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1134.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "theme",
-        "name": "Switch to dark mode",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button"
-      },
-      {
-        "bounds": [
-          574.0,
-          14.0,
-          540.0,
-          17.5
-        ],
-        "name": "Avenora Electronics & Appliances  ·  owner",
-        "role": "label"
-      },
-      {
-        "bounds": [
-          574.0,
-          36.0,
-          168.0,
-          17.5
-        ],
-        "name": "Updated 12:00:00 UTC",
-        "role": "label"
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
         "bounds": [
           0.0,
-          68.0,
-          92.0,
-          580.0
+          0.0,
+          1366.0,
+          768.0
         ],
         "children": [
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              74.0,
+              708.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              126.0,
+              656.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              178.0,
-              44.0,
-              44.0
+              1172.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-customers",
-            "name": "Customers",
+            "key": "staff",
+            "name": "Manage staff",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              230.0,
-              44.0,
-              44.0
+              1128.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-daybook",
-            "name": "Daybook",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              282.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Stock Catalog",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Current page: Suppliers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Purchase Orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
+            "key": "settings",
             "name": "Settings",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              594.0,
-              44.0,
-              44.0
+              104.0,
+              16.0,
+              448.0,
+              36.0
             ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
             "role": "button"
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "clips"
-        ]
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
-        "bounds": [
-          92.0,
-          72.0,
-          1274.0,
-          696.0
-        ],
-        "children": [
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              108.0,
-              92.0,
-              1242.0,
-              32.0
-            ],
-            "name": "Workspace: Suppliers",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              108.0,
-              128.0,
-              1242.0,
-              1.0
-            ],
-            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
-            "role": "group"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              1184.0,
-              149.0,
-              148.0,
+              1084.0,
+              16.0,
+              36.0,
               36.0
             ],
-            "key": "new-record",
-            "name": "Add supplier",
-            "role": "button",
+            "key": "notifications",
+            "name": "Notifications · 3603 unread",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1040.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              996.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "theme",
+            "name": "Switch to dark mode",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              24.0,
+              16.0,
+              44.0,
+              44.0
+            ],
+            "key": "menu",
+            "name": "Expand navigation",
+            "role": "button"
+          },
+          {
+            "bounds": [
+              574.0,
+              14.0,
+              402.0,
+              17.5
+            ],
+            "name": "Avenora Electronics & Appliances  ·  owner",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              574.0,
+              36.0,
+              168.0,
+              17.5
+            ],
+            "name": "Updated 12:00:00 UTC",
+            "role": "label"
+          },
+          {
+            "actions": [
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
+            ],
+            "bounds": [
+              0.0,
+              68.0,
+              92.0,
+              580.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  74.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-dashboard",
+                "name": "Dashboard",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Daybook",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Stock Catalog",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Current page: Suppliers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Purchase Orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Settings",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
+                "role": "button"
+              }
+            ],
+            "key": "navigation",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
+            ],
             "states": [
-              "focused"
+              "clips"
             ]
           },
           {
             "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              219.0,
-              94.1,
-              15.0
-            ],
-            "name": "Search suppliers",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "set-value",
-              "replace-selected-text",
-              "set-text-selection",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              243.0,
-              300.0,
-              36.0
-            ],
-            "key": "inventory-search",
-            "name": "Search suppliers",
-            "placeholder": "Search suppliers…",
-            "role": "text-input",
-            "selection": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "value": ""
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              171.0,
-              180.0,
-              36.0
-            ],
-            "key": "inventory-filter",
-            "name": "Show: Active",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "set-value",
-              "replace-selected-text",
-              "set-text-selection",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              798.0,
-              149.0,
-              250.0,
-              36.0
-            ],
-            "key": "supplier-file",
-            "name": "Supplier CSV path",
-            "placeholder": "CSV file path…",
-            "role": "text-input",
-            "selection": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "value": ""
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1056.0,
-              149.0,
-              120.0,
-              36.0
-            ],
-            "key": "export-suppliers",
-            "name": "Export filtered suppliers CSV",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              149.0,
-              84.9,
-              17.5
-            ],
-            "name": "150 suppliers",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              319.0,
-              221.8,
-              20.0
-            ],
-            "name": "Name",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              319.0,
-              129.4,
-              20.0
-            ],
-            "name": "Phone",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              319.0,
-              92.4,
-              20.0
-            ],
-            "name": "Lead time",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              319.0,
-              92.4,
-              20.0
-            ],
-            "name": "Linked items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              319.0,
-              129.4,
-              20.0
-            ],
-            "name": "Contact person",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              319.0,
-              129.4,
-              20.0
-            ],
-            "name": "Email",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              319.0,
-              129.4,
-              20.0
-            ],
-            "name": "Payment terms",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1120.0,
-              319.0,
-              116.3,
-              20.0
-            ],
-            "name": "Status       Actions",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              364.0,
-              221.8,
-              60.0
-            ],
-            "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              364.0,
-              129.4,
-              60.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              364.0,
-              92.4,
-              60.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              364.0,
-              92.4,
-              60.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              364.0,
-              129.4,
-              60.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              364.0,
-              129.4,
-              60.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              364.0,
-              129.4,
-              60.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              383.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              376.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000001",
-            "name": "Edit Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              376.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000001",
-            "name": "Deactivate supplier Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              376.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000001",
-            "name": "History for Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              453.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0008",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              453.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              453.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              453.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              453.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              453.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              453.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              452.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              445.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000009",
-            "name": "Edit Avenora Supply 0008",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              445.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000009",
-            "name": "Deactivate supplier Avenora Supply 0008",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              445.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000009",
-            "name": "History for Avenora Supply 0008",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              506.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0016",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              506.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              506.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              506.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              506.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              506.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              506.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              505.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              498.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000011",
-            "name": "Edit Avenora Supply 0016",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              498.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000011",
-            "name": "Deactivate supplier Avenora Supply 0016",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              498.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000011",
-            "name": "History for Avenora Supply 0016",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              559.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0024",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              559.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              559.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              559.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              559.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              559.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              559.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              558.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              551.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000019",
-            "name": "Edit Avenora Supply 0024",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              551.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000019",
-            "name": "Deactivate supplier Avenora Supply 0024",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              551.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000019",
-            "name": "History for Avenora Supply 0024",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              612.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0032",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              612.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              612.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              612.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              612.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              612.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              612.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              611.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              604.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000021",
-            "name": "Edit Avenora Supply 0032",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              604.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000021",
-            "name": "Deactivate supplier Avenora Supply 0032",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              604.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000021",
-            "name": "History for Avenora Supply 0032",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              665.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0040",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              665.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              665.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              665.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              665.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              665.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              665.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              664.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              657.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000029",
-            "name": "Edit Avenora Supply 0040",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              657.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000029",
-            "name": "Deactivate supplier Avenora Supply 0040",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              657.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000029",
-            "name": "History for Avenora Supply 0040",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              718.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0048",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              718.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              718.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              718.0,
-              92.4,
-              20.0
-            ],
-            "name": "34",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              718.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              718.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              718.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              717.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              710.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000031",
-            "name": "Edit Avenora Supply 0048",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              710.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000031",
-            "name": "Deactivate supplier Avenora Supply 0048",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              710.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000031",
-            "name": "History for Avenora Supply 0048",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              771.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0056",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              771.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              771.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              771.0,
-              92.4,
-              20.0
-            ],
-            "name": "33",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              771.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              771.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              771.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              770.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              763.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000039",
-            "name": "Edit Avenora Supply 0056",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              763.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000039",
-            "name": "Deactivate supplier Avenora Supply 0056",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              763.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000039",
-            "name": "History for Avenora Supply 0056",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              824.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0064",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              824.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              824.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              824.0,
-              92.4,
-              20.0
-            ],
-            "name": "33",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              824.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              824.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              824.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              823.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              816.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000041",
-            "name": "Edit Avenora Supply 0064",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              816.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000041",
-            "name": "Deactivate supplier Avenora Supply 0064",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              816.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000041",
-            "name": "History for Avenora Supply 0064",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              877.0,
-              221.8,
-              20.0
-            ],
-            "name": "Avenora Supply 0072",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              365.8,
-              877.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              503.1,
-              877.0,
-              92.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              603.5,
-              877.0,
-              92.4,
-              20.0
-            ],
-            "name": "33",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              703.9,
-              877.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              841.3,
-              877.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              978.7,
-              877.0,
-              129.4,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1126.0,
-              876.5,
-              53.5,
-              21.0
-            ],
-            "name": "Active",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1185.5,
-              869.0,
-              36.0,
-              36.0
-            ],
-            "key": "edit-00000001-0000-0000-0000-000000000049",
-            "name": "Edit Avenora Supply 0072",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1227.5,
-              869.0,
-              36.0,
-              36.0
-            ],
-            "key": "stop-00000001-0000-0000-0000-000000000049",
-            "name": "Deactivate supplier Avenora Supply 0072",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1269.5,
-              869.0,
-              36.0,
-              36.0
-            ],
-            "description": "Details",
-            "key": "history-00000001-0000-0000-0000-000000000049",
-            "name": "History for Avenora Supply 0072",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              931.0,
-              1210.0,
-              17.5
-            ],
-            "name": "Page 1",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              960.5,
-              1210.0,
-              36.0
-            ],
-            "key": "next",
-            "name": "Next page",
-            "role": "button"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
+            ],
+            "bounds": [
+              92.0,
+              72.0,
+              1274.0,
+              696.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  108.0,
+                  92.0,
+                  1242.0,
+                  32.0
+                ],
+                "name": "Workspace: Suppliers",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  108.0,
+                  128.0,
+                  1242.0,
+                  1.0
+                ],
+                "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+                "role": "group"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1184.0,
+                  149.0,
+                  148.0,
+                  36.0
+                ],
+                "key": "new-record",
+                "name": "Add supplier",
+                "role": "button",
+                "states": [
+                  "focused"
+                ]
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  219.0,
+                  94.1,
+                  15.0
+                ],
+                "name": "Search suppliers",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "set-value",
+                  "replace-selected-text",
+                  "set-text-selection",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  243.0,
+                  300.0,
+                  36.0
+                ],
+                "key": "inventory-search",
+                "name": "Search suppliers",
+                "placeholder": "Search suppliers…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "value": ""
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  171.0,
+                  180.0,
+                  36.0
+                ],
+                "key": "inventory-filter",
+                "name": "Show: Active",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "set-value",
+                  "replace-selected-text",
+                  "set-text-selection",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  798.0,
+                  149.0,
+                  250.0,
+                  36.0
+                ],
+                "key": "supplier-file",
+                "name": "Supplier CSV path",
+                "placeholder": "CSV file path…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "value": ""
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1056.0,
+                  149.0,
+                  120.0,
+                  36.0
+                ],
+                "key": "export-suppliers",
+                "name": "Export filtered suppliers CSV",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  149.0,
+                  84.9,
+                  17.5
+                ],
+                "name": "150 suppliers",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  319.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Name",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  319.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "Phone",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  319.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "Lead time",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  319.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "Linked items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  319.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "Contact person",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  319.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "Email",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  319.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "Payment terms",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1120.0,
+                  319.0,
+                  116.3,
+                  20.0
+                ],
+                "name": "Status       Actions",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  364.0,
+                  221.8,
+                  60.0
+                ],
+                "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  364.0,
+                  129.4,
+                  60.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  364.0,
+                  92.4,
+                  60.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  364.0,
+                  92.4,
+                  60.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  364.0,
+                  129.4,
+                  60.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  364.0,
+                  129.4,
+                  60.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  364.0,
+                  129.4,
+                  60.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  383.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  376.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000001",
+                "name": "Edit Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  376.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000001",
+                "name": "Deactivate supplier Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  376.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000001",
+                "name": "History for Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  453.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0008",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  453.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  453.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  453.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  453.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  453.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  453.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  452.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  445.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000009",
+                "name": "Edit Avenora Supply 0008",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  445.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000009",
+                "name": "Deactivate supplier Avenora Supply 0008",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  445.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000009",
+                "name": "History for Avenora Supply 0008",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  506.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0016",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  506.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  506.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  506.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  506.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  506.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  506.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  505.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  498.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000011",
+                "name": "Edit Avenora Supply 0016",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  498.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000011",
+                "name": "Deactivate supplier Avenora Supply 0016",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  498.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000011",
+                "name": "History for Avenora Supply 0016",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  559.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0024",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  559.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  559.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  559.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  559.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  559.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  559.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  558.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  551.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000019",
+                "name": "Edit Avenora Supply 0024",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  551.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000019",
+                "name": "Deactivate supplier Avenora Supply 0024",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  551.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000019",
+                "name": "History for Avenora Supply 0024",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  612.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0032",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  612.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  612.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  612.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  612.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  612.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  612.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  611.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  604.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000021",
+                "name": "Edit Avenora Supply 0032",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  604.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000021",
+                "name": "Deactivate supplier Avenora Supply 0032",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  604.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000021",
+                "name": "History for Avenora Supply 0032",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  665.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0040",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  665.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  665.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  665.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  665.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  665.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  665.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  664.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  657.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000029",
+                "name": "Edit Avenora Supply 0040",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  657.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000029",
+                "name": "Deactivate supplier Avenora Supply 0040",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  657.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000029",
+                "name": "History for Avenora Supply 0040",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  718.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0048",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  718.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  718.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  718.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "34",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  718.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  718.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  718.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  717.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  710.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000031",
+                "name": "Edit Avenora Supply 0048",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  710.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000031",
+                "name": "Deactivate supplier Avenora Supply 0048",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  710.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000031",
+                "name": "History for Avenora Supply 0048",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  771.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0056",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  771.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  771.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  771.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "33",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  771.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  771.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  771.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  770.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  763.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000039",
+                "name": "Edit Avenora Supply 0056",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  763.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000039",
+                "name": "Deactivate supplier Avenora Supply 0056",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  763.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000039",
+                "name": "History for Avenora Supply 0056",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  824.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0064",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  824.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  824.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  824.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "33",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  824.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  824.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  824.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  823.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  816.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000041",
+                "name": "Edit Avenora Supply 0064",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  816.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000041",
+                "name": "Deactivate supplier Avenora Supply 0064",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  816.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000041",
+                "name": "History for Avenora Supply 0064",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  877.0,
+                  221.8,
+                  20.0
+                ],
+                "name": "Avenora Supply 0072",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  365.8,
+                  877.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  503.1,
+                  877.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  603.5,
+                  877.0,
+                  92.4,
+                  20.0
+                ],
+                "name": "33",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  703.9,
+                  877.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  841.3,
+                  877.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  978.7,
+                  877.0,
+                  129.4,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1126.0,
+                  876.5,
+                  53.5,
+                  21.0
+                ],
+                "name": "Active",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1185.5,
+                  869.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "edit-00000001-0000-0000-0000-000000000049",
+                "name": "Edit Avenora Supply 0072",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1227.5,
+                  869.0,
+                  36.0,
+                  36.0
+                ],
+                "key": "stop-00000001-0000-0000-0000-000000000049",
+                "name": "Deactivate supplier Avenora Supply 0072",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1269.5,
+                  869.0,
+                  36.0,
+                  36.0
+                ],
+                "description": "Details",
+                "key": "history-00000001-0000-0000-0000-000000000049",
+                "name": "History for Avenora Supply 0072",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  931.0,
+                  1210.0,
+                  17.5
+                ],
+                "name": "Page 1",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  960.5,
+                  1210.0,
+                  36.0
+                ],
+                "key": "next",
+                "name": "Next page",
+                "role": "button"
+              }
+            ],
+            "key": "workspace",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              264.5
+            ],
+            "states": [
+              "clips"
+            ]
+          },
+          {
+            "bounds": [
+              1228.0,
+              0.0,
+              138.0,
+              32.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1228.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1274.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1320.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
+            ],
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          264.5
-        ],
-        "states": [
-          "clips"
-        ]
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

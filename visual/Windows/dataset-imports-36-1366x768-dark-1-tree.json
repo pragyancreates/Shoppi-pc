@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        768.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 768.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#070c09ff"
     },
     {
-      "path": "#0/logout",
+      "path": "rune-frame/#0/logout",
       "role": "button",
       "rect": [
         24.0,
@@ -70,7 +94,7 @@
       ]
     },
     {
-      "path": "#0/logout/#0",
+      "path": "rune-frame/#0/logout/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -93,7 +117,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/change-password",
+      "path": "rune-frame/#0/change-password",
       "role": "button",
       "rect": [
         24.0,
@@ -129,7 +153,7 @@
       ]
     },
     {
-      "path": "#0/change-password/#0",
+      "path": "rune-frame/#0/change-password/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -152,10 +176,32 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/staff",
+      "path": "rune-frame/#0/#2",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        64.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/staff",
       "role": "button",
       "rect": [
-        1310.0,
+        1172.0,
         16.0,
         36.0,
         36.0
@@ -188,10 +234,10 @@
       ]
     },
     {
-      "path": "#0/staff/#0",
+      "path": "rune-frame/#0/staff/#0",
       "role": "icon",
       "rect": [
-        1319.91,
+        1181.91,
         25.91,
         16.2,
         16.2
@@ -211,10 +257,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/settings",
+      "path": "rune-frame/#0/settings",
       "role": "button",
       "rect": [
-        1266.0,
+        1128.0,
         16.0,
         36.0,
         36.0
@@ -247,10 +293,10 @@
       ]
     },
     {
-      "path": "#0/settings/#0",
+      "path": "rune-frame/#0/settings/#0",
       "role": "icon",
       "rect": [
-        1275.91,
+        1137.91,
         25.91,
         16.2,
         16.2
@@ -270,7 +316,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search",
+      "path": "rune-frame/#0/open-search",
       "role": "button",
       "rect": [
         104.0,
@@ -306,7 +352,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#0",
+      "path": "rune-frame/#0/open-search/#0",
       "role": "icon",
       "rect": [
         113.91,
@@ -329,7 +375,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search/#1",
+      "path": "rune-frame/#0/open-search/#1",
       "role": "text",
       "rect": [
         494.0,
@@ -373,7 +419,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#2",
+      "path": "rune-frame/#0/open-search/#2",
       "role": "text",
       "rect": [
         144.0,
@@ -416,10 +462,10 @@
       ]
     },
     {
-      "path": "#0/notifications",
+      "path": "rune-frame/#0/notifications",
       "role": "button",
       "rect": [
-        1222.0,
+        1084.0,
         16.0,
         36.0,
         36.0
@@ -452,10 +498,10 @@
       ]
     },
     {
-      "path": "#0/notifications/#0",
+      "path": "rune-frame/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        1231.91,
+        1093.91,
         25.91,
         16.2,
         16.2
@@ -475,10 +521,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/refresh",
+      "path": "rune-frame/#0/refresh",
       "role": "button",
       "rect": [
-        1178.0,
+        1040.0,
         16.0,
         36.0,
         36.0
@@ -511,10 +557,10 @@
       ]
     },
     {
-      "path": "#0/refresh/#0",
+      "path": "rune-frame/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        1187.91,
+        1049.91,
         25.91,
         16.2,
         16.2
@@ -534,10 +580,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/theme",
+      "path": "rune-frame/#0/theme",
       "role": "button",
       "rect": [
-        1134.0,
+        996.0,
         16.0,
         36.0,
         36.0
@@ -570,10 +616,10 @@
       ]
     },
     {
-      "path": "#0/theme/#0",
+      "path": "rune-frame/#0/theme/#0",
       "role": "icon",
       "rect": [
-        1143.91,
+        1005.91,
         25.91,
         16.2,
         16.2
@@ -593,7 +639,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/menu",
+      "path": "rune-frame/#0/menu",
       "role": "button",
       "rect": [
         24.0,
@@ -629,7 +675,7 @@
       ]
     },
     {
-      "path": "#0/menu/#0",
+      "path": "rune-frame/#0/menu/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -652,7 +698,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation",
+      "path": "rune-frame/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -677,7 +723,7 @@
       "clips": true
     },
     {
-      "path": "#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         24.0,
@@ -714,7 +760,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -737,7 +783,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -760,7 +806,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         24.0,
@@ -797,7 +843,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -820,7 +866,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -843,7 +889,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-customers",
+      "path": "rune-frame/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         24.0,
@@ -880,7 +926,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -903,7 +949,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -926,7 +972,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         24.0,
@@ -963,7 +1009,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -986,7 +1032,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1009,7 +1055,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         24.0,
@@ -1046,7 +1092,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1069,7 +1115,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1092,7 +1138,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         24.0,
@@ -1129,7 +1175,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1152,7 +1198,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1175,7 +1221,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         24.0,
@@ -1212,7 +1258,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1235,7 +1281,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1258,7 +1304,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         24.0,
@@ -1303,7 +1349,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1326,7 +1372,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1349,7 +1395,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         24.0,
@@ -1386,7 +1432,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1409,7 +1455,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1432,7 +1478,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-settings",
+      "path": "rune-frame/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         24.0,
@@ -1469,7 +1515,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1492,7 +1538,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1515,7 +1561,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-help",
+      "path": "rune-frame/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         24.0,
@@ -1552,7 +1598,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1575,7 +1621,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1598,7 +1644,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/workspace",
+      "path": "rune-frame/#0/workspace",
       "role": "group",
       "rect": [
         92.0,
@@ -1619,11 +1665,12 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
     {
-      "path": "#0/workspace/#0",
+      "path": "rune-frame/#0/workspace/#0",
       "role": "group",
       "rect": [
         108.0,
@@ -1646,7 +1693,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1669,7 +1716,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1692,7 +1739,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/#0/#0",
       "role": "text",
       "rect": [
         124.0,
@@ -1736,7 +1783,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#0/#0/#1",
       "role": "text",
       "rect": [
         124.0,
@@ -1779,7 +1826,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#0/new-order",
+      "path": "rune-frame/#0/workspace/#0/#0/new-order",
       "role": "button",
       "rect": [
         1234.0,
@@ -1814,7 +1861,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#0/new-order/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/new-order/#0",
       "role": "group",
       "rect": [
         1247.27,
@@ -1837,7 +1884,7 @@
       "baseline": 128.0
     },
     {
-      "path": "#0/workspace/#0/#0/new-order/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/new-order/#0/#0",
       "role": "icon",
       "rect": [
         1247.27,
@@ -1860,7 +1907,7 @@
       "color": "#0a0f0cff"
     },
     {
-      "path": "#0/workspace/#0/#0/new-order/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#0/new-order/#0/#1",
       "role": "text",
       "rect": [
         1273.27,
@@ -1903,7 +1950,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -1926,7 +1973,7 @@
       "baseline": 190.25
     },
     {
-      "path": "#0/workspace/#0/#1/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1949,7 +1996,7 @@
       "baseline": 190.25
     },
     {
-      "path": "#0/workspace/#0/#1/#0/po-live",
+      "path": "rune-frame/#0/workspace/#0/#1/#0/po-live",
       "role": "button",
       "rect": [
         128.0,
@@ -1974,7 +2021,7 @@
       "baseline": 190.25
     },
     {
-      "path": "#0/workspace/#0/#1/#0/po-live/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#0/po-live/#0",
       "role": "text",
       "rect": [
         139.84,
@@ -2017,7 +2064,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#0/po-history",
+      "path": "rune-frame/#0/workspace/#0/#1/#0/po-history",
       "role": "button",
       "rect": [
         258.0,
@@ -2043,7 +2090,7 @@
       "cursor": "default"
     },
     {
-      "path": "#0/workspace/#0/#1/#0/po-history/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#0/po-history/#0",
       "role": "text",
       "rect": [
         268.92,
@@ -2086,7 +2133,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#1",
       "role": "text",
       "rect": [
         124.0,
@@ -2129,7 +2176,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -2152,7 +2199,7 @@
       "baseline": 269.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2194,7 +2241,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2217,7 +2264,7 @@
       "baseline": 269.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2240,7 +2287,7 @@
       "baseline": 269.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -2283,7 +2330,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -2326,7 +2373,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -2369,7 +2416,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -2412,7 +2459,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -2455,7 +2502,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#0/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2477,7 +2524,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2500,7 +2547,7 @@
       "baseline": 327.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2523,7 +2570,7 @@
       "baseline": 327.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -2546,7 +2593,7 @@
       "baseline": 327.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -2589,7 +2636,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -2633,7 +2680,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -2676,7 +2723,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -2719,7 +2766,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -2762,7 +2809,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -2805,7 +2852,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#1/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#1/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2827,7 +2874,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -2850,7 +2897,7 @@
       "baseline": 425.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -2873,7 +2920,7 @@
       "baseline": 425.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -2896,7 +2943,7 @@
       "baseline": 425.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -2939,7 +2986,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -2983,7 +3030,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -3026,7 +3073,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -3069,7 +3116,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -3112,7 +3159,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -3155,7 +3202,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#2/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3177,7 +3224,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3",
       "role": "group",
       "rect": [
         124.0,
@@ -3200,7 +3247,7 @@
       "baseline": 504.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3223,7 +3270,7 @@
       "baseline": 504.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -3246,7 +3293,7 @@
       "baseline": 504.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -3289,7 +3336,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -3333,7 +3380,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -3376,7 +3423,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -3419,7 +3466,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -3462,7 +3509,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -3505,7 +3552,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#3/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#3/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3527,7 +3574,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4",
       "role": "group",
       "rect": [
         124.0,
@@ -3550,7 +3597,7 @@
       "baseline": 583.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3573,7 +3620,7 @@
       "baseline": 583.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -3596,7 +3643,7 @@
       "baseline": 583.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -3639,7 +3686,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -3683,7 +3730,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -3726,7 +3773,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -3769,7 +3816,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -3812,7 +3859,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -3855,7 +3902,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#4/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#4/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3877,7 +3924,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5",
       "role": "group",
       "rect": [
         124.0,
@@ -3900,7 +3947,7 @@
       "baseline": 662.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3923,7 +3970,7 @@
       "baseline": 662.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -3946,7 +3993,7 @@
       "baseline": 662.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -3989,7 +4036,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -4033,7 +4080,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -4076,7 +4123,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -4119,7 +4166,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -4162,7 +4209,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -4205,7 +4252,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#5/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#5/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -4227,7 +4274,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6",
       "role": "group",
       "rect": [
         124.0,
@@ -4250,7 +4297,7 @@
       "baseline": 741.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -4273,7 +4320,7 @@
       "baseline": 741.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -4296,7 +4343,7 @@
       "baseline": 741.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -4339,7 +4386,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -4383,7 +4430,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -4426,7 +4473,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -4469,7 +4516,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -4512,7 +4559,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -4555,7 +4602,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#6/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#6/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -4577,7 +4624,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7",
       "role": "group",
       "rect": [
         124.0,
@@ -4600,7 +4647,7 @@
       "baseline": 820.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -4623,7 +4670,7 @@
       "baseline": 820.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -4646,7 +4693,7 @@
       "baseline": 820.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -4689,7 +4736,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -4733,7 +4780,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -4776,7 +4823,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -4819,7 +4866,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -4862,7 +4909,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -4905,7 +4952,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#7/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#7/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -4927,7 +4974,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8",
       "role": "group",
       "rect": [
         124.0,
@@ -4950,7 +4997,7 @@
       "baseline": 899.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -4973,7 +5020,7 @@
       "baseline": 899.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -4996,7 +5043,7 @@
       "baseline": 899.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -5039,7 +5086,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -5083,7 +5130,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -5126,7 +5173,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -5169,7 +5216,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -5212,7 +5259,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -5255,7 +5302,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#8/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#8/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -5277,7 +5324,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9",
       "role": "group",
       "rect": [
         124.0,
@@ -5300,7 +5347,7 @@
       "baseline": 978.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -5323,7 +5370,7 @@
       "baseline": 978.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -5346,7 +5393,7 @@
       "baseline": 978.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -5389,7 +5436,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -5433,7 +5480,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -5476,7 +5523,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -5519,7 +5566,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -5562,7 +5609,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -5605,7 +5652,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#9/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#9/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -5627,7 +5674,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10",
       "role": "group",
       "rect": [
         124.0,
@@ -5650,7 +5697,7 @@
       "baseline": 1057.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -5673,7 +5720,7 @@
       "baseline": 1057.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -5696,7 +5743,7 @@
       "baseline": 1057.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -5739,7 +5786,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -5783,7 +5830,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -5826,7 +5873,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -5869,7 +5916,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -5912,7 +5959,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -5955,7 +6002,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#10/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#10/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -5977,7 +6024,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11",
       "role": "group",
       "rect": [
         124.0,
@@ -6000,7 +6047,7 @@
       "baseline": 1136.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -6023,7 +6070,7 @@
       "baseline": 1136.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -6046,7 +6093,7 @@
       "baseline": 1136.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -6089,7 +6136,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -6133,7 +6180,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -6176,7 +6223,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -6219,7 +6266,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -6262,7 +6309,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -6305,7 +6352,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#11/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#11/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -6327,7 +6374,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12",
       "role": "group",
       "rect": [
         124.0,
@@ -6350,7 +6397,7 @@
       "baseline": 1215.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -6373,7 +6420,7 @@
       "baseline": 1215.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -6396,7 +6443,7 @@
       "baseline": 1215.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -6439,7 +6486,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -6483,7 +6530,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -6526,7 +6573,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -6569,7 +6616,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -6612,7 +6659,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -6655,7 +6702,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#12/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#12/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -6677,7 +6724,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13",
       "role": "group",
       "rect": [
         124.0,
@@ -6700,7 +6747,7 @@
       "baseline": 1294.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -6723,7 +6770,7 @@
       "baseline": 1294.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -6746,7 +6793,7 @@
       "baseline": 1294.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -6789,7 +6836,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -6833,7 +6880,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -6876,7 +6923,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -6919,7 +6966,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -6962,7 +7009,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -7005,7 +7052,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#13/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#13/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -7027,7 +7074,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14",
       "role": "group",
       "rect": [
         124.0,
@@ -7050,7 +7097,7 @@
       "baseline": 1373.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -7073,7 +7120,7 @@
       "baseline": 1373.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -7096,7 +7143,7 @@
       "baseline": 1373.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -7139,7 +7186,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -7183,7 +7230,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -7226,7 +7273,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -7269,7 +7316,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -7312,7 +7359,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -7355,7 +7402,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#14/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#14/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -7377,7 +7424,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15",
       "role": "group",
       "rect": [
         124.0,
@@ -7400,7 +7447,7 @@
       "baseline": 1452.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -7423,7 +7470,7 @@
       "baseline": 1452.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -7446,7 +7493,7 @@
       "baseline": 1452.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -7489,7 +7536,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -7533,7 +7580,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -7576,7 +7623,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -7619,7 +7666,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -7662,7 +7709,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -7705,7 +7752,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#15/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#15/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -7727,7 +7774,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16",
       "role": "group",
       "rect": [
         124.0,
@@ -7750,7 +7797,7 @@
       "baseline": 1550.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -7773,7 +7820,7 @@
       "baseline": 1550.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -7796,7 +7843,7 @@
       "baseline": 1550.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -7839,7 +7886,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -7883,7 +7930,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -7926,7 +7973,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -7969,7 +8016,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -8012,7 +8059,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -8055,7 +8102,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#16/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#16/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -8077,7 +8124,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17",
       "role": "group",
       "rect": [
         124.0,
@@ -8100,7 +8147,7 @@
       "baseline": 1648.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -8123,7 +8170,7 @@
       "baseline": 1648.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -8146,7 +8193,7 @@
       "baseline": 1648.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -8189,7 +8236,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -8233,7 +8280,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -8276,7 +8323,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -8319,7 +8366,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -8362,7 +8409,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -8405,7 +8452,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#17/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#17/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -8427,7 +8474,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18",
       "role": "group",
       "rect": [
         124.0,
@@ -8450,7 +8497,7 @@
       "baseline": 1727.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -8473,7 +8520,7 @@
       "baseline": 1727.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -8496,7 +8543,7 @@
       "baseline": 1727.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -8539,7 +8586,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -8583,7 +8630,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -8626,7 +8673,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -8669,7 +8716,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -8712,7 +8759,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -8755,7 +8802,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#18/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#18/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -8777,7 +8824,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19",
       "role": "group",
       "rect": [
         124.0,
@@ -8800,7 +8847,7 @@
       "baseline": 1806.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -8823,7 +8870,7 @@
       "baseline": 1806.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -8846,7 +8893,7 @@
       "baseline": 1806.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -8889,7 +8936,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -8933,7 +8980,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -8976,7 +9023,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -9019,7 +9066,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -9062,7 +9109,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -9105,7 +9152,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#19/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#19/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -9127,7 +9174,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20",
       "role": "group",
       "rect": [
         124.0,
@@ -9150,7 +9197,7 @@
       "baseline": 1885.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -9173,7 +9220,7 @@
       "baseline": 1885.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#0",
       "role": "group",
       "rect": [
         132.0,
@@ -9196,7 +9243,7 @@
       "baseline": 1885.0
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#0/#0",
       "role": "text",
       "rect": [
         132.0,
@@ -9239,7 +9286,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#0/#1",
       "role": "text",
       "rect": [
         132.0,
@@ -9283,7 +9330,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#1",
       "role": "text",
       "rect": [
         272.0,
@@ -9326,7 +9373,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#2",
       "role": "text",
       "rect": [
         402.0,
@@ -9369,7 +9416,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#3",
       "role": "text",
       "rect": [
         542.0,
@@ -9412,7 +9459,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#0/#4",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#0/#4",
       "role": "text",
       "rect": [
         660.0,
@@ -9455,7 +9502,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#2/#0/#20/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#2/#0/#20/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -9477,7 +9524,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#0/#1/#3",
+      "path": "rune-frame/#0/workspace/#0/#1/#3",
       "role": "group",
       "rect": [
         124.0,
@@ -9500,7 +9547,7 @@
       "baseline": 1975.25
     },
     {
-      "path": "#0/workspace/#0/#1/#3/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#3/#0",
       "role": "text",
       "rect": [
         124.0,
@@ -9543,7 +9590,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#3/#1",
+      "path": "rune-frame/#0/workspace/#0/#1/#3/#1",
       "role": "text",
       "rect": [
         264.97,
@@ -9586,7 +9633,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#3/Next",
+      "path": "rune-frame/#0/workspace/#0/#1/#3/Next",
       "role": "button",
       "rect": [
         324.05,
@@ -9622,7 +9669,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/#3/Next/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/#3/Next/#0",
       "role": "text",
       "rect": [
         912.48,
@@ -9663,11 +9710,360 @@
         31.12,
         20.0
       ]
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        1246.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        1292.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"#0/workspace/#0\" (4 -> 2 unkeyed children; reused \"#0/workspace/#0/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "overflow: #0/workspace/#0/#1/#3/Next 200.0pt past its parent"
+    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0\" (4 -> 2 unkeyed children; reused \"rune-frame/#0/workspace/#0/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
+    "overflow: rune-frame/#0/workspace/#0/#1/#3/Next 200.0pt past its parent"
   ],
   "title": "Shoppi",
   "pointer": {
@@ -9686,2122 +10082,2189 @@
     ],
     "children": [
       {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          708.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          656.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1310.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1266.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          104.0,
-          16.0,
-          448.0,
-          36.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1222.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 0 unread",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1178.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1134.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "theme",
-        "name": "Switch to light mode",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
         "bounds": [
           0.0,
-          68.0,
-          92.0,
-          580.0
+          0.0,
+          1366.0,
+          768.0
         ],
         "children": [
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              74.0,
+              708.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              126.0,
+              656.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              178.0,
-              44.0,
-              44.0
+              1172.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-customers",
-            "name": "Customers",
+            "key": "staff",
+            "name": "Manage staff",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              230.0,
-              44.0,
-              44.0
+              1128.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-daybook",
-            "name": "Daybook",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              282.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Stock Catalog",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Suppliers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Current page: Purchase Orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
+            "key": "settings",
             "name": "Settings",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
+            ],
+            "bounds": [
+              104.0,
+              16.0,
+              448.0,
+              36.0
+            ],
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1084.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "notifications",
+            "name": "Notifications · 0 unread",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1040.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              996.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "theme",
+            "name": "Switch to light mode",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
             ],
             "bounds": [
               24.0,
-              594.0,
+              16.0,
               44.0,
               44.0
             ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
-            "role": "button"
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "clips"
-        ]
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
-        "bounds": [
-          92.0,
-          72.0,
-          1274.0,
-          696.0
-        ],
-        "children": [
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              96.0,
-              1110.0,
-              32.0
-            ],
-            "name": "Workspace: Purchase Orders",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              128.0,
-              1110.0,
-              16.0
-            ],
-            "name": "0 orders",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1234.0,
-              104.0,
-              98.0,
-              32.0
-            ],
-            "key": "new-order",
-            "name": "New purchase order",
+            "key": "menu",
+            "name": "Expand navigation",
             "role": "button"
           },
           {
             "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
             ],
             "bounds": [
-              128.0,
-              172.0,
-              130.0,
-              28.0
+              0.0,
+              68.0,
+              92.0,
+              580.0
             ],
-            "key": "po-live",
-            "name": "Purchase orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+            "children": [
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  74.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-dashboard",
+                "name": "Dashboard",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Daybook",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Stock Catalog",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Suppliers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Current page: Purchase Orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Settings",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              258.0,
-              172.0,
-              130.0,
-              28.0
+            "key": "navigation",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
             ],
-            "key": "po-history",
-            "name": "Imported history · selected",
-            "role": "button",
             "states": [
-              "focused"
+              "clips"
             ]
           },
           {
             "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              212.0,
-              1208.0,
-              20.0
-            ],
-            "name": "These are imported accounting records, not purchase orders.",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              254.0,
-              124.0,
-              20.0
-            ],
-            "name": "Voucher No",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              254.0,
-              114.0,
-              20.0
-            ],
-            "name": "Date",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              254.0,
-              124.0,
-              20.0
-            ],
-            "name": "Supplier",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              254.0,
-              102.0,
-              20.0
-            ],
-            "name": "Amount",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              254.0,
-              662.0,
-              20.0
-            ],
-            "name": "Narration",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              312.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/300",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              336.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              333.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 31, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              293.0,
-              124.0,
-              100.0
-            ],
-            "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              333.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹2,540.99",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              333.0,
-              662.0,
-              20.0
-            ],
-            "name": "LED TV (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              410.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/299",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              434.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              431.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 30, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              421.0,
-              124.0,
-              40.0
-            ],
-            "name": "Veltrix Supply 0001",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              431.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹2,728.29",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              431.0,
-              662.0,
-              20.0
-            ],
-            "name": "FrostFree Fridge (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              489.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/298",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              513.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              510.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 29, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              500.0,
-              124.0,
-              40.0
-            ],
-            "name": "Nexora Supply 0002",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              510.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹2,915.59",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              510.0,
-              662.0,
-              20.0
-            ],
-            "name": "Inverter AC (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              568.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/297",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              592.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              589.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 28, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              579.0,
-              124.0,
-              40.0
-            ],
-            "name": "Lumetra Supply 0003",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              589.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹3,102.89",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              589.0,
-              662.0,
-              20.0
-            ],
-            "name": "Washer (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              647.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/296",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              671.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              668.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 27, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              658.0,
-              124.0,
-              40.0
-            ],
-            "name": "Orvanta Supply 0004",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              668.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹3,290.19",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              668.0,
-              662.0,
-              20.0
-            ],
-            "name": "Mixer (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              726.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/295",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              750.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              747.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 26, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              737.0,
-              124.0,
-              40.0
-            ],
-            "name": "Veslin Supply 0005",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              747.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹3,477.49",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              747.0,
-              662.0,
-              20.0
-            ],
-            "name": "Induction Hob (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              805.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/294",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              829.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              826.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 25, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              816.0,
-              124.0,
-              40.0
-            ],
-            "name": "Pevora Supply 0006",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              826.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹3,664.79",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              826.0,
-              662.0,
-              20.0
-            ],
-            "name": "Water Heater (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              884.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/293",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              908.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              905.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 24, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              895.0,
-              124.0,
-              40.0
-            ],
-            "name": "Solvyn Supply 0007",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              905.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹3,852.09",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              905.0,
-              662.0,
-              20.0
-            ],
-            "name": "Soundbar (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              963.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/292",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              987.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              984.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 23, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              974.0,
-              124.0,
-              40.0
-            ],
-            "name": "Avenora Supply 0008",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              984.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,039.39",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              984.0,
-              662.0,
-              20.0
-            ],
-            "name": "Fan (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1042.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/291",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1066.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1063.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 22, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1053.0,
-              124.0,
-              40.0
-            ],
-            "name": "Veltrix Supply 0009",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1063.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,226.69",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1063.0,
-              662.0,
-              20.0
-            ],
-            "name": "USB Cable (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1121.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/290",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1145.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1142.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 21, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1132.0,
-              124.0,
-              40.0
-            ],
-            "name": "Nexora Supply 0010",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1142.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,413.99",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1142.0,
-              662.0,
-              20.0
-            ],
-            "name": "Remote (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1200.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/289",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1224.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1221.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 20, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1211.0,
-              124.0,
-              40.0
-            ],
-            "name": "Lumetra Supply 0011",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1221.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,601.29",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1221.0,
-              662.0,
-              20.0
-            ],
-            "name": "Air Cooler (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1279.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/288",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1303.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1300.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 19, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1290.0,
-              124.0,
-              40.0
-            ],
-            "name": "Orvanta Supply 0012",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1300.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,788.59",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1300.0,
-              662.0,
-              20.0
-            ],
-            "name": "LED TV (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1358.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/287",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1382.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1379.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 18, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1379.0,
-              124.0,
-              20.0
-            ],
-            "name": "Veslin Supply 0013",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1379.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹4,975.89",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1379.0,
-              662.0,
-              20.0
-            ],
-            "name": "FrostFree Fridge (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1437.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/286",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1461.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1458.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 17, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1448.0,
-              124.0,
-              40.0
-            ],
-            "name": "Pevora Supply 0014",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1458.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹5,163.19",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1458.0,
-              662.0,
-              20.0
-            ],
-            "name": "Inverter AC (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1535.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/285",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1559.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1556.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 16, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1516.0,
-              124.0,
-              100.0
-            ],
-            "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1556.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹5,350.49",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1556.0,
-              662.0,
-              20.0
-            ],
-            "name": "Washer (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1633.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/284",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1657.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1654.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 15, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1644.0,
-              124.0,
-              40.0
-            ],
-            "name": "Veltrix Supply 0001",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1654.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹5,537.79",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1654.0,
-              662.0,
-              20.0
-            ],
-            "name": "Mixer (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1712.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/283",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1736.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1733.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 14, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1723.0,
-              124.0,
-              40.0
-            ],
-            "name": "Nexora Supply 0002",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1733.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹5,725.09",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1733.0,
-              662.0,
-              20.0
-            ],
-            "name": "Induction Hob (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1791.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/282",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1815.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1812.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 13, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1802.0,
-              124.0,
-              40.0
-            ],
-            "name": "Lumetra Supply 0003",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1812.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹5,912.39",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1812.0,
-              662.0,
-              20.0
-            ],
-            "name": "Water Heater (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1870.0,
-              124.0,
-              20.0
-            ],
-            "name": "IMP/281",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              132.0,
-              1894.0,
-              124.0,
-              38.0
-            ],
-            "name": "Imported from Tally",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.0,
-              1891.0,
-              114.0,
-              20.0
-            ],
-            "name": "Mar 12, 2026",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              402.0,
-              1881.0,
-              124.0,
-              40.0
-            ],
-            "name": "Orvanta Supply 0004",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              542.0,
-              1891.0,
-              102.0,
-              20.0
-            ],
-            "name": "₹6,099.69",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              660.0,
-              1891.0,
-              662.0,
-              20.0
-            ],
-            "name": "Soundbar (1 pcs)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              1962.3,
-              129.0,
-              17.5
-            ],
-            "name": "Showing 1–20 of 30",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              265.0,
-              1963.0,
-              47.1,
-              16.0
-            ],
-            "name": "Previous",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              324.1,
-              1953.0,
-              1208.0,
-              36.0
-            ],
-            "key": "Next",
-            "name": "Next",
-            "role": "button"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
+            ],
+            "bounds": [
+              92.0,
+              72.0,
+              1274.0,
+              696.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  96.0,
+                  1110.0,
+                  32.0
+                ],
+                "name": "Workspace: Purchase Orders",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  128.0,
+                  1110.0,
+                  16.0
+                ],
+                "name": "0 orders",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1234.0,
+                  104.0,
+                  98.0,
+                  32.0
+                ],
+                "key": "new-order",
+                "name": "New purchase order",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  128.0,
+                  172.0,
+                  130.0,
+                  28.0
+                ],
+                "key": "po-live",
+                "name": "Purchase orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  258.0,
+                  172.0,
+                  130.0,
+                  28.0
+                ],
+                "key": "po-history",
+                "name": "Imported history · selected",
+                "role": "button",
+                "states": [
+                  "focused"
+                ]
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  212.0,
+                  1208.0,
+                  20.0
+                ],
+                "name": "These are imported accounting records, not purchase orders.",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  254.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "Voucher No",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  254.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Date",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  254.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "Supplier",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  254.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "Amount",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  254.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Narration",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  312.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/300",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  336.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  333.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 31, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  293.0,
+                  124.0,
+                  100.0
+                ],
+                "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  333.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹2,540.99",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  333.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "LED TV (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  410.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/299",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  434.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  431.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 30, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  421.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Veltrix Supply 0001",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  431.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹2,728.29",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  431.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "FrostFree Fridge (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  489.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/298",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  513.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  510.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 29, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  500.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Nexora Supply 0002",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  510.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹2,915.59",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  510.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Inverter AC (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  568.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/297",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  592.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  589.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 28, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  579.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Lumetra Supply 0003",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  589.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹3,102.89",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  589.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Washer (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  647.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/296",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  671.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  668.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 27, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  658.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Orvanta Supply 0004",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  668.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹3,290.19",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  668.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Mixer (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  726.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/295",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  750.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  747.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 26, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  737.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Veslin Supply 0005",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  747.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹3,477.49",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  747.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Induction Hob (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  805.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/294",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  829.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  826.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 25, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  816.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Pevora Supply 0006",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  826.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹3,664.79",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  826.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Water Heater (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  884.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/293",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  908.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  905.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 24, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  895.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Solvyn Supply 0007",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  905.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹3,852.09",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  905.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Soundbar (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  963.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/292",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  987.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  984.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 23, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  974.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Avenora Supply 0008",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  984.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,039.39",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  984.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Fan (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1042.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/291",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1066.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1063.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 22, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1053.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Veltrix Supply 0009",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1063.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,226.69",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1063.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "USB Cable (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1121.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/290",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1145.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1142.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 21, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1132.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Nexora Supply 0010",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1142.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,413.99",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1142.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Remote (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1200.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/289",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1224.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1221.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 20, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1211.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Lumetra Supply 0011",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1221.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,601.29",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1221.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Air Cooler (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1279.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/288",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1303.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1300.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 19, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1290.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Orvanta Supply 0012",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1300.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,788.59",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1300.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "LED TV (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1358.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/287",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1382.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1379.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 18, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1379.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "Veslin Supply 0013",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1379.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹4,975.89",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1379.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "FrostFree Fridge (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1437.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/286",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1461.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1458.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 17, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1448.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Pevora Supply 0014",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1458.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹5,163.19",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1458.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Inverter AC (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1535.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/285",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1559.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1556.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 16, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1516.0,
+                  124.0,
+                  100.0
+                ],
+                "name": "Avenora Regional Appliance Distribution and Service Cooperative 0000",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1556.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹5,350.49",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1556.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Washer (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1633.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/284",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1657.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1654.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 15, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1644.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Veltrix Supply 0001",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1654.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹5,537.79",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1654.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Mixer (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1712.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/283",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1736.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1733.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 14, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1723.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Nexora Supply 0002",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1733.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹5,725.09",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1733.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Induction Hob (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1791.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/282",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1815.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1812.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 13, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1802.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Lumetra Supply 0003",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1812.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹5,912.39",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1812.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Water Heater (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1870.0,
+                  124.0,
+                  20.0
+                ],
+                "name": "IMP/281",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  132.0,
+                  1894.0,
+                  124.0,
+                  38.0
+                ],
+                "name": "Imported from Tally",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.0,
+                  1891.0,
+                  114.0,
+                  20.0
+                ],
+                "name": "Mar 12, 2026",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  402.0,
+                  1881.0,
+                  124.0,
+                  40.0
+                ],
+                "name": "Orvanta Supply 0004",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  542.0,
+                  1891.0,
+                  102.0,
+                  20.0
+                ],
+                "name": "₹6,099.69",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  660.0,
+                  1891.0,
+                  662.0,
+                  20.0
+                ],
+                "name": "Soundbar (1 pcs)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  1962.3,
+                  129.0,
+                  17.5
+                ],
+                "name": "Showing 1–20 of 30",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  265.0,
+                  1963.0,
+                  47.1,
+                  16.0
+                ],
+                "name": "Previous",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  324.1,
+                  1953.0,
+                  1208.0,
+                  36.0
+                ],
+                "key": "Next",
+                "name": "Next",
+                "role": "button"
+              }
+            ],
+            "key": "workspace",
+            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              1245.0
+            ],
+            "states": [
+              "clips"
+            ]
+          },
+          {
+            "bounds": [
+              1228.0,
+              0.0,
+              138.0,
+              32.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1228.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1274.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1320.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
+            ],
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          1245.0
-        ],
-        "states": [
-          "clips"
-        ]
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        768.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 768.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#070c09ff"
     },
     {
-      "path": "#0/logout",
+      "path": "rune-frame/#0/logout",
       "role": "button",
       "rect": [
         24.0,
@@ -70,7 +94,7 @@
       ]
     },
     {
-      "path": "#0/logout/#0",
+      "path": "rune-frame/#0/logout/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -93,7 +117,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/change-password",
+      "path": "rune-frame/#0/change-password",
       "role": "button",
       "rect": [
         24.0,
@@ -129,7 +153,7 @@
       ]
     },
     {
-      "path": "#0/change-password/#0",
+      "path": "rune-frame/#0/change-password/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -152,10 +176,32 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/staff",
+      "path": "rune-frame/#0/#2",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        1366.0,
+        64.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/staff",
       "role": "button",
       "rect": [
-        1310.0,
+        1172.0,
         16.0,
         36.0,
         36.0
@@ -188,10 +234,10 @@
       ]
     },
     {
-      "path": "#0/staff/#0",
+      "path": "rune-frame/#0/staff/#0",
       "role": "icon",
       "rect": [
-        1319.91,
+        1181.91,
         25.91,
         16.2,
         16.2
@@ -211,10 +257,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/settings",
+      "path": "rune-frame/#0/settings",
       "role": "button",
       "rect": [
-        1266.0,
+        1128.0,
         16.0,
         36.0,
         36.0
@@ -247,10 +293,10 @@
       ]
     },
     {
-      "path": "#0/settings/#0",
+      "path": "rune-frame/#0/settings/#0",
       "role": "icon",
       "rect": [
-        1275.91,
+        1137.91,
         25.91,
         16.2,
         16.2
@@ -270,7 +316,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search",
+      "path": "rune-frame/#0/open-search",
       "role": "button",
       "rect": [
         104.0,
@@ -306,7 +352,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#0",
+      "path": "rune-frame/#0/open-search/#0",
       "role": "icon",
       "rect": [
         113.91,
@@ -329,7 +375,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/open-search/#1",
+      "path": "rune-frame/#0/open-search/#1",
       "role": "text",
       "rect": [
         494.0,
@@ -373,7 +419,7 @@
       ]
     },
     {
-      "path": "#0/open-search/#2",
+      "path": "rune-frame/#0/open-search/#2",
       "role": "text",
       "rect": [
         144.0,
@@ -416,10 +462,10 @@
       ]
     },
     {
-      "path": "#0/notifications",
+      "path": "rune-frame/#0/notifications",
       "role": "button",
       "rect": [
-        1222.0,
+        1084.0,
         16.0,
         36.0,
         36.0
@@ -452,10 +498,10 @@
       ]
     },
     {
-      "path": "#0/notifications/#0",
+      "path": "rune-frame/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        1231.91,
+        1093.91,
         25.91,
         16.2,
         16.2
@@ -475,10 +521,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/notifications/#1",
+      "path": "rune-frame/#0/notifications/#1",
       "role": "text",
       "rect": [
-        1236.0,
+        1098.0,
         11.0,
         25.83,
         13.75
@@ -511,17 +557,17 @@
       ],
       "baseline": 21.0,
       "inkBounds": [
-        1239.0,
+        1101.0,
         11.0,
         19.82,
         13.75
       ]
     },
     {
-      "path": "#0/refresh",
+      "path": "rune-frame/#0/refresh",
       "role": "button",
       "rect": [
-        1178.0,
+        1040.0,
         16.0,
         36.0,
         36.0
@@ -554,10 +600,10 @@
       ]
     },
     {
-      "path": "#0/refresh/#0",
+      "path": "rune-frame/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        1187.91,
+        1049.91,
         25.91,
         16.2,
         16.2
@@ -577,10 +623,10 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/theme",
+      "path": "rune-frame/#0/theme",
       "role": "button",
       "rect": [
-        1134.0,
+        996.0,
         16.0,
         36.0,
         36.0
@@ -613,10 +659,10 @@
       ]
     },
     {
-      "path": "#0/theme/#0",
+      "path": "rune-frame/#0/theme/#0",
       "role": "icon",
       "rect": [
-        1143.91,
+        1005.91,
         25.91,
         16.2,
         16.2
@@ -636,7 +682,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/menu",
+      "path": "rune-frame/#0/menu",
       "role": "button",
       "rect": [
         24.0,
@@ -672,7 +718,7 @@
       ]
     },
     {
-      "path": "#0/menu/#0",
+      "path": "rune-frame/#0/menu/#0",
       "role": "icon",
       "rect": [
         36.09,
@@ -695,12 +741,12 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/#9",
+      "path": "rune-frame/#0/#10",
       "role": "text",
       "rect": [
         574.0,
         14.0,
-        540.0,
+        402.0,
         17.5
       ],
       "opacity": 1.0,
@@ -738,7 +784,7 @@
       ]
     },
     {
-      "path": "#0/#10",
+      "path": "rune-frame/#0/#11",
       "role": "text",
       "rect": [
         574.0,
@@ -781,7 +827,7 @@
       ]
     },
     {
-      "path": "#0/navigation",
+      "path": "rune-frame/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -806,7 +852,7 @@
       "clips": true
     },
     {
-      "path": "#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         24.0,
@@ -843,7 +889,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -866,7 +912,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -889,7 +935,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         24.0,
@@ -926,7 +972,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -949,7 +995,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -972,7 +1018,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-customers",
+      "path": "rune-frame/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         24.0,
@@ -1009,7 +1055,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1032,7 +1078,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1055,7 +1101,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         24.0,
@@ -1100,7 +1146,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1123,7 +1169,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1146,7 +1192,7 @@
       "color": "#e9eceaff"
     },
     {
-      "path": "#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         24.0,
@@ -1183,7 +1229,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1206,7 +1252,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1229,7 +1275,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         24.0,
@@ -1266,7 +1312,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1289,7 +1335,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1312,7 +1358,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         24.0,
@@ -1349,7 +1395,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1372,7 +1418,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1395,7 +1441,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         24.0,
@@ -1432,7 +1478,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1455,7 +1501,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1478,7 +1524,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         24.0,
@@ -1515,7 +1561,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1538,7 +1584,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1561,7 +1607,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-settings",
+      "path": "rune-frame/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         24.0,
@@ -1598,7 +1644,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1621,7 +1667,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1644,7 +1690,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/navigation/nav-help",
+      "path": "rune-frame/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         24.0,
@@ -1681,7 +1727,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         36.0,
@@ -1704,7 +1750,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         36.0,
@@ -1727,7 +1773,7 @@
       "color": "#cbd3ceff"
     },
     {
-      "path": "#0/workspace",
+      "path": "rune-frame/#0/workspace",
       "role": "group",
       "rect": [
         92.0,
@@ -1752,7 +1798,7 @@
       "clips": true
     },
     {
-      "path": "#0/workspace/#0",
+      "path": "rune-frame/#0/workspace/#0",
       "role": "text",
       "rect": [
         108.0,
@@ -1796,7 +1842,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#1",
+      "path": "rune-frame/#0/workspace/#1",
       "role": "text",
       "rect": [
         108.0,
@@ -1840,7 +1886,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2",
+      "path": "rune-frame/#0/workspace/#2",
       "role": "group",
       "rect": [
         108.0,
@@ -1863,7 +1909,7 @@
       "baseline": 276.0
     },
     {
-      "path": "#0/workspace/#2/#0",
+      "path": "rune-frame/#0/workspace/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -1885,7 +1931,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/workspace/#2/#0/day-search",
+      "path": "rune-frame/#0/workspace/#2/#0/day-search",
       "role": "textbox",
       "rect": [
         1044.0,
@@ -1935,7 +1981,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#0/#1",
       "role": "group",
       "rect": [
         720.0,
@@ -1959,7 +2005,7 @@
       "baseline": 193.5
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-Today",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-Today",
       "role": "button",
       "rect": [
         724.0,
@@ -1995,7 +2041,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-Today/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-Today/#0",
       "role": "text",
       "rect": [
         755.47,
@@ -2038,7 +2084,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-This month",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-This month",
       "role": "button",
       "rect": [
         826.0,
@@ -2073,7 +2119,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-This month/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-This month/#0",
       "role": "text",
       "rect": [
         843.14,
@@ -2116,7 +2162,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-Custom",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-Custom",
       "role": "button",
       "rect": [
         928.0,
@@ -2152,7 +2198,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-Custom/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-Custom/#0",
       "role": "text",
       "rect": [
         954.14,
@@ -2195,7 +2241,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-All dates",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-All dates",
       "role": "button",
       "rect": [
         1030.0,
@@ -2231,7 +2277,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#1/day-All dates/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#1/day-All dates/#0",
       "role": "text",
       "rect": [
         1053.53,
@@ -2274,7 +2320,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#0/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -2297,7 +2343,7 @@
       "baseline": 255.5
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-All types",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-All types",
       "role": "button",
       "rect": [
         124.0,
@@ -2332,7 +2378,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-All types/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-All types/#0",
       "role": "text",
       "rect": [
         160.14,
@@ -2375,7 +2421,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Sales",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Sales",
       "role": "button",
       "rect": [
         224.0,
@@ -2411,7 +2457,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Sales/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Sales/#0",
       "role": "text",
       "rect": [
         252.44,
@@ -2454,7 +2500,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Purchase",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Purchase",
       "role": "button",
       "rect": [
         324.0,
@@ -2490,7 +2536,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Purchase/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Purchase/#0",
       "role": "text",
       "rect": [
         338.75,
@@ -2533,7 +2579,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Receipt",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Receipt",
       "role": "button",
       "rect": [
         424.0,
@@ -2569,7 +2615,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Receipt/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Receipt/#0",
       "role": "text",
       "rect": [
         446.47,
@@ -2612,7 +2658,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Payment",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Payment",
       "role": "button",
       "rect": [
         524.0,
@@ -2648,7 +2694,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Payment/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Payment/#0",
       "role": "text",
       "rect": [
         543.88,
@@ -2691,7 +2737,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Contra",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Contra",
       "role": "button",
       "rect": [
         624.0,
@@ -2727,7 +2773,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Contra/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Contra/#0",
       "role": "text",
       "rect": [
         646.5,
@@ -2770,7 +2816,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Journal",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Journal",
       "role": "button",
       "rect": [
         724.0,
@@ -2806,7 +2852,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/#2/day-Journal/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/#2/day-Journal/#0",
       "role": "text",
       "rect": [
         742.58,
@@ -2849,7 +2895,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/preview-day",
+      "path": "rune-frame/#0/workspace/#2/#0/preview-day",
       "role": "button",
       "rect": [
         1146.0,
@@ -2885,7 +2931,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#0/preview-day/#0",
+      "path": "rune-frame/#0/workspace/#2/#0/preview-day/#0",
       "role": "text",
       "rect": [
         1177.8,
@@ -2928,7 +2974,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#1",
+      "path": "rune-frame/#0/workspace/#2/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -2950,7 +2996,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2",
+      "path": "rune-frame/#0/workspace/#2/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -2992,7 +3038,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3015,7 +3061,7 @@
       "baseline": 346.0
     },
     {
-      "path": "#0/workspace/#2/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#0/#0",
       "role": "text",
       "rect": [
         144.0,
@@ -3058,7 +3104,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#0/#1",
       "role": "text",
       "rect": [
         144.0,
@@ -3101,7 +3147,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3123,7 +3169,7 @@
       "fill": "#1c221e99"
     },
     {
-      "path": "#0/workspace/#2/#2/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#2",
       "role": "text",
       "rect": [
         124.0,
@@ -3166,7 +3212,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3",
       "role": "group",
       "rect": [
         124.0,
@@ -3189,7 +3235,7 @@
       "baseline": 450.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0",
       "role": "group",
       "rect": [
         124.0,
@@ -3212,7 +3258,7 @@
       "baseline": 450.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3255,7 +3301,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#1",
       "role": "text",
       "rect": [
         280.08,
@@ -3298,7 +3344,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -3341,7 +3387,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -3384,7 +3430,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -3427,7 +3473,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -3470,7 +3516,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#0/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#0/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -3513,7 +3559,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#1",
       "role": "group",
       "rect": [
         124.0,
@@ -3535,7 +3581,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2",
       "role": "group",
       "rect": [
         124.0,
@@ -3558,7 +3604,7 @@
       "baseline": 490.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3601,7 +3647,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -3624,7 +3670,7 @@
       "baseline": 492.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -3668,7 +3714,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -3711,7 +3757,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -3754,7 +3800,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -3797,7 +3843,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -3840,7 +3886,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#2/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#2/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -3883,7 +3929,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#3",
       "role": "group",
       "rect": [
         124.0,
@@ -3905,7 +3951,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4",
       "role": "group",
       "rect": [
         124.0,
@@ -3928,7 +3974,7 @@
       "baseline": 535.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -3971,7 +4017,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -3994,7 +4040,7 @@
       "baseline": 537.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -4038,7 +4084,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -4081,7 +4127,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -4124,7 +4170,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -4167,7 +4213,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -4210,7 +4256,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#4/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#4/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -4253,7 +4299,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#5",
       "role": "group",
       "rect": [
         124.0,
@@ -4275,7 +4321,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6",
       "role": "group",
       "rect": [
         124.0,
@@ -4298,7 +4344,7 @@
       "baseline": 580.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -4341,7 +4387,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -4364,7 +4410,7 @@
       "baseline": 582.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -4408,7 +4454,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -4451,7 +4497,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -4494,7 +4540,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -4537,7 +4583,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -4580,7 +4626,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#6/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#6/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -4623,7 +4669,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#7",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#7",
       "role": "group",
       "rect": [
         124.0,
@@ -4645,7 +4691,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8",
       "role": "group",
       "rect": [
         124.0,
@@ -4668,7 +4714,7 @@
       "baseline": 625.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -4711,7 +4757,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -4734,7 +4780,7 @@
       "baseline": 627.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -4778,7 +4824,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -4821,7 +4867,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -4864,7 +4910,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -4907,7 +4953,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -4950,7 +4996,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#8/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#8/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -4993,7 +5039,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#9",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#9",
       "role": "group",
       "rect": [
         124.0,
@@ -5015,7 +5061,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10",
       "role": "group",
       "rect": [
         124.0,
@@ -5038,7 +5084,7 @@
       "baseline": 670.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -5081,7 +5127,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -5104,7 +5150,7 @@
       "baseline": 672.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -5148,7 +5194,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -5191,7 +5237,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -5234,7 +5280,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -5277,7 +5323,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -5320,7 +5366,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#10/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#10/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -5363,7 +5409,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#11",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#11",
       "role": "group",
       "rect": [
         124.0,
@@ -5385,7 +5431,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12",
       "role": "group",
       "rect": [
         124.0,
@@ -5408,7 +5454,7 @@
       "baseline": 715.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#0",
       "role": "text",
       "rect": [
         136.0,
@@ -5451,7 +5497,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#1",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#1",
       "role": "group",
       "rect": [
         280.08,
@@ -5474,7 +5520,7 @@
       "baseline": 717.5
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#1/#0",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#1/#0",
       "role": "text",
       "rect": [
         280.08,
@@ -5518,7 +5564,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#2",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#2",
       "role": "text",
       "rect": [
         424.16,
@@ -5561,7 +5607,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#3",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#3",
       "role": "text",
       "rect": [
         579.58,
@@ -5604,7 +5650,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#4",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#4",
       "role": "text",
       "rect": [
         769.02,
@@ -5647,7 +5693,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#5",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#5",
       "role": "text",
       "rect": [
         969.8,
@@ -5690,7 +5736,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#2/#3/#12/#6",
+      "path": "rune-frame/#0/workspace/#2/#2/#3/#12/#6",
       "role": "text",
       "rect": [
         1147.91,
@@ -5733,7 +5779,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#2/#3",
+      "path": "rune-frame/#0/workspace/#2/#3",
       "role": "text",
       "rect": [
         124.0,
@@ -5774,10 +5820,359 @@
         198.32,
         17.5
       ]
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        1228.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        1246.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed1a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        1274.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#eaf0ed33",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        1292.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        1320.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        1338.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "overflow: #0/notifications/#1 3.8pt past its parent"
+    "overflow: rune-frame/#0/notifications/#1 3.8pt past its parent"
   ],
   "imeArea": [
     1056.0,
@@ -5795,1322 +6190,1388 @@
     ],
     "children": [
       {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          708.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          656.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1310.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1266.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          104.0,
-          16.0,
-          448.0,
-          36.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1222.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 176 unread",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1178.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          1134.0,
-          16.0,
-          36.0,
-          36.0
-        ],
-        "key": "theme",
-        "name": "Switch to light mode",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          24.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button"
-      },
-      {
-        "bounds": [
-          574.0,
-          14.0,
-          540.0,
-          17.5
-        ],
-        "name": "Avenora Electronics & Appliances  ·  owner",
-        "role": "label"
-      },
-      {
-        "bounds": [
-          574.0,
-          36.0,
-          168.0,
-          17.5
-        ],
-        "name": "Updated 12:00:00 UTC",
-        "role": "label"
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
         "bounds": [
           0.0,
-          68.0,
-          92.0,
-          580.0
+          0.0,
+          1366.0,
+          768.0
         ],
         "children": [
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              74.0,
+              708.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               24.0,
-              126.0,
+              656.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              178.0,
-              44.0,
-              44.0
+              1172.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-customers",
-            "name": "Customers",
+            "key": "staff",
+            "name": "Manage staff",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              24.0,
-              230.0,
-              44.0,
-              44.0
+              1128.0,
+              16.0,
+              36.0,
+              36.0
             ],
-            "key": "nav-daybook",
-            "name": "Current page: Daybook",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              282.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Stock Catalog",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Suppliers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Purchase Orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              24.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
+            "key": "settings",
             "name": "Settings",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
+            ],
+            "bounds": [
+              104.0,
+              16.0,
+              448.0,
+              36.0
+            ],
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1084.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "notifications",
+            "name": "Notifications · 176 unread",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              1040.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              996.0,
+              16.0,
+              36.0,
+              36.0
+            ],
+            "key": "theme",
+            "name": "Switch to light mode",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
             ],
             "bounds": [
               24.0,
-              594.0,
+              16.0,
               44.0,
               44.0
             ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
+            "key": "menu",
+            "name": "Expand navigation",
             "role": "button"
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "states": [
-          "clips"
-        ]
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
-        "bounds": [
-          92.0,
-          72.0,
-          1274.0,
-          696.0
-        ],
-        "children": [
+          },
+          {
+            "bounds": [
+              574.0,
+              14.0,
+              402.0,
+              17.5
+            ],
+            "name": "Avenora Electronics & Appliances  ·  owner",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              574.0,
+              36.0,
+              168.0,
+              17.5
+            ],
+            "name": "Updated 12:00:00 UTC",
+            "role": "label"
+          },
           {
             "actions": [
-              "scroll-into-view"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
             ],
             "bounds": [
-              108.0,
+              0.0,
+              68.0,
               92.0,
-              1242.0,
-              32.0
+              580.0
             ],
-            "name": "Workspace: Daybook",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
+            "children": [
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  74.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-dashboard",
+                "name": "Dashboard",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Current page: Daybook",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Stock Catalog",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Suppliers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Purchase Orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Settings",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  24.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              108.0,
-              128.0,
-              1242.0,
-              20.0
-            ],
-            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "set-value",
-              "replace-selected-text",
-              "set-text-selection",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1044.0,
-              234.0,
-              288.0,
-              36.0
-            ],
-            "key": "day-search",
-            "name": "Search Daybook",
-            "placeholder": "Search party, voucher no, item…",
-            "role": "text-input",
-            "selection": [
-              1,
-              0,
-              1,
-              0
+            "key": "navigation",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              0.0
             ],
             "states": [
-              "focused"
-            ],
-            "value": ""
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              724.0,
-              172.0,
-              96.0,
-              36.0
-            ],
-            "key": "day-Today",
-            "name": "Today",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              826.0,
-              172.0,
-              96.0,
-              36.0
-            ],
-            "key": "day-This month",
-            "name": "This month ✓",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              928.0,
-              172.0,
-              96.0,
-              36.0
-            ],
-            "key": "day-Custom",
-            "name": "Custom",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1030.0,
-              172.0,
-              96.0,
-              36.0
-            ],
-            "key": "day-All dates",
-            "name": "All dates",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-All types",
-            "name": "All types ✓",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              224.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Sales",
-            "name": "Sales",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              324.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Purchase",
-            "name": "Purchase",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Receipt",
-            "name": "Receipt",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              524.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Payment",
-            "name": "Payment",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              624.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Contra",
-            "name": "Contra",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              724.0,
-              234.0,
-              94.0,
-              36.0
-            ],
-            "key": "day-Journal",
-            "name": "Journal",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1146.0,
-              173.0,
-              186.0,
-              36.0
-            ],
-            "key": "preview-day",
-            "name": "Preview & export all matches · CSV or A4 PDF",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              144.0,
-              329.0,
-              1168.0,
-              24.0
-            ],
-            "name": "Daily Transactions",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              144.0,
-              357.0,
-              1168.0,
-              15.0
-            ],
-            "name": "Showing 1 to 6 of 6 vouchers in the loaded range · 2026-04-01 – 2026-04-30",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              397.0,
-              1208.0,
-              17.5
-            ],
-            "name": "Debit ₹90,918.00 · Credit ₹0.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              438.5,
-              136.1,
-              16.0
-            ],
-            "name": "DATE",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              438.5,
-              136.1,
-              16.0
-            ],
-            "name": "VOUCHER TYPE",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              438.5,
-              147.4,
-              16.0
-            ],
-            "name": "VOUCHER NO",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              438.5,
-              181.4,
-              16.0
-            ],
-            "name": "PARTY / ACCOUNT",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              438.5,
-              192.8,
-              16.0
-            ],
-            "name": "PARTICULARS",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              438.5,
-              170.1,
-              16.0
-            ],
-            "name": "DEBIT (₹)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              438.5,
-              170.1,
-              16.0
-            ],
-            "name": "CREDIT (₹)",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              479.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              479.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              479.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000250",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              479.5,
-              181.4,
-              20.0
-            ],
-            "name": "Isha Venn 00006",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              479.5,
-              192.8,
-              20.0
-            ],
-            "name": "Lumetra Mixer Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              479.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹12,372.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              479.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              524.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              524.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              524.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000249",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              524.5,
-              181.4,
-              20.0
-            ],
-            "name": "Ravi Lorin 00124",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              524.5,
-              192.8,
-              20.0
-            ],
-            "name": "Avenora USB Cable Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              524.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹725.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              524.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              569.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              569.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              569.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000248",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              569.5,
-              181.4,
-              20.0
-            ],
-            "name": "Mira Lorin 00011",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              569.5,
-              192.8,
-              20.0
-            ],
-            "name": "Nexora Mixer Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              569.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹3,792.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              569.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              614.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              614.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              614.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000247",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              614.5,
-              181.4,
-              20.0
-            ],
-            "name": "Mira Lorin 00123",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              614.5,
-              192.8,
-              20.0
-            ],
-            "name": "Lumetra Mixer Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              614.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹34,875.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              614.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              659.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              659.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              659.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000246",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              659.5,
-              181.4,
-              20.0
-            ],
-            "name": "Pia Venn 00007",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              659.5,
-              192.8,
-              20.0
-            ],
-            "name": "Pevora LED TV Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              659.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹35,328.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              659.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              136.0,
-              704.5,
-              136.1,
-              20.0
-            ],
-            "name": "2026-04-01",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              280.1,
-              704.5,
-              78.0,
-              19.0
-            ],
-            "name": "Sales",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              424.2,
-              704.5,
-              147.4,
-              20.0
-            ],
-            "name": "AV/000245",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              579.6,
-              704.5,
-              181.4,
-              20.0
-            ],
-            "name": "Tavi Lorin 00122",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              769.0,
-              704.5,
-              192.8,
-              20.0
-            ],
-            "name": "Lumetra Soundbar Paid",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              969.8,
-              704.5,
-              170.1,
-              20.0
-            ],
-            "name": "₹3,826.00",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              1147.9,
-              704.5,
-              170.1,
-              20.0
-            ],
-            "name": "—",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              124.0,
-              772.5,
-              1210.0,
-              17.5
-            ],
-            "name": "Daybook · 6 results · Page 1 of 1",
-            "role": "label"
+              "clips"
+            ]
+          },
+          {
+            "actions": [
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
+            ],
+            "bounds": [
+              92.0,
+              72.0,
+              1274.0,
+              696.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  108.0,
+                  92.0,
+                  1242.0,
+                  32.0
+                ],
+                "name": "Workspace: Daybook",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  108.0,
+                  128.0,
+                  1242.0,
+                  20.0
+                ],
+                "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "set-value",
+                  "replace-selected-text",
+                  "set-text-selection",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1044.0,
+                  234.0,
+                  288.0,
+                  36.0
+                ],
+                "key": "day-search",
+                "name": "Search Daybook",
+                "placeholder": "Search party, voucher no, item…",
+                "role": "text-input",
+                "selection": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "states": [
+                  "focused"
+                ],
+                "value": ""
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  724.0,
+                  172.0,
+                  96.0,
+                  36.0
+                ],
+                "key": "day-Today",
+                "name": "Today",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  826.0,
+                  172.0,
+                  96.0,
+                  36.0
+                ],
+                "key": "day-This month",
+                "name": "This month ✓",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  928.0,
+                  172.0,
+                  96.0,
+                  36.0
+                ],
+                "key": "day-Custom",
+                "name": "Custom",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1030.0,
+                  172.0,
+                  96.0,
+                  36.0
+                ],
+                "key": "day-All dates",
+                "name": "All dates",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-All types",
+                "name": "All types ✓",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  224.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Sales",
+                "name": "Sales",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  324.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Purchase",
+                "name": "Purchase",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Receipt",
+                "name": "Receipt",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  524.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Payment",
+                "name": "Payment",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  624.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Contra",
+                "name": "Contra",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  724.0,
+                  234.0,
+                  94.0,
+                  36.0
+                ],
+                "key": "day-Journal",
+                "name": "Journal",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1146.0,
+                  173.0,
+                  186.0,
+                  36.0
+                ],
+                "key": "preview-day",
+                "name": "Preview & export all matches · CSV or A4 PDF",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  144.0,
+                  329.0,
+                  1168.0,
+                  24.0
+                ],
+                "name": "Daily Transactions",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  144.0,
+                  357.0,
+                  1168.0,
+                  15.0
+                ],
+                "name": "Showing 1 to 6 of 6 vouchers in the loaded range · 2026-04-01 – 2026-04-30",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  397.0,
+                  1208.0,
+                  17.5
+                ],
+                "name": "Debit ₹90,918.00 · Credit ₹0.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  438.5,
+                  136.1,
+                  16.0
+                ],
+                "name": "DATE",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  438.5,
+                  136.1,
+                  16.0
+                ],
+                "name": "VOUCHER TYPE",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  438.5,
+                  147.4,
+                  16.0
+                ],
+                "name": "VOUCHER NO",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  438.5,
+                  181.4,
+                  16.0
+                ],
+                "name": "PARTY / ACCOUNT",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  438.5,
+                  192.8,
+                  16.0
+                ],
+                "name": "PARTICULARS",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  438.5,
+                  170.1,
+                  16.0
+                ],
+                "name": "DEBIT (₹)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  438.5,
+                  170.1,
+                  16.0
+                ],
+                "name": "CREDIT (₹)",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  479.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  479.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  479.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000250",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  479.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Isha Venn 00006",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  479.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Lumetra Mixer Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  479.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹12,372.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  479.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  524.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  524.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  524.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000249",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  524.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Ravi Lorin 00124",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  524.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Avenora USB Cable Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  524.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹725.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  524.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  569.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  569.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  569.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000248",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  569.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Mira Lorin 00011",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  569.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Nexora Mixer Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  569.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹3,792.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  569.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  614.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  614.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  614.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000247",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  614.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Mira Lorin 00123",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  614.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Lumetra Mixer Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  614.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹34,875.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  614.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  659.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  659.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  659.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000246",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  659.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Pia Venn 00007",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  659.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Pevora LED TV Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  659.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹35,328.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  659.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  136.0,
+                  704.5,
+                  136.1,
+                  20.0
+                ],
+                "name": "2026-04-01",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  280.1,
+                  704.5,
+                  78.0,
+                  19.0
+                ],
+                "name": "Sales",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  424.2,
+                  704.5,
+                  147.4,
+                  20.0
+                ],
+                "name": "AV/000245",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  579.6,
+                  704.5,
+                  181.4,
+                  20.0
+                ],
+                "name": "Tavi Lorin 00122",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  769.0,
+                  704.5,
+                  192.8,
+                  20.0
+                ],
+                "name": "Lumetra Soundbar Paid",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  969.8,
+                  704.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "₹3,826.00",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  1147.9,
+                  704.5,
+                  170.1,
+                  20.0
+                ],
+                "name": "—",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  124.0,
+                  772.5,
+                  1210.0,
+                  17.5
+                ],
+                "name": "Daybook · 6 results · Page 1 of 1",
+                "role": "label"
+              }
+            ],
+            "key": "workspace",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              58.0
+            ],
+            "states": [
+              "clips"
+            ]
+          },
+          {
+            "bounds": [
+              1228.0,
+              0.0,
+              138.0,
+              32.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1228.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1274.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  1320.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
+            ],
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          58.0
-        ],
-        "states": [
-          "clips"
-        ]
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

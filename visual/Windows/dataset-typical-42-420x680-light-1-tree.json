@@ -12,7 +12,31 @@
   "animating": false,
   "elements": [
     {
-      "path": "#0",
+      "path": "rune-frame",
+      "role": "group",
+      "rect": [
+        0.0,
+        0.0,
+        420.0,
+        680.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-frame",
+      "baseline": 680.0
+    },
+    {
+      "path": "rune-frame/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -34,7 +58,7 @@
       "fill": "#f6f9f7ff"
     },
     {
-      "path": "#0/#0",
+      "path": "rune-frame/#0/#0",
       "role": "group",
       "rect": [
         0.0,
@@ -56,7 +80,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/#1",
+      "path": "rune-frame/#0/#1",
       "role": "group",
       "rect": [
         0.0,
@@ -78,7 +102,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/logout",
+      "path": "rune-frame/#0/logout",
       "role": "button",
       "rect": [
         10.0,
@@ -114,7 +138,7 @@
       ]
     },
     {
-      "path": "#0/logout/#0",
+      "path": "rune-frame/#0/logout/#0",
       "role": "icon",
       "rect": [
         22.09,
@@ -137,7 +161,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/change-password",
+      "path": "rune-frame/#0/change-password",
       "role": "button",
       "rect": [
         10.0,
@@ -173,7 +197,7 @@
       ]
     },
     {
-      "path": "#0/change-password/#0",
+      "path": "rune-frame/#0/change-password/#0",
       "role": "icon",
       "rect": [
         22.09,
@@ -196,20 +220,42 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/staff",
-      "role": "button",
+      "path": "rune-frame/#0/#4",
+      "role": "group",
       "rect": [
-        356.0,
-        16.0,
-        44.0,
-        44.0
+        0.0,
+        0.0,
+        420.0,
+        64.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/staff",
+      "role": "button",
+      "rect": [
+        368.0,
+        34.0,
+        32.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -232,13 +278,13 @@
       ]
     },
     {
-      "path": "#0/staff/#0",
+      "path": "rune-frame/#0/staff/#0",
       "role": "icon",
       "rect": [
-        368.09,
-        28.09,
-        19.8,
-        19.8
+        376.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -255,20 +301,20 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/settings",
+      "path": "rune-frame/#0/settings",
       "role": "button",
       "rect": [
-        304.0,
-        16.0,
-        44.0,
-        44.0
+        328.0,
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -293,13 +339,13 @@
       "cursor": "default"
     },
     {
-      "path": "#0/settings/#0",
+      "path": "rune-frame/#0/settings/#0",
       "role": "icon",
       "rect": [
-        316.09,
-        28.09,
-        19.8,
-        19.8
+        336.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -316,20 +362,20 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/open-search",
+      "path": "rune-frame/#0/open-search",
       "role": "button",
       "rect": [
         68.0,
-        16.0,
-        44.0,
-        44.0
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -352,13 +398,13 @@
       ]
     },
     {
-      "path": "#0/open-search/#0",
+      "path": "rune-frame/#0/open-search/#0",
       "role": "icon",
       "rect": [
-        80.09,
-        28.09,
-        19.8,
-        19.8
+        76.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -375,20 +421,20 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/notifications",
+      "path": "rune-frame/#0/notifications",
       "role": "button",
       "rect": [
-        252.0,
-        16.0,
-        44.0,
-        44.0
+        288.0,
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -411,13 +457,13 @@
       ]
     },
     {
-      "path": "#0/notifications/#0",
+      "path": "rune-frame/#0/notifications/#0",
       "role": "icon",
       "rect": [
-        264.09,
-        28.09,
-        19.8,
-        19.8
+        296.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -434,11 +480,11 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/notifications/#1",
+      "path": "rune-frame/#0/notifications/#1",
       "role": "text",
       "rect": [
-        266.0,
-        11.0,
+        302.0,
+        29.0,
         25.83,
         13.75
       ],
@@ -468,29 +514,29 @@
         19.83,
         13.75
       ],
-      "baseline": 21.0,
+      "baseline": 39.0,
       "inkBounds": [
-        269.0,
-        11.0,
+        305.0,
+        29.0,
         19.82,
         13.75
       ]
     },
     {
-      "path": "#0/refresh",
+      "path": "rune-frame/#0/refresh",
       "role": "button",
       "rect": [
-        200.0,
-        16.0,
-        44.0,
-        44.0
+        248.0,
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -513,13 +559,13 @@
       ]
     },
     {
-      "path": "#0/refresh/#0",
+      "path": "rune-frame/#0/refresh/#0",
       "role": "icon",
       "rect": [
-        212.09,
-        28.09,
-        19.8,
-        19.8
+        256.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -536,20 +582,20 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/theme",
+      "path": "rune-frame/#0/theme",
       "role": "button",
       "rect": [
-        148.0,
-        16.0,
-        44.0,
-        44.0
+        208.0,
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -572,13 +618,13 @@
       ]
     },
     {
-      "path": "#0/theme/#0",
+      "path": "rune-frame/#0/theme/#0",
       "role": "icon",
       "rect": [
-        160.09,
-        28.09,
-        19.8,
-        19.8
+        216.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -595,20 +641,20 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/menu",
+      "path": "rune-frame/#0/menu",
       "role": "button",
       "rect": [
         10.0,
-        16.0,
-        44.0,
-        44.0
+        34.0,
+        32.0,
+        32.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
       "scale": 1.0,
       "blur": 0.0,
       "backdropBlur": 0.0,
-      "radius": 22.0,
+      "radius": 16.0,
       "focusable": true,
       "focused": false,
       "focusVisible": false,
@@ -631,13 +677,13 @@
       ]
     },
     {
-      "path": "#0/menu/#0",
+      "path": "rune-frame/#0/menu/#0",
       "role": "icon",
       "rect": [
-        22.09,
-        28.09,
-        19.8,
-        19.8
+        18.8,
+        42.8,
+        14.41,
+        14.41
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -654,7 +700,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation",
+      "path": "rune-frame/#0/navigation",
       "role": "group",
       "rect": [
         0.0,
@@ -679,7 +725,7 @@
       "clips": true
     },
     {
-      "path": "#0/navigation/nav-dashboard",
+      "path": "rune-frame/#0/navigation/nav-dashboard",
       "role": "button",
       "rect": [
         10.0,
@@ -716,7 +762,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -739,7 +785,7 @@
       "baseline": 106.0
     },
     {
-      "path": "#0/navigation/nav-dashboard/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-dashboard/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -762,7 +808,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-invoices",
+      "path": "rune-frame/#0/navigation/nav-invoices",
       "role": "button",
       "rect": [
         10.0,
@@ -799,7 +845,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-invoices/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -822,7 +868,7 @@
       "baseline": 158.0
     },
     {
-      "path": "#0/navigation/nav-invoices/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-invoices/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -845,7 +891,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-customers",
+      "path": "rune-frame/#0/navigation/nav-customers",
       "role": "button",
       "rect": [
         10.0,
@@ -882,7 +928,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-customers/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -905,7 +951,7 @@
       "baseline": 210.0
     },
     {
-      "path": "#0/navigation/nav-customers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-customers/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -928,7 +974,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-daybook",
+      "path": "rune-frame/#0/navigation/nav-daybook",
       "role": "button",
       "rect": [
         10.0,
@@ -965,7 +1011,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-daybook/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -988,7 +1034,7 @@
       "baseline": 262.0
     },
     {
-      "path": "#0/navigation/nav-daybook/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-daybook/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1011,7 +1057,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-ledgers",
+      "path": "rune-frame/#0/navigation/nav-ledgers",
       "role": "button",
       "rect": [
         10.0,
@@ -1048,7 +1094,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1071,7 +1117,7 @@
       "baseline": 314.0
     },
     {
-      "path": "#0/navigation/nav-ledgers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-ledgers/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1094,7 +1140,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-catalog",
+      "path": "rune-frame/#0/navigation/nav-catalog",
       "role": "button",
       "rect": [
         10.0,
@@ -1131,7 +1177,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-catalog/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1154,7 +1200,7 @@
       "baseline": 366.0
     },
     {
-      "path": "#0/navigation/nav-catalog/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-catalog/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1177,7 +1223,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-suppliers",
+      "path": "rune-frame/#0/navigation/nav-suppliers",
       "role": "button",
       "rect": [
         10.0,
@@ -1214,7 +1260,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1237,7 +1283,7 @@
       "baseline": 418.0
     },
     {
-      "path": "#0/navigation/nav-suppliers/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-suppliers/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1260,7 +1306,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-purchase-orders",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders",
       "role": "button",
       "rect": [
         10.0,
@@ -1297,7 +1343,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1320,7 +1366,7 @@
       "baseline": 470.0
     },
     {
-      "path": "#0/navigation/nav-purchase-orders/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-purchase-orders/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1343,7 +1389,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-tally-import",
+      "path": "rune-frame/#0/navigation/nav-tally-import",
       "role": "button",
       "rect": [
         10.0,
@@ -1380,7 +1426,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1403,7 +1449,7 @@
       "baseline": 522.0
     },
     {
-      "path": "#0/navigation/nav-tally-import/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-tally-import/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1426,7 +1472,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/navigation/nav-settings",
+      "path": "rune-frame/#0/navigation/nav-settings",
       "role": "button",
       "rect": [
         10.0,
@@ -1470,7 +1516,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-settings/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1493,7 +1539,7 @@
       "baseline": 574.0
     },
     {
-      "path": "#0/navigation/nav-settings/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-settings/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1516,7 +1562,7 @@
       "color": "#ffffffff"
     },
     {
-      "path": "#0/navigation/nav-help",
+      "path": "rune-frame/#0/navigation/nav-help",
       "role": "button",
       "rect": [
         10.0,
@@ -1553,7 +1599,7 @@
       ]
     },
     {
-      "path": "#0/navigation/nav-help/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0",
       "role": "group",
       "rect": [
         22.0,
@@ -1576,7 +1622,7 @@
       "baseline": 626.0
     },
     {
-      "path": "#0/navigation/nav-help/#0/#0",
+      "path": "rune-frame/#0/navigation/nav-help/#0/#0",
       "role": "icon",
       "rect": [
         22.0,
@@ -1599,7 +1645,7 @@
       "color": "#2a3d33ff"
     },
     {
-      "path": "#0/workspace",
+      "path": "rune-frame/#0/workspace",
       "role": "group",
       "rect": [
         64.0,
@@ -1620,11 +1666,12 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
     {
-      "path": "#0/workspace/#0",
+      "path": "rune-frame/#0/workspace/#0",
       "role": "group",
       "rect": [
         72.0,
@@ -1647,7 +1694,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0",
       "role": "group",
       "rect": [
         88.0,
@@ -1670,7 +1717,7 @@
       "baseline": 120.0
     },
     {
-      "path": "#0/workspace/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#0/#0",
       "role": "text",
       "rect": [
         88.0,
@@ -1714,7 +1761,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#0/#1",
       "role": "text",
       "rect": [
         88.0,
@@ -1757,7 +1804,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#1",
       "role": "group",
       "rect": [
         88.0,
@@ -1781,7 +1828,7 @@
       "clips": true
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-0",
       "role": "button",
       "rect": [
         92.0,
@@ -1806,7 +1853,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-0/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-0/#0",
       "role": "text",
       "rect": [
         103.92,
@@ -1849,7 +1896,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-1",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-1",
       "role": "button",
       "rect": [
         225.0,
@@ -1884,7 +1931,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-1/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-1/#0",
       "role": "text",
       "rect": [
         236.97,
@@ -1927,7 +1974,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-2",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-2",
       "role": "button",
       "rect": [
         320.0,
@@ -1952,7 +1999,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-2/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-2/#0",
       "role": "text",
       "rect": [
         332.11,
@@ -1995,7 +2042,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-3",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-3",
       "role": "button",
       "rect": [
         455.0,
@@ -2020,7 +2067,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-3/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-3/#0",
       "role": "text",
       "rect": [
         466.8,
@@ -2063,7 +2110,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-4",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-4",
       "role": "button",
       "rect": [
         516.0,
@@ -2088,7 +2135,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-4/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-4/#0",
       "role": "text",
       "rect": [
         528.19,
@@ -2131,7 +2178,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-5",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-5",
       "role": "button",
       "rect": [
         671.0,
@@ -2156,7 +2203,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-5/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-5/#0",
       "role": "text",
       "rect": [
         682.88,
@@ -2199,7 +2246,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-6",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-6",
       "role": "button",
       "rect": [
         744.0,
@@ -2224,7 +2271,7 @@
       "baseline": 200.25
     },
     {
-      "path": "#0/workspace/#0/#1/settings-tab-6/#0",
+      "path": "rune-frame/#0/workspace/#0/#1/settings-tab-6/#0",
       "role": "text",
       "rect": [
         755.98,
@@ -2267,7 +2314,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2",
+      "path": "rune-frame/#0/workspace/#0/#2",
       "role": "group",
       "rect": [
         88.0,
@@ -2290,7 +2337,7 @@
       "baseline": 265.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0",
       "role": "group",
       "rect": [
         88.0,
@@ -2313,7 +2360,7 @@
       "baseline": 265.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/#0",
       "role": "text",
       "rect": [
         88.0,
@@ -2356,7 +2403,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-category",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-category",
       "role": "button",
       "rect": [
         248.0,
@@ -2392,7 +2439,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-category/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-category/#0",
       "role": "group",
       "rect": [
         262.59,
@@ -2415,7 +2462,7 @@
       "baseline": 268.0
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-category/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-category/#0/#0",
       "role": "icon",
       "rect": [
         262.59,
@@ -2438,7 +2485,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#0/add-category/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#0/add-category/#0/#1",
       "role": "text",
       "rect": [
         286.59,
@@ -2481,7 +2528,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1",
       "role": "group",
       "rect": [
         88.0,
@@ -2539,7 +2586,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#0",
       "role": "group",
       "rect": [
         88.0,
@@ -2562,7 +2609,7 @@
       "baseline": 322.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#0/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -2585,7 +2632,7 @@
       "baseline": 322.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#0/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#0/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -2628,7 +2675,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#0/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#0/#0/#1",
       "role": "text",
       "rect": [
         203.17,
@@ -2672,7 +2719,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#1",
       "role": "group",
       "rect": [
         88.0,
@@ -2694,7 +2741,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2",
       "role": "group",
       "rect": [
         88.0,
@@ -2717,7 +2764,7 @@
       "baseline": 375.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -2740,7 +2787,7 @@
       "baseline": 375.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -2783,7 +2830,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/#0/#1",
       "role": "text",
       "rect": [
         180.06,
@@ -2827,7 +2874,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/category-Edit-1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/category-Edit-1",
       "role": "button",
       "rect": [
         300.0,
@@ -2852,7 +2899,7 @@
       "baseline": 379.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/category-Edit-1/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/category-Edit-1/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -2875,7 +2922,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/category-Delete-1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/category-Delete-1",
       "role": "button",
       "rect": [
         332.0,
@@ -2900,7 +2947,7 @@
       "baseline": 379.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#2/category-Delete-1/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#2/category-Delete-1/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -2923,7 +2970,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#3",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#3",
       "role": "group",
       "rect": [
         88.0,
@@ -2945,7 +2992,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4",
       "role": "group",
       "rect": [
         88.0,
@@ -2968,7 +3015,7 @@
       "baseline": 428.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -2991,7 +3038,7 @@
       "baseline": 428.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -3034,7 +3081,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/#0/#1",
       "role": "text",
       "rect": [
         192.78,
@@ -3078,7 +3125,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/category-Edit-2",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/category-Edit-2",
       "role": "button",
       "rect": [
         300.0,
@@ -3103,7 +3150,7 @@
       "baseline": 432.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/category-Edit-2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/category-Edit-2/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -3126,7 +3173,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/category-Delete-2",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/category-Delete-2",
       "role": "button",
       "rect": [
         332.0,
@@ -3151,7 +3198,7 @@
       "baseline": 432.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#4/category-Delete-2/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#4/category-Delete-2/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -3174,7 +3221,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#5",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#5",
       "role": "group",
       "rect": [
         88.0,
@@ -3196,7 +3243,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6",
       "role": "group",
       "rect": [
         88.0,
@@ -3219,7 +3266,7 @@
       "baseline": 481.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -3242,7 +3289,7 @@
       "baseline": 481.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -3285,7 +3332,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/#0/#1",
       "role": "text",
       "rect": [
         231.19,
@@ -3329,7 +3376,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/category-Edit-3",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/category-Edit-3",
       "role": "button",
       "rect": [
         300.0,
@@ -3354,7 +3401,7 @@
       "baseline": 485.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/category-Edit-3/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/category-Edit-3/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -3377,7 +3424,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/category-Delete-3",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/category-Delete-3",
       "role": "button",
       "rect": [
         332.0,
@@ -3402,7 +3449,7 @@
       "baseline": 485.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#6/category-Delete-3/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#6/category-Delete-3/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -3425,7 +3472,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#7",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#7",
       "role": "group",
       "rect": [
         88.0,
@@ -3447,7 +3494,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8",
       "role": "group",
       "rect": [
         88.0,
@@ -3470,7 +3517,7 @@
       "baseline": 534.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -3493,7 +3540,7 @@
       "baseline": 534.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -3536,7 +3583,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/#0/#1",
       "role": "text",
       "rect": [
         212.92,
@@ -3580,7 +3627,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/category-Edit-4",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/category-Edit-4",
       "role": "button",
       "rect": [
         300.0,
@@ -3605,7 +3652,7 @@
       "baseline": 538.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/category-Edit-4/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/category-Edit-4/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -3628,7 +3675,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/category-Delete-4",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/category-Delete-4",
       "role": "button",
       "rect": [
         332.0,
@@ -3653,7 +3700,7 @@
       "baseline": 538.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#8/category-Delete-4/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#8/category-Delete-4/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -3676,7 +3723,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#9",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#9",
       "role": "group",
       "rect": [
         88.0,
@@ -3698,7 +3745,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10",
       "role": "group",
       "rect": [
         88.0,
@@ -3721,7 +3768,7 @@
       "baseline": 587.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -3744,7 +3791,7 @@
       "baseline": 587.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -3787,7 +3834,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/#0/#1",
       "role": "text",
       "rect": [
         233.73,
@@ -3831,7 +3878,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/category-Edit-5",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/category-Edit-5",
       "role": "button",
       "rect": [
         300.0,
@@ -3856,7 +3903,7 @@
       "baseline": 591.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/category-Edit-5/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/category-Edit-5/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -3879,7 +3926,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/category-Delete-5",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/category-Delete-5",
       "role": "button",
       "rect": [
         332.0,
@@ -3904,7 +3951,7 @@
       "baseline": 591.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#10/category-Delete-5/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#10/category-Delete-5/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -3927,7 +3974,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#11",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#11",
       "role": "group",
       "rect": [
         88.0,
@@ -3949,7 +3996,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12",
       "role": "group",
       "rect": [
         88.0,
@@ -3972,7 +4019,7 @@
       "baseline": 640.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -3995,7 +4042,7 @@
       "baseline": 640.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -4038,7 +4085,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/#0/#1",
       "role": "text",
       "rect": [
         173.94,
@@ -4082,7 +4129,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/category-Edit-6",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/category-Edit-6",
       "role": "button",
       "rect": [
         300.0,
@@ -4107,7 +4154,7 @@
       "baseline": 644.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/category-Edit-6/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/category-Edit-6/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -4130,7 +4177,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/category-Delete-6",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/category-Delete-6",
       "role": "button",
       "rect": [
         332.0,
@@ -4155,7 +4202,7 @@
       "baseline": 644.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#12/category-Delete-6/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#12/category-Delete-6/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -4178,7 +4225,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#13",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#13",
       "role": "group",
       "rect": [
         88.0,
@@ -4200,7 +4247,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14",
       "role": "group",
       "rect": [
         88.0,
@@ -4223,7 +4270,7 @@
       "baseline": 693.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -4246,7 +4293,7 @@
       "baseline": 693.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -4289,7 +4336,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/#0/#1",
       "role": "text",
       "rect": [
         220.94,
@@ -4333,7 +4380,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/category-Edit-7",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/category-Edit-7",
       "role": "button",
       "rect": [
         300.0,
@@ -4358,7 +4405,7 @@
       "baseline": 697.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/category-Edit-7/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/category-Edit-7/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -4381,7 +4428,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/category-Delete-7",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/category-Delete-7",
       "role": "button",
       "rect": [
         332.0,
@@ -4406,7 +4453,7 @@
       "baseline": 697.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#14/category-Delete-7/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#14/category-Delete-7/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -4429,7 +4476,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#15",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#15",
       "role": "group",
       "rect": [
         88.0,
@@ -4451,7 +4498,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16",
       "role": "group",
       "rect": [
         88.0,
@@ -4474,7 +4521,7 @@
       "baseline": 746.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -4497,7 +4544,7 @@
       "baseline": 746.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -4540,7 +4587,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/#0/#1",
       "role": "text",
       "rect": [
         227.0,
@@ -4584,7 +4631,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/category-Edit-8",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/category-Edit-8",
       "role": "button",
       "rect": [
         300.0,
@@ -4609,7 +4656,7 @@
       "baseline": 750.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/category-Edit-8/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/category-Edit-8/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -4632,7 +4679,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/category-Delete-8",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/category-Delete-8",
       "role": "button",
       "rect": [
         332.0,
@@ -4657,7 +4704,7 @@
       "baseline": 750.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#16/category-Delete-8/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#16/category-Delete-8/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -4680,7 +4727,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#17",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#17",
       "role": "group",
       "rect": [
         88.0,
@@ -4702,7 +4749,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18",
       "role": "group",
       "rect": [
         88.0,
@@ -4725,7 +4772,7 @@
       "baseline": 799.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -4748,7 +4795,7 @@
       "baseline": 799.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -4791,7 +4838,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/#0/#1",
       "role": "text",
       "rect": [
         240.19,
@@ -4835,7 +4882,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/category-Edit-9",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/category-Edit-9",
       "role": "button",
       "rect": [
         300.0,
@@ -4860,7 +4907,7 @@
       "baseline": 803.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/category-Edit-9/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/category-Edit-9/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -4883,7 +4930,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/category-Delete-9",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/category-Delete-9",
       "role": "button",
       "rect": [
         332.0,
@@ -4908,7 +4955,7 @@
       "baseline": 803.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#18/category-Delete-9/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#18/category-Delete-9/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -4931,7 +4978,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#19",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#19",
       "role": "group",
       "rect": [
         88.0,
@@ -4953,7 +5000,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20",
       "role": "group",
       "rect": [
         88.0,
@@ -4976,7 +5023,7 @@
       "baseline": 852.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -4999,7 +5046,7 @@
       "baseline": 852.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -5042,7 +5089,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/#0/#1",
       "role": "text",
       "rect": [
         198.52,
@@ -5086,7 +5133,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/category-Edit-10",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/category-Edit-10",
       "role": "button",
       "rect": [
         300.0,
@@ -5111,7 +5158,7 @@
       "baseline": 856.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/category-Edit-10/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/category-Edit-10/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -5134,7 +5181,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/category-Delete-10",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/category-Delete-10",
       "role": "button",
       "rect": [
         332.0,
@@ -5159,7 +5206,7 @@
       "baseline": 856.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#20/category-Delete-10/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#20/category-Delete-10/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -5182,7 +5229,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#21",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#21",
       "role": "group",
       "rect": [
         88.0,
@@ -5204,7 +5251,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22",
       "role": "group",
       "rect": [
         88.0,
@@ -5227,7 +5274,7 @@
       "baseline": 905.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -5250,7 +5297,7 @@
       "baseline": 905.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -5293,7 +5340,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/#0/#1",
       "role": "text",
       "rect": [
         227.09,
@@ -5337,7 +5384,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/category-Edit-11",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/category-Edit-11",
       "role": "button",
       "rect": [
         300.0,
@@ -5362,7 +5409,7 @@
       "baseline": 909.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/category-Edit-11/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/category-Edit-11/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -5385,7 +5432,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/category-Delete-11",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/category-Delete-11",
       "role": "button",
       "rect": [
         332.0,
@@ -5410,7 +5457,7 @@
       "baseline": 909.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#22/category-Delete-11/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#22/category-Delete-11/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -5433,7 +5480,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#23",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#23",
       "role": "group",
       "rect": [
         88.0,
@@ -5455,7 +5502,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24",
       "role": "group",
       "rect": [
         88.0,
@@ -5478,7 +5525,7 @@
       "baseline": 958.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -5501,7 +5548,7 @@
       "baseline": 958.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -5544,7 +5591,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/#0/#1",
       "role": "text",
       "rect": [
         211.52,
@@ -5588,7 +5635,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/category-Edit-12",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/category-Edit-12",
       "role": "button",
       "rect": [
         300.0,
@@ -5613,7 +5660,7 @@
       "baseline": 962.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/category-Edit-12/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/category-Edit-12/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -5636,7 +5683,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/category-Delete-12",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/category-Delete-12",
       "role": "button",
       "rect": [
         332.0,
@@ -5661,7 +5708,7 @@
       "baseline": 962.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#24/category-Delete-12/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#24/category-Delete-12/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -5684,7 +5731,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#25",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#25",
       "role": "group",
       "rect": [
         88.0,
@@ -5706,7 +5753,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26",
       "role": "group",
       "rect": [
         88.0,
@@ -5729,7 +5776,7 @@
       "baseline": 1011.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -5752,7 +5799,7 @@
       "baseline": 1011.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -5795,7 +5842,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/#0/#1",
       "role": "text",
       "rect": [
         272.11,
@@ -5839,7 +5886,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/category-Edit-13",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/category-Edit-13",
       "role": "button",
       "rect": [
         300.0,
@@ -5864,7 +5911,7 @@
       "baseline": 1015.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/category-Edit-13/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/category-Edit-13/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -5887,7 +5934,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/category-Delete-13",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/category-Delete-13",
       "role": "button",
       "rect": [
         332.0,
@@ -5912,7 +5959,7 @@
       "baseline": 1015.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#26/category-Delete-13/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#26/category-Delete-13/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -5935,7 +5982,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#27",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#27",
       "role": "group",
       "rect": [
         88.0,
@@ -5957,7 +6004,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28",
       "role": "group",
       "rect": [
         88.0,
@@ -5980,7 +6027,7 @@
       "baseline": 1064.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -6003,7 +6050,7 @@
       "baseline": 1064.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -6046,7 +6093,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/#0/#1",
       "role": "text",
       "rect": [
         238.52,
@@ -6090,7 +6137,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/category-Edit-14",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/category-Edit-14",
       "role": "button",
       "rect": [
         300.0,
@@ -6115,7 +6162,7 @@
       "baseline": 1068.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/category-Edit-14/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/category-Edit-14/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -6138,7 +6185,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/category-Delete-14",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/category-Delete-14",
       "role": "button",
       "rect": [
         332.0,
@@ -6163,7 +6210,7 @@
       "baseline": 1068.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#28/category-Delete-14/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#28/category-Delete-14/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -6186,7 +6233,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#29",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#29",
       "role": "group",
       "rect": [
         88.0,
@@ -6208,7 +6255,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30",
       "role": "group",
       "rect": [
         88.0,
@@ -6231,7 +6278,7 @@
       "baseline": 1117.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -6254,7 +6301,7 @@
       "baseline": 1117.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -6297,7 +6344,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/#0/#1",
       "role": "text",
       "rect": [
         214.48,
@@ -6341,7 +6388,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/category-Edit-15",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/category-Edit-15",
       "role": "button",
       "rect": [
         300.0,
@@ -6366,7 +6413,7 @@
       "baseline": 1121.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/category-Edit-15/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/category-Edit-15/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -6389,7 +6436,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/category-Delete-15",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/category-Delete-15",
       "role": "button",
       "rect": [
         332.0,
@@ -6414,7 +6461,7 @@
       "baseline": 1121.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#30/category-Delete-15/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#30/category-Delete-15/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -6437,7 +6484,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#31",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#31",
       "role": "group",
       "rect": [
         88.0,
@@ -6459,7 +6506,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32",
       "role": "group",
       "rect": [
         88.0,
@@ -6482,7 +6529,7 @@
       "baseline": 1170.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -6505,7 +6552,7 @@
       "baseline": 1170.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -6548,7 +6595,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/#0/#1",
       "role": "text",
       "rect": [
         201.16,
@@ -6592,7 +6639,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/category-Edit-16",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/category-Edit-16",
       "role": "button",
       "rect": [
         300.0,
@@ -6617,7 +6664,7 @@
       "baseline": 1174.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/category-Edit-16/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/category-Edit-16/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -6640,7 +6687,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/category-Delete-16",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/category-Delete-16",
       "role": "button",
       "rect": [
         332.0,
@@ -6665,7 +6712,7 @@
       "baseline": 1174.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#32/category-Delete-16/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#32/category-Delete-16/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -6688,7 +6735,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#33",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#33",
       "role": "group",
       "rect": [
         88.0,
@@ -6710,7 +6757,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34",
       "role": "group",
       "rect": [
         88.0,
@@ -6733,7 +6780,7 @@
       "baseline": 1223.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -6756,7 +6803,7 @@
       "baseline": 1223.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -6799,7 +6846,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/#0/#1",
       "role": "text",
       "rect": [
         256.03,
@@ -6843,7 +6890,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/category-Edit-17",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/category-Edit-17",
       "role": "button",
       "rect": [
         300.0,
@@ -6868,7 +6915,7 @@
       "baseline": 1227.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/category-Edit-17/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/category-Edit-17/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -6891,7 +6938,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/category-Delete-17",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/category-Delete-17",
       "role": "button",
       "rect": [
         332.0,
@@ -6916,7 +6963,7 @@
       "baseline": 1227.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#34/category-Delete-17/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#34/category-Delete-17/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -6939,7 +6986,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#35",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#35",
       "role": "group",
       "rect": [
         88.0,
@@ -6961,7 +7008,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36",
       "role": "group",
       "rect": [
         88.0,
@@ -6984,7 +7031,7 @@
       "baseline": 1276.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -7007,7 +7054,7 @@
       "baseline": 1276.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -7050,7 +7097,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/#0/#1",
       "role": "text",
       "rect": [
         251.52,
@@ -7094,7 +7141,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/category-Edit-18",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/category-Edit-18",
       "role": "button",
       "rect": [
         300.0,
@@ -7119,7 +7166,7 @@
       "baseline": 1280.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/category-Edit-18/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/category-Edit-18/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -7142,7 +7189,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/category-Delete-18",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/category-Delete-18",
       "role": "button",
       "rect": [
         332.0,
@@ -7167,7 +7214,7 @@
       "baseline": 1280.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#36/category-Delete-18/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#36/category-Delete-18/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -7190,7 +7237,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#37",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#37",
       "role": "group",
       "rect": [
         88.0,
@@ -7212,7 +7259,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38",
       "role": "group",
       "rect": [
         88.0,
@@ -7235,7 +7282,7 @@
       "baseline": 1329.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -7258,7 +7305,7 @@
       "baseline": 1329.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -7301,7 +7348,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/#0/#1",
       "role": "text",
       "rect": [
         228.78,
@@ -7345,7 +7392,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/category-Edit-19",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/category-Edit-19",
       "role": "button",
       "rect": [
         300.0,
@@ -7370,7 +7417,7 @@
       "baseline": 1333.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/category-Edit-19/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/category-Edit-19/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -7393,7 +7440,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/category-Delete-19",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/category-Delete-19",
       "role": "button",
       "rect": [
         332.0,
@@ -7418,7 +7465,7 @@
       "baseline": 1333.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#38/category-Delete-19/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#38/category-Delete-19/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -7441,7 +7488,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#39",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#39",
       "role": "group",
       "rect": [
         88.0,
@@ -7463,7 +7510,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40",
       "role": "group",
       "rect": [
         88.0,
@@ -7486,7 +7533,7 @@
       "baseline": 1382.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -7509,7 +7556,7 @@
       "baseline": 1382.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -7552,7 +7599,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/#0/#1",
       "role": "text",
       "rect": [
         189.05,
@@ -7596,7 +7643,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/category-Edit-20",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/category-Edit-20",
       "role": "button",
       "rect": [
         300.0,
@@ -7621,7 +7668,7 @@
       "baseline": 1386.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/category-Edit-20/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/category-Edit-20/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -7644,7 +7691,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/category-Delete-20",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/category-Delete-20",
       "role": "button",
       "rect": [
         332.0,
@@ -7669,7 +7716,7 @@
       "baseline": 1386.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#40/category-Delete-20/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#40/category-Delete-20/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -7692,7 +7739,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#41",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#41",
       "role": "group",
       "rect": [
         88.0,
@@ -7714,7 +7761,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42",
       "role": "group",
       "rect": [
         88.0,
@@ -7737,7 +7784,7 @@
       "baseline": 1435.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -7760,7 +7807,7 @@
       "baseline": 1435.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -7803,7 +7850,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/#0/#1",
       "role": "text",
       "rect": [
         234.98,
@@ -7847,7 +7894,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/category-Edit-21",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/category-Edit-21",
       "role": "button",
       "rect": [
         300.0,
@@ -7872,7 +7919,7 @@
       "baseline": 1439.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/category-Edit-21/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/category-Edit-21/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -7895,7 +7942,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/category-Delete-21",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/category-Delete-21",
       "role": "button",
       "rect": [
         332.0,
@@ -7920,7 +7967,7 @@
       "baseline": 1439.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#42/category-Delete-21/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#42/category-Delete-21/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -7943,7 +7990,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#43",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#43",
       "role": "group",
       "rect": [
         88.0,
@@ -7965,7 +8012,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44",
       "role": "group",
       "rect": [
         88.0,
@@ -7988,7 +8035,7 @@
       "baseline": 1488.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -8011,7 +8058,7 @@
       "baseline": 1488.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -8054,7 +8101,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/#0/#1",
       "role": "text",
       "rect": [
         215.78,
@@ -8098,7 +8145,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/category-Edit-22",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/category-Edit-22",
       "role": "button",
       "rect": [
         300.0,
@@ -8123,7 +8170,7 @@
       "baseline": 1492.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/category-Edit-22/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/category-Edit-22/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -8146,7 +8193,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/category-Delete-22",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/category-Delete-22",
       "role": "button",
       "rect": [
         332.0,
@@ -8171,7 +8218,7 @@
       "baseline": 1492.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#44/category-Delete-22/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#44/category-Delete-22/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -8194,7 +8241,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#45",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#45",
       "role": "group",
       "rect": [
         88.0,
@@ -8216,7 +8263,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46",
       "role": "group",
       "rect": [
         88.0,
@@ -8239,7 +8286,7 @@
       "baseline": 1541.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/#0",
       "role": "group",
       "rect": [
         100.0,
@@ -8262,7 +8309,7 @@
       "baseline": 1541.25
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/#0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/#0/#0",
       "role": "text",
       "rect": [
         100.0,
@@ -8305,7 +8352,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/#0/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/#0/#1",
       "role": "text",
       "rect": [
         230.23,
@@ -8349,7 +8396,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/category-Edit-23",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/category-Edit-23",
       "role": "button",
       "rect": [
         300.0,
@@ -8374,7 +8421,7 @@
       "baseline": 1545.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/category-Edit-23/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/category-Edit-23/#0",
       "role": "icon",
       "rect": [
         308.0,
@@ -8397,7 +8444,7 @@
       "color": "#0e1913ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/category-Delete-23",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/category-Delete-23",
       "role": "button",
       "rect": [
         332.0,
@@ -8422,7 +8469,7 @@
       "baseline": 1545.0
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#46/category-Delete-23/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#46/category-Delete-23/#0",
       "role": "icon",
       "rect": [
         340.0,
@@ -8445,7 +8492,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#0/#2/#1/#47",
+      "path": "rune-frame/#0/workspace/#0/#2/#1/#47",
       "role": "group",
       "rect": [
         88.0,
@@ -8465,27 +8512,377 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#e5e9e7ff"
+    },
+    {
+      "path": "rune-frame/rune-caption",
+      "role": "group",
+      "rect": [
+        282.0,
+        0.0,
+        138.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption",
+      "baseline": 32.0
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize",
+      "role": "button",
+      "rect": [
+        282.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-minimize",
+      "label": "Minimize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/hover-wash",
+      "role": "group",
+      "rect": [
+        282.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e19131a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/press-wash",
+      "role": "group",
+      "rect": [
+        282.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e191333",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-minimize/symbol",
+      "role": "group",
+      "rect": [
+        300.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize",
+      "role": "button",
+      "rect": [
+        328.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-maximize",
+      "label": "Maximize"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/hover-wash",
+      "role": "group",
+      "rect": [
+        328.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e19131a",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/press-wash",
+      "role": "group",
+      "rect": [
+        328.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e191333",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-maximize/symbol",
+      "role": "group",
+      "rect": [
+        346.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close",
+      "role": "button",
+      "rect": [
+        374.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "rune-caption-close",
+      "label": "Close"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/hover-wash",
+      "role": "group",
+      "rect": [
+        374.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e81123ff",
+      "key": "hover-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/press-wash",
+      "role": "group",
+      "rect": [
+        374.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#e8112398",
+      "key": "press-wash"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols",
+      "role": "group",
+      "rect": [
+        374.0,
+        0.0,
+        46.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbols"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol",
+      "role": "group",
+      "rect": [
+        392.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol"
+    },
+    {
+      "path": "rune-frame/rune-caption/rune-caption-close/symbols/symbol-active",
+      "role": "group",
+      "rect": [
+        392.0,
+        11.0,
+        10.0,
+        10.0
+      ],
+      "opacity": 0.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "symbol-active"
     }
   ],
   "warnings": [
-    "overflow: #0/workspace/#0/#2/#1/#6/#0/#1 8.8pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#10/#0/#1 18.5pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#16/#0/#1 4.6pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#18/#0/#1 17.8pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#22/#0/#1 4.7pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#26/#0/#1 49.7pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#28/#0/#1 16.1pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#34/#0/#1 33.6pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#36/#0/#1 29.1pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#38/#0/#1 6.4pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#42/#0/#1 12.6pt past its parent",
-    "overflow: #0/workspace/#0/#2/#1/#46/#0/#1 7.8pt past its parent"
+    "overflow: rune-frame/#0/notifications/#1 7.8pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#6/#0/#1 8.8pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#10/#0/#1 18.5pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#16/#0/#1 4.6pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#18/#0/#1 17.8pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#22/#0/#1 4.7pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#26/#0/#1 49.7pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#28/#0/#1 16.1pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#34/#0/#1 33.6pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#36/#0/#1 29.1pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#38/#0/#1 6.4pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#42/#0/#1 12.6pt past its parent",
+    "overflow: rune-frame/#0/workspace/#0/#2/#1/#46/#0/#1 7.8pt past its parent"
   ],
   "title": "Shoppi",
   "pointer": {
     "at": [
-      326.0,
-      38.0
+      344.0,
+      50.0
     ],
     "cursor": "default"
   },
@@ -8498,392 +8895,159 @@
     ],
     "children": [
       {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          10.0,
-          620.0,
-          44.0,
-          44.0
-        ],
-        "key": "logout",
-        "name": "Sign out or switch company",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          10.0,
-          568.0,
-          44.0,
-          44.0
-        ],
-        "key": "change-password",
-        "name": "Change password",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          356.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "staff",
-        "name": "Manage staff",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          304.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "settings",
-        "name": "Settings",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          68.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "open-search",
-        "name": "Search pages · Ctrl+K",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          252.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "notifications",
-        "name": "Notifications · 863 unread",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          200.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "refresh",
-        "name": "Refresh",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          148.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "theme",
-        "name": "Switch to dark mode",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "click",
-          "focus"
-        ],
-        "bounds": [
-          10.0,
-          16.0,
-          44.0,
-          44.0
-        ],
-        "key": "menu",
-        "name": "Expand navigation",
-        "role": "button"
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
         "bounds": [
           0.0,
-          68.0,
-          64.0,
-          492.0
+          0.0,
+          420.0,
+          680.0
         ],
         "children": [
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               10.0,
-              74.0,
+              620.0,
               44.0,
               44.0
             ],
-            "key": "nav-dashboard",
-            "name": "Dashboard",
+            "key": "logout",
+            "name": "Sign out or switch company",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
               10.0,
-              126.0,
+              568.0,
               44.0,
               44.0
             ],
-            "key": "nav-invoices",
-            "name": "Create Invoice",
+            "key": "change-password",
+            "name": "Change password",
             "role": "button"
           },
           {
             "actions": [
               "click",
-              "focus",
-              "scroll-into-view"
+              "focus"
             ],
             "bounds": [
-              10.0,
-              178.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-customers",
-            "name": "Customers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              230.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-daybook",
-            "name": "Daybook",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              282.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-ledgers",
-            "name": "Ledgers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              334.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-catalog",
-            "name": "Stock Catalog",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              386.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-suppliers",
-            "name": "Suppliers",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              438.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-purchase-orders",
-            "name": "Purchase Orders",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              490.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-tally-import",
-            "name": "Tally XML Import",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              542.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-settings",
-            "name": "Current page: Settings",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              10.0,
-              594.0,
-              44.0,
-              44.0
-            ],
-            "key": "nav-help",
-            "name": "Help & Shortcuts",
-            "role": "button"
-          }
-        ],
-        "key": "navigation",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          84.0
-        ],
-        "states": [
-          "clips"
-        ]
-      },
-      {
-        "actions": [
-          "scroll-up",
-          "scroll-down",
-          "set-scroll-offset"
-        ],
-        "bounds": [
-          64.0,
-          72.0,
-          356.0,
-          608.0
-        ],
-        "children": [
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              88.0,
-              96.0,
-              292.0,
+              368.0,
+              34.0,
+              32.0,
               32.0
             ],
-            "name": "Workspace: Settings",
-            "role": "label"
+            "key": "staff",
+            "name": "Manage staff",
+            "role": "button"
           },
           {
             "actions": [
-              "scroll-into-view"
+              "click",
+              "focus"
             ],
             "bounds": [
-              88.0,
-              128.0,
-              292.0,
-              20.0
+              328.0,
+              34.0,
+              32.0,
+              32.0
             ],
-            "name": "System configuration and management",
-            "role": "label"
+            "key": "settings",
+            "name": "Settings",
+            "role": "button"
           },
           {
             "actions": [
-              "scroll-into-view",
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              68.0,
+              34.0,
+              32.0,
+              32.0
+            ],
+            "key": "open-search",
+            "name": "Search pages · Ctrl+K",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              288.0,
+              34.0,
+              32.0,
+              32.0
+            ],
+            "key": "notifications",
+            "name": "Notifications · 863 unread",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              248.0,
+              34.0,
+              32.0,
+              32.0
+            ],
+            "key": "refresh",
+            "name": "Refresh",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              208.0,
+              34.0,
+              32.0,
+              32.0
+            ],
+            "key": "theme",
+            "name": "Switch to dark mode",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              10.0,
+              34.0,
+              32.0,
+              32.0
+            ],
+            "key": "menu",
+            "name": "Expand navigation",
+            "role": "button"
+          },
+          {
+            "actions": [
               "scroll-up",
               "scroll-down",
               "set-scroll-offset"
             ],
             "bounds": [
-              88.0,
-              172.0,
-              290.0,
-              48.0
+              0.0,
+              68.0,
+              64.0,
+              492.0
             ],
             "children": [
               {
@@ -8893,120 +9057,182 @@
                   "scroll-into-view"
                 ],
                 "bounds": [
-                  92.0,
-                  176.0,
-                  133.0,
-                  40.0
-                ],
-                "key": "settings-tab-0",
-                "name": "Shop Owner Info",
-                "role": "button"
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  225.0,
-                  176.0,
-                  95.0,
-                  40.0
-                ],
-                "key": "settings-tab-1",
-                "name": "Categories · selected",
-                "role": "button",
-                "states": [
-                  "focused"
-                ]
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  320.0,
-                  176.0,
-                  135.0,
-                  40.0
-                ],
-                "key": "settings-tab-2",
-                "name": "Reorder Defaults",
-                "role": "button"
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  455.0,
-                  176.0,
-                  61.0,
-                  40.0
-                ],
-                "key": "settings-tab-3",
-                "name": "Users",
-                "role": "button"
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  516.0,
-                  176.0,
-                  155.0,
-                  40.0
-                ],
-                "key": "settings-tab-4",
-                "name": "WhatsApp Business",
-                "role": "button"
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  671.0,
-                  176.0,
-                  73.0,
-                  40.0
-                ],
-                "key": "settings-tab-5",
-                "name": "System",
-                "role": "button"
-              },
-              {
-                "actions": [
-                  "click",
-                  "focus",
-                  "scroll-into-view"
-                ],
-                "bounds": [
-                  744.0,
-                  176.0,
+                  10.0,
                   74.0,
-                  40.0
+                  44.0,
+                  44.0
                 ],
-                "key": "settings-tab-6",
-                "name": "Presets",
+                "key": "nav-dashboard",
+                "name": "Dashboard",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  126.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-invoices",
+                "name": "Create Invoice",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  178.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-customers",
+                "name": "Customers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  230.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-daybook",
+                "name": "Daybook",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  282.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-ledgers",
+                "name": "Ledgers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  334.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-catalog",
+                "name": "Stock Catalog",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  386.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-suppliers",
+                "name": "Suppliers",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  438.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-purchase-orders",
+                "name": "Purchase Orders",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  490.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-tally-import",
+                "name": "Tally XML Import",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  542.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-settings",
+                "name": "Current page: Settings",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  10.0,
+                  594.0,
+                  44.0,
+                  44.0
+                ],
+                "key": "nav-help",
+                "name": "Help & Shortcuts",
                 "role": "button"
               }
             ],
+            "key": "navigation",
             "role": "scroll-view",
             "scroll": [
               0.0,
               0.0,
-              0.0
+              84.0
             ],
             "states": [
               "clips"
@@ -9014,1404 +9240,1642 @@
           },
           {
             "actions": [
-              "scroll-into-view"
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
             ],
             "bounds": [
-              88.0,
-              250.0,
-              160.0,
-              20.0
+              64.0,
+              72.0,
+              356.0,
+              608.0
             ],
-            "name": "24 categories",
-            "role": "label"
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  88.0,
+                  96.0,
+                  292.0,
+                  32.0
+                ],
+                "name": "Workspace: Settings",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  88.0,
+                  128.0,
+                  292.0,
+                  20.0
+                ],
+                "name": "System configuration and management",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view",
+                  "scroll-up",
+                  "scroll-down",
+                  "set-scroll-offset"
+                ],
+                "bounds": [
+                  88.0,
+                  172.0,
+                  290.0,
+                  48.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      92.0,
+                      176.0,
+                      133.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-0",
+                    "name": "Shop Owner Info",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      225.0,
+                      176.0,
+                      95.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-1",
+                    "name": "Categories · selected",
+                    "role": "button",
+                    "states": [
+                      "focused"
+                    ]
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      320.0,
+                      176.0,
+                      135.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-2",
+                    "name": "Reorder Defaults",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      455.0,
+                      176.0,
+                      61.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-3",
+                    "name": "Users",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      516.0,
+                      176.0,
+                      155.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-4",
+                    "name": "WhatsApp Business",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      671.0,
+                      176.0,
+                      73.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-5",
+                    "name": "System",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      744.0,
+                      176.0,
+                      74.0,
+                      40.0
+                    ],
+                    "key": "settings-tab-6",
+                    "name": "Presets",
+                    "role": "button"
+                  }
+                ],
+                "role": "scroll-view",
+                "scroll": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "states": [
+                  "clips"
+                ]
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  88.0,
+                  250.0,
+                  160.0,
+                  20.0
+                ],
+                "name": "24 categories",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  248.0,
+                  244.0,
+                  130.0,
+                  32.0
+                ],
+                "key": "add-category",
+                "name": "Add Category",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  309.3,
+                  95.2,
+                  17.5
+                ],
+                "name": "Uncategorized",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  203.2,
+                  307.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "42 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  362.3,
+                  72.1,
+                  17.5
+                ],
+                "name": "Televisions",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  180.1,
+                  360.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "41 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  355.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-1",
+                "name": "Edit Televisions",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  355.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-1",
+                "name": "Delete Televisions",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  415.3,
+                  84.8,
+                  17.5
+                ],
+                "name": "Refrigeration",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  192.8,
+                  413.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "39 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  408.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-2",
+                "name": "Edit Refrigeration",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  408.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-2",
+                "name": "Delete Refrigeration",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  468.3,
+                  123.2,
+                  17.5
+                ],
+                "name": "Washing Machines",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  231.2,
+                  466.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "35 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  461.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-3",
+                "name": "Edit Washing Machines",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  461.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-3",
+                "name": "Delete Washing Machines",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  521.3,
+                  104.9,
+                  17.5
+                ],
+                "name": "Air Conditioners",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  212.9,
+                  519.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "91 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  514.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-4",
+                "name": "Edit Air Conditioners",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  514.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-4",
+                "name": "Delete Air Conditioners",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  574.3,
+                  125.8,
+                  17.5
+                ],
+                "name": "Kitchen Appliances",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  233.8,
+                  572.5,
+                  84.8,
+                  21.0
+                ],
+                "name": "110 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  567.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-5",
+                "name": "Edit Kitchen Appliances",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  567.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-5",
+                "name": "Delete Kitchen Appliances",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  627.3,
+                  65.9,
+                  17.5
+                ],
+                "name": "Fans & Air",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  173.9,
+                  625.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "93 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  620.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-6",
+                "name": "Edit Fans & Air",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  620.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-6",
+                "name": "Delete Fans & Air",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  680.3,
+                  112.9,
+                  17.5
+                ],
+                "name": "Small Appliances",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  220.9,
+                  678.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "24 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  673.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-7",
+                "name": "Edit Small Appliances",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  673.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-7",
+                "name": "Delete Small Appliances",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  733.3,
+                  119.0,
+                  17.5
+                ],
+                "name": "Power & Electrical",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  227.0,
+                  731.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "35 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  726.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-8",
+                "name": "Edit Power & Electrical",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  726.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-8",
+                "name": "Delete Power & Electrical",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  786.3,
+                  132.2,
+                  17.5
+                ],
+                "name": "Mobile & Computing",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  240.2,
+                  784.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "88 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  779.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-9",
+                "name": "Edit Mobile & Computing",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  779.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-9",
+                "name": "Delete Mobile & Computing",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  839.3,
+                  90.5,
+                  17.5
+                ],
+                "name": "Audio & Video",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  198.5,
+                  837.5,
+                  84.8,
+                  21.0
+                ],
+                "name": "103 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  832.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-10",
+                "name": "Edit Audio & Video",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  832.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-10",
+                "name": "Delete Audio & Video",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  892.3,
+                  119.1,
+                  17.5
+                ],
+                "name": "Air Cooler Series 1",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  227.1,
+                  890.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "42 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  885.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-11",
+                "name": "Edit Air Cooler Series 1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  885.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-11",
+                "name": "Delete Air Cooler Series 1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  945.3,
+                  103.5,
+                  17.5
+                ],
+                "name": "LED TV Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  211.5,
+                  943.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "44 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  938.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-12",
+                "name": "Edit LED TV Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  938.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-12",
+                "name": "Delete LED TV Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  998.3,
+                  164.1,
+                  17.5
+                ],
+                "name": "FrostFree Fridge Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  272.1,
+                  996.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "29 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  991.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-13",
+                "name": "Edit FrostFree Fridge Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  991.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-13",
+                "name": "Delete FrostFree Fridge Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1051.3,
+                  130.5,
+                  17.5
+                ],
+                "name": "Inverter AC Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  238.5,
+                  1049.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "38 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1044.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-14",
+                "name": "Edit Inverter AC Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1044.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-14",
+                "name": "Delete Inverter AC Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1104.3,
+                  106.5,
+                  17.5
+                ],
+                "name": "Washer Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  214.5,
+                  1102.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "29 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1097.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-15",
+                "name": "Edit Washer Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1097.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-15",
+                "name": "Delete Washer Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1157.3,
+                  93.2,
+                  17.5
+                ],
+                "name": "Mixer Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  201.2,
+                  1155.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "35 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1150.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-16",
+                "name": "Edit Mixer Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1150.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-16",
+                "name": "Delete Mixer Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1210.3,
+                  148.0,
+                  17.5
+                ],
+                "name": "Induction Hob Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  256.0,
+                  1208.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "37 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1203.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-17",
+                "name": "Edit Induction Hob Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1203.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-17",
+                "name": "Delete Induction Hob Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1263.3,
+                  143.5,
+                  17.5
+                ],
+                "name": "Water Heater Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  251.5,
+                  1261.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "44 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1256.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-18",
+                "name": "Edit Water Heater Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1256.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-18",
+                "name": "Delete Water Heater Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1316.3,
+                  120.8,
+                  17.5
+                ],
+                "name": "Soundbar Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  228.8,
+                  1314.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "38 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1309.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-19",
+                "name": "Edit Soundbar Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1309.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-19",
+                "name": "Delete Soundbar Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1369.3,
+                  81.1,
+                  17.5
+                ],
+                "name": "Fan Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  189.1,
+                  1367.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "38 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1362.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-20",
+                "name": "Edit Fan Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1362.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-20",
+                "name": "Delete Fan Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1422.3,
+                  127.0,
+                  17.5
+                ],
+                "name": "USB Cable Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  235.0,
+                  1420.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "42 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1415.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-21",
+                "name": "Edit USB Cable Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1415.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-21",
+                "name": "Delete USB Cable Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1475.3,
+                  107.8,
+                  17.5
+                ],
+                "name": "Remote Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  215.8,
+                  1473.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "47 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1468.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-22",
+                "name": "Edit Remote Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1468.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-22",
+                "name": "Delete Remote Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  100.0,
+                  1528.3,
+                  122.3,
+                  17.5
+                ],
+                "name": "Air Cooler Series 2",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  230.3,
+                  1526.5,
+                  77.6,
+                  21.0
+                ],
+                "name": "36 items",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  300.0,
+                  1521.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Edit-23",
+                "name": "Edit Air Cooler Series 2",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  332.0,
+                  1521.0,
+                  32.0,
+                  32.0
+                ],
+                "key": "category-Delete-23",
+                "name": "Delete Air Cooler Series 2",
+                "role": "button"
+              }
+            ],
+            "key": "workspace",
+            "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              908.0
+            ],
+            "states": [
+              "clips"
+            ]
           },
           {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
             "bounds": [
-              248.0,
-              244.0,
-              130.0,
+              282.0,
+              0.0,
+              138.0,
               32.0
             ],
-            "key": "add-category",
-            "name": "Add Category",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              309.3,
-              95.2,
-              17.5
-            ],
-            "name": "Uncategorized",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              203.2,
-              307.5,
-              77.6,
-              21.0
-            ],
-            "name": "42 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              362.3,
-              72.1,
-              17.5
-            ],
-            "name": "Televisions",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              180.1,
-              360.5,
-              77.6,
-              21.0
-            ],
-            "name": "41 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              355.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-1",
-            "name": "Edit Televisions",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              355.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-1",
-            "name": "Delete Televisions",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              415.3,
-              84.8,
-              17.5
-            ],
-            "name": "Refrigeration",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              192.8,
-              413.5,
-              77.6,
-              21.0
-            ],
-            "name": "39 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              408.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-2",
-            "name": "Edit Refrigeration",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              408.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-2",
-            "name": "Delete Refrigeration",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              468.3,
-              123.2,
-              17.5
-            ],
-            "name": "Washing Machines",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              231.2,
-              466.5,
-              77.6,
-              21.0
-            ],
-            "name": "35 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              461.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-3",
-            "name": "Edit Washing Machines",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              461.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-3",
-            "name": "Delete Washing Machines",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              521.3,
-              104.9,
-              17.5
-            ],
-            "name": "Air Conditioners",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              212.9,
-              519.5,
-              77.6,
-              21.0
-            ],
-            "name": "91 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              514.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-4",
-            "name": "Edit Air Conditioners",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              514.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-4",
-            "name": "Delete Air Conditioners",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              574.3,
-              125.8,
-              17.5
-            ],
-            "name": "Kitchen Appliances",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              233.8,
-              572.5,
-              84.8,
-              21.0
-            ],
-            "name": "110 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              567.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-5",
-            "name": "Edit Kitchen Appliances",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              567.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-5",
-            "name": "Delete Kitchen Appliances",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              627.3,
-              65.9,
-              17.5
-            ],
-            "name": "Fans & Air",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              173.9,
-              625.5,
-              77.6,
-              21.0
-            ],
-            "name": "93 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              620.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-6",
-            "name": "Edit Fans & Air",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              620.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-6",
-            "name": "Delete Fans & Air",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              680.3,
-              112.9,
-              17.5
-            ],
-            "name": "Small Appliances",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              220.9,
-              678.5,
-              77.6,
-              21.0
-            ],
-            "name": "24 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              673.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-7",
-            "name": "Edit Small Appliances",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              673.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-7",
-            "name": "Delete Small Appliances",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              733.3,
-              119.0,
-              17.5
-            ],
-            "name": "Power & Electrical",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              227.0,
-              731.5,
-              77.6,
-              21.0
-            ],
-            "name": "35 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              726.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-8",
-            "name": "Edit Power & Electrical",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              726.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-8",
-            "name": "Delete Power & Electrical",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              786.3,
-              132.2,
-              17.5
-            ],
-            "name": "Mobile & Computing",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              240.2,
-              784.5,
-              77.6,
-              21.0
-            ],
-            "name": "88 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              779.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-9",
-            "name": "Edit Mobile & Computing",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              779.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-9",
-            "name": "Delete Mobile & Computing",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              839.3,
-              90.5,
-              17.5
-            ],
-            "name": "Audio & Video",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              198.5,
-              837.5,
-              84.8,
-              21.0
-            ],
-            "name": "103 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              832.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-10",
-            "name": "Edit Audio & Video",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              832.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-10",
-            "name": "Delete Audio & Video",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              892.3,
-              119.1,
-              17.5
-            ],
-            "name": "Air Cooler Series 1",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              227.1,
-              890.5,
-              77.6,
-              21.0
-            ],
-            "name": "42 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              885.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-11",
-            "name": "Edit Air Cooler Series 1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              885.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-11",
-            "name": "Delete Air Cooler Series 1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              945.3,
-              103.5,
-              17.5
-            ],
-            "name": "LED TV Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              211.5,
-              943.5,
-              77.6,
-              21.0
-            ],
-            "name": "44 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              938.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-12",
-            "name": "Edit LED TV Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              938.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-12",
-            "name": "Delete LED TV Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              998.3,
-              164.1,
-              17.5
-            ],
-            "name": "FrostFree Fridge Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              272.1,
-              996.5,
-              77.6,
-              21.0
-            ],
-            "name": "29 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              991.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-13",
-            "name": "Edit FrostFree Fridge Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              991.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-13",
-            "name": "Delete FrostFree Fridge Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1051.3,
-              130.5,
-              17.5
-            ],
-            "name": "Inverter AC Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              238.5,
-              1049.5,
-              77.6,
-              21.0
-            ],
-            "name": "38 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1044.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-14",
-            "name": "Edit Inverter AC Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1044.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-14",
-            "name": "Delete Inverter AC Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1104.3,
-              106.5,
-              17.5
-            ],
-            "name": "Washer Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              214.5,
-              1102.5,
-              77.6,
-              21.0
-            ],
-            "name": "29 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1097.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-15",
-            "name": "Edit Washer Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1097.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-15",
-            "name": "Delete Washer Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1157.3,
-              93.2,
-              17.5
-            ],
-            "name": "Mixer Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              201.2,
-              1155.5,
-              77.6,
-              21.0
-            ],
-            "name": "35 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1150.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-16",
-            "name": "Edit Mixer Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1150.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-16",
-            "name": "Delete Mixer Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1210.3,
-              148.0,
-              17.5
-            ],
-            "name": "Induction Hob Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              256.0,
-              1208.5,
-              77.6,
-              21.0
-            ],
-            "name": "37 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1203.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-17",
-            "name": "Edit Induction Hob Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1203.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-17",
-            "name": "Delete Induction Hob Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1263.3,
-              143.5,
-              17.5
-            ],
-            "name": "Water Heater Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              251.5,
-              1261.5,
-              77.6,
-              21.0
-            ],
-            "name": "44 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1256.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-18",
-            "name": "Edit Water Heater Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1256.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-18",
-            "name": "Delete Water Heater Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1316.3,
-              120.8,
-              17.5
-            ],
-            "name": "Soundbar Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              228.8,
-              1314.5,
-              77.6,
-              21.0
-            ],
-            "name": "38 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1309.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-19",
-            "name": "Edit Soundbar Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1309.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-19",
-            "name": "Delete Soundbar Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1369.3,
-              81.1,
-              17.5
-            ],
-            "name": "Fan Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              189.1,
-              1367.5,
-              77.6,
-              21.0
-            ],
-            "name": "38 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1362.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-20",
-            "name": "Edit Fan Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1362.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-20",
-            "name": "Delete Fan Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1422.3,
-              127.0,
-              17.5
-            ],
-            "name": "USB Cable Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              235.0,
-              1420.5,
-              77.6,
-              21.0
-            ],
-            "name": "42 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1415.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-21",
-            "name": "Edit USB Cable Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1415.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-21",
-            "name": "Delete USB Cable Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1475.3,
-              107.8,
-              17.5
-            ],
-            "name": "Remote Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              215.8,
-              1473.5,
-              77.6,
-              21.0
-            ],
-            "name": "47 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1468.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-22",
-            "name": "Edit Remote Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1468.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-22",
-            "name": "Delete Remote Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              100.0,
-              1528.3,
-              122.3,
-              17.5
-            ],
-            "name": "Air Cooler Series 2",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              230.3,
-              1526.5,
-              77.6,
-              21.0
-            ],
-            "name": "36 items",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              300.0,
-              1521.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Edit-23",
-            "name": "Edit Air Cooler Series 2",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              332.0,
-              1521.0,
-              32.0,
-              32.0
-            ],
-            "key": "category-Delete-23",
-            "name": "Delete Air Cooler Series 2",
-            "role": "button"
+            "children": [
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  282.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-minimize",
+                "name": "Minimize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  328.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-maximize",
+                "name": "Maximize",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click"
+                ],
+                "bounds": [
+                  374.0,
+                  0.0,
+                  46.0,
+                  32.0
+                ],
+                "key": "rune-caption-close",
+                "name": "Close",
+                "role": "button"
+              }
+            ],
+            "key": "rune-caption",
+            "role": "group"
           }
         ],
-        "key": "workspace",
-        "role": "scroll-view",
-        "scroll": [
-          0.0,
-          0.0,
-          908.0
-        ],
-        "states": [
-          "clips"
-        ]
+        "key": "rune-frame",
+        "role": "group"
       },
       {
         "bounds": [

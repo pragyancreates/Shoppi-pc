@@ -39,6 +39,17 @@ for kind, heads, total in [
     for size in ("A4", "A5", "55", "80"):
         with pymupdf.open(root / f"{kind}-{size}.pdf") as pdf:
             text = "".join("".join(page.get_text() for page in pdf).split()).replace("₹", "")
+            if size == "A4":
+                assert len(pdf) == 1
+                for field in ("Consignee(Shipto)", "Buyer(Billto)", "DescriptionofGoods",
+                              "TermsofDelivery", "E.&O.E.", "TotalGST", "AuthorisedSignatory",
+                              "ComputerGeneratedInvoice"):
+                    assert field in text, (kind, field, text)
+                grid = pymupdf.Rect()
+                for drawing in pdf[0].get_drawings():
+                    grid |= drawing["rect"]
+                for margin in (grid.x0, pdf[0].rect.width - grid.x1):
+                    assert 8 < margin * 25.4 / 72 < 10, grid
             for label, value in zip(("Taxable", "CGST", "SGST", "IGST", "Grandtotal"), (*heads, total)):
                 assert label + value in text, (kind, size, text)
             assert "18.00%" in text and ("5.00%" in text) == (kind == "mixed"), text

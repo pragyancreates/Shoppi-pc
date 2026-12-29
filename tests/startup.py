@@ -40,6 +40,22 @@ def visible(pid):
     ]).returncode == 0
 
 
+def check_frame(ui):
+    from ctypes.wintypes import POINT, RECT
+    hwnd = ctypes.c_void_p(ui.FindWindowW(None, "Shoppi"))
+    style = ui.GetWindowLongW(hwnd, -16)
+    assert style & 0x000F0000 == 0x000F0000  # resize, system menu, maximize and minimize
+    for command, maximized in [(3, True), (9, False)]:
+        ui.ShowWindow(hwnd, command)
+        time.sleep(0.5)
+        assert bool(ui.IsZoomed(hwnd)) == maximized
+        bounds, origin = RECT(), POINT()
+        assert ui.GetWindowRect(hwnd, ctypes.byref(bounds))
+        assert ui.ClientToScreen(hwnd, ctypes.byref(origin))
+        # Allow the invisible resize border, but no extra caption above the client.
+        assert origin.y - bounds.top <= origin.x - bounds.left + 2
+
+
 launch_start = time.monotonic()
 with subprocess.Popen([binary]) as app:
     try:
@@ -55,6 +71,13 @@ with subprocess.Popen([binary]) as app:
             raise TimeoutError("No visible Shoppi window")
         if windows:
             ui = ctypes.windll.user32
+            if "setup" in groups:
+                check_frame(ui)
+                with binary.open("rb") as exe:
+                    exe.seek(0x3C)
+                    pe = int.from_bytes(exe.read(4), "little")
+                    exe.seek(pe + 24 + 68)
+                    assert int.from_bytes(exe.read(2), "little") == 2, "Expected Windows GUI subsystem"
             hwnd = ctypes.c_void_p(ui.FindWindowW("Static", "Shoppi session monitor"))
             owner = ctypes.c_ulong()
             ui.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))

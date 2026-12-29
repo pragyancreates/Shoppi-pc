@@ -169,3 +169,6 @@ def migration(scenario):
 
 with ThreadPoolExecutor(max_workers=3) as workers:
     list(workers.map(migration, ("upgrade", "interrupt", "future")))
+
+if os.environ.get("BOOKS_PROFILE") == "quick":
+    print("TRANSFER_BUFFERS", (Path(os.environ["RUNNER_TEMP"])/"transfer-buffers.json").read_text())

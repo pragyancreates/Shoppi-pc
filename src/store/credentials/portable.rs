@@ -396,3 +396,68 @@ fn interrupted_cutover_blocks_only_its_company_until_resolved() -> Result<()> {
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn compare_backup_buffers_on_hosted_synthetic_books() -> Result<()> {
+    let Some(folder) = std::env::var_os("RUNNER_TEMP") else { return Ok(()); };
+    let root = std::env::temp_dir().join(sales::text_id(super::uuid()?));
+    let store = Store::new(&root, 42)?;
+    let owner = ("owner", "disposable synthetic passphrase");
+    store.setup(owner)?;
+    let session = store.unlock(owner)?;
+    let db = &session.authorize(42, Operation::Settings)?.books;
+    for table in ["plans","company_settings","tally_batches"] {
+        db.execute_batch(backup::known_table(table).ok_or(DENIED)?)?;
+    }
+    db.execute_batch(
+        "WITH RECURSIVE ids(id) AS (VALUES(1) UNION ALL SELECT id+1 FROM ids WHERE id<50000)
+         INSERT INTO plans(company,item,point,qty)
+         SELECT '42',printf('SKU-%08d',id),id,20 FROM ids;
+         INSERT INTO company_settings VALUES
+            (1,'Synthetic 茶','','','','','','','','','','','','','',10,25,90,1.5);
+         INSERT INTO tally_batches VALUES ('42',x'00ff',zeroblob(100000),1,'owner')",
+    )?;
+    let snapshot=session.portable(42,"test",owner)?;
+    let path=root.join("disposable.shoppi");
+    session.safety_copy(42,owner,&path,&snapshot)?;
+    let db=Store::verify_backup(&path,42,owner)?;
+    let reference=snapshot.payload.as_slice();
+    let mut results=vec![];
+    for trial in 0..6 {
+        let old = || -> Result<(u128,usize)> {
+            let started=std::time::Instant::now();
+            let mut copy=Zeroizing::new(Vec::new());
+            let counts=write_records(&db,"42",&mut *copy)?;
+            assert_eq!(counts,snapshot.manifest["counts"]);
+            assert!(copy.as_slice()==reference);
+            let capacity=copy.capacity();
+            drop(copy);
+            Ok((started.elapsed().as_micros(),capacity))
+        };
+        let new = || -> Result<u128> {
+            let started=std::time::Instant::now();
+            let (same,counts)=compare_records(&db,"42",reference)?;
+            assert!(same);
+            assert_eq!(counts,snapshot.manifest["counts"]);
+            Ok(started.elapsed().as_micros())
+        };
+        let (previous,current);
+        if trial%2==0 {
+            previous=old()?;
+            current=new()?;
+        } else {
+            current=new()?;
+            previous=old()?;
+        }
+        results.push(json!({"old_us":previous.0,"new_us":current,"copy_capacity":previous.1}));
+    }
+    let report=json!({"payload_bytes":reference.len(),"payload_capacity":snapshot.payload.capacity(),
+        "parts":snapshot.count(),"comparison_state_bytes":std::mem::size_of::<Comparison<'_>>(),
+        "samples":results});
+    drop(db);
+    drop(session);
+    std::fs::remove_dir_all(root)?;
+    std::fs::write(Path::new(&folder).join("transfer-buffers.json"),serde_json::to_vec(&report)?)?;
+    Ok(())
+}

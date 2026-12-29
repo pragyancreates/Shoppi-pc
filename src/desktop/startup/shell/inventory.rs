@@ -1137,7 +1137,7 @@ pub(super) fn directory(
             }
             el = el.child(list);
         }
-        let Ok(rows) = session.catalog_filtered(
+        let Ok(rows) = session.catalog_with_units(
             id,
             &state.search.text,
             filter,
@@ -1194,10 +1194,10 @@ pub(super) fn directory(
             }
             table = table.child(empty.child(caption("No products found.")));
         }
-        for item in rows.into_iter().take(10) {
+        for (item, units) in rows.into_iter().take(10) {
             let status = if item.kind != "Tracked" {
                 item.kind.clone()
-            } else if let Ok((units, _)) = session.history(id, &item.id) {
+            } else {
                 let label = if units < 0 {
                     "Negative"
                 } else if units == 0 {
@@ -1208,8 +1208,6 @@ pub(super) fn directory(
                     "In stock"
                 };
                 format!("{units}  ·  {label}")
-            } else {
-                "Unavailable".into()
             };
             let details = if item.needs { " · Needs Details" } else { "" };
             let values = [

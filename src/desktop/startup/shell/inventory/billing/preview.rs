@@ -406,20 +406,19 @@ impl Preview {
             if *stamp == current {
                 return Some(&review.doc);
             }
-            if stamp.1 != current.1 || stamp.2 != current.2
-                || matches!(self.source, Source::Invoice(_) | Source::Daybook)
-            {
+            if matches!(self.source, Source::Invoice(_) | Source::Daybook) {
                 return None;
             }
         }
+        // The ledger read runs in its own transaction. Temporary schema
+        // initialization and rollback can advance SQLite's change indicators.
+        // Capture the version after that read. If it moved during the read,
+        // require the exact same document from a second authorized read.
         let doc = self.source.document(s, self.paper)?;
-        let after = revision(s)?;
-        // Reading old books may initialize invoice seals in a transaction
-        // that is then rolled back. SQLite still advances total_changes.
-        // Only this thread can write locally during the synchronous read.
-        // A different connection or date must invalidate the whole read.
-        if after.1 != current.1 || after.2 != current.2 {
-            return None;
+        let mut after = revision(s)?;
+        if after != current {
+            if self.source.document(s, self.paper)? != doc { return None; }
+            after = revision(s)?;
         }
         if let Some(review) = self.reviewed.get() {
             // Another local read may have initialized the same temporary

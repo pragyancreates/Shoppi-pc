@@ -74,10 +74,7 @@ const ACTIVITY: &str = "WITH entries AS (
  UNION ALL
  SELECT id,business_date,kind,number,party,particulars,method,debit,credit,0,NULL,1
  FROM reference_vouchers WHERE company=?1 AND ?2 IS NULL
- ) SELECT *,CASE WHEN ?6='' OR kind<>'Sales' THEN 0 ELSE id IN (
-     SELECT invoice FROM billed_lines WHERE company=?1 AND position>0
-       AND daybook_contains(description,?6)
- ) END FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
+ ) SELECT * FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
  ORDER BY day DESC,number DESC,kind,id";
 
 #[cfg(all(test, feature = "encrypted"))]
@@ -295,15 +292,22 @@ impl Session {
         tx.execute_batch(PROFILES)?;
         tx.execute_batch(REFERENCES)?;
         tx.execute_batch(super::orders::ORDERS)?;
-        // SQLite materializes the uncorrelated set of later-line matches once.
-        // Keep identical Unicode lowercase semantics to the header search.
-        use rusqlite::functions::FunctionFlags;
-        tx.create_scalar_function("daybook_contains", 2,
-            FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC, |ctx| {
-                Ok(ctx.get::<String>(0)?.to_lowercase().contains(&ctx.get::<String>(1)?))
-            })?;
         let mut q = tx.prepare(ACTIVITY)?;
-        let mut rows = q.query(params![a.slots.company, buyer, from, to, kind, term])?;
+        let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
+        // Leave unfiltered ledger and receipt reads on the original query.
+        // Keep only matching invoice IDs and preserve Rust Unicode matching.
+        let mut later = std::collections::HashSet::<String>::new();
+        if !term.is_empty() && (kind.is_empty() || kind == "Sales") {
+            let mut lines = tx.prepare(
+                "SELECT invoice,description FROM billed_lines WHERE company=? AND position>0",
+            )?;
+            let mut cursor = lines.query([&a.slots.company])?;
+            while let Some(line) = cursor.next()? {
+                if line.get_ref(1)?.as_str()?.to_lowercase().contains(&term) {
+                    later.insert(line.get(0)?);
+                }
+            }
+        }
         let mut result = Book::default();
         while let Some(r) = rows.next()? {
             let mut entry = Entry {
@@ -325,7 +329,7 @@ impl Session {
                     .iter()
                     .any(|s| s.to_lowercase().contains(&term))
             {
-                if entry.reference || entry.kind != "Sales" || !r.get::<_, bool>(12)? {
+                if entry.reference || entry.kind != "Sales" || !later.contains(&entry.key) {
                     continue;
                 }
             }

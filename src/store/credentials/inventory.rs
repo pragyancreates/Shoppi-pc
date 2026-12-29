@@ -811,6 +811,22 @@ impl Session {
         key: Option<&str>,
         facets: [&str; 3],
     ) -> Result<Vec<Item>> {
+        Ok(self.catalog_with_units(company, term, filter, descending, offset, key, facets)?
+            .into_iter().map(|(item, _)| item).collect())
+    }
+
+    // Project the current units for the catalog without decoding adjustments.
+    // Keep the original opening balance on Item for editing and export.
+    pub fn catalog_with_units(
+        &self,
+        company: u64,
+        term: &str,
+        filter: &str,
+        descending: bool,
+        offset: usize,
+        key: Option<&str>,
+        facets: [&str; 3],
+    ) -> Result<Vec<(Item, i64)>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;
         if !db.table_exists(None, "opening_movements")? {
@@ -838,12 +854,17 @@ impl Session {
         } else {
             ("NULL,NULL", "")
         };
+        let (units, balance_join) = if db.table_exists(None, "balances")? {
+            ("coalesce(b.units,i.opening)", "LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id")
+        } else {
+            ("i.opening", "")
+        };
         let order = if descending { "DESC" } else { "ASC" };
         let sql = format!(
             "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
             coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs,
-            category,archived,{details},{plan}
-            FROM stock_items i {detail_join} {plan_join}
+            category,archived,{details},{plan},{units}
+            FROM stock_items i {detail_join} {plan_join} {balance_join}
             WHERE company_id=?1 AND (?5 IS NULL OR id=?5) AND archived=(?2='Archived')
             AND (?6='' OR category=?6) AND (?7='' OR brand=?7) AND (?8='' OR supplier=?8)
             AND (?2 IN ('Active','Archived') OR kind=?2 OR (?2='Needs Details' AND needs))
@@ -851,7 +872,7 @@ impl Session {
                 barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
             ORDER BY name COLLATE NOCASE {order},id {order} LIMIT 11 OFFSET ?4"
         );
-        let items: Vec<Item> = db
+        let items: Vec<(Item, i64)> = db
             .prepare(&sql)?
             .query_map(
                 (
@@ -865,7 +886,7 @@ impl Session {
                     facets[2],
                 ),
                 |r| {
-                    Ok(Item {
+                    Ok((Item {
                         id: r.get(0)?,
                         name: r.get(1)?,
                         source: r.get(2)?,
@@ -891,7 +912,7 @@ impl Session {
                         safety: r.get(22)?,
                         point: r.get(23)?,
                         quantity: r.get(24)?,
-                    })
+                    }, r.get(25)?))
                 },
             )?
             .collect::<rusqlite::Result<_>>()?;
@@ -1054,6 +1075,9 @@ fn failed_movement_rolls_back_balance() -> Result<()> {
     let session = store.unlock(owner)?;
     let (balance, events) = session.history(id, &key)?;
     assert_eq!(balance, 10);
+    let rows = session.catalog_with_units(id, "", "Active", false, 0, None, [""; 3])?;
+    assert_eq!((rows[0].0.opening, rows[0].1), (7, balance));
+    assert!(session.catalog_with_units(id ^ 1, "", "Active", false, 0, None, [""; 3]).is_err());
     assert_eq!(
         events,
         vec![

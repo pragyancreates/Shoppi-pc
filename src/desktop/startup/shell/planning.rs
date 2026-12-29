@@ -328,7 +328,7 @@ pub(super) fn inbox(
                 .child(content)
                 .child(
                     action(
-                        &format!("dismiss-{}", e.id),
+                        &format!("alert-dismiss-{}", e.id),
                         "Dismiss",
                         Action::Dismiss(e.id),
                     )

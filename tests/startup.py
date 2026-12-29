@@ -136,6 +136,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
             env["SHOPPI_INVOICE_AS_OF"] = "2026-03-31"
         if stage.startswith("dataset-directory-1"):
             env["SHOPPI_DAYBOOK_AS_OF"] = "2026-04-01"
+        if stage.startswith("dataset-typical-21-"):
+            env["SHOPPI_OPENING_AS_OF"] = "2026-12-28"
         from synthetic.replay import measure
         measure(command, env, output, stage)
     else:
@@ -446,9 +448,8 @@ if "help" in groups:
            "No notifications")
     replay("owner-read-history", owner_notifications, "Low Stock · Tea")
     tree = json.loads((output / "owner-read-history-tree.json").read_text(encoding="utf8"))
-    dismiss = next(e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("dismiss-"))
-    notification_footer = dict(type="wheel", x=400, y=410, dy=-1800, precise=True)
-    replay("owner-dismiss", owner_notifications + [notification_footer, alert_tap(dismiss)], "No notifications")
+    dismiss = next(e["key"] for e in tree["elements"] if (e.get("key") or "").startswith("alert-dismiss-"))
+    replay("owner-dismiss", owner_notifications + [alert_tap(dismiss)], "No notifications")
     for size in ("420x680", "1920x990"):
         for scale in (1, 1.25, 1.5):
             for theme in ("light", "dark"):

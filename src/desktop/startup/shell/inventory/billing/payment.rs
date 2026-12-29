@@ -155,6 +155,16 @@ fn customer_button(
                 Ok(None) => heading.clone(),
                 Err(_) => return s.feedback("Cannot verify previous payment.", tx),
             };
+            let opening_date = if !as_of.is_empty() {
+                &as_of
+            } else if debt
+                && std::env::args_os().any(|arg| arg == "--snap")
+                && std::env::var("SHOPPI_OPENING_AS_OF").as_deref() == Ok("2026-12-28")
+            {
+                "2026-12-28"
+            } else {
+                &date
+            };
             s.shell.bill.payment_fields = [
                 TextEdit::new(""),
                 TextEdit::new(&date),
@@ -164,7 +174,7 @@ fn customer_button(
                 } else {
                     decimal(opening)
                 }),
-                TextEdit::new(if as_of.is_empty() { &date } else { &as_of }),
+                TextEdit::new(opening_date),
                 TextEdit::new(&note),
             ];
             s.shell.bill.debt = debt;

@@ -88,7 +88,7 @@ impl Route {
             "ledgers" => &icons::BOOK,
             "catalog" => &icons::BOX,
             "suppliers" => &icons::TRUCK,
-            "purchase-orders" => &icons::CLIPBOARD,
+            "purchase-orders" => &icons::CART,
             "tally-import" => &icons::UPLOAD,
             "settings" => &icons::SETTINGS,
             _ => &icons::HELP,
@@ -1702,6 +1702,13 @@ pub(super) fn view(
             .radius(16.)
             .shadow(2., 6., Color::default().alpha(0.08));
     }
+    // The purchasing and administration workspaces use the order clipboard,
+    // as do the global search and notification panels. The sales rail uses a cart.
+    let order_clipboard = matches!(
+        shell.current.slug,
+        "purchase-orders" | "settings" | "tally-import"
+    ) || shell.planning.open
+        || matches!(shell.panel, Some((Panel::Search, _)));
     let mut previous_group = None;
     for route in ROUTES
         .iter()
@@ -1740,10 +1747,12 @@ pub(super) fn view(
         } else {
             p.sidebar_foreground
         };
-        let mut item = row()
-            .center()
-            .gap(10.)
-            .child(icon(route.glyph(), 20.).color(fg));
+        let glyph = if route.slug == "purchase-orders" && order_clipboard {
+            &icons::CLIPBOARD
+        } else {
+            route.glyph()
+        };
+        let mut item = row().center().gap(10.).child(icon(glyph, 20.).color(fg));
         if expanded {
             item = item.child(caption(route.label).color(fg));
         }

@@ -223,6 +223,15 @@ if "setup" in groups:
     (root / "Shoppi/motion-off").unlink()
     for ms in (33, 1200, 6000, 14000):
         replay(f"welcome-drift-{ms}", ["Tab"], "Organize your shop", frame_ms=ms, size="1200x800", video=ms == 14000)
+    paused = ["Tab", {"focus": False}]
+    for ms in (200, 900):
+        replay(f"welcome-paused-{ms}", paused, "Organize your shop", size="1200x800", frame_ms=ms)
+    replay("welcome-resumed", paused + [{"focus": True}], "Organize your shop",
+           size="1200x800", frame_ms=900)
+    replay("welcome-resize", ["Tab", dict(type="resize", dw=-200, dh=-80, dur=.15),
+                              dict(type="tap", key="offline"), {"paste": "North"}],
+           "North", size="1200x800", cadence=.5, rapid=2, frame_ms=350, video=True)
+    marker.rmdir()
     drags = [dict(type="drag", key="welcome-4", dx=398, dy=14, dur=.36),
              dict(type="drag", key="welcome-0", dx=-36, dy=178, dur=.36)]
     replay("welcome-dropped", drags, "Organize your shop", size="1200x800",
@@ -242,6 +251,15 @@ if "setup" in groups:
         with Image.open(output / f"welcome-{stage}.png") as image:
             return image.convert("RGB").crop((0, 0, 655, 800)).tobytes()
 
+    def positions(name):
+        tree = json.loads((output / f"welcome-{name}-tree.json").read_text(encoding="utf8"))
+        return {e["key"]: e["rect"] for e in tree["elements"] if e.get("key")}
+
+    paused_frame = positions("paused-200")
+    assert paused_frame == positions("paused-900")
+    assert paused_frame["welcome-4"] != positions("resumed")["welcome-4"]
+    for key in ("offline", "cloud"):
+        assert positions("drift-33")[key] == positions("drift-14000")[key]
     assert artwork("drift-33") != artwork("drift-1200")
     assert artwork("assembly-350") != artwork("assembly-700")
     assert artwork("drag") == artwork("assembly-1100") == artwork("assembly-1500")
@@ -360,12 +378,19 @@ def login(password):
     return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
 
 
+def check_login_branding():
+    for tree_path in output.glob("*-tree.json"):
+        cloud_login = tree_path.name in {"cloud-tree.json", "cloud-small-tree.json"}
+        assert ("Google" in tree_path.read_text(encoding="utf-8")) == cloud_login, tree_path.name
+
+
 shard = requested[0] if requested[0] in SHARDS else None
 if shard or "workspace" in groups:
     from synthetic.replay import capture
     capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True},
             enter, output, shard or ("all" if "all" in requested else "workspace"))
 if shard:
+    check_login_branding()
     fixture.cleanup()
     (output / "completed-shard.json").write_text(json.dumps(shard))
     raise SystemExit(0)
@@ -1274,8 +1299,6 @@ if "commands" in groups:
 if "workspace" in groups:
     replay("staff-disable", team + [enter("clerk")] + ["Tab"] * 5 + ["Enter"], "clerk · Inventor · Disabled")
     replay("staff-revoked", clerk, "Unable to sign in")
-for tree_path in output.glob("*-tree.json"):
-    cloud_login = tree_path.name in {"cloud-tree.json", "cloud-small-tree.json"}
-    assert ("Google" in tree_path.read_text(encoding="utf-8")) == cloud_login, tree_path.name
+check_login_branding()
 fixture.cleanup()
 (output / "completed-groups.json").write_text(json.dumps(sorted(groups)), encoding="utf-8")

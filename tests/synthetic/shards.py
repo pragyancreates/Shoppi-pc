@@ -37,6 +37,8 @@ def combine():
                 assert not (output / path.name).exists(), path
                 shutil.move(path, output / path.name)
         print(shard, len(captures))
+    # Full CI includes non-reference interaction captures as well as the 286 baselines.
+    assert len(rows) >= 342, len(rows)
     assert len({row["stage"] for row in rows}) == len(rows)
     for row in rows:
         assert (row["platform"], row["revision"]) == (platform, revision)

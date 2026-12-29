@@ -202,3 +202,10 @@ drawers for the caption controls. Baseline `65d67872521572c3cd8184b5ccf78d25344b
 replaces those Windows images and trees and retains the Linux set unchanged.
 The setup job also captures the real restored and maximized Windows client
 in `native-restored.png` and `native-maximized.png`.
+
+For #144 the owner approved the four System settings images showing the
+Interactive animations switch in [Desktop CI 52492227644](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52492227644)
+at `f12d8c260333cc4c3d3dbbadaa7420cb53bb02be`. Baseline
+`0b028689a79ac942014b1adebb1372e0119d5e38` updates reference 50 on
+Windows and Linux at 1920×1080 (100%) and 1536×864 (125%). The remaining
+568 comparisons retain their previous sources.

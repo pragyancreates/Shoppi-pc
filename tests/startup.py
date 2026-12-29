@@ -411,8 +411,10 @@ if "help" in groups:
     manual = tally + [dict(type="tap",key="manual-xml")]
     one_file = manual + [enter(str(master))]
     replay("tally-missing", one_file, "Select Master and DayBook XML files.")
-    replay("tally-clear", one_file + [dict(type="tap",key="clear-files")], "No files selected yet.")
-    parse_files = [dict(type="wheel", x=400, y=410, dy=-1800, precise=True), dict(type="tap",key="parse")] + ["Left"] * 6
+    file_footer = dict(type="wheel", x=400, y=410, dy=-1800, precise=True)
+    replay("tally-clear", one_file + [file_footer, dict(type="tap", key="clear-files")],
+           "No files selected yet.")
+    parse_files = [file_footer, dict(type="tap", key="parse")] + ["Left"] * 6
     day_field = dict(type="tap",key="xml-1")
     replay("tally-invalid", one_file + [day_field, enter(str(master))] + parse_files, "Check local XML paths")
     review = one_file + [day_field, enter(str(day))] + parse_files
@@ -659,7 +661,8 @@ if "commands" in groups:
         replay("order-partial", receive + ["End", "Backspace", enter("2"), "Tab", "Tab", "Enter"],
                "₹160.00", size="900x900")
         replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
-        replay("order-reopen", detail_po, "Received 5", size="420x680", theme="dark")
+        compact_order = order_list + [dict(type="wheel", x=220, y=420, dy=-1200, precise=True), open_order]
+        replay("order-reopen", compact_order, "Received 5", size="420x680", theme="dark")
         replay("supplier-deliveries", directory + ["Tab"] * 7 + ["Enter"], "Purchases ₹400.00", size="900x1100")
         assert "PO/1/R2" in (output / "supplier-deliveries-tree.json").read_text(encoding="utf8")
         replay("dashboard-delivery", clerk, "PO/1/R2", size="900x900")
@@ -984,7 +987,7 @@ if "commands" in groups:
         return dict(type="tap", key=key)
 
     profile = north + [tap("settings")]
-    settings = profile + [tap("settings-tab-5")]
+    settings = profile + ["Left", "Left"]
     replay("timeout-default", settings, "Current: 15 minutes")
     replay("cache-cancel", settings + [tap("clear-cache"), tap("cancel-cache")], "Clear cached data")
     replay("clear-cache", settings + [tap("clear-cache"), tap("confirm-cache")], "Local cache cleared.")
@@ -1067,7 +1070,7 @@ if "commands" in groups:
     replay("typed-reopen", presets + [bottom, tap(edit_key)], "Edit custom preset", size="1366x1080")
     assert control_node("typed-reopen", "field-key-0", "key")["value"] == "wattage"
     assert control_node("typed-reopen", "field-detail-0", "key")["value"] == "W"
-    replay("timeout-save", settings + [tap("idle-5")], "Current: 5 minutes")
+    replay("timeout-save", settings + [bottom, tap("idle-5")], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
     shop = profile + [tap("setting-0")]
     replay("shop-details", shop, "North Market", size="420x680")
@@ -1080,12 +1083,12 @@ if "commands" in groups:
     assert "focused" in control_states("shop-save", "Shop Owner Info · selected")
     replay("shop-restart", shop, "07ABCDE1234F1Z5", theme="dark", size="1920x990")
     assert control_node("shop-restart", "Invoice prefix")["value"] == "NW"
-    contact = profile + [tap("setting-4")]
+    contact = profile + [dict(type="wheel", x=300, y=400, dy=-210, precise=True), tap("setting-4")]
     replay("contact-save", contact + [tap("setting-6"),
-           enter("Test Lane"), dict(type="wheel", x=300, y=400, dy=-395, precise=True),
+           enter("Test Lane"), dict(type="wheel", x=300, y=400, dy=-225, precise=True),
            tap("setting-8"), enter("Delhi"), tap("setting-9"), enter("110001"), tap("setting-5"), enter("north@example.test")]
            + save, "Shop details saved", theme="light")
-    replay("contact-restart", contact, "north@example.test", theme="light", size="420x680", scale=1.25)
+    replay("contact-restart", profile + [dict(type="wheel", x=225, y=400, dy=-330, precise=True), tap("setting-4")], "north@example.test", theme="light", size="420x680", scale=1.25)
     assert control_node("contact-restart", "Pincode")["value"] == "110001"
     assert not control_node("contact-restart", "Address line 2").get("value")
     banking = profile + [dict(type="wheel", x=300, y=400, dy=-2200, precise=True), tap("setting-10")]
@@ -1109,13 +1112,13 @@ if "commands" in groups:
     replay("shop-timeout", settings, "Current: 5 minutes")
     replay("palette-idle", north + [search, enter("private-query")], "Sign in to North", idle=301)
     assert "private-query" not in (output / "palette-idle-tree.json").read_text(encoding="utf-8")
-    replay("timeout-south", south_settings + [tap("settings-tab-5")],
+    replay("timeout-south", south_settings + ["Left", "Left"],
            "Current: 15 minutes")
     replay("timeout-lock", team + [enter("private-query"), "Tab", enter("private-pass")],
            "Sign in to North", idle=301)
     locked = (output / "timeout-lock-tree.json").read_text(encoding="utf-8")
     assert all(value not in locked for value in ("private-query", "private-pass", "Manage staff", "owner"))
-    replay("timeout-never", settings + [tap("idle-0")], "Current: Never", idle=3601)
+    replay("timeout-never", settings + [bottom, tap("idle-0")], "Current: Never", idle=3601)
     replay("timeout-logout", north + ["Enter"], "Choose a company")
     toggle = clerk + ["Tab"] * 5 + ["Enter"]
     replay("theme-dark", toggle, "Switch to light mode", theme="light")

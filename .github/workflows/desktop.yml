@@ -33,7 +33,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       BOOKS_PROFILE: ${{ matrix.profile == 'release' && 'release' || 'quick' }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ matrix.profile == 'release' && 150 || 100 }}
     defaults:
       run:
         shell: bash

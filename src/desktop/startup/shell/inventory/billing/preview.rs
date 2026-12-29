@@ -94,7 +94,100 @@ fn directory() -> Option<PathBuf> {
     Some(Store::local_root().ok()?.join("Shoppi/paper"))
 }
 
+use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use std::thread::JoinHandle;
+
+enum Destination {
+    File(PathBuf),
+    Roll(PathBuf, String, Paper),
+}
+
+const UNCONFIRMED: &str = "Print unconfirmed. Check queue and width. Select a printer or retry only if missing.";
+const RENDER_ERROR: &str = "Cannot render PDF. Check Chrome, Chromium or Edge and retry.";
+
+impl Destination {
+    fn deliver(self, bytes: &[u8]) -> &'static str {
+        match self {
+            Self::File(path) => {
+                if output::save_bytes(&path, bytes).is_ok() {
+                    "PDF saved."
+                } else {
+                    "Cannot save. Choose a new writable .pdf path outside Shoppi."
+                }
+            }
+            Self::Roll(root, queue, paper) => {
+                if thermal::send_pdf(&root, &queue, paper, bytes, thermal::spool).is_ok() {
+                    "Submitted. Check the selected queue before any retry."
+                } else {
+                    UNCONFIRMED
+                }
+            }
+        }
+    }
+}
+
+// The preview owns its completion channel. Closing or replacing it cancels
+// rendering and drops stale results. A submitted job is never retried.
+struct CancelRender(Arc<AtomicBool>);
+
+impl Drop for CancelRender {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Release);
+    }
+}
+
+struct Render {
+    _cancel: CancelRender,
+    worker: JoinHandle<std::io::Result<Vec<u8>>>,
+}
+
+enum Delivery {
+    Rendering(Render, Destination),
+    Submitted(JoinHandle<&'static str>),
+}
+
+impl Delivery {
+    fn start(html: String, target: Destination) -> std::io::Result<Self> {
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let flag = cancelled.clone();
+        let worker = std::thread::Builder::new().spawn(move || {
+            paper::render_pdf(&html, || flag.load(Ordering::Acquire))
+        })?;
+        Ok(Self::Rendering(Render { _cancel: CancelRender(cancelled), worker }, target))
+    }
+
+    fn ready(&self) -> bool {
+        match self {
+            Self::Rendering(render, _) => render.worker.is_finished(),
+            Self::Submitted(worker) => worker.is_finished(),
+        }
+    }
+}
+
+#[test]
+fn closing_a_pending_preview_cancels_before_submission() {
+    let flag = Arc::new(AtomicBool::new(false));
+    let (resume, wait) = std::sync::mpsc::channel();
+    let (done, finished) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        wait.recv().unwrap();
+        done.send(()).unwrap();
+        Ok(Vec::new())
+    });
+    let pending = Delivery::Rendering(
+        Render { _cancel: CancelRender(flag.clone()), worker },
+        Destination::File(PathBuf::new()),
+    );
+    assert!(!pending.ready());
+    drop(pending);
+    assert!(flag.load(Ordering::Acquire));
+    resume.send(()).unwrap();
+    finished.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    assert!(paper::render_pdf("", || true).is_err());
+}
+
 pub(super) struct Preview {
+    delivery: Option<Delivery>,
     source: Source,
     paper: Paper,
     settings: bool,
@@ -116,6 +209,7 @@ impl Startup {
         let paper = source.surface().read(&dir);
         self.shell.bill.preview = Some(Preview {
             source,
+            delivery: None,
             paper,
             settings: false,
             formats: false,
@@ -144,10 +238,45 @@ impl Startup {
             tx.scroll_center(preview.source.focus());
         }
     }
+    pub(in crate::desktop::startup::shell) fn poll_delivery(&mut self, tx: &mut Tx) -> bool {
+        let Some(preview) = self.shell.bill.preview.as_mut() else { return false };
+        let Some(job) = &preview.delivery else { return false };
+        if !job.ready() {
+            tx.wake_at(tx.clock() + 0.05);
+            return false;
+        }
+        let message = match preview.delivery.take().expect("ready job") {
+            Delivery::Rendering(render, target) => {
+                let authorized = matches!(&self.page, Page::Open(session, i, ..)
+                    if session.shortcut(self.companies[*i].id, Operation::Export).is_ok());
+                if !authorized {
+                    "Document unavailable. Check access."
+                } else if let Ok(Ok(bytes)) = render.worker.join() {
+                    match std::thread::Builder::new().spawn(move || target.deliver(&bytes)) {
+                        Ok(worker) => {
+                            preview.delivery = Some(Delivery::Submitted(worker));
+                            tx.wake_at(tx.clock() + 0.05);
+                            return false;
+                        }
+                        Err(_) => "Cannot start document output.",
+                    }
+                } else {
+                    RENDER_ERROR
+                }
+            }
+            Delivery::Submitted(worker) => worker.join().unwrap_or(UNCONFIRMED),
+        };
+        self.feedback(message, tx);
+        true
+    }
+
     fn deliver_document(&mut self, tx: &mut Tx, action: Action) {
         let Some(preview) = &self.shell.bill.preview else {
             return;
         };
+        if preview.delivery.is_some() {
+            return self.feedback("Document output in progress.", tx);
+        }
         let path = Path::new(self.shell.bill.path.text.trim());
         if let Action::Csv = action {
             let Page::Open(session, i, ..) = &self.page else {
@@ -173,29 +302,18 @@ impl Startup {
         let Some(html) = preview.source.html(self, preview.paper) else {
             return self.feedback("Document unavailable. Check access.", tx);
         };
-        let message = match action {
+        let target = match action {
             Action::Direct => {
-                if matches!(preview.source, Source::Invoice(_))
-                    && directory().is_some_and(|d| {
-                        thermal::send(
-                            &d,
-                            self.shell.bill.queue.text.trim(),
-                            preview.paper,
-                            &html,
-                            thermal::spool,
-                        )
-                        .is_ok()
-                    })
-                {
-                    "Submitted. Check the selected queue before any retry."
-                } else {
-                    "Print unconfirmed. Check queue and width. Select a printer or retry only if missing."
+                let Some(root) = directory() else { return self.feedback(UNCONFIRMED, tx) };
+                if !matches!(preview.source, Source::Invoice(_)) {
+                    return self.feedback(UNCONFIRMED, tx);
                 }
+                Destination::Roll(root, self.shell.bill.queue.text.trim().to_owned(), preview.paper)
             }
             Action::Print => {
                 let invoice = matches!(preview.source, Source::Invoice(_));
                 self.shell.motion.gesture = None;
-                match paper::print(&html) {
+                let message = match paper::print(&html) {
                     Ok(()) => {
                         if invoice {
                             self.animate("print", tx);
@@ -204,18 +322,22 @@ impl Startup {
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::Interrupted => "Print cancelled.",
                     Err(_) => "Cannot open print dialog. Check Chrome, Chromium or Edge and retry.",
-                }
+                };
+                return self.feedback(message, tx);
             }
             _ if path.extension().is_none_or(|x| x != "pdf") || !path.is_absolute() => {
-                "Enter a new absolute .pdf path outside Shoppi."
+                return self.feedback("Enter a new absolute .pdf path outside Shoppi.", tx);
             }
-            _ => match paper::pdf(&html) {
-                Ok(bytes) if output::save_bytes(path, &bytes).is_ok() => "PDF saved.",
-                Ok(_) => "Cannot save. Choose a new writable .pdf path outside Shoppi.",
-                Err(_) => "Cannot render PDF. Check Chrome, Chromium or Edge and retry.",
-            },
+            _ => Destination::File(path.to_owned()),
         };
-        self.feedback(message, tx);
+        match Delivery::start(html, target) {
+            Ok(job) => {
+                self.shell.bill.preview.as_mut().unwrap().delivery = Some(job);
+                tx.wake_at(tx.clock() + 0.05);
+                self.feedback("Document output in progress.", tx);
+            }
+            Err(_) => self.feedback(RENDER_ERROR, tx),
+        }
     }
 }
 

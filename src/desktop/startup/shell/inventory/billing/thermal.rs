@@ -14,11 +14,11 @@ fn direct_output_keeps_explicit_queue_and_never_retries() -> io::Result<()> {
         configure(&root, "Test roll", width)?;
         assert_eq!(read(&root), Some(("Test roll".into(), width)));
         let mut attempts = 0;
-        let result = send(
+        let result = send_pdf(
             &root,
             "Test roll",
             width,
-            "<p>Virtual invoice</p>",
+            &paper::pdf("<p>Virtual invoice</p>")?,
             |queue, path, _| {
                 attempts += 1;
                 assert_eq!(queue, "Test roll");
@@ -57,11 +57,11 @@ pub fn read(root: &Path) -> Option<(String, Paper)> {
     Some((name.into(), paper))
 }
 
-pub fn send(
+pub(super) fn send_pdf(
     root: &Path,
     expected: &str,
     width: Paper,
-    html: &str,
+    bytes: &[u8],
     submit: impl FnOnce(&str, &Path, Paper) -> io::Result<()>,
 ) -> io::Result<()> {
     let (queue, saved) = read(root).ok_or_else(|| io::Error::other("Choose a printer"))?;
@@ -70,7 +70,7 @@ pub fn send(
     }
     let job = paper::Job::new()?;
     let file = job.0.join("roll.pdf");
-    fs::write(&file, paper::pdf(html)?)?;
+    fs::write(&file, bytes)?;
     submit(&queue, &file, width)
 }
 

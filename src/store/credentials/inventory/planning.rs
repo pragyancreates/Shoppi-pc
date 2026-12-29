@@ -28,6 +28,7 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     assert!(event.label.starts_with("Low Stock"));
     assert!(!event.read);
     s.alert(77, Action::Toggle(1))?;
+    assert_eq!(s.display_inbox(77, false)?.unread, 0);
     assert!(s.inbox(77)?.events.is_empty());
     s.alert(77, Action::Toggle(1))?;
     s.alert(77, Action::ReadAll)?;

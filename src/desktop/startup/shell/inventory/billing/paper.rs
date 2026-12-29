@@ -265,11 +265,16 @@ impl Job {
 }
 
 pub fn pdf(html: &str) -> io::Result<Vec<u8>> {
+    render_pdf(html, || false)
+}
+
+pub(super) fn render_pdf(html: &str, cancelled: impl Fn() -> bool) -> io::Result<Vec<u8>> {
+    if cancelled() { return Err(io::ErrorKind::Interrupted.into()); }
     let job = Job::new()?;
     let mut process = job.command(html, false)?.spawn()?;
     let start = std::time::Instant::now();
     while process.try_wait()?.is_none() {
-        if start.elapsed().as_secs() > 45 {
+        if cancelled() || start.elapsed().as_secs() > 45 {
             let _ = process.kill();
             let _ = process.wait();
             return Err(io::Error::other("PDF timed out"));

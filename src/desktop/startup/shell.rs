@@ -690,7 +690,7 @@ impl Startup {
             tx.settle();
         }
         let moving =
-            stopped | self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx);
+            stopped | self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx) | self.poll_delivery(tx);
         if closing && self.shell.motion.closing.is_none() {
             self.shell.search = TextEdit::new("");
         }

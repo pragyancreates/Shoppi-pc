@@ -24,9 +24,9 @@ def sidebar(replay, login, root, home, output):
                size="1080x820", frame_ms=700, cadence=.48, video=True,
                theme="light" if mode == "normal" else "dark")
         expect = "Off" if mode == "normal" else "On"
-        replay("rail-switch-" + mode, login + settings + [tap("interactive-animations")],
+        replay("rail-switch-" + mode, login + settings + [tap("menu"), tap("interactive-animations")],
                "Interactive animations · " + expect, size="1080x820", frame_ms=500,
-               video=True)
+               rapid=2, video=True)
     os.environ[home] = str(root / "established")
     for i, (route, label, duration) in enumerate(routes):
         times = [duration // 2, duration + 80]
@@ -51,6 +51,6 @@ def sidebar(replay, login, root, home, output):
         replay(f"rail-divider-{ms}", login + [tap("menu")], "Collapse navigation",
                frame_ms=ms, size="1366x900")
     replay("rail-rapid", login + [tap("menu"), tap("menu"), tap("nav-dashboard")],
-           "Current page: Dashboard", rapid=3, frame_ms=90, size="900x680")
+           "Current page: Dashboard", rapid=3, frame_ms=650, size="900x680", video=True)
     replay("rail-reduced", login + ["g", "c"], "Current page: Stock Catalog",
            size="900x680", theme="dark", scale=1.25, reduced=True, frame_ms=110)

@@ -180,7 +180,18 @@ if "setup" in groups:
     marker.rmdir()
     (root / "Shoppi/motion-off").unlink()
     for ms in (33, 1200, 6000, 14000):
-        replay(f"welcome-drift-{ms}", ["Tab"], "Organize your shop", frame_ms=ms, size="1200x800")
+        replay(f"welcome-drift-{ms}", ["Tab"], "Organize your shop", frame_ms=ms, size="1200x800", video=ms == 14000)
+    drags = [dict(type="drag", key="welcome-4", dx=410, dy=-60, dur=.36),
+             dict(type="drag", key="welcome-0", dx=110, dy=170, dur=.36)]
+    replay("welcome-dropped", drags, "Organize your shop", size="1200x800",
+           cadence=.65, frame_ms=550)
+    dropped = json.loads((output / "welcome-dropped-tree.json").read_text(encoding="utf8"))
+    pieces = {e["key"]: e["rect"] for e in dropped["elements"]
+              if (e.get("key") or "").startswith("welcome-")}
+    assert len(pieces) == 20 and pieces["welcome-4"][0] > 380 and pieces["welcome-0"][1] > 350, pieces
+    replay("welcome-drag", drags + [dict(type="tap", key="offline")], "Company name",
+           size="1200x800", cadence=.65, video=True, frame_ms=1500)
+    marker.rmdir()
     for ms in (17, 350, 700, 1100, 1500):
         replay(f"welcome-assembly-{ms}", ["Tab", "Enter"], "Company name", frame_ms=ms, size="1200x800")
         marker.rmdir()
@@ -191,10 +202,21 @@ if "setup" in groups:
 
     assert artwork("drift-33") != artwork("drift-1200")
     assert artwork("assembly-350") != artwork("assembly-700")
-    assert artwork("assembly-1100") == artwork("assembly-1500")
+    assert artwork("drag") == artwork("assembly-1100") == artwork("assembly-1500")
     replay("welcome-back", [dict(type="tap", key="offline"), dict(type="tap", key="back")],
            "Organize your shop", size="1200x800", frame_ms=300)
     assert artwork("back") == artwork("assembly-1500")
+    for name in ("assembly-1500", "final-1920x1080", "final-1366x768"):
+        tree = json.loads((output / f"welcome-{name}-tree.json").read_text(encoding="utf8"))
+        letters = [e for e in tree["elements"] if len(e.get("text") or "") == 1
+                   and e.get("textStyle", {}).get("family") == "Fraunces"]
+        assert len(letters) == 16, name
+        fields = {e.get("key"): e for e in tree["elements"]}
+        for key in ("company-name", "admin", "admin-password", "prepare"):
+            el = fields[key]
+            assert el["rect"][3] >= 48 and el["radius"] >= 24, (name, key)
+        assert letters[-1]["rect"][1] > letters[0]["rect"][1], name
+        assert max(e["rect"][0] + e["rect"][2] for e in letters) < tree["accessibility"]["bounds"][2] * .55 * .96, name
     replay("offline", ["Tab", "Enter"], "Company name")
     assert "Organize your shop" not in (output / "offline-tree.json").read_text(encoding="utf-8")
     replay("cloud", ["Tab", "Tab", "Enter"], "never uploaded automatically")

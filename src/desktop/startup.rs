@@ -477,7 +477,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             if s.welcome.needs_wake() {
                 cx.wake_at_wall_time(cx.wall_time() + std::time::Duration::from_millis(17));
             }
-            onboarding::creation(body, s, p, width, artwork)
+            onboarding::creation(body, s, p, width, height, artwork)
         }
         Page::Picker => signin::view(s, p, cx.window_size(), None),
         Page::Login(i) => signin::view(s, p, cx.window_size(), Some(*i)),
@@ -747,5 +747,30 @@ fn first_company_keeps_one_headline_and_focuses_the_form_immediately() {
                     .any(|(id, n)| *id == tree.focus && n.label() == Some("Company name"))
             );
         }
+    }
+}
+
+#[test]
+fn welcome_pieces_follow_the_pointer_without_moving_the_form() {
+    let mut rt = rune::Runtime::new(
+        Startup::launch(Ok(vec![])),
+        view,
+        (1200., 800.),
+        rune::Env::new(false, 1.),
+    );
+    rt.frame(0.1);
+    let button = rt.find("offline").unwrap();
+    for id in 0..20 {
+        let key = format!("welcome-{id}");
+        let (x, y) = rt.find(&key).unwrap();
+        let dx = if x > 330. { -22. } else { 22. };
+        rt.pointer_down(x, y);
+        rt.pointer_move(x + dx, y);
+        rt.frame(0.02);
+        rt.pointer_up(x + dx, y);
+        rt.frame(0.02);
+        let (dropped, _) = rt.find(&key).unwrap();
+        assert!((dropped - x - dx).abs() < 2., "{key}: {x} to {dropped}");
+        assert_eq!(rt.find("offline"), Some(button));
     }
 }

@@ -91,37 +91,89 @@ fn frame(body: El, p: &theme::Palette, w: f32, title: &str, steps: &[&str], curr
         .child(row().child(col().w(((w - width) / 2.).max(0.))).child(content))
 }
 
-pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32, artwork: Option<super::welcome::Layout>) -> El {
-    let back = || button(p, "back", "Back to storage choices", |s, tx| s.go(Page::Create, tx));
+fn setup_action(p: &theme::Palette, key: &str, label: &str,
+    action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static) -> El {
+    let primary = matches!(key, "offline" | "prepare");
+    let secondary = key == "cloud";
+    control(p, key, label, action)
+        .w_full().min_h(if primary || secondary {52.} else {40.}).px(20.).py(10.)
+        .radius(if primary || secondary {26.} else {20.}).center()
+        .fill(if primary {p.foreground} else {Color::WHITE})
+        .border(1., if secondary {p.border} else {Color::default().alpha(0.)})
+        .hover(if primary {p.primary} else {p.muted})
+        .press_fill(if primary {p.primary.alpha(0.9)} else {p.border})
+        .child(text(label.to_owned()).font(TextStyle::new(14.,600.).lh(20.))
+            .color(if primary {Color::WHITE} else {p.foreground}).wrap())
+}
+
+fn setup_card(body: El, p: &theme::Palette, (w,h):(f32,f32), artwork:Option<super::welcome::Layout>,
+              title:&str, step:usize, form:El) -> El {
+    use super::welcome::Layout;
+    let available = match &artwork {Some(Layout::Wide(width,_)) => w-width, _=>w};
+    let width=(available-if available<440. {32.} else {64.}).clamp(1.,472.);
+    let mut column=col().w(width).gap(18.);
+    if !matches!(artwork,Some(Layout::Wide(..))) {
+        column=column.child(text("Shoppi").font(theme::TITLE).color(p.primary));
+        if artwork.is_some() {
+            column=column.child(caption("Organize your shop").font(TextStyle {size:28.,..theme::DISPLAY}.lh(36.)));
+        }
+    }
+    let pad=if width<380. {24.} else {36.};
+    let heading=col().w_full().gap(8.)
+        .child(caption(format!("Step {step} of 3")).font(TextStyle::new(12.,600.).lh(16.)).color(p.primary))
+        .child(caption(title).font(TextStyle::new(if width<380. {23.} else {27.},700.).lh(34.).tracking(-0.7)));
+    column=column.child(col().w_full().padding(pad).gap(24.).radius(32.)
+        .fill(Color::WHITE).shadow(8.,32.,p.foreground.alpha(0.075))
+        .child(heading).child(form));
+    let top=if matches!(artwork,Some(Layout::Wide(..))) {((h-482.)/2.).max(24.)} else {((h-570.)/2.).max(24.)};
+    let viewport=col().w(available).h_full().scroll(ScrollSpec::default())
+        .child(col().h(top)).child(row().child(col().w((available-width)/2.)).child(column))
+        .child(col().h(24.));
+    if let Some(Layout::Wide(_,scene))=artwork {
+        body.child(row().w_full().h_full().child(scene).child(viewport))
+    } else {
+        body.radial_gradient([0.1,0.],w.max(400.)*0.8,[(0.,p.primary.alpha(0.13)),(1.,p.background)]).child(viewport)
+    }
+}
+
+pub(super) fn creation(body: El, s: &Startup, p: &theme::Palette, w: f32, h:f32, artwork: Option<super::welcome::Layout>) -> El {
+    let back = || setup_action(p, "back", "Back to storage choices", |s, tx| s.go(Page::Create, tx));
+    let note = |value:&str| caption(value).font(TextStyle::new(13.,400.).lh(19.)).color(p.muted_foreground);
+    let pill = |edit: &TextEdit, label: &str| rune::text_input(edit,theme::BODY.lh(20.))
+        .single_line().label(label.to_owned()).placeholder(label.to_owned(),p.muted_foreground)
+        .w_full().h(52.).px(22.).py(16.).radius(26.).fill(rune::oklch_mapped(0.961,0.002,160.))
+        .color(p.foreground).focus_ring(2.,2.,p.ring);
     let field = |edit: &TextEdit, label: &str| super::super::field(p, edit, label.into()).w_full();
     let steps = ["Storage", "Administrator", "Recovery"];
     let (title, current, form) = match &s.page {
         Page::Create => {
-            let mut form = panel()
-                .child(inset(p, "Free offline storage · Encrypted books stay on this PC. No account, subscription or internet needed. Keep a separate backup."))
-                .child(button(p, "offline", "Create offline company", |s, tx| s.go(Page::Offline, tx)))
-                .child(caption("Optional cloud storage · Records are stored online with Supabase. Requires an internet connection and a cloud account."))
-                .child(button(p, "cloud", "Sign in to cloud", |s, tx| s.go(Page::Cloud, tx)));
+            let mut form=col().w_full().gap(22.)
+                .child(col().w_full().gap(14.)
+                    .child(note("Keep encrypted books on this PC for free. No account or internet required. Keep a separate backup."))
+                    .child(setup_action(p,"offline","Create offline company",|s,tx| s.go(Page::Offline,tx))))
+                .child(col().w_full().h(1.).fill(p.border))
+                .child(col().w_full().gap(14.)
+                    .child(note("Use a cloud account to access records stored online with Supabase. Internet required."))
+                    .child(setup_action(p,"cloud","Sign in to cloud",|s,tx| s.go(Page::Cloud,tx))));
             if !s.companies.is_empty() {
-                form = form.child(button(p, "picker", "Choose another company", |s, tx| s.go(Page::Picker, tx)));
+                form = form.child(setup_action(p, "picker", "Choose another company", |s, tx| s.go(Page::Picker, tx)));
             }
-            ("Create a company", 0, s.updates.view(form, p))
+            return setup_card(body,p,(w,h),artwork,"Create a company",1,s.updates.view(form,p));
         }
         Page::Cloud => return frame(body, p, w, "Cloud company", &[], 0,
             notice(s.cloud_form(p).child(back()), s, p), None),
-        Page::Offline => ("Create offline company", 1, notice(panel(), s, p)
-            .child(caption("Company name · This label will be visible before sign-in."))
-            .child(field(&s.name, "Company name").key("company-name")
+        Page::Offline => return setup_card(body,p,(w,h),artwork,"Create offline company",2,
+            notice(col().w_full().gap(14.), s, p)
+            .child(note("Your company name will be visible before sign-in."))
+            .child(pill(&s.name, "Company name").key("company-name")
                 .on_edit(|s: &mut Startup| &mut s.name)
                 .on_submit(|_: &mut Startup, tx| tx.focus("admin", true)))
-            .child(caption("Admin username"))
-            .child(field(&s.admin, "Admin username").key("admin")
+            .child(pill(&s.admin, "Admin username").key("admin")
                 .on_edit(|s: &mut Startup| &mut s.admin)
                 .on_submit(|_: &mut Startup, tx| tx.focus("admin-password", true)))
-            .child(caption("Admin password"))
-            .child(field(&s.password, "Admin password").secure().key("admin-password")
+            .child(pill(&s.password, "Admin password").secure().key("admin-password")
                 .on_edit(|s: &mut Startup| &mut s.password).on_submit(Startup::prepare))
-            .child(button(p, "prepare", "Continue to recovery", Startup::prepare)).child(back())),
+            .child(col().h(2.)).child(setup_action(p, "prepare", "Continue to recovery", Startup::prepare)).child(back())),
         Page::Recovery(_, label) => {
             let mut form = panel().child(caption(format!("Company: {label}")))
                 .child(inset(p, "Losing both password and key can permanently lock you out. Back up your books too. A key cannot restore missing records."))

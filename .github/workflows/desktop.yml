@@ -10,7 +10,7 @@ on:
         description: Full checks use development binaries; release also builds optimized artifacts
         type: choice
         default: full
-        options: [full, unit, books, quick, release, invoice-preview, parity-preview, replay]
+        options: [full, unit, books, quick, release, invoice-preview, parity-preview]
 
 permissions:
   contents: read
@@ -25,8 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        group: ${{ fromJSON(inputs.suite == 'replay' && '["commands","help"]' || '[""]') }}
-        profile: ${{ fromJSON(inputs.suite == 'replay' && '["ui"]' || inputs.suite == 'parity-preview' && '["1910x980","1366x768","1920x1080"]' || endsWith(inputs.suite, '-preview') && '["ui"]' || inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
+        profile: ${{ fromJSON(inputs.suite == 'parity-preview' && '["1910x980","1366x768","1920x1080"]' || endsWith(inputs.suite, '-preview') && '["ui"]' || inputs.suite == 'quick' && '["quick"]' || inputs.suite == 'unit' && '["test"]' || inputs.suite == 'books' && '["desktop"]' || inputs.suite == 'release' && '["test","release"]' || '["test","desktop"]') }}
         # Full splits the longest replay (commands) off Linux desktop.
         # Windows desktop runs setup. Both desktop jobs retain non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.

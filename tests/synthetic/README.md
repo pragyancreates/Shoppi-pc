@@ -183,3 +183,11 @@ The subsequent owner-approved set for tickets 123–130 is pinned at
 `0741fcd2a14bbd919559acd2e9fdedab38cf43ec`. It preserves the previous
 46 comparisons and adds 108 from `44bcad1dbc54ad4bfb1a7e0ec2c6c12fb1bc2260`
 per platform. Preserve those 154 comparisons when reviewing new states.
+
+The owner approved the [tickets 131–140 previews](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52440546755)
+at `3ddcfe252e4a4835140f45f27d174dc8222c088c`. The [hosted captures](https://github.com/pragyancreates/Shoppi-pc/actions/runs/52443087444)
+from that revision supply references 35–44 and 50–61 in six variants per
+platform. Capture completed before a later workspace accessibility assertion
+failed. Baseline `d36fcbe794cb00b04c8cb6df0764d7143e317ebf` preserves the
+154 earlier comparisons and adds 132 per platform for 286 exact comparisons
+on each OS. References 45–49 use the external browser handoff.

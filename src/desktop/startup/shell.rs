@@ -1344,9 +1344,13 @@ pub(super) fn view(
     } else {
         theme::TITLE
     };
+    let account = format!(
+        "Signed in to local books: {} · Account: {user}",
+        company.label
+    );
     let order_list = shell.current.slug == "purchase-orders" && shell.po.list_visible(s);
     if s.settings || order_list || shell.current.slug == "tally-import" {
-        page = page.py(8.).gap(0.);
+        page = page.py(8.).gap(0.).label(account);
     } else {
         if fixed_meta {
             page = page.gap(4.);
@@ -1414,10 +1418,6 @@ pub(super) fn view(
             }
             page = page.child(title_row);
         }
-        let account = format!(
-            "Signed in to local books: {} · Account: {user}",
-            company.label
-        );
         if fixed_meta {
             if shell.current.slug == "dashboard" {
                 page = page

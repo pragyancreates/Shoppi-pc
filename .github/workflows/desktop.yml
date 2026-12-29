@@ -29,7 +29,23 @@ jobs:
         # Full splits the longest replay (commands) off Linux desktop.
         # Windows desktop runs setup. Both desktop jobs retain non-UI probes.
         # Keep release checks on the exact binary uploaded for distribution.
-        include: ${{ fromJSON((inputs.suite == 'full' || !inputs.suite) && '[{"os":"windows-latest","profile":"ui","group":"workspace"},{"os":"windows-latest","profile":"ui","group":"commands"},{"os":"windows-latest","profile":"ui","group":"help"},{"os":"ubuntu-latest","profile":"ui","group":"commands"}]' || '[]') }}
+        include: >-
+          ${{ fromJSON((inputs.suite == 'full' || !inputs.suite) && '[
+            {"os": "windows-latest", "profile": "ui", "group": "workspace"},
+            {"os": "windows-latest", "profile": "ui", "group": "commands"},
+            {"os": "windows-latest", "profile": "ui", "group": "help"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "commands"},
+            {"os": "windows-latest", "profile": "ui", "group": "capture-wide"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "capture-wide"},
+            {"os": "windows-latest", "profile": "ui", "group": "capture-variants"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "capture-variants"},
+            {"os": "windows-latest", "profile": "ui", "group": "capture-parity-0"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "capture-parity-0"},
+            {"os": "windows-latest", "profile": "ui", "group": "capture-parity-1"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "capture-parity-1"},
+            {"os": "windows-latest", "profile": "ui", "group": "capture-parity-2"},
+            {"os": "ubuntu-latest", "profile": "ui", "group": "capture-parity-2"}
+          ]' || '[]') }}
     runs-on: ${{ matrix.os }}
     env:
       BOOKS_PROFILE: ${{ matrix.profile == 'release' && 'release' || 'quick' }}
@@ -242,7 +258,7 @@ jobs:
           fi
 
       - name: Exercise keyboard billing
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
+        if: steps.build.outputs.binaries == 'true' && !startsWith(matrix.group, 'capture-') && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             dbus-run-session -- xvfb-run -a python tests/billing.py
@@ -251,15 +267,15 @@ jobs:
           fi
 
       - uses: ankane/setup-postgres@v1
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
+        if: steps.build.outputs.binaries == 'true' && !startsWith(matrix.group, 'capture-') && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         with:
           postgres-version: 17
       - name: Round-trip synthetic sale through encrypted books
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
+        if: steps.build.outputs.binaries == 'true' && !startsWith(matrix.group, 'capture-') && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         run: python tests/transfer.py
 
       - name: Verify encrypted books against a plain SQLite control
-        if: steps.build.outputs.binaries == 'true' && !endsWith(inputs.suite, '-preview')
+        if: steps.build.outputs.binaries == 'true' && !startsWith(matrix.group, 'capture-') && !endsWith(inputs.suite, '-preview')
         run: |
           cargo build --locked --profile "$BOOKS_PROFILE" --no-default-features --features rune/tooling
           python tests/books.py
@@ -271,7 +287,7 @@ jobs:
           dbus-run-session -- python tests/wayland.py
 
       - name: Fetch separately approved synthetic images
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && ((runner.os == 'Linux' && matrix.profile == 'desktop') || matrix.group == 'workspace' || matrix.profile == 'release') && vars.VISUAL_BASELINE != ''
+        if: matrix.profile == 'release' && vars.VISUAL_BASELINE != ''
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ vars.VISUAL_BASELINE }}
@@ -279,7 +295,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: visual
       - name: Compare synthetic client images
-        if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && ((runner.os == 'Linux' && matrix.profile == 'desktop') || matrix.group == 'workspace' || matrix.profile == 'release')
+        if: matrix.profile == 'release'
         env:
           VISUAL_BASELINE: ${{ vars.VISUAL_BASELINE }}
           SUITE: ${{ inputs.suite }}
@@ -293,7 +309,7 @@ jobs:
         if: always() && steps.build.outputs.binaries == 'true' && inputs.suite != 'books'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: startup-${{ runner.os }}-${{ github.sha }}${{ inputs.suite == 'parity-preview' && format('-{0}', matrix.profile) || '' }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
+          name: ${{ ((runner.os == 'Linux' && matrix.profile == 'desktop') || matrix.group == 'workspace' || startsWith(matrix.group, 'capture-')) && 'pieces' || 'startup' }}-${{ runner.os }}-${{ github.sha }}${{ inputs.suite == 'parity-preview' && format('-{0}', matrix.profile) || '' }}${{ matrix.group && format('-{0}', matrix.group) || '' }}
           path: startup/
 
       - name: Upload executables for manual checks
@@ -305,9 +321,58 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  compare-fixtures:
+  visual:
     needs: desktop
-    if: inputs.suite == 'full' || inputs.suite == 'release' || !inputs.suite
+    if: "!cancelled() && (inputs.suite == 'full' || !inputs.suite)"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pieces-${{ runner.os }}-${{ github.sha }}*
+          path: pieces
+      - name: Assemble and verify independent capture sets
+        run: |
+          python tests/synthetic/shards.py
+          python -m pip install Pillow
+      - name: Fetch separately approved synthetic images
+        if: vars.VISUAL_BASELINE != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ vars.VISUAL_BASELINE }}
+          path: approved
+          persist-credentials: false
+          sparse-checkout: visual
+      - name: Compare synthetic client images
+        env:
+          VISUAL_BASELINE: ${{ vars.VISUAL_BASELINE }}
+          SUITE: ${{ inputs.suite }}
+        run: |
+          if [[ -n "$VISUAL_BASELINE" ]]; then
+            [[ "$VISUAL_BASELINE" =~ ^[0-9a-f]{40}$ && "$(git -C approved rev-parse HEAD)" == "$VISUAL_BASELINE" ]]
+          fi
+          python tests/synthetic/visual.py
+
+      - name: Save combined startup evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: startup-${{ runner.os }}-${{ github.sha }}${{ runner.os == 'Windows' && '-workspace' || '' }}
+          path: startup/
+          if-no-files-found: error
+
+  compare-fixtures:
+    needs: [desktop, visual]
+    if: "!cancelled() && needs.desktop.result == 'success' && (inputs.suite == 'release' || inputs.suite == 'full' || !inputs.suite)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5

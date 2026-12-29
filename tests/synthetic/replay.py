@@ -35,7 +35,7 @@ def measure(command, env, output, stage):
     }))
 
 
-def capture(replay, login, search, enter, output):
+def capture(replay, login, search, enter, output, shard="all"):
     root = Path(os.environ["RUNNER_TEMP"]) / "fixture-books"
     home = "LOCALAPPDATA" if os.name == "nt" else "XDG_DATA_HOME"
     previous = os.environ[home]
@@ -115,107 +115,114 @@ def capture(replay, login, search, enter, output):
     from .parity_cases import cases
 
     try:
-        for size, scale, theme in [
+        variants = [
                 ("1366x768", 1, "light"), ("1920x1080", 1, "light"),
                 ("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
-                ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
+                ("420x680", 1, "light"), ("1366x768", 1, "dark")]
+        for n, (size, scale, theme) in enumerate(variants):
+            if shard not in ("all", f"capture-parity-{n % 3}"):
+                continue
             for ref, profile, keys, expected in cases(size):
                 check(profile, ref, keys, expected, size, theme, scale)
-        check("empty", "onboarding", [], "Step 1 of 4: Welcome")
-        check("typical", "dashboard", [], "Workspace: Dashboard")
-        for size in ("1366x768", "1920x1080"):
-            for theme in ("light", "dark"):
-                check("established", "dashboard", [], "Workspace: Dashboard", size, theme)
-            for ref, distance in [("02", 560), ("03", 980)]:
-                check("established", ref, [dict(type="wheel", x=400, y=400, dy=-distance, precise=True)],
-                      "Suggested Orders & Restock", size)
-            recent = list("gv")
-            controls = check("typical", "04", recent, "AV/002000", size)
-            assert controls["start-invoice"]["focused"], size
-            draft = recent + ["Enter"]
-            focus = "barcode" if size == "1920x1080" else "bill-0"
-            assert check("typical", "05", draft, "Create GST Tax Invoice", size)[focus]["focused"]
-            lower = draft + [dict(type="wheel", x=600, y=420, dy=-1800, precise=True)]
-            check("typical", "06", lower, "Save & Print", size)
-            receipt = draft + [dict(type="tap", key="mode-receipt")]
-            assert check("typical", "07", receipt, "Record Customer Receipt", size)["receipt-search"]["focused"]
-            customers = [search, enter("customers"), "Enter"]
-            zelora = customers + [enter("Zelora")]
-            check("typical", "08", customers, "1000 customers", size)
-            purchases = zelora + ["Tab"] * 5 + ["Enter"]
-            check("typical", "09", purchases, "AV/000001", size)
-            ledgers = [search, enter("/app/ledgers"), "Enter"]
-            check("typical", "19", ledgers, "customers with debt", size)
-            expanded = ledgers + ["Tab", "Tab", "Enter"]
-            check("typical", "20", expanded, "No outstanding debt.", size)
-            check("typical", "21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt", size)
-            check("typical", "22", expanded + ["Tab"]*3 + ["Enter"], "Total due ₹0.00 · Settled", size)
-            debt = ledgers + [enter("Zelora"), "Tab", "Enter", "Tab", "Tab", "Enter"]
-            check("typical", "23", debt, "Outstanding bills", size)
-            check("typical", "statement-with-dues", debt + ["Tab"]*3 + ["Enter"], "Total due ₹1192825.00 Dr", size)
-            check("typical", "24", debt + [dict(type="wheel", x=600, y=480, dy=-740, precise=True)],
-                  "Transaction history", size)
-            catalog = list("gc")
-            check("typical", "25", catalog, "Product Catalog", size)
-            picker = catalog + ["Enter"]
-            check("typical", "26", picker, "Search preset", size)
-            television = picker + [enter("Television"), "Tab", "Enter"]
-            check("typical", "27", television, "Preset: Television", size)
-            bottom = [dict(type="wheel", x=int(size.split("x")[0])-260, y=440, dy=-2400, precise=True)]
-            check("typical", "28", television + bottom, "Supplier:", size)
-            item = catalog + ["Tab", enter("AV-01199")] + ["Tab"]*9 + ["Enter"]
-            check("typical", "29", item, "Overview", size)
-            check("typical", "30", item + ["Tab", "Enter"], "On hand", size)
-            month = list("gb") + ["Tab", "Tab", "Enter"]
-            all_dates = list("gb") + ["Tab"] * 4 + ["Enter"]
-            for ref, start, tabs, label in [
-                    ("10", month, 0, "AV/000250"), ("11", month, 6, "AV/000250"),
-                    ("12", month, 7, "View All Dates"), ("13", month, 9, "View All Dates"),
-                    ("14", all_dates, 8, "Fixture settlement"), ("15", all_dates, 9, "PAY/"),
-                    ("16", all_dates, 7, "PO/"), ("17", all_dates, 6, "AV/000250"),
-                    ("18", all_dates, 5, "AV/000250")]:
-                keys = start + (["Tab"] * tabs + ["Enter"] if tabs else [])
-                check("directory", ref, keys, label, size)
-            for ref, tabs, label in [("31", None, "150 suppliers"), ("32", 0, "Supplier name"),
-                                     ("33", 7, "Purchases ₹"), ("34", 5, "Edit supplier")]:
-                keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
-                check("established", ref, keys, label, size)
-        search_bills = recent + ["Tab"]
-        check("typical", "empty-invoice-search", search_bills + [enter("missing-000")], "No invoices found.")
-        long_bill = search_bills + [enter("AV/000001")] + ["Tab"]*3 + ["Enter"]
-        check("typical", "long-bill", long_bill, "100. ")
-        returned = check("typical", "back-to-bills", long_bill + ["Escape"], "+ 99 more")
-        assert returned["history-search"]["focused"]
-        check("typical", "ledger-empty", ledgers + [enter("missing-000")], "No customers found.")
-        check("typical", "ledger-collapse", expanded + ["Enter"], "Expand ledger")
-        for stage, keys, expected, prefix in [
-                ("purchases-return", purchases, "Zelora Test House", "history-"),
-                ("debt-cancel", debt + ["Tab", "Tab", "Enter"], "Outstanding bills", "debt-"),
-                ("statement-return", debt + ["Tab"]*3 + ["Enter"], "Outstanding bills", "statement-"),
-                ("product-return", item + ["Tab", "Enter"], "AV-01199", "details-")]:
-            controls = check("typical", stage, keys + ["Escape"], expected)
-            assert any(key.startswith(prefix) and value["focused"] for key, value in controls.items()), stage
-        custom = picker + [dict(type="tap", key="create-custom")]
-        assert check("typical", "preset-custom", custom, "Required fields")["custom-0"]["focused"]
-        assert check("typical", "preset-custom-cancel", custom + ["Escape"], "Search preset")["create-custom"]["focused"]
-        check("typical", "preset-cancel", television + [enter("Cancelled-TV-000"), "Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
-        for size, scale, theme in [("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
-                                   ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
-            for ref, keys, label in [
-                    ("04", recent, "AV/002000"), ("05", draft, "Create GST Tax Invoice"),
-                    ("06", draft + [dict(type="wheel", x=int(size.split("x")[0])//2, y=420, dy=-2900, precise=True)], "Save & Print"),
-                    ("07", receipt, "Record Customer Receipt"), ("08", customers, "1000 customers"),
-                    ("09", purchases, "AV/000001"), ("19", ledgers, "customers with debt"),
-                    ("20", expanded, "Transaction history"), ("21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt"),
-                    ("22", expanded + ["Tab"]*3 + ["Enter"], "Total due"),
-                    ("23", debt, "Outstanding bills"),
-                    ("24", debt + [dict(type="wheel", x=int(size.split("x")[0])//2, y=480, dy=-740, precise=True)], "Transaction history"),
-                    ("25", catalog, "Product Catalog"), ("26", picker, "Search preset"),
-                    ("27", television, "Preset: Television"), ("29", item, "Overview"),
-                    ("28", television + [dict(type="wheel", x=int(size.split("x")[0])-222, y=420, dy=-3200, precise=True)], "Supplier:"),
-                    ("30", item + ["Tab", "Enter"], "On hand")]:
-                check("typical", ref, keys, label, size, theme, scale)
-        check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
+        recent = list("gv")
+        draft = recent + ["Enter"]
+        receipt = draft + [dict(type="tap", key="mode-receipt")]
+        customers = [search, enter("customers"), "Enter"]
+        zelora = customers + [enter("Zelora")]
+        purchases = zelora + ["Tab"] * 5 + ["Enter"]
+        ledgers = [search, enter("/app/ledgers"), "Enter"]
+        expanded = ledgers + ["Tab", "Tab", "Enter"]
+        debt = ledgers + [enter("Zelora"), "Tab", "Enter", "Tab", "Tab", "Enter"]
+        catalog = list("gc")
+        picker = catalog + ["Enter"]
+        television = picker + [enter("Television"), "Tab", "Enter"]
+        item = catalog + ["Tab", enter("AV-01199")] + ["Tab"]*9 + ["Enter"]
+        if shard in ("all", "capture-wide"):
+            check("empty", "onboarding", [], "Step 1 of 4: Welcome")
+            check("typical", "dashboard", [], "Workspace: Dashboard")
+            for size in ("1366x768", "1920x1080"):
+                for theme in ("light", "dark"):
+                    check("established", "dashboard", [], "Workspace: Dashboard", size, theme)
+                for ref, distance in [("02", 560), ("03", 980)]:
+                    check("established", ref, [dict(type="wheel", x=400, y=400, dy=-distance, precise=True)],
+                          "Suggested Orders & Restock", size)
+                controls = check("typical", "04", recent, "AV/002000", size)
+                assert controls["start-invoice"]["focused"], size
+                focus = "barcode" if size == "1920x1080" else "bill-0"
+                assert check("typical", "05", draft, "Create GST Tax Invoice", size)[focus]["focused"]
+                lower = draft + [dict(type="wheel", x=600, y=420, dy=-1800, precise=True)]
+                check("typical", "06", lower, "Save & Print", size)
+                assert check("typical", "07", receipt, "Record Customer Receipt", size)["receipt-search"]["focused"]
+                check("typical", "08", customers, "1000 customers", size)
+                check("typical", "09", purchases, "AV/000001", size)
+                check("typical", "19", ledgers, "customers with debt", size)
+                check("typical", "20", expanded, "No outstanding debt.", size)
+                check("typical", "21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt", size)
+                check("typical", "22", expanded + ["Tab"]*3 + ["Enter"], "Total due ₹0.00 · Settled", size)
+                check("typical", "23", debt, "Outstanding bills", size)
+                check("typical", "statement-with-dues", debt + ["Tab"]*3 + ["Enter"], "Total due ₹1192825.00 Dr", size)
+                check("typical", "24", debt + [dict(type="wheel", x=600, y=480, dy=-740, precise=True)],
+                      "Transaction history", size)
+                check("typical", "25", catalog, "Product Catalog", size)
+                check("typical", "26", picker, "Search preset", size)
+                check("typical", "27", television, "Preset: Television", size)
+                bottom = [dict(type="wheel", x=int(size.split("x")[0])-260, y=440, dy=-2400, precise=True)]
+                check("typical", "28", television + bottom, "Supplier:", size)
+                check("typical", "29", item, "Overview", size)
+                check("typical", "30", item + ["Tab", "Enter"], "On hand", size)
+                month = list("gb") + ["Tab", "Tab", "Enter"]
+                all_dates = list("gb") + ["Tab"] * 4 + ["Enter"]
+                for ref, start, tabs, label in [
+                        ("10", month, 0, "AV/000250"), ("11", month, 6, "AV/000250"),
+                        ("12", month, 7, "View All Dates"), ("13", month, 9, "View All Dates"),
+                        ("14", all_dates, 8, "Fixture settlement"), ("15", all_dates, 9, "PAY/"),
+                        ("16", all_dates, 7, "PO/"), ("17", all_dates, 6, "AV/000250"),
+                        ("18", all_dates, 5, "AV/000250")]:
+                    keys = start + (["Tab"] * tabs + ["Enter"] if tabs else [])
+                    check("directory", ref, keys, label, size)
+                for ref, tabs, label in [("31", None, "150 suppliers"), ("32", 0, "Supplier name"),
+                                         ("33", 7, "Purchases ₹"), ("34", 5, "Edit supplier")]:
+                    keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
+                    check("established", ref, keys, label, size)
+            search_bills = recent + ["Tab"]
+            check("typical", "empty-invoice-search", search_bills + [enter("missing-000")], "No invoices found.")
+            long_bill = search_bills + [enter("AV/000001")] + ["Tab"]*3 + ["Enter"]
+            check("typical", "long-bill", long_bill, "100. ")
+            returned = check("typical", "back-to-bills", long_bill + ["Escape"], "+ 99 more")
+            assert returned["history-search"]["focused"]
+            check("typical", "ledger-empty", ledgers + [enter("missing-000")], "No customers found.")
+            check("typical", "ledger-collapse", expanded + ["Enter"], "Expand ledger")
+            for stage, keys, expected, prefix in [
+                    ("purchases-return", purchases, "Zelora Test House", "history-"),
+                    ("debt-cancel", debt + ["Tab", "Tab", "Enter"], "Outstanding bills", "debt-"),
+                    ("statement-return", debt + ["Tab"]*3 + ["Enter"], "Outstanding bills", "statement-"),
+                    ("product-return", item + ["Tab", "Enter"], "AV-01199", "details-")]:
+                controls = check("typical", stage, keys + ["Escape"], expected)
+                assert any(key.startswith(prefix) and value["focused"] for key, value in controls.items()), stage
+            custom = picker + [dict(type="tap", key="create-custom")]
+            assert check("typical", "preset-custom", custom, "Required fields")["custom-0"]["focused"]
+            assert check("typical", "preset-custom-cancel", custom + ["Escape"], "Search preset")["create-custom"]["focused"]
+            check("typical", "preset-cancel", television + [enter("Cancelled-TV-000"), "Escape", "Tab", enter("Cancelled-TV-000")], "No products found.")
+            check("established", "repeat", [], "Workspace: Dashboard", "1366x768")
+        if shard in ("all", "capture-variants"):
+            for size, scale, theme in [("1536x864", 1.25, "light"), ("1280x720", 1.5, "light"),
+                                       ("420x680", 1, "light"), ("1366x768", 1, "dark")]:
+                for ref, keys, label in [
+                        ("04", recent, "AV/002000"), ("05", draft, "Create GST Tax Invoice"),
+                        ("06", draft + [dict(type="wheel", x=int(size.split("x")[0])//2, y=420, dy=-2900, precise=True)], "Save & Print"),
+                        ("07", receipt, "Record Customer Receipt"), ("08", customers, "1000 customers"),
+                        ("09", purchases, "AV/000001"), ("19", ledgers, "customers with debt"),
+                        ("20", expanded, "Transaction history"), ("21", expanded + ["Tab", "Tab", "Enter"], "Save opening debt"),
+                        ("22", expanded + ["Tab"]*3 + ["Enter"], "Total due"),
+                        ("23", debt, "Outstanding bills"),
+                        ("24", debt + [dict(type="wheel", x=int(size.split("x")[0])//2, y=480, dy=-740, precise=True)], "Transaction history"),
+                        ("25", catalog, "Product Catalog"), ("26", picker, "Search preset"),
+                        ("27", television, "Preset: Television"), ("29", item, "Overview"),
+                        ("28", television + [dict(type="wheel", x=int(size.split("x")[0])-222, y=420, dy=-3200, precise=True)], "Supplier:"),
+                        ("30", item + ["Tab", "Enter"], "On hand")]:
+                    check("typical", ref, keys, label, size, theme, scale)
+        if shard not in ("all", "workspace"):
+            return
         scroll = [dict(type="wheel", x=400, y=400, dy=-860, precise=True)]
         original = check("established", "actions", scroll, "Suggested Orders & Restock")
         preset = "preset-television"

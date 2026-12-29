@@ -13,7 +13,9 @@ records as inputs. The generator is compiled only into encrypted Rust tests.
    For other screens use established for dense lists, typical for individual
    workflows and empty for onboarding or an additional empty state.
 2. If the scenario is missing, add it to `capture` in replay.py. The startup
-   harness assigns it to workspace on both platforms and to all on release.
+   harness runs workspace interactions and five independent capture jobs per
+   platform in full CI. The visual jobs verify fixture digests and unite these
+   captures in the usual workspace artifacts. Release runs all cases together.
    Check an actual populated value or action outcome. A successful login
    alone cannot verify the changed screen. Keep the same profile and record
    identifiers for before and after captures.

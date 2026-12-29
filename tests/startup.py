@@ -13,8 +13,9 @@ from PIL import Image
 # Each hosted worker creates its own books. Ungrouped replays are the
 # state transitions needed to reach the signed-in North and South fixture.
 parser = argparse.ArgumentParser()
+from synthetic.shards import SHARDS
 available = ("setup", "workspace", "commands", "help")
-parser.add_argument("--group", nargs="+", choices=("all", *available), default=["all"])
+parser.add_argument("--group", nargs="+", choices=("all", *available, *SHARDS), default=["all"])
 requested = parser.parse_args().group
 groups = set(available if "all" in requested else requested)
 print("Native startup groups:", ", ".join(sorted(groups)), flush=True)
@@ -359,9 +360,15 @@ def login(password):
     return ["Tab", "Enter", enter("owner"), "Tab", enter(password), "Enter"]
 
 
-if "workspace" in groups:
+shard = requested[0] if requested[0] in SHARDS else None
+if shard or "workspace" in groups:
     from synthetic.replay import capture
-    capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True}, enter, output)
+    capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True},
+            enter, output, shard or ("all" if "all" in requested else "workspace"))
+if shard:
+    fixture.cleanup()
+    (output / "completed-shard.json").write_text(json.dumps(shard))
+    raise SystemExit(0)
 
 
 opened = login("synthetic-pass")

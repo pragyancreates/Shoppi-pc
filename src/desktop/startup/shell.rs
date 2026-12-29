@@ -791,7 +791,7 @@ pub(super) fn view(
     (width, height): (f32, f32),
     dark: bool,
     reduced: bool,
-    controls: f32,
+    frame: rune::ChromeInsets,
 ) -> El {
     let mut body = root;
     let Page::Open(session, i, user) = &s.page else {
@@ -805,6 +805,7 @@ pub(super) fn view(
     }
     let w = (width - 68.0).clamp(180.0, 240.0);
     let mut overlay = None;
+    let panel_height = (height - frame.height).max(1.);
     let mut modal_root = None;
     let active = shell.panel.is_some();
     let closing = shell.motion.closing.filter(|_| !reduced);
@@ -1081,26 +1082,26 @@ pub(super) fn view(
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
         overlay = Some(super::settings::dialog(
-            s, p, session, company.id, width, height,
+            s, p, session, company.id, width, panel_height,
         ));
     }
     if !active && shell.inventory.drawer(shell.current.slug) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
-        overlay = Some(inventory::drawer(s, p, session, company.id, width, height));
+        overlay = Some(inventory::drawer(s, p, session, company.id, width, panel_height));
     }
     if !active && shell.po.drawer_open(s) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
         overlay = Some(inventory::billing::purchases::drawer(
-            s, p, session, company.id, width, height,
+            s, p, session, company.id, width, panel_height,
         ));
     }
     if !active && shell.bill.modal(shell.current.slug) {
         modal_root = Some(body);
         body = col().size(width, height).absolute(0., 0.).inert();
         overlay = Some(inventory::billing::dialog(
-            s, p, session, company.id, width, height,
+            s, p, session, company.id, width, panel_height,
         ));
     }
     let compact = width < 820.;
@@ -1142,14 +1143,17 @@ pub(super) fn view(
     body = body
         .child(logout.absolute(inset, height - 60.))
         .child(password.absolute(inset, height - 112.));
-    let size = if compact { 44. } else { 36. };
-    if controls > 0. {
-        body = body.child(col().size(width - controls, 64.).absolute(0., 0.).window_drag());
+    // Keep the same element tree across a resize so the rail retains keyboard focus.
+    let stacked = frame.height > 0. && width < 640.;
+    let size = if stacked { 32. } else if compact { 44. } else { 36. };
+    let toolbar_y = if stacked { frame.height + 2. } else { 16. };
+    if frame.height > 0. {
+        body = body.child(col().size(width, 64.).absolute(0., 0.).window_drag());
     }
-    let mut right = width - controls - 12.;
+    let mut right = width - if stacked { 12. } else { frame.trailing + 12. };
     let mut tool = |el: El, glyph, label: &'static str| {
         right -= size + 8.;
-        pill(p, el.help(label), glyph, size).absolute(right, 16.)
+        pill(p, el.help(label), glyph, size).absolute(right, toolbar_y)
     };
     if session.shortcut(company.id, Operation::Users).is_ok() {
         body = body.child(tool(
@@ -1261,17 +1265,19 @@ pub(super) fn view(
         "Expand navigation"
     };
     body = body
-        .child(search.absolute(start, 16.))
+        .child(search.absolute(start, toolbar_y))
         .child(notifications)
         .child(refresh)
         .child(toggle)
         .child(
-            utility(
+            pill(
+                p,
                 control(p, "menu", menu, |s, _| s.shell.expanded ^= true),
                 &icons::MENU,
-                menu,
+                if stacked { size } else { 44. },
             )
-            .absolute(if compact { 10. } else { inset }, 16.),
+            .help(menu).help_side(rune::Side::Right)
+            .absolute(if compact { 10. } else { inset }, toolbar_y),
         );
     let page_left = if compact { 64. } else { rail };
     let max = if s.settings {
@@ -1504,7 +1510,7 @@ pub(super) fn view(
         content = content.child(caption(format!("Requested: {}", request.label())).role("status"));
     }
     if !active && shell.planning.open {
-        overlay = Some(planning::inbox(s, p, company.id, inbox.ok(), width, height));
+        overlay = Some(planning::inbox(s, p, company.id, inbox.ok(), width, panel_height));
     }
     match shell.current.slug {
         "settings" => {
@@ -1822,7 +1828,11 @@ pub(super) fn view(
         body = root.child(body);
     }
     if let Some(layer) = overlay {
-        body = body.child(layer);
+        body = body.child(if frame.height > 0. && !active && closing.is_none() {
+            col().size(width, panel_height).absolute(0., frame.height).child(layer)
+        } else {
+            layer
+        });
     }
     body
 }

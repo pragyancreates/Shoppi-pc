@@ -422,14 +422,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     let frame = cx.chrome_insets();
     let (width, height) = cx.window_size();
     let workspace = matches!(s.page, Page::Open(..)) && !wizard && !s.managing;
-    // At narrow widths the toolbar needs its own row below the caption controls.
-    let integrated = workspace && width >= 640. && frame.leading == 0.;
-    let inset = if workspace && !integrated {
-        frame.height
-    } else {
-        0.
-    };
-    let size = (width, (height - inset).max(1.));
+    let size = (width, height);
     if frame.height > 0. {
         cx.caption_color(p.foreground);
     }
@@ -550,8 +543,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             let reduced =
                 cx.system_reduced_motion() || std::env::var_os("SHOPPI_REDUCE_MOTION").is_some();
             cx.reduced_motion(reduced);
-            let controls = if integrated { frame.trailing } else { 0. };
-            shell::view(body, s, p, size, dark, reduced, controls)
+            shell::view(body, s, p, size, dark, reduced, frame)
         }
         Page::ChangePassword(i, _) => body
             .child(caption(format!(
@@ -588,22 +580,14 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             "Cannot read local companies. Check storage access and restart Shoppi.",
         )),
     };
-    if frame.height == 0. || integrated {
+    if frame.height == 0. || workspace {
         return page;
     }
-    let drag = col().size(width, frame.height).window_drag();
-    if !workspace {
-        // Keep the sign-in and setup backgrounds behind the window buttons.
-        return col()
-            .size(width, height)
-            .child(page)
-            .child(drag.absolute(0., 0.));
-    }
+    // Keep the sign-in and setup backgrounds behind the window buttons.
     col()
         .size(width, height)
-        .fill(p.background)
-        .child(drag)
-        .child(col().size(size.0, size.1).child(page))
+        .child(page)
+        .child(col().size(width, frame.height).window_drag().absolute(0., 0.))
 }
 
 pub(super) fn run() {

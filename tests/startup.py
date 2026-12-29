@@ -415,8 +415,7 @@ if "workspace" in groups:
 
 
 def rail_state(stage):
-    tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
-    nav = next(n for n in tree["accessibility"]["children"] if n.get("key") == "navigation")
+    nav = control_node(stage, "navigation", "key")
     focused = next(n for n in nav["children"] if "focused" in n.get("states", []))
     return focused["name"], nav["scroll"][1]
 
@@ -429,6 +428,14 @@ if "workspace" in groups:
     name, offset = rail_state("scroll-before")
     assert name == "Help & Shortcuts" and offset > 0, (name, offset)
     assert rail_state("scroll-after") == (name, offset)
+    if windows:
+        for stage in ("scroll-before", "scroll-after"):
+            buttons = control_node(stage, "rune-caption", "key")["children"]
+            assert [button["name"] for button in buttons] == ["Minimize", "Maximize", "Close"]
+            left, top, _, height = buttons[0]["bounds"]
+            for key in ("menu", "open-search", "staff", "settings", "theme", "notifications", "refresh"):
+                x, y, width, _ = control_node(stage, key, "key")["bounds"]
+                assert x + width <= left or y >= top + height, (stage, key)
     for stage in ("active-company", "staff-login"):
         workspace = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
         for name in ("Dashboard", "Search pages", "Notifications", "Refresh", "Help & Shortcuts"):

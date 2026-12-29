@@ -666,6 +666,7 @@ fn generate_synthetic_books() -> Result<()> {
         assert!(reopened.invoice_count(id ^ 1).is_err());
         let db = &reopened.authorize(id, Operation::Inventory)?.books;
         let mut timings = serde_json::json!({"unlock_ms":unlock_ms});
+        if name == "typical" { timings["tally_memory"]=inventory::tally::benchmark::run()?; }
         let digest = if p.items == 0 {
             assert!(reopened.setup_state(id)?.is_some());
             format!("{:x}", Sha256::digest(b"empty-onboarding-v1"))

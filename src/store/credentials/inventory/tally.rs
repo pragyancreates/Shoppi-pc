@@ -1276,3 +1276,168 @@ pub fn cloud_bundle(
         "categories":[{"slug":"tally-import","name":"Tally import"}],"items":items,"parties":parties,
         "invoices":invoices,"vouchers":vouchers}))
 }
+
+#[cfg(all(test, feature="encrypted"))]
+impl Session {
+    pub fn prior_staged(&self, id: u64) -> Result<Option<Bundle>> {
+        use rusqlite::OptionalExtension;
+        let a = self.authorize(id, Operation::Tally)?;
+        if !a.books.table_exists(None, "tally_batches")? {
+            return Ok(None);
+        }
+        let payload: Option<Vec<u8>> = a
+            .books
+            .query_row(
+                "SELECT payload FROM tally_batches WHERE company=? AND NOT committed",
+                [&a.slots.company],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(payload.map(|p| serde_json::from_slice(&p)).transpose()?)
+    }
+    pub fn prior_stage_import(&self, id: u64, b: &Bundle) -> Result<()> {
+        let a = self.authorize(id, Operation::Tally)?;
+        let tx = a.books.unchecked_transaction()?;
+        empty(&tx)?;
+        tx.execute_batch(BATCHES)?;
+        let (data, digest) = b.prior_identity(id)?;
+        tx.execute(
+            "INSERT INTO tally_batches VALUES(?,?,?,0,?)",
+            params![a.slots.company, digest, data, a.name],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+    pub fn prior_abort_import(&self, id: u64, b: &Bundle) -> Result<()> {
+        let a = self.authorize(id, Operation::Tally)?;
+        if a.books.execute(
+            "DELETE FROM tally_batches WHERE company=? AND digest=? AND NOT committed",
+            (&a.slots.company, b.prior_identity(id)?.1),
+        )? != 1
+        {
+            return Err("Stale bundle".into());
+        }
+        Ok(())
+    }
+    pub fn prior_commit_import(&self, id: u64, b: &Bundle) -> Result<()> {
+        let a = self.authorize(id, Operation::Tally)?;
+        let tx = a.books.unchecked_transaction()?;
+        let c = &a.slots.company;
+        let (payload, digest) = b.prior_identity(id)?;
+        if tx.execute("UPDATE tally_batches SET committed=1,actor=? WHERE company=? AND digest=? AND payload=? AND NOT committed",params![a.name,c,digest,payload])?!=1{return Err("Stale bundle".into())}
+        empty(&tx)?;
+        b.publish(&tx, c)?;
+        #[cfg(test)]
+        if std::env::var_os("SHOPPI_TALLY_PROBE").is_some() {
+            std::process::exit(83)
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+#[cfg(all(test, feature="encrypted"))]
+impl Bundle {
+    fn prior_identity(&self, id: u64) -> Result<(Vec<u8>, Vec<u8>)> {
+        use sha2::{Digest, Sha256};
+        if self.company != id || !self.errors.is_empty() || self.vouchers.is_empty() {
+            return Err("Unresolved import".into());
+        }
+        let data = serde_json::to_vec(self)?;
+        let digest = Sha256::digest(&data).to_vec();
+        Ok((data, digest))
+    }
+}
+
+#[cfg(all(test, feature="encrypted"))]
+pub mod benchmark {
+    use super::*;
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::sync::atomic::AtomicUsize;
+
+    // Only the hosted generator runs in this process. Track Rust allocations
+    // separately from SQLCipher's own memory high-water mark.
+    static LIVE: AtomicUsize = AtomicUsize::new(0);
+    static PEAK: AtomicUsize = AtomicUsize::new(0);
+    struct Count;
+    fn add(size: usize) {
+        let bytes = LIVE.fetch_add(size, Ordering::Relaxed) + size;
+        PEAK.fetch_max(bytes, Ordering::Relaxed);
+    }
+    unsafe impl GlobalAlloc for Count {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            let ptr = unsafe { System.alloc(layout) };
+            if !ptr.is_null() { add(layout.size()); }
+            ptr
+        }
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+            unsafe { System.dealloc(ptr, layout) };
+        }
+        unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+            let new = unsafe { System.realloc(ptr, layout, size) };
+            if !new.is_null() {
+                LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+                add(size);
+            }
+            new
+        }
+    }
+    #[global_allocator]
+    static COUNTER: Count = Count;
+
+    fn sample<T>(values: &mut serde_json::Value, label: &str, f: impl FnOnce() -> Result<T>) -> Result<T> {
+        let base=LIVE.load(Ordering::Relaxed);
+        PEAK.store(base, Ordering::Relaxed);
+        let sql=unsafe { rusqlite::ffi::sqlite3_memory_highwater(1); rusqlite::ffi::sqlite3_memory_used() };
+        let start=std::time::Instant::now();
+        let value=f()?;
+        let us=start.elapsed().as_micros() as u64;
+        let sql_peak=unsafe { rusqlite::ffi::sqlite3_memory_highwater(0) } - sql;
+        let extra=PEAK.load(Ordering::Relaxed).saturating_sub(base);
+        let retained=LIVE.load(Ordering::Relaxed).saturating_sub(base);
+        values[label]=serde_json::json!({"us":us,"rust_extra_peak":extra,"rust_retained":retained,"sqlite_extra_peak":sql_peak});
+        Ok(value)
+    }
+
+    pub fn run() -> Result<serde_json::Value> {
+        let mut results=serde_json::json!({});
+        for prior in [true,false] {
+            let mut values=serde_json::json!({});
+            let root=std::env::temp_dir().join(new_id()?);
+            let store=super::super::super::Store::new(&root,81)?;
+            let owner=("owner","synthetic owner");
+            store.setup(owner)?;
+            let s=store.unlock(owner)?;
+            let (master,day,_)=historical_files(&root)?;
+            {
+                let mut file=BufWriter::new(std::fs::File::create(&day)?);
+                writeln!(file,"<ENVELOPE>")?;
+                let detail="A synthetic invoice — नमस्ते 茶. ".repeat(25);
+                for n in 0..6000 {
+                    writeln!(file,r#"<VOUCHER VCHTYPE="Purchase"><GUID>P{n}</GUID><DATE>20240101</DATE><VOUCHERNUMBER>P/{n}</VOUCHERNUMBER><PARTYLEDGERNAME>Mill</PARTYLEDGERNAME><NARRATION>{detail}</NARRATION><AMOUNT>25</AMOUNT></VOUCHER>"#)?;
+                }
+                writeln!(file,"</ENVELOPE>")?;
+                file.flush()?;
+            }
+            let b=sample(&mut values,"parse",||s.review_xml(81,&[master,day]))?;
+            assert_eq!(b.vouchers.len(),6000);
+            assert!(b.errors.is_empty());
+            values["json_bytes"]=b.identity(81,None)?.0.into();
+            let stage=||if prior {s.prior_stage_import(81,&b)} else {s.stage_import(81,&b)};
+            sample(&mut values,"stage",stage)?;
+            sample(&mut values,"abort",||if prior {s.prior_abort_import(81,&b)} else {s.abort_import(81,&b)})?;
+            stage()?;
+            drop(b);
+            drop(s);
+            let s=store.unlock(owner)?;
+            let resumed=sample(&mut values,"resume",||if prior {s.prior_staged(81)} else {s.staged(81)})?.unwrap();
+            assert_eq!(resumed.vouchers.len(),6000);
+            sample(&mut values,"commit",||if prior {s.prior_commit_import(81,&resumed)} else {s.commit_import(81,&resumed)})?;
+            let book=s.daybook_page(81,("",""),"Purchase","",0)?;
+            assert_eq!((book.matches,book.credit),(6000,15_000_000));
+            results[if prior {"prior"}else{"streamed"}]=values;
+        }
+        Ok(results)
+    }
+}

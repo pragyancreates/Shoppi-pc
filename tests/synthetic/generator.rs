@@ -739,6 +739,9 @@ fn generate_synthetic_books() -> Result<()> {
             timings["six_invoice_reads_ms"] = (start.elapsed().as_millis() as u64).into();
             verify(db, &p)?
         };
+        if name == "typical" {
+            timings["stock_bench"] = stock_bench(base.join("stock-bench"))?;
+        }
         let manifest = serde_json::json!({"profile":name,"version":if name == "directory" { 2 } else { 1 },"seed":42001,"as_of":as_of,
             "items":p.items,"invoices":p.invoices,"sha256":digest,"generation_ms":generated,"timings":timings,
             "reopen_and_check_ms":started.elapsed().as_millis()-generated});
@@ -748,4 +751,111 @@ fn generate_synthetic_books() -> Result<()> {
         )?;
     }
     Ok(())
+}
+
+fn stock_bench(root: PathBuf) -> Result<serde_json::Value> {
+    use crate::store::credentials::Operation;
+    use planning::Change;
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+    static SELECTS: AtomicUsize = AtomicUsize::new(0);
+    let mut p = profile("typical");
+    p.purchases = 500;
+    fs::create_dir(&root)?;
+    let mut pending = Store::prepare(&root, SHOP, OWNER)?;
+    pending.confirm()?;
+    let id = pending.id();
+    drop(pending);
+    let store = Store::new(&root, id)?;
+    let s = store.unlock(OWNER)?;
+    for a in [Action::Start, Action::Details(SHOP, "", "18"), Action::Pick("electronics"), Action::Finish] {
+        s.advance(id, a)?;
+    }
+    let a = s.authorize(id, Operation::Inventory)?;
+    let db = &a.books;
+    let tx = db.unchecked_transaction()?;
+    populate(&tx, &a.slots.company, &p, &env::var("SHOPPI_COMMIT_DAY")?)?;
+    tx.commit()?;
+    let item: String = db.query_row(
+        "SELECT item FROM adjustments WHERE delta < 0 AND julianday('now')-julianday(created) BETWEEN 0 AND 90 GROUP BY item ORDER BY count(*) DESC,item LIMIT 1", [], |r| r.get(0))?;
+    let mut result = serde_json::json!({"item":item,"purchases":p.purchases});
+    let mut samples = vec![];
+    // Trace a separate round to exclude tracing overhead from elapsed times.
+    for round in 0..7 {
+        let tracing = round == 6;
+        if tracing {
+            db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(|e| {
+                if let TraceEvent::Stmt(_, sql) = e {
+                    if sql.trim_start().starts_with("SELECT") { SELECTS.fetch_add(1, Relaxed); }
+                }
+            }));
+        }
+        let mut sample = serde_json::json!({});
+        macro_rules! timed {
+            ($label:expr,$expr:expr) => {{
+                let label = $label;
+                SELECTS.store(0, Relaxed);
+                inventory::METADATA.store(0, Relaxed);
+                let start = Instant::now();
+                let out = std::hint::black_box($expr);
+                let us = start.elapsed().as_micros() as u64;
+                if tracing {
+                    sample[label] = serde_json::json!({"selects":SELECTS.load(Relaxed),"catalog_metadata":inventory::METADATA.load(Relaxed)});
+                } else {
+                    sample[label] = us.into();
+                }
+                out
+            }}
+        }
+        let mut expected: Option<Vec<u8>> = None;
+        let mut plan = None;
+        for old in [round % 2 == 0,round % 2 != 0] {
+            let version = if old { "before" } else { "after" };
+            let spend = timed!(format!("{version}_spend500"),if old {s.baseline_spend(id)?} else {s.spend(id)?});
+            let bytes = planning::supplier_csv(&spend)?;
+            if let Some(ref prior) = expected { assert_eq!(prior, &bytes); }
+            expected = Some(bytes);
+            for (label, change) in [("hide",Change::Hide(true)),("restore",Change::Hide(false)),("lead",Change::Lead(5)),("apply",Change::Apply),("undo",Change::Undo)] {
+                timed!(format!("{version}_{label}"),if old {s.baseline_change_plan(id,&item,change)?} else {s.change_plan(id,&item,change)?});
+                if label == "apply" {
+                    let point: (i64,i64) = db.query_row("SELECT point,qty FROM plans WHERE item=?",[&item],|r| Ok((r.get(0)?,r.get(1)?)))?;
+                    if let Some(prior) = plan { assert_eq!(prior, point); }
+                    plan = Some(point);
+                }
+            }
+        }
+        for (label, ddl) in [("both",""),("details","DROP TABLE plans"),("plans","DROP TABLE item_details"),("neither","DROP TABLE item_details; DROP TABLE plans")] {
+            let tx = db.unchecked_transaction()?;
+            tx.execute_batch(ddl)?;
+            for single in [false,true] {
+                let key = single.then_some(item.as_str());
+                let mut prior = None;
+                for old in [round % 2 == 0,round % 2 != 0] {
+                    let version = if old { "before" } else { "after" };
+                    let n = if single {1} else {11};
+                    let rows = timed!(format!("{version}_catalog{n}_{label}"),if old {
+                        s.baseline_catalog_filtered(id,"","Active",false,0,key,["";3])?
+                    } else {
+                        s.catalog_filtered(id,"","Active",false,0,key,["";3])?
+                    });
+                    assert_eq!(rows.len(),n);
+                    if let Some(ref previous) = prior { assert!(previous == &rows); }
+                    prior = Some(rows);
+                }
+            }
+            tx.rollback()?;
+        }
+        if tracing {
+            db.execute_batch("DELETE FROM purchase_versions WHERE number <> 'PO/1'; DELETE FROM deliveries WHERE number <> 'PO/1';")?;
+            let previous = timed!("before_spend1",s.baseline_spend(id)?);
+            let current = timed!("after_spend1",s.spend(id)?);
+            assert_eq!(planning::supplier_csv(&previous)?,planning::supplier_csv(&current)?);
+            result["trace"] = sample;
+            db.trace_v2(TraceEventCodes::empty(),None);
+        } else {
+            samples.push(sample);
+        }
+    }
+    result["samples_us"] = samples.into();
+    Ok(result)
 }

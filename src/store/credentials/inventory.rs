@@ -813,10 +813,10 @@ impl Session {
     ) -> Result<Vec<Item>> {
         let active = self.authorize(company, Operation::Inventory)?;
         let db = &active.books;
-        if !db.table_exists(None, "opening_movements")? {
+        if !count_table(db, "opening_movements")? {
             return Ok(Vec::new());
         }
-        let custom = if db.table_exists(None, "custom_presets")? {
+        let custom = if count_table(db, "custom_presets")? {
             "OR EXISTS(SELECT 1 FROM custom_names n WHERE n.key=i.preset_key AND instr(lower(n.name),lower(?3)))
              OR EXISTS(SELECT 1 FROM item_specs s WHERE s.company=i.company_id AND s.item=i.id
                 AND s.key=i.preset_key AND instr(lower(s.field||' '||s.value),lower(?3)))"
@@ -825,7 +825,7 @@ impl Session {
         };
         // Legacy books may have either optional table. Each join is unique on
         // (company, item), so duplicates and the lookahead row keep their order.
-        let (details, detail_join) = if db.table_exists(None, "item_details")? {
+        let (details, detail_join) = if count_table(db, "item_details")? {
             (
                 "coalesce(d.unit,''),coalesce(d.description,''),d.lead,d.safety",
                 "LEFT JOIN item_details d ON d.company=i.company_id AND d.item=i.id",
@@ -833,7 +833,7 @@ impl Session {
         } else {
             ("'','',NULL,NULL", "")
         };
-        let (plan, plan_join) = if db.table_exists(None, "plans")? {
+        let (plan, plan_join) = if count_table(db, "plans")? {
             ("p.point,p.qty", "LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id")
         } else {
             ("NULL,NULL", "")
@@ -1221,4 +1221,117 @@ impl Session {
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )?)
     }
+}
+
+#[cfg(test)]
+impl Session {
+    pub fn baseline_catalog_filtered(
+        &self,
+        company: u64,
+        term: &str,
+        filter: &str,
+        descending: bool,
+        offset: usize,
+        key: Option<&str>,
+        facets: [&str; 3],
+    ) -> Result<Vec<Item>> {
+        let active = self.authorize(company, Operation::Inventory)?;
+        let db = &active.books;
+        if !count_table(db, "opening_movements")? {
+            return Ok(Vec::new());
+        }
+        let custom = if count_table(db, "custom_presets")? {
+            "OR EXISTS(SELECT 1 FROM custom_names n WHERE n.key=i.preset_key AND instr(lower(n.name),lower(?3)))
+             OR EXISTS(SELECT 1 FROM item_specs s WHERE s.company=i.company_id AND s.item=i.id
+                AND s.key=i.preset_key AND instr(lower(s.field||' '||s.value),lower(?3)))"
+        } else {
+            ""
+        };
+        let order = if descending { "DESC" } else { "ASC" };
+        let sql = format!(
+            "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
+            coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs FROM stock_items i
+            WHERE company_id=?1 AND (?5 IS NULL OR id=?5) AND archived=(?2='Archived')
+            AND (?6='' OR category=?6) AND (?7='' OR brand=?7) AND (?8='' OR supplier=?8)
+            AND (?2 IN ('Active','Archived') OR kind=?2 OR (?2='Needs Details' AND needs))
+            AND (?3='' OR instr(lower(name||' '||source||' '||brand||' '||model||' '||sku||' '||
+                barcode||' '||category||' '||specs||' '||code),lower(?3)) {custom})
+            ORDER BY name COLLATE NOCASE {order},id {order} LIMIT 11 OFFSET ?4"
+        );
+        let mut items: Vec<Item> = db
+            .prepare(&sql)?
+            .query_map(
+                (
+                    &active.slots.company,
+                    filter,
+                    term.trim(),
+                    offset,
+                    key,
+                    facets[0],
+                    facets[1],
+                    facets[2],
+                ),
+                |r| {
+                    Ok(Item {
+                        id: r.get(0)?,
+                        name: r.get(1)?,
+                        source: r.get(2)?,
+                        brand: r.get(3)?,
+                        model: r.get(4)?,
+                        sku: r.get(5)?,
+                        barcode: r.get(6)?,
+                        supplier: r.get(7)?,
+                        preset: r.get(8)?,
+                        specs: r.get(9)?,
+                        price: r.get(10)?,
+                        cost: r.get(11)?,
+                        gst: r.get(12)?,
+                        code: r.get(13)?,
+                        kind: r.get(14)?,
+                        opening: r.get(15)?,
+                        needs: r.get(16)?,
+                        ..Item::default()
+                    })
+                },
+            )?
+            .collect::<rusqlite::Result<_>>()?;
+        for item in &mut items {
+            (item.category, item.archived) = db.query_row(
+                "SELECT category,archived FROM stock_items WHERE company_id=? AND id=?",
+                (&active.slots.company, &item.id),
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?;
+            if count_table(db, "item_details")? {
+                use rusqlite::OptionalExtension;
+                if let Some((unit,description,lead,safety)) = db.query_row(
+                    "SELECT unit,description,lead,safety FROM item_details WHERE company=? AND item=?",
+                    (&active.slots.company,&item.id), |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()? {
+                    item.unit=unit; item.description=description; item.lead=lead; item.safety=safety;
+                }
+            }
+            if count_table(db, "plans")? {
+                use rusqlite::OptionalExtension;
+                if let Some((point, quantity)) = db
+                    .query_row(
+                        "SELECT point,qty FROM plans WHERE company=? AND item=?",
+                        (&active.slots.company, &item.id),
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?
+                {
+                    item.point = point;
+                    item.quantity = quantity;
+                }
+            }
+        }
+        Ok(items)
+    }
+}
+
+#[cfg(test)]
+pub(crate) static METADATA: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+fn count_table(db: &Connection, table: &str) -> rusqlite::Result<bool> {
+    #[cfg(test)]
+    METADATA.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    db.table_exists(None, table)
 }

@@ -971,3 +971,90 @@ pub fn stock_csv(rows: &[Row]) -> Result<Vec<u8>> {
     }
     Ok(csv.into_inner()?)
 }
+
+#[cfg(test)]
+impl Session {
+    pub fn baseline_spend(&self, id: u64) -> Result<Vec<Spend>> {
+        let a = self.authorize(id, Operation::Settings)?;
+        let mut by_supplier = std::collections::BTreeMap::new();
+        for order in self.orders(id)? {
+            let history = self.order_history(id, &order.number)?;
+            if history.deliveries.is_empty() {
+                continue;
+            }
+            let entry = by_supplier
+                .entry(order.supplier)
+                .or_insert_with(Spend::default);
+            entry.name = order.party;
+            if order.status == "Received" {
+                entry.complete += 1;
+                entry.lines += order.lines.len();
+                entry.matched += order.lines.iter().filter(|l| l.qty == l.received).count();
+                if let Some(last) = history.deliveries.last()
+                    && a.books.table_exists(None, "order_dates")?
+                {
+                    let days:Option<u64>=a.books.query_row("SELECT max(1,cast(julianday(?)-julianday(min(created)) as integer)) FROM order_dates WHERE company=? AND number=?",(&last.day,&a.slots.company,&order.number),|r|r.get(0))?;
+                    if let Some(days) = days {
+                        entry.lead_days += days;
+                        entry.lead_count += 1
+                    }
+                }
+                if !order.due.is_empty()
+                    && let Some(last) = history.deliveries.last()
+                {
+                    entry.dated += 1;
+                    entry.punctual += usize::from(last.day <= order.due);
+                }
+            }
+            for delivery in history.deliveries {
+                entry.amount += i128::from(delivery.amount);
+                entry.deliveries.push(delivery);
+            }
+        }
+        Ok(by_supplier.into_values().collect())
+    }
+}
+
+#[cfg(test)]
+impl Session {
+    pub fn baseline_change_plan(&self, id: u64, key: &str, change: Change) -> Result<()> {
+        let a = self.authorize(id, Operation::Settings)?;
+        let tx = a.books.unchecked_transaction()?;
+        let row = self
+            .stock_report(id, 90)?
+            .into_iter()
+            .find(|r| r.key == key && !r.archived && r.kind == "Tracked")
+            .ok_or("Inactive item")?;
+        let c = &a.slots.company;
+        tx.execute(
+            "INSERT OR IGNORE INTO plans(company,item) VALUES(?,?)",
+            (c, key),
+        )?;
+        match change {
+            Change::Lead(days) if (0..=365).contains(&days) && !row.vendor.is_empty() => {
+                tx.execute(
+                    "INSERT OR REPLACE INTO lead_times VALUES(?,?,?)",
+                    (c, row.vendor, days),
+                )?;
+            }
+            Change::Hide(h) => {
+                tx.execute(
+                    "UPDATE plans SET hidden=? WHERE company=? AND item=?",
+                    (h, c, key),
+                )?;
+            }
+            Change::Apply if !row.applied => {
+                let (point, qty) = forecast(&row.moves, row.lead, row.units)
+                    .suggested
+                    .ok_or("Missing lead time")?;
+                tx.execute("UPDATE plans SET previous_point=point,previous_qty=qty,point=?,qty=?,applied=1 WHERE company=? AND item=?",(point,qty,c,key))?;
+            }
+            Change::Undo if row.applied => {
+                tx.execute("UPDATE plans SET point=previous_point,qty=previous_qty,applied=0 WHERE company=? AND item=?",(c,key))?;
+            }
+            _ => return Err("Check reorder settings".into()),
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}

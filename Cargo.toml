@@ -45,4 +45,5 @@ opt-level = 3
 opt-level = 3
 
 [dev-dependencies]
+rusqlite = { version = "0.37", features = ["trace"] }
 rcgen = "0.13"

@@ -47,7 +47,7 @@ pub(super) fn inbox(
     s: &Startup,
     p: &theme::Palette,
     id: u64,
-    data: Option<Inbox>,
+    data: Option<std::sync::Arc<Inbox>>,
     width: f32,
     height: f32,
 ) -> El {
@@ -206,7 +206,7 @@ pub(super) fn inbox(
             }
         })
     };
-    let unread = inbox.events.iter().filter(|e| !e.read).count();
+    let unread = inbox.unread;
     let mut header = row().px(16.).h(56.).center_y().child(
         caption("Notifications")
             .font(title)
@@ -282,7 +282,7 @@ pub(super) fn inbox(
         list = list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
     }
     let mut empty = true;
-    for e in inbox.events {
+    for e in &inbox.events {
         let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
         if match state.tab {
             1 => e.read,
@@ -330,7 +330,7 @@ pub(super) fn inbox(
                     action(
                         &format!("alert-dismiss-{}", e.id),
                         "Dismiss",
-                        Action::Dismiss(e.id),
+                        Action::Dismiss(e.id.clone()),
                     )
                     .size(24., 24.)
                     .center()

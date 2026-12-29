@@ -19,6 +19,11 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     )?;
     s.adjust(77, &key, 3, "Count")?;
     assert!(s.inbox(78).is_err());
+    let badge = s.display_inbox(77, false)?;
+    assert!(badge.events.is_empty());
+    assert_eq!(badge.unread, 1);
+    let event = s.display_inbox(77, true)?.events[0].id.clone();
+    assert_eq!(event, s.inbox(77)?.events[0].id);
     let event = s.inbox(77)?.events.remove(0);
     assert!(event.label.starts_with("Low Stock"));
     assert!(!event.read);
@@ -91,6 +96,7 @@ pub struct Alert {
 }
 #[derive(Default)]
 pub struct Inbox {
+    pub unread: usize,
     pub events: Vec<Alert>,
     pub muted: i64,
     pub orders_unavailable: bool,
@@ -108,6 +114,10 @@ const ALERTS: &str = "CREATE TABLE IF NOT EXISTS alert_state(
 
 impl Session {
     pub fn inbox(&self, id: u64) -> Result<Inbox> {
+        self.read_inbox(id, true, false)
+    }
+
+    pub(super) fn read_inbox(&self, id: u64, detailed: bool, display: bool) -> Result<Inbox> {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
         let mut states = std::collections::HashMap::<String, i64>::new();
@@ -119,13 +129,16 @@ impl Session {
         }
         let muted = states.remove("preferences").unwrap_or_default();
         let mut events = Vec::new();
-        let mut emit = |bit: i64, source: String, label: String| {
+        let mut unread = 0;
+        let mut emit = |bit: i64, source: String, label: std::fmt::Arguments<'_>| {
             let id = format!("{bit}-{source}");
             let state = states.get(&id).copied().unwrap_or_default();
             if state != 2 && muted & bit == 0 {
+                unread += usize::from(state != 1);
+                if !detailed { return; }
                 events.push(Alert {
                     id,
-                    label,
+                    label: label.to_string(),
                     read: state == 1,
                 })
             }
@@ -152,12 +165,12 @@ impl Session {
                     (r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?);
                 let source = format!("{key}-{stamp}");
                 if qty <= 0 {
-                    emit(2, source, format!("Out of Stock · {name} · {qty} on hand"))
+                    emit(2, source, format_args!("Out of Stock · {name} · {qty} on hand"))
                 } else {
                     emit(
                         1,
                         source,
-                        format!("Low Stock · {name} · {qty} on hand · reorder at {point}"),
+                        format_args!("Low Stock · {name} · {qty} on hand · reorder at {point}"),
                     )
                 }
             }
@@ -167,14 +180,16 @@ impl Session {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
-        let Ok(orders) = self.orders(id) else {
+        let orders = if display { self.due_orders(id) } else { self.orders(id).map(std::sync::Arc::new) };
+        let Ok(orders) = orders else {
             return Ok(Inbox {
                 events,
                 muted,
+                unread,
                 orders_unavailable: true,
             });
         };
-        for o in orders {
+        for o in orders.iter() {
             if o.status == "Submitted" && !o.due.is_empty() && o.due <= soon {
                 let (bit, kind) = if o.due < today {
                     (8, "PO Overdue")
@@ -184,13 +199,14 @@ impl Session {
                 emit(
                     bit,
                     format!("{}-{}-{}", o.number, o.due, o.revision),
-                    format!("{kind} · {} · {} · {}", o.number, o.party, o.due),
+                    format_args!("{kind} · {} · {} · {}", o.number, o.party, o.due),
                 );
             }
         }
         Ok(Inbox {
             events,
             muted,
+            unread,
             orders_unavailable: false,
         })
     }

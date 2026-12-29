@@ -176,7 +176,7 @@ pub(in crate::desktop::startup::shell) fn view(
     id: u64,
     width: f32,
 ) -> El {
-    let Ok(board) = session.dashboard(id) else {
+    let Ok(overview) = session.display_dashboard(id) else {
         return el.child(caption("Stock unavailable. Refresh to retry."));
     };
     let labels = [
@@ -186,6 +186,7 @@ pub(in crate::desktop::startup::shell) fn view(
         "Out of Stock",
         "Negative",
     ];
+    let board = &overview.board;
     let counts = board.counts();
     let group = s.shell.stock_group;
     let cols = if width > 660. { 4 } else { 2 };
@@ -247,7 +248,7 @@ pub(in crate::desktop::startup::shell) fn view(
     if board.activity.is_empty() {
         activity = activity.child(caption("No stock changes yet."));
     }
-    for (n, (key, name, reason, delta)) in board.activity.into_iter().enumerate() {
+    for (n, (key, name, reason, delta)) in board.activity.iter().cloned().enumerate() {
         let order = reason.split("/R").next().unwrap_or_default().to_owned();
         let label = if reason.starts_with("Sale ") {
             format!("{name} · Sale · {delta:+}")
@@ -341,8 +342,7 @@ pub(in crate::desktop::startup::shell) fn view(
     } else {
         el.child(needs).child(activity)
     };
-    let mut presets = session.item_presets(id).unwrap_or_default();
-    presets.insert(0, (String::new(), "New item".into()));
+    let presets = &overview.presets;
     el = el.child(caption("Quick add").font(TextStyle::new(14., 600.).lh(20.)));
     let chips = ((width / 142.) as usize).clamp(1, 5);
     let limit = if s.shell.all_presets {
@@ -423,12 +423,7 @@ pub(in crate::desktop::startup::shell) fn view(
             ),
     );
     let cols = ((width / 330.) as usize).clamp(1, 3);
-    let report = session.stock_report(id, 90).ok();
-    let plans: std::collections::HashMap<_, _> = report
-        .iter()
-        .flatten()
-        .map(|r| (r.key.as_str(), r))
-        .collect();
+    let plans = &overview.plans;
     let suggestions: Vec<_> = board
         .stock
         .iter()
@@ -627,23 +622,8 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         el = el.child(strip);
     }
-    if let Some(rows) = report {
-        for item in rows
-            .into_iter()
-            .filter(|r| !r.archived && r.kind == "Tracked")
-        {
-            let alerts = item.recent_alerts();
-            if !alerts.is_empty() {
-                el = el.child(
-                    caption(format!(
-                        "Last 30 days · {} · {}",
-                        item.name,
-                        alerts.join(", ")
-                    ))
-                    .wrap(),
-                );
-            }
-        }
+    for message in &overview.alerts {
+        el = el.child(caption(message.clone()).wrap());
     }
     el.child(button(p, "dashboard-tour", "Guided tour", |s, tx| {
         s.show_panel(Panel::Tour(0), tx)

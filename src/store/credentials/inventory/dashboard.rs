@@ -33,11 +33,15 @@ fn dashboard_respects_tracking_and_reorder_boundary() -> Result<()> {
     assert!(s.dashboard(77).is_err());
     let board = s.dashboard(76)?;
     assert_eq!(board.counts(), [3, 1, 1, 1, 0]);
+    let before = s.display_dashboard(76)?;
+    assert!(s.display_dashboard(77).is_err());
+    assert!(Arc::ptr_eq(&before, &s.display_dashboard(76)?));
     let mut settings = s.settings(76)?;
     settings.name = "North".into();
     settings.state = "18".into();
     settings.point = 0;
     s.save_settings(76, &settings)?;
+    assert!(!Arc::ptr_eq(&before, &s.display_dashboard(76)?));
     drop(s);
     let reopened = store.unlock(owner)?;
     assert_eq!(reopened.dashboard(76)?.counts(), [3, 1, 1, 1, 0]);
@@ -47,6 +51,108 @@ fn dashboard_respects_tracking_and_reorder_boundary() -> Result<()> {
     }, &[])?;
     assert_eq!(reopened.dashboard(76)?.counts(), [4, 2, 1, 1, 0]);
     Ok(())
+}
+
+use std::sync::Arc;
+
+// One unlocked account owns this display-only cache. Commands always read
+// fresh state, including inside transactions. Logout drops the entire cache.
+#[derive(Default)]
+pub(crate) struct Cache {
+    stamp: Option<(u64, i64, String)>,
+    orders: Option<Arc<Vec<orders::Order>>>,
+    inbox: Option<(bool, Arc<planning::Inbox>)>,
+    overview: Option<(std::time::Instant, Arc<Overview>)>,
+}
+
+pub struct Overview {
+    pub board: Dashboard,
+    pub presets: Vec<(String, String)>,
+    pub plans: std::collections::HashMap<String, planning::Row>,
+    pub alerts: Vec<String>,
+}
+
+impl Session {
+    pub fn discard_overview(&self) {
+        if let Some(a) = &self.0 {
+            *a.overview.borrow_mut() = Cache::default();
+        }
+    }
+
+    fn display_cache(&self, id: u64) -> Result<std::cell::RefMut<'_, Cache>> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        let db = &a.books;
+        if !db.is_autocommit() { return Err("Display during write".into()); }
+        // total_changes sees local writes, data_version sees other connections.
+        let stamp = (
+            db.total_changes(),
+            db.query_row("PRAGMA data_version", [], |r| r.get::<_, i64>(0))?,
+            db.query_row("SELECT date('now','localtime')", [], |r| r.get::<_, String>(0))?,
+        );
+        let mut cache = a.overview.borrow_mut();
+        if cache.stamp.as_ref() != Some(&stamp) {
+            *cache = Cache { stamp: Some(stamp), ..Cache::default() };
+        }
+        Ok(cache)
+    }
+
+    pub(super) fn due_orders(&self, id: u64) -> Result<Arc<Vec<orders::Order>>> {
+        let mut cache = self.display_cache(id)?;
+        if let Some(orders) = &cache.orders { return Ok(orders.clone()); }
+        let mut orders = self.orders(id)?;
+        orders.retain(|o| o.status == "Submitted" && !o.due.is_empty());
+        let orders = Arc::new(orders);
+        cache.orders = Some(orders.clone());
+        Ok(orders)
+    }
+
+    pub fn display_inbox(&self, id: u64, open: bool) -> Result<Arc<planning::Inbox>> {
+        {
+            let cache = self.display_cache(id)?;
+            if let Some((detailed, inbox)) = &cache.inbox
+                && (!open || *detailed) {
+                return Ok(inbox.clone());
+            }
+        }
+        let inbox = Arc::new(self.read_inbox(id, open, true)?);
+        if !inbox.orders_unavailable {
+            self.authorize(id, Operation::Inventory)?.overview.borrow_mut().inbox = Some((open, inbox.clone()));
+        }
+        Ok(inbox)
+    }
+
+    pub fn display_dashboard(&self, id: u64) -> Result<Arc<Overview>> {
+        // Rolling movement age can change even without writes.
+        let now = std::time::Instant::now();
+        {
+            let cache = self.display_cache(id)?;
+            if let Some((at, view)) = &cache.overview
+                && now.duration_since(*at).as_secs() < 1 {
+                return Ok(view.clone());
+            }
+        }
+        let orders = self.due_orders(id)?;
+        let board = self.read_dashboard(id, &orders)?;
+        let mut presets = self.item_presets(id).unwrap_or_default();
+        presets.insert(0, (String::new(), "New item".into()));
+        let mut plans = std::collections::HashMap::new();
+        let mut alerts = vec![];
+        if let Ok(rows) = self.stock_report(id, 90) {
+            for mut row in rows {
+                if row.archived || row.kind != "Tracked" { continue; }
+                let messages = row.recent_alerts();
+                if !messages.is_empty() {
+                    alerts.push(format!("Last 30 days · {} · {}", row.name, messages.join(", ")));
+                }
+                if row.units <= row.point || row.units <= 0 {
+                    plans.insert(std::mem::take(&mut row.key), row);
+                }
+            }
+        }
+        let view = Arc::new(Overview { board, presets, plans, alerts });
+        self.authorize(id, Operation::Inventory)?.overview.borrow_mut().overview = Some((now, view.clone()));
+        Ok(view)
+    }
 }
 
 pub struct Stock {
@@ -85,14 +191,16 @@ impl Dashboard {
 
 impl Session {
     pub fn dashboard(&self, id: u64) -> Result<Dashboard> {
+        self.read_dashboard(id, &self.orders(id)?)
+    }
+
+    fn read_dashboard(&self, id: u64, orders: &[orders::Order]) -> Result<Dashboard> {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
         let today = self.draft_defaults(id)?.0;
-        let overdue = self
-            .orders(id)?
-            .into_iter()
+        let overdue = orders.iter()
             .filter(|o| o.status == "Submitted" && !o.due.is_empty() && o.due < today)
-            .collect();
+            .cloned().collect();
         let (point, quantity) = if db.table_exists(None, "company_settings")? {
             db.query_row(
                 "SELECT point,quantity FROM company_settings WHERE id=1",

@@ -199,6 +199,8 @@ pub enum Operation {
 pub struct Session(Option<Active>);
 
 struct Active {
+    #[cfg(any(feature = "rune", test))]
+    overview: std::cell::RefCell<inventory::dashboard::Cache>,
     account: [u8; 16],
     timeout: u64,
     last_input: Option<Duration>,
@@ -596,6 +598,8 @@ impl Store {
         })?;
         tx.commit()?;
         Ok(Session(Some(Active {
+            #[cfg(any(feature = "rune", test))]
+            overview: Default::default(),
             account,
             timeout: read_timeout(&books)?,
             last_input: None,

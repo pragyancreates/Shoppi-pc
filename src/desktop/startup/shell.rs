@@ -819,6 +819,7 @@ impl Startup {
             self.feedback("Cannot refresh local books. Sign in again.", tx);
             return;
         };
+        session.discard_overview();
         self.shell.invoices = Some(count);
         self.shell.updated = timestamp();
         self.animate("refresh", tx);
@@ -1290,10 +1291,10 @@ pub(super) fn view(
             "Settings",
         ));
     }
-    let inbox = session.inbox(company.id);
+    let inbox = session.display_inbox(company.id, !active && shell.planning.open);
     let unread = inbox
         .as_ref()
-        .map_or(0, |i| i.events.iter().filter(|e| !e.read).count());
+        .map_or(0, |i| i.unread);
     let mut notifications = tool(
         control(
             p,

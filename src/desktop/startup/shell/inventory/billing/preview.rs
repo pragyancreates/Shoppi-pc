@@ -298,14 +298,19 @@ impl Startup {
             let Page::Open(session, i, ..) = &self.page else {
                 return;
             };
-            let bytes = self
-                .shell
-                .day
-                .load(session, self.companies[*i].id, true)
-                .and_then(|book| book.csv().ok());
-            let saved = preview.review(self).is_some() && matches!(preview.source, Source::Daybook)
+            let company = &self.companies[*i];
+            let saved = matches!(preview.source, Source::Daybook)
                 && path.extension().is_some_and(|x| x == "csv")
-                && bytes.is_some_and(|b| output::save_bytes(path, &b).is_ok());
+                && self.shell.day.load(session, company.id, true).is_some_and(|book| {
+                    // Compare the exact authorized rows we will encode. The
+                    // ledger read itself can advance SQLite's change counter.
+                    let mut candidate = documents::daybook(&book);
+                    candidate.header.insert(0, company.label.clone());
+                    candidate == *doc && book.csv().is_ok_and(|bytes| {
+                        session.shortcut(company.id, Operation::Export).is_ok()
+                            && output::save_bytes(path, &bytes).is_ok()
+                    })
+                });
             return self.feedback(
                 if saved {
                     "Daybook CSV saved."
@@ -406,7 +411,9 @@ impl Preview {
             if *stamp == current {
                 return Some(&review.doc);
             }
-            if matches!(self.source, Source::Invoice(_) | Source::Daybook) {
+            // A4 invoices include bank details outside the on-screen table.
+            // A changed invoice revision therefore requires a new review.
+            if matches!(self.source, Source::Invoice(_)) {
                 return None;
             }
         }

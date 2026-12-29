@@ -330,6 +330,7 @@ fn artwork(w: f32, h: f32, scene: &Scene, ms: f32) -> El {
         for (ch, x, y, tilt) in [("O", 0.61, -0.07, 0.29), ("s", -0.045, 0.64, -0.32)] {
             panel = panel.child(
                 text(ch)
+                    .key(format!("backdrop-{ch}"))
                     .font(
                         TextStyle::new(unit * 0.58, 540.)
                             .family(rune::Family::Named("Fraunces"))

@@ -271,6 +271,7 @@ if "setup" in groups:
     for name in ("drift-33", "assembly-350", "assembly-750"):
         tree = json.loads((output / f"welcome-{name}-tree.json").read_text(encoding="utf8"))
         letters = [e for e in tree["elements"] if len(e.get("text") or "") == 1
+                   and not (e.get("key") or "").startswith("backdrop-")
                    and e.get("textStyle", {}).get("family") in
                    ("Fraunces", "Bookman Old Style", "URW Bookman", "Bookman")]
         # All letters cross-fade together, without waiting for their reading order.

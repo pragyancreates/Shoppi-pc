@@ -237,7 +237,7 @@ jobs:
           (echo "$GITHUB_SHA $ImageOS $ImageVersion"; rustc -Vv; cargo -V; python -m pip show Pillow zxing-cpp) > startup/environment.txt
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update
-            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core strace
+            sudo apt-get install -y xdotool libxkbcommon-x11-0 mesa-vulkan-drivers fonts-noto-core fonts-urw-base35 strace
             pillow=$(python -c 'import PIL, pathlib; print(pathlib.Path(PIL.__file__).parent.parent)')
             groups=(setup workspace help)
             if [[ "${{ matrix.profile }}" == release ]]; then groups=(all); fi

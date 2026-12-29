@@ -666,6 +666,37 @@ fn generate_synthetic_books() -> Result<()> {
         assert!(reopened.invoice_count(id ^ 1).is_err());
         let db = &reopened.authorize(id, Operation::Inventory)?.books;
         let mut timings = serde_json::json!({"unlock_ms":unlock_ms});
+        for n in [1usize,4,8,16,32,64,128,256,512,1024] {
+            let ordered:Vec<_> = (0..n).map(|i| orders::Line::new(&format!("00000000-0000-0000-0000-{i:012}"),1,1)).collect();
+            let mut changed=ordered.clone();
+            for i in (0..n).step_by(5) { changed[i].item.push('x'); }
+            let mut comparisons=0;
+            let expected:Vec<_>=changed.iter().map(|x|ordered.iter().position(|y|{
+                comparisons+=1; x.item==y.item
+            })).collect();
+            let mut results=vec![];
+            for round in 0..7 {
+                let repeat=1+(50000/n/n);
+                let mut sample=[0u64;2];
+                for step in 0..2 {
+                    let mode=(step+round)%2;
+                    let start=Instant::now();
+                    for _ in 0..repeat {
+                        let found:Vec<_>=if mode==0 {
+                            changed.iter().map(|x|ordered.iter().position(|y|x.item==y.item)).collect()
+                        } else {
+                            let mut index=std::collections::HashMap::with_capacity(n);
+                            for (i,line) in ordered.iter().enumerate(){index.entry(line.item.as_str()).or_insert(i);}
+                            changed.iter().map(|x|index.get(x.item.as_str()).copied()).collect()
+                        };
+                        assert_eq!(std::hint::black_box(found),expected);
+                    }
+                    sample[mode]=start.elapsed().as_nanos() as u64/repeat as u64;
+                }
+                results.push(sample);
+            }
+            timings["revision"][n.to_string()]=serde_json::json!({"comparisons":comparisons,"pairs_ns":results});
+        }
         let digest = if p.items == 0 {
             assert!(reopened.setup_state(id)?.is_some());
             format!("{:x}", Sha256::digest(b"empty-onboarding-v1"))

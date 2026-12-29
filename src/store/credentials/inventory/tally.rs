@@ -6,9 +6,51 @@ use std::sync::{
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
-    io::BufReader,
+    io::{self, BufRead, BufReader, BufWriter, Write},
     path::{Path, PathBuf},
 };
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn staged_payload_matches_original_json_and_rejects_stale_changes() -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let root = std::env::temp_dir().join(new_id()?);
+    let store = super::super::Store::new(&root, 81)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let (master, day, sale) = historical_files(&root)?;
+    std::fs::write(&day, sale)?;
+    let s = store.unlock(owner)?;
+    let mut b = s.review_xml(81, &[master, day])?;
+    b.warnings.push("Tea 茶\n\"".repeat(16_384));
+    let original = serde_json::to_vec(&b)?;
+    s.stage_import(81, &b)?;
+    let db = &s.authorize(81, Operation::Tally)?.books;
+    let (payload, digest): (Vec<u8>, Vec<u8>) = db.query_row(
+        "SELECT payload,digest FROM tally_batches", [], |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    assert_eq!(payload, original);
+    assert_eq!(digest, Sha256::digest(&original).to_vec());
+    assert_eq!(serde_json::to_vec(&s.staged(81)?.unwrap())?, original);
+    b.skipped += 1;
+    assert!(s.abort_import(81, &b).is_err());
+    assert!(s.commit_import(81, &b).is_err());
+    b.skipped -= 1;
+    // A matching stored digest alone must not permit changed bytes, a
+    // truncated body, or trailing data (including legal JSON whitespace).
+    let mut changed = original.clone();
+    changed[8192] ^= 1;
+    for bad in [changed, original[..original.len()-1].to_vec(), [original.as_slice(), b" "].concat()] {
+        db.execute("UPDATE tally_batches SET payload=?", [bad])?;
+        assert!(s.commit_import(81, &b).is_err());
+        assert!(s.has_stage(81)?);
+    }
+    db.execute("UPDATE tally_batches SET payload=?", [&original])?;
+    s.commit_import(81, &b)?;
+    assert!(!s.has_stage(81)?);
+    assert!(s.commit_import(81, &b).is_err());
+    Ok(())
+}
 
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
@@ -220,7 +262,6 @@ impl<R: std::io::Read> std::io::Read for Utf16<R> {
 }
 fn scan(path: &Path, master: bool, stop: &AtomicBool, mut accept: impl FnMut(Node)) -> Result<()> {
     use quick_xml::{Reader, events::Event};
-    use std::io::BufRead;
     let mut file = BufReader::new(std::fs::File::open(path)?);
     let start = file.fill_buf()?;
     let little = start.starts_with(&[0xff, 0xfe]);
@@ -780,46 +821,74 @@ impl Session {
         if !a.books.table_exists(None, "tally_batches")? {
             return Ok(None);
         }
-        let payload: Option<Vec<u8>> = a
-            .books
-            .query_row(
-                "SELECT payload FROM tally_batches WHERE company=? AND NOT committed",
-                [&a.slots.company],
-                |r| r.get(0),
-            )
-            .optional()?;
-        Ok(payload.map(|p| serde_json::from_slice(&p)).transpose()?)
+        // Select the row and read its bytes in one snapshot. Loading payload
+        // through query_row would keep a second full bundle while decoding.
+        let tx = a.books.unchecked_transaction()?;
+        let row: Option<i64> = tx.query_row(
+            "SELECT rowid FROM tally_batches WHERE company=? AND NOT committed",
+            [&a.slots.company],
+            |r| r.get(0),
+        ).optional()?;
+        let Some(row) = row else { return Ok(None) };
+        let blob = tx.blob_open("main", "tally_batches", "payload", row, true)?;
+        let bundle = serde_json::from_reader(BufReader::new(blob))?;
+        tx.commit()?;
+        Ok(Some(bundle))
     }
+
     pub fn stage_import(&self, id: u64, b: &Bundle) -> Result<()> {
         let a = self.authorize(id, Operation::Tally)?;
         let tx = a.books.unchecked_transaction()?;
         empty(&tx)?;
         tx.execute_batch(BATCHES)?;
-        let (data, digest) = b.identity(id)?;
-        tx.execute(
-            "INSERT INTO tally_batches VALUES(?,?,?,0,?)",
-            params![a.slots.company, digest, data, a.name],
+        // SQLite needs the exact size before opening a writable BLOB. Both
+        // passes use the same canonical serialization of the immutable bundle.
+        let (size, digest) = b.identity(id, None)?;
+        let row = tx.query_row(
+            "INSERT INTO tally_batches VALUES(?,?,?,0,?) RETURNING rowid",
+            params![a.slots.company, digest, rusqlite::blob::ZeroBlob(size), a.name],
+            |r| r.get(0),
         )?;
+        let mut blob = tx.blob_open("main", "tally_batches", "payload", row, false)?;
+        b.encode(&mut blob)?;
+        blob.close()?;
         tx.commit()?;
         Ok(())
     }
+
     pub fn abort_import(&self, id: u64, b: &Bundle) -> Result<()> {
         let a = self.authorize(id, Operation::Tally)?;
         if a.books.execute(
             "DELETE FROM tally_batches WHERE company=? AND digest=? AND NOT committed",
-            (&a.slots.company, b.identity(id)?.1),
+            (&a.slots.company, b.identity(id, None)?.1),
         )? != 1
         {
             return Err("Stale bundle".into());
         }
         Ok(())
     }
+
     pub fn commit_import(&self, id: u64, b: &Bundle) -> Result<()> {
+        use rusqlite::OptionalExtension;
         let a = self.authorize(id, Operation::Tally)?;
         let tx = a.books.unchecked_transaction()?;
         let c = &a.slots.company;
-        let (payload, digest) = b.identity(id)?;
-        if tx.execute("UPDATE tally_batches SET committed=1,actor=? WHERE company=? AND digest=? AND payload=? AND NOT committed",params![a.name,c,digest,payload])?!=1{return Err("Stale bundle".into())}
+        let row = tx.query_row(
+            "SELECT rowid FROM tally_batches WHERE company=? AND NOT committed",
+            [c],
+            |r| r.get(0),
+        ).optional()?.ok_or("Stale bundle")?;
+        let blob = tx.blob_open("main", "tally_batches", "payload", row, true)?;
+        // Compare every byte, not just the digest. The BLOB handle closes
+        // before we update its row, in the same transaction as publication.
+        let (_, digest) = b.identity(id, Some(blob))?;
+        if tx.execute(
+            "UPDATE tally_batches SET committed=1,actor=?
+             WHERE rowid=? AND company=? AND digest=? AND NOT committed",
+            params![a.name, row, c, digest],
+        )? != 1 {
+            return Err("Stale bundle".into());
+        }
         empty(&tx)?;
         b.publish(&tx, c)?;
         #[cfg(test)]
@@ -831,16 +900,66 @@ impl Session {
     }
 }
 
+struct Identity<'a> {
+    digest: sha2::Sha256,
+    size: i32,
+    staged: Option<BufReader<rusqlite::blob::Blob<'a>>>,
+}
+
+impl Write for Identity<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        use sha2::Digest;
+        self.size = i32::try_from(bytes.len()).ok()
+            .and_then(|n| self.size.checked_add(n))
+            .ok_or_else(|| io::Error::other("Import too large"))?;
+        if let Some(staged) = &mut self.staged {
+            let mut rest = bytes;
+            while !rest.is_empty() {
+                let chunk = staged.fill_buf()?;
+                let n = chunk.len().min(rest.len());
+                if n == 0 || chunk[..n] != rest[..n] {
+                    return Err(io::Error::other("Stale bundle"));
+                }
+                staged.consume(n);
+                rest = &rest[n..];
+            }
+        }
+        self.digest.update(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
 impl Bundle {
-    fn identity(&self, id: u64) -> Result<(Vec<u8>, Vec<u8>)> {
+    fn encode(&self, output: impl Write) -> Result<()> {
+        let mut writer = BufWriter::new(output);
+        serde_json::to_writer(&mut writer, self)?;
+        writer.flush()?;
+        Ok(())
+    }
+
+    fn identity(&self, id: u64, staged: Option<rusqlite::blob::Blob<'_>>) -> Result<(i32, Vec<u8>)> {
         use sha2::{Digest, Sha256};
         if self.company != id || !self.errors.is_empty() || self.vouchers.is_empty() {
             return Err("Unresolved import".into());
         }
-        let data = serde_json::to_vec(self)?;
-        let digest = Sha256::digest(&data).to_vec();
-        Ok((data, digest))
+        let mut identity = Identity {
+            digest: Sha256::new(),
+            size: 0,
+            staged: staged.map(BufReader::new),
+        };
+        self.encode(&mut identity)?;
+        if let Some(staged) = identity.staged
+            && staged.get_ref().size() != identity.size
+        {
+            return Err("Stale bundle".into());
+        }
+        Ok((identity.size, identity.digest.finalize().to_vec()))
     }
+
     fn publish(&self, db: &Connection, c: &str) -> Result<()> {
         ensure_suppliers(db)?;
         db.execute_batch(SCHEMA)?;

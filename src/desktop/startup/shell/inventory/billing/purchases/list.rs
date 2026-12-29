@@ -1,6 +1,5 @@
 use super::super::super::super::{control, glass, icons};
 use super::*;
-use crate::store::inventory::orders::total;
 use rune::{Align, ScrollSpec, TextStyle, col, row};
 
 const STATES: [&str; 3] = ["Submitted", "Received", "Cancelled"];
@@ -298,22 +297,12 @@ pub(super) fn workspace(
     id: u64,
     width: f32,
 ) -> El {
-    let (Ok(mut orders), Ok(dates), Ok(suppliers)) = (
-        session.orders(id),
-        session.order_dates(id),
-        session.order_suppliers(id),
-    ) else {
+    let Ok(suppliers) = session.order_suppliers(id) else {
         return el.child(caption("Failed to load purchase orders").role("alert"));
     };
-    let imports = session.daybook(id, ("", ""), "Purchase", "").map(|book| {
-        book.rows
-            .into_iter()
-            .filter(|v| v.reference)
-            .collect::<Vec<_>>()
-    });
-    let show_tabs = imports.as_ref().is_ok_and(|rows| !rows.is_empty());
+    let imports = session.purchase_imports(id, po.list.page[1], PAGE);
+    let show_tabs = imports.as_ref().is_ok_and(|book| book.matches > 0);
     let history = po.list.history && show_tabs;
-    let has_orders = !orders.is_empty();
     let query = if po.mode == Mode::Edit {
         po.list.search.trim()
     } else {
@@ -330,9 +319,14 @@ pub(super) fn workspace(
         || !query.is_empty()
         || f.dates.iter().flatten().any(|d| !d.text.is_empty());
     let valid = matches!((&from,&to),(Ok(a),Ok(b)) if b.is_empty() || a<=b);
-    orders.retain(|o| {
-        let day = dates.get(&o.number);
-        (!f.statuses.contains(&true)
+    let mut has_orders = false;
+    let mut orders = Vec::with_capacity(PAGE);
+    let mut count = 0;
+    let mut stats_by_status = [(0usize, Some(0i64)); 3];
+    let read = session.visit_orders(id, |o, created| {
+        has_orders = true;
+        let day = created.as_ref();
+        let matches = (!f.statuses.contains(&true)
             || STATES
                 .iter()
                 .enumerate()
@@ -349,9 +343,22 @@ pub(super) fn workspace(
             && (query.is_empty()
                 || format!("{} {} {} {}", o.number, o.party, o.status, o.due)
                     .to_lowercase()
-                    .contains(&query))
+                    .contains(&query));
+        if !matches { return; }
+        if let Some(index) = STATES.iter().position(|&state| state == o.status) {
+            let (n, total) = &mut stats_by_status[index];
+            *n += 1;
+            *total = total.and_then(|sum| sum.checked_add(o.lines.1?));
+        }
+        if !history && count / PAGE <= f.page[0] {
+            if count % PAGE == 0 { orders.clear(); }
+            orders.push((o, created));
+        }
+        count += 1;
     });
-    orders.sort_by(|a, b| dates.get(&b.number).cmp(&dates.get(&a.number)));
+    if read.is_err() {
+        return el.child(caption("Failed to load purchase orders").role("alert"));
+    }
     let heading = col()
         .w(width - 98.)
         .child(
@@ -360,7 +367,7 @@ pub(super) fn workspace(
                 .wrap()
                 .label("Workspace: Purchase Orders"),
         )
-        .child(small(format!("{} orders", orders.len()), p));
+        .child(small(format!("{} orders", count), p));
     let new = glass::primary(
         control(p, "new-order", "New purchase order", Startup::new_order),
         p,
@@ -416,13 +423,13 @@ pub(super) fn workspace(
     let w = width - 2.;
     if history {
         let records = imports.unwrap_or_default();
-        let page = f.page[1].min(records.len().saturating_sub(1) / PAGE);
+        let page = f.page[1].min(records.matches.saturating_sub(1) / PAGE);
         let names = ["Voucher No", "Date", "Supplier", "Amount", "Narration"];
         let widths = [140., 130., 140., 118., w - 528.];
         if w >= 850. {
             table = table.child(grid(p, w, names, None, widths, 3));
         }
-        for v in records.iter().skip(page * PAGE).take(PAGE) {
+        for v in &records.rows {
             table = table.child(grid(
                 p,
                 w,
@@ -446,7 +453,7 @@ pub(super) fn workspace(
                     .wrap(),
             )
             .child(col().py(4.).child(table));
-        return el.child(pages(section, p, 1, page, records.len()));
+        return el.child(pages(section, p, 1, page, records.matches));
     }
     if imports.is_err()
         && session
@@ -461,22 +468,18 @@ pub(super) fn workspace(
     for group in ["Total", "Submitted", "Received", "Cancelled"].chunks(columns) {
         let mut line = row().gap(8.);
         for &name in group {
-            let matches = orders
-                .iter()
-                .filter(|o| name == "Total" || o.status == name);
+            let (number, sum) = STATES.iter().position(|&state| state == name)
+                .map_or((count, None), |i| stats_by_status[i]);
             let mut card = glass::card(col().size(cw, 82.).py(8.).gap(2.), p)
                 .radius(16.)
                 .child(small(name, p).w(cw - 2.).align(Align::Center))
                 .child(
-                    caption(matches.clone().count().to_string())
+                    caption(number.to_string())
                         .font(TextStyle::new(18., 600.).mono().lh(28.))
                         .w(cw - 2.)
                         .align(Align::Center),
                 );
             if matches!(name, "Submitted" | "Received") {
-                let sum = matches
-                    .map(|o| total(&o.lines).ok())
-                    .try_fold(0i64, |sum, n| sum.checked_add(n?));
                 let amount = sum.map_or_else(
                     || "Amount unavailable".into(),
                     |n| format!("₹{}", reports::money(n)),
@@ -577,7 +580,7 @@ pub(super) fn workspace(
                 .child(col().py(4.).child(actions)),
         );
     }
-    let page = f.page[0].min((orders.len() - 1) / PAGE);
+    let page = f.page[0].min((count - 1) / PAGE);
     let names = [
         "PO Number",
         "Supplier",
@@ -591,21 +594,21 @@ pub(super) fn workspace(
     if w >= 850. {
         table = table.child(grid(p, w, names, None, widths, 4));
     }
-    for o in orders.iter().skip(page * PAGE).take(PAGE) {
+    for (o, created) in &orders {
         let number = o.number.clone();
         let label = format!("{} · {} · {}", number, o.party, o.status);
-        let amount = total(&o.lines).map_or_else(
-            |_| "Unavailable".into(),
+        let amount = o.lines.1.map_or_else(
+            || "Unavailable".into(),
             |n| format!("₹{}", reports::money(n)),
         );
         let values = [
             number.clone(),
             o.party.clone(),
             o.status.clone(),
-            o.lines.len().to_string(),
+            o.lines.0.to_string(),
             amount,
             date(&o.due),
-            dates.get(&number).map_or_else(|| "—".into(), |s| date(s)),
+            created.as_ref().map_or_else(|| "—".into(), |s| date(s)),
         ];
         table = table.child(
             control(p, &format!("open-{number}"), &label, move |s, tx| {
@@ -615,5 +618,5 @@ pub(super) fn workspace(
             .child(grid(p, w, names, Some(values), widths, 4)),
         );
     }
-    pages(el.child(table), p, 0, page, orders.len())
+    pages(el.child(table), p, 0, page, count)
 }

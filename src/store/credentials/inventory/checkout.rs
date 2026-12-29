@@ -467,6 +467,11 @@ pub(crate) fn document_fixture(kind: &str) -> Result<(super::history::Invoice, [
         let book = s.export_daybook(10, ("2026-12-09", "2026-12-09"), "Sales", "tEa")?;
         assert_eq!((book.rows.len(), book.debit), (1, 34100));
         assert_eq!(book.rows[0].detail, "Desk");
+        let later = s.daybook_page(10, ("", ""), "Sales", " tEa ", 0)?;
+        assert_eq!((later.matches, later.debit), (1, book.debit));
+        assert_eq!(later.csv()?, book.csv()?);
+        assert_eq!(s.daybook_page(10, ("", ""), "", "DESK", 0)?.matches, 1);
+        assert_eq!(s.daybook_page(10, ("", ""), "", "unmatched 茶", 0)?.matches, 0);
         assert!(s.daybook(10, ("", ""), "Receipt", "Tea")?.rows.is_empty());
     }
     s.save_customer_profile(10, &buyer, "Mira", "001", "", &Contact {

@@ -198,6 +198,12 @@ fn only_active_company_operators_can_receive_an_open_order() -> Result<()> {
     let batch = [Line::new(&item, 2, 8000)];
     let mut staff = store.unlock(clerk)?;
     assert_eq!(staff.orders(105)?.len(), 1);
+    let mut summaries = vec![];
+    staff.visit_orders(105, |row, _| summaries.push(row))?;
+    assert_eq!(summaries.len(), 1);
+    assert_eq!(summaries[0].number, number);
+    assert_eq!(summaries[0].lines, (1, Some(40000)));
+    assert!(staff.visit_orders(106, |_, _| {}).is_err());
     let order = staff.order(105, &number)?;
     assert!(staff.receive(106, &number, 1, "foreign", &batch).is_err());
     staff.logout();
@@ -323,20 +329,79 @@ fn save(db: &Connection, company: &str, o: &mut Order) -> Result<()> {
 }
 
 pub fn total(lines: &[Line]) -> Result<i64> {
+    checked_cost(lines.iter().map(|l| (l.item.as_str(), l.qty, l.cost)))
+}
+
+fn checked_cost<'a>(lines: impl ExactSizeIterator<Item = (&'a str, i64, i64)>) -> Result<i64> {
     let mut seen = std::collections::HashSet::new();
-    if lines.is_empty() {
+    if lines.len() == 0 {
         return Err("Add at least one item".into());
     }
     let mut sum = 0i64;
-    for l in lines {
-        if l.qty <= 0 || l.cost < 0 || !seen.insert(&l.item) {
+    for (item, qty, cost) in lines {
+        if qty <= 0 || cost < 0 || !seen.insert(item) {
             return Err("Check quantity, cost and duplicate items".into());
         }
         sum = sum
-            .checked_add(l.qty.checked_mul(l.cost).ok_or("Amount overflow")?)
+            .checked_add(qty.checked_mul(cost).ok_or("Amount overflow")?)
             .ok_or("Total overflow")?;
     }
     Ok(sum)
+}
+
+// Purchase list totals need quantities, costs and duplicate detection, but
+// never product labels, notes, delivery history or line editor state.
+#[derive(Deserialize)]
+struct CostLine {
+    item: String,
+    qty: i64,
+    cost: i64,
+}
+
+#[derive(Deserialize)]
+pub struct OrderSummary {
+    pub number: String,
+    pub supplier: String,
+    pub party: String,
+    pub due: String,
+    pub status: String,
+    #[serde(deserialize_with = "read_cost")]
+    pub lines: (usize, Option<i64>),
+}
+
+fn read_cost<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<(usize, Option<i64>), D::Error> {
+    let lines = Vec::<CostLine>::deserialize(input)?;
+    let cost = checked_cost(lines.iter().map(|l| (l.item.as_str(), l.qty, l.cost)));
+    Ok((lines.len(), cost.ok()))
+}
+
+impl Session {
+    pub fn visit_orders(&self, id: u64, mut visit: impl FnMut(OrderSummary, Option<String>)) -> Result<()> {
+        let a = self.authorize(id, Operation::Inventory)?;
+        let db = &a.books;
+        if !db.table_exists(None, "purchase_versions")? {
+            return Ok(());
+        }
+        // Same tie-break as the original stable sort on newest revisions.
+        // Sort keys only so the sorter does not hold every JSON document.
+        let dates = if db.table_exists(None, "order_dates")? {
+            "SELECT company,number,created FROM order_dates"
+        } else {
+            "SELECT NULL AS company,NULL AS number,NULL AS created WHERE 0"
+        };
+        let mut q = db.prepare(&format!("SELECT (SELECT snapshot FROM purchase_versions WHERE rowid=list.k),list.created FROM (
+            SELECT v.rowid AS k,d.created FROM purchase_versions v
+            LEFT JOIN ({dates}) d USING(company,number)
+            WHERE v.company=?1 AND v.revision=(SELECT max(revision) FROM purchase_versions
+                WHERE company=v.company AND number=v.number)
+            ORDER BY d.created DESC,v.rowid DESC LIMIT -1
+        ) list"))?;
+        let mut rows = q.query([&a.slots.company])?;
+        while let Some(row) = rows.next()? {
+            visit(serde_json::from_str(row.get_ref(0)?.as_str()?)?, row.get(1)?);
+        }
+        Ok(())
+    }
 }
 
 pub struct ImportedPurchase {

@@ -74,7 +74,10 @@ const ACTIVITY: &str = "WITH entries AS (
  UNION ALL
  SELECT id,business_date,kind,number,party,particulars,method,debit,credit,0,NULL,1
  FROM reference_vouchers WHERE company=?1 AND ?2 IS NULL
- ) SELECT * FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
+ ) SELECT *,CASE WHEN ?6='' OR kind<>'Sales' THEN 0 ELSE id IN (
+     SELECT invoice FROM billed_lines WHERE company=?1 AND position>0
+       AND daybook_contains(description,?6)
+ ) END FROM entries WHERE (?3='' OR day>=?3) AND (?4='' OR day<=?4) AND (?5='' OR kind=?5)
  ORDER BY day DESC,number DESC,kind,id";
 
 #[cfg(all(test, feature = "encrypted"))]
@@ -108,6 +111,12 @@ fn whole_statement_includes_last_page_and_preserves_sides() -> Result<()> {
             ],
         )?;
     }
+    assert_eq!(s.reference(10, "20")?.number, "V/20");
+    assert!(s.reference(11, "20").is_err());
+    let purchases = s.daybook(10, ("", ""), "Purchase", "")?;
+    let last = s.purchase_imports(10, usize::MAX, 4)?;
+    assert_eq!(last.matches, 10);
+    assert!(last.rows.iter().map(|r| &r.key).eq(purchases.rows.iter().skip(8).map(|r| &r.key)));
     let imported = s.daybook(10, ("", ""), "Receipt", "V/20")?;
     assert_eq!(imported.rows.len(), 1);
     assert!(
@@ -206,6 +215,48 @@ impl Session {
         self.activity(id, None, dates, kind, search, None)
     }
 
+    pub fn reference(&self, id: u64, key: &str) -> Result<Entry> {
+        self.references(id, Some(key), 0, 1)?.rows.pop().ok_or_else(|| "Unknown voucher".into())
+    }
+
+    pub fn purchase_imports(&self, id: u64, page: usize, size: usize) -> Result<Book> {
+        self.references(id, None, page, size)
+    }
+
+    fn references(&self, id: u64, key: Option<&str>, page: usize, size: usize) -> Result<Book> {
+        let a = self.authorize(id, Operation::Billing)?;
+        let mut book = Book::default();
+        if !a.books.table_exists(None, "reference_vouchers")? { return Ok(book); }
+        let tx = a.books.unchecked_transaction()?;
+        let company = &a.slots.company;
+        let size = size.max(1);
+        let mut q = if key.is_some() {
+            tx.prepare("SELECT id,business_date,kind,number,party,particulars,method,debit,credit
+                FROM reference_vouchers WHERE company=?1 AND id=?2")?
+        } else {
+            book.matches = tx.query_row("SELECT count(*) FROM reference_vouchers
+                WHERE company=? AND kind='Purchase'", [company], |r| r.get(0))?;
+            if book.matches == 0 { return Ok(book); }
+            tx.prepare("SELECT id,business_date,kind,number,party,particulars,method,debit,credit
+                FROM reference_vouchers WHERE company=?1 AND kind='Purchase'
+                ORDER BY business_date DESC,number DESC,id LIMIT ?2 OFFSET ?3")?
+        };
+        let mut rows = if let Some(key) = key {
+            q.query((company, key))?
+        } else {
+            let offset = page.min((book.matches - 1) / size) * size;
+            q.query(params![company, size, offset])?
+        };
+        while let Some(r) = rows.next()? {
+            book.rows.push(Entry {
+                reference:true, key:r.get(0)?, date:r.get(1)?, kind:r.get(2)?,
+                number:r.get(3)?, party:r.get(4)?, detail:r.get(5)?, method:r.get(6)?,
+                debit:r.get(7)?, credit:r.get(8)?, due:0, parts:vec![],
+            });
+        }
+        Ok(book)
+    }
+
     pub fn daybook_page(&self, id: u64, dates: (&str, &str), kind: &str, search: &str, page: usize) -> Result<Book> {
         self.activity(id, None, dates, kind, search, Some((page, false)))
     }
@@ -244,11 +295,15 @@ impl Session {
         tx.execute_batch(PROFILES)?;
         tx.execute_batch(REFERENCES)?;
         tx.execute_batch(super::orders::ORDERS)?;
-        let mut descriptions = tx.prepare(
-            "SELECT description FROM billed_lines WHERE company=? AND invoice=? AND position>0",
-        )?;
+        // SQLite materializes the uncorrelated set of later-line matches once.
+        // Keep identical Unicode lowercase semantics to the header search.
+        use rusqlite::functions::FunctionFlags;
+        tx.create_scalar_function("daybook_contains", 2,
+            FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC, |ctx| {
+                Ok(ctx.get::<String>(0)?.to_lowercase().contains(&ctx.get::<String>(1)?))
+            })?;
         let mut q = tx.prepare(ACTIVITY)?;
-        let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
+        let mut rows = q.query(params![a.slots.company, buyer, from, to, kind, term])?;
         let mut result = Book::default();
         while let Some(r) = rows.next()? {
             let mut entry = Entry {
@@ -270,18 +325,7 @@ impl Session {
                     .iter()
                     .any(|s| s.to_lowercase().contains(&term))
             {
-                if entry.reference || entry.kind != "Sales" {
-                    continue;
-                }
-                let mut lines = descriptions.query((&a.slots.company, &entry.key))?;
-                let mut found = false;
-                while let Some(line) = lines.next()? {
-                    if line.get::<_, String>(0)?.to_lowercase().contains(&term) {
-                        found = true;
-                        break;
-                    }
-                }
-                if !found {
+                if entry.reference || entry.kind != "Sales" || !r.get::<_, bool>(12)? {
                     continue;
                 }
             }

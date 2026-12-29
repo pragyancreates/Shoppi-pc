@@ -68,9 +68,7 @@ impl Source {
         let mut doc = match self {
             Self::Order(key) => documents::order(&session.order(id, key).ok()?),
             Self::Reference(key) => {
-                let book = session.daybook(id, ("", ""), "", "").ok()?;
-                let row = book.rows.iter().find(|r| r.reference && r.key == *key)?;
-                documents::receipt(row)
+                documents::receipt(&session.reference(id, key).ok()?)
             }
             Self::Invoice(key) => documents::invoice(&session.invoice(id, key).ok()?, paper.roll()),
             Self::SavedPayment(buyer, key) | Self::Receipt(buyer, key) => {

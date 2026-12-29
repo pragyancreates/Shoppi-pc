@@ -791,6 +791,7 @@ pub(super) fn view(
     (width, height): (f32, f32),
     dark: bool,
     reduced: bool,
+    controls: f32,
 ) -> El {
     let mut body = root;
     let Page::Open(session, i, user) = &s.page else {
@@ -1142,7 +1143,10 @@ pub(super) fn view(
         .child(logout.absolute(inset, height - 60.))
         .child(password.absolute(inset, height - 112.));
     let size = if compact { 44. } else { 36. };
-    let mut right = width - 12.;
+    if controls > 0. {
+        body = body.child(col().size(width - controls, 64.).absolute(0., 0.).window_drag());
+    }
+    let mut right = width - controls - 12.;
     let mut tool = |el: El, glyph, label: &'static str| {
         right -= size + 8.;
         pill(p, el.help(label), glyph, size).absolute(right, 16.)

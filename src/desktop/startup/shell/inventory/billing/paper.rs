@@ -110,7 +110,7 @@ pub struct Document {
     pub footer: Vec<String>,
 }
 
-fn escaped(value: &str) -> String {
+pub(super) fn escaped(value: &str) -> String {
     value
         .replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -289,11 +289,17 @@ fn cancelling_system_print_twice_leaves_the_document_available() -> io::Result<(
         return Ok(());
     }
     let _dialog = super::reserve_test_display();
-    let doc = Document {
+    #[cfg(feature = "encrypted")]
+    let html = {
+        let (sale, bank) = crate::store::inventory::checkout::document_fixture("mixed")
+            .map_err(|e| io::Error::other(e.to_string()))?;
+        super::documents::a4(&sale, &bank)
+    };
+    #[cfg(not(feature = "encrypted"))]
+    let html = Document {
         title: "Synthetic invoice INV-61".into(),
         ..Document::default()
-    };
-    let html = doc.html(Paper::A4);
+    }.html(Paper::A4);
     for _ in 0..2 {
         let job = Job::new()?;
         let mut child = job.command(&html, true)?.spawn()?;

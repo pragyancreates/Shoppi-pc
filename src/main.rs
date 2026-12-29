@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, feature = "rune", not(test)), windows_subsystem = "windows")]
+
 mod books;
 #[cfg(feature = "rune")]
 mod desktop;

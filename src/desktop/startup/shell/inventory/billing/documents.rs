@@ -1,9 +1,11 @@
 use super::{decimal, paper::Document};
+mod a4;
 use crate::store::inventory::{
     Customer,
     accounts::{Book, Entry},
     history::Invoice,
 };
+pub use a4::render as a4;
 
 fn words(n: u64) -> String {
     const SMALL: [&str; 20] = [
@@ -82,8 +84,14 @@ fn historical_heads_must_prove_a_unique_rate() {
 }
 
 fn rate(stored: i64, [base, c, s, i, _]: [i64; 5]) -> String {
+    proven_rate(stored, [base, c, s, i])
+        .map(|pct| format!("{}%", decimal(pct)))
+        .unwrap_or_else(|| "Historical".into())
+}
+
+fn proven_rate(stored: i64, [base, c, s, i]: [i64; 4]) -> Option<i64> {
     if stored > 0 || (stored == 0 && c == 0 && s == 0 && i == 0) {
-        return format!("{}%", decimal(stored));
+        return Some(stored);
     }
     let mut found = None;
     if base > 0 && ((c == 0 && s == 0) || i == 0) {
@@ -93,13 +101,13 @@ fn rate(stored: i64, [base, c, s, i, _]: [i64; 5]) -> String {
                 && c.abs_diff(s) <= 1
             {
                 if found.is_some() {
-                    return "Historical".into();
+                    return None;
                 }
-                found = Some(format!("{pct}.00%"));
+                found = Some(pct as i64 * 100);
             }
         }
     }
-    found.unwrap_or_else(|| "Historical".into())
+    found
 }
 
 #[test]
@@ -115,18 +123,22 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
     #[cfg(feature = "encrypted")]
     {
         for kind in ["local", "interstate", "mixed"] {
-            let sale = crate::store::inventory::checkout::document_fixture(kind)?;
+            let (sale, bank) = crate::store::inventory::checkout::document_fixture(kind)?;
             for (paper, size) in Paper::ALL.into_iter().zip(["A4", "A5", "55", "80"]) {
-                let doc = invoice(&sale, paper.roll());
-                std::fs::write(
-                    root.join(format!("{kind}-{size}.pdf")),
-                    paper::pdf(&doc.html(paper))?,
-                )?;
+                let html = if paper == Paper::A4 {
+                    a4(&sale, &bank)
+                } else {
+                    invoice(&sale, paper.roll()).html(paper)
+                };
+                std::fs::write(root.join(format!("{kind}-{size}.pdf")), paper::pdf(&html)?)?;
             }
         }
         let (historical, purchase, payment) = crate::store::inventory::tally::imported_fixture()?;
+        std::fs::write(
+            root.join("tally-sale.pdf"),
+            paper::pdf(&a4(&historical, &Default::default()))?,
+        )?;
         for (name, doc) in [
-            ("tally-sale", invoice(&historical, false)),
             ("tally-purchase", receipt(&purchase)),
             ("tally-receipt", receipt(&payment)),
         ] {
@@ -192,6 +204,7 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
         sale.lines.push(DraftLine {
             product: Item {
                 name: format!("SKU{n:03}"),
+                unit: "Nos.".into(),
                 price: 295,
                 gst: 1800,
                 code: "0099".into(),
@@ -204,7 +217,11 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
             } else {
                 String::new()
             },
-            serials: vec![],
+            serials: if n == 0 {
+                vec!["SN<01>&A".into()]
+            } else {
+                vec![]
+            },
         });
         sale.amounts.push([250, 23, 22, 0, 295]);
     }
@@ -289,6 +306,8 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
                     Ok(())
                 },
             )?;
+        } else if paper == Paper::A4 {
+            std::fs::write(path, paper::pdf(&a4(&sale, &Default::default()))?)?;
         } else {
             std::fs::write(path, paper::pdf(&doc.html(paper))?)?;
         }

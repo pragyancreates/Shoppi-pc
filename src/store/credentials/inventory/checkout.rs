@@ -422,12 +422,12 @@ impl Session {
 #[cfg(all(test, feature = "encrypted"))]
 #[test]
 fn sales_search_matches_a_later_item_once() -> Result<()> {
-    assert_eq!(document_fixture("mixed")?.tax, [30000, 0, 0, 4100]);
+    assert_eq!(document_fixture("mixed")?.0.tax, [30000, 0, 0, 4100]);
     Ok(())
 }
 
 #[cfg(all(test, feature = "encrypted"))]
-pub(crate) fn document_fixture(kind: &str) -> Result<super::history::Invoice> {
+pub(crate) fn document_fixture(kind: &str) -> Result<(super::history::Invoice, [String; 4])> {
     use super::super::Store;
     use super::billing::Contact;
     let store = Store::new(&std::env::temp_dir().join(text_id(uuid()?)), 10)?;
@@ -437,6 +437,10 @@ pub(crate) fn document_fixture(kind: &str) -> Result<super::history::Invoice> {
     let mut settings = s.settings(10)?;
     settings.name = "North".into();
     settings.state = "18".into();
+    settings.holder = "North".into();
+    settings.bank = "Demo Bank".into();
+    settings.account = "000123".into();
+    settings.branch_ifsc = "Test Branch".into();
     s.save_settings(10, &settings)?;
     let buyer = s.save_customer(10, "", "Mira", "001", "")?;
     let mut d = Draft {
@@ -473,10 +477,11 @@ pub(crate) fn document_fixture(kind: &str) -> Result<super::history::Invoice> {
     item.gst = 1200;
     s.save_item(10, &item, &[])?;
     drop(s);
-    let reprint = store.unlock(owner)?.invoice(10, &key)?;
+    let session = store.unlock(owner)?;
+    let reprint = session.invoice(10, &key)?;
     assert_eq!(saved.tax, reprint.tax);
     assert_eq!(saved.amounts, reprint.amounts);
-    Ok(reprint)
+    Ok((reprint, session.invoice_bank(10)?))
 }
 
 #[cfg(all(test, feature = "encrypted"))]

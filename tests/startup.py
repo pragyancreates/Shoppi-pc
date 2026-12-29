@@ -42,6 +42,7 @@ def visible(pid):
 
 def check_frame(ui):
     from ctypes.wintypes import POINT, RECT
+    from PIL import ImageGrab
     hwnd = ctypes.c_void_p(ui.FindWindowW(None, "Shoppi"))
     style = ui.GetWindowLongW(hwnd, -16)
     assert style & 0x000F0000 == 0x000F0000  # resize, system menu, maximize and minimize
@@ -54,6 +55,22 @@ def check_frame(ui):
         assert ui.ClientToScreen(hwnd, ctypes.byref(origin))
         # Allow the invisible resize border, but no extra caption above the client.
         assert origin.y - bounds.top <= origin.x - bounds.left + 2
+        client = RECT()
+        assert ui.GetClientRect(hwnd, ctypes.byref(client))
+        scale = ui.GetDpiForWindow(hwnd) / 96
+        def hit(x, y):
+            point = ((origin.y + round(y * scale)) & 65535) << 16
+            point |= (origin.x + round(x * scale)) & 65535
+            return ui.SendMessageW(hwnd, 0x84, 0, point)  # WM_NCHITTEST
+        assert hit(100, 16) == 2  # HTCAPTION
+        assert [hit(client.right / scale - x, 16) for x in (115, 69, 23)] == [8, 9, 20]
+        if not maximized:
+            assert hit(100, 1) == 12  # HTTOP
+        folder = Path("startup")
+        folder.mkdir(exist_ok=True)
+        state = "maximized" if maximized else "restored"
+        ImageGrab.grab(bbox=(origin.x, origin.y, origin.x + client.right,
+                             origin.y + client.bottom)).save(folder / f"native-{state}.png")
 
 
 launch_start = time.monotonic()

@@ -150,7 +150,10 @@ impl Session {
             }
         }
         let view = Arc::new(Overview { board, presets, plans, alerts });
-        self.authorize(id, Operation::Inventory)?.overview.borrow_mut().overview = Some((now, view.clone()));
+        // A cold read on a large book can itself take longer than the reuse
+        // interval. Start the interval only once the snapshot is available.
+        self.authorize(id, Operation::Inventory)?.overview.borrow_mut().overview =
+            Some((std::time::Instant::now(), view.clone()));
         Ok(view)
     }
 }

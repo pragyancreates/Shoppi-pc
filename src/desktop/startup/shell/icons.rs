@@ -1,6 +1,10 @@
 use rune::Icon;
 
 macro_rules! glyph {
+    ($name:ident, $data:ident, $path:literal) => {
+        pub(super) const $data: &str = $path;
+        glyph!($name, $path);
+    };
     ($name:ident, $path:literal) => {
         pub(in crate::desktop::startup) const $name: Icon = Icon::svg(stringify!($name), concat!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d=""#,
@@ -66,10 +70,10 @@ glyph!(
     "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"
 );
 glyph!(EXIT, "M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5");
-glyph!(KEY, "M12 14a5 5 0 1 1-2-2L20 2l2 2-3 3 1 1-3 3-1-1z");
+glyph!(KEY, KEY_PATH, "M12 14a5 5 0 1 1-2-2L20 2l2 2-3 3 1 1-3 3-1-1z");
 glyph!(MENU, "M3 4h18v16H3zM9 4v16");
 glyph!(BELL, "M3 17q3-3 3-8a6 6 0 0 1 12 0q0 5 3 8zM10 21h4");
-glyph!(REFRESH, "M20 10a8 8 0 1 0 0 5M20 4v6h-6");
+glyph!(REFRESH, REFRESH_PATH, "M20 10a8 8 0 1 0 0 5M20 4v6h-6");
 glyph!(
     CLIPBOARD,
     "M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 2h6v4H9zM8 11h.1M12 11h4M8 16h.1M12 16h4"

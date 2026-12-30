@@ -56,11 +56,25 @@ fn stroke(d: String, size: f32, fg: Color) -> El {
     icon(OwnedIcon::from_parts("rail", 24., body), size).color(fg)
 }
 
+// Rotate the actual SVG strokes. Rune's offline renderer can leave a rotated
+// icon layer upright. Pad the viewBox so the key tip clears the edge mid-turn.
+fn turned(path: &str, degrees: f32, pivot: (f32, f32), size: f32, ink: Color) -> El {
+    let (x, y) = pivot;
+    let body = format!(
+        r#"<path transform="translate(4 4) rotate({degrees} {x} {y})" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="{path}"/>"#
+    );
+    let margin = size / 6.;
+    col().size(size, size).child(
+        icon(OwnedIcon::from_parts("turn", 32., body), size + 2. * margin)
+            .color(ink).absolute(-margin, -margin),
+    )
+}
+
 pub(in crate::desktop::startup) fn access_key(t: f32, ink: Color) -> El {
     let advance = smooth(t / 0.3) - smooth((t - 0.7) / 0.3);
     let turn = smooth((t - 0.25) / 0.25) - smooth((t - 0.5) / 0.25);
     col().key("access-glyph").size(36., 36.).child(
-        icon(&icons::KEY, 20.).color(ink).rotate(turn * PI / 6.)
+        turned(icons::KEY_PATH, turn * 30., (12., 12.), 20., ink)
             .absolute(8. + 4. * advance, 8. - 4. * advance)
     )
 }
@@ -168,9 +182,9 @@ pub(super) fn draw(
             line(format!("M3 7H{a}M{c} 7H21M3 17H{b}M{d} 17H21M{a} 5h4v4h-4zM{b} 15h4v4h-4z"))
         }
         "help" => layer(line("M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 17h.01".into()))
-            .child(line("M9 9a3 3 0 1 1 4 3q-1 0-1 2".into())
-                .origin(0.5, 17. / 24.).rotate(0.32 * beat).absolute(0., 0.)),
-        "refresh" | "refresh-list" => icon(glyph, size).color(fg).rotate(2. * PI * smooth(t)),
+            .child(turned("M9 9a3 3 0 1 1 4 3q-1 0-1 2", 18. * beat, (12., 17.), size, fg)
+                .absolute(0., 0.)),
+        "refresh" | "refresh-list" => turned(icons::REFRESH_PATH, 360. * smooth(t), (12., 12.), size, fg),
         "search" => icon(glyph, size).color(fg)
             .transform_matrix([1., 0., 0., 1., 3. * beat, -beat]),
         "menu" => {
@@ -202,14 +216,11 @@ pub(super) fn draw(
             .transform_matrix([1., 0., 0., 1., 0., feed * k])
         }
         "customers" => {
-            let person = line("M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 6-4t6 4v2".into());
-            let friend = line("M16 4a4 4 0 0 1 0 8m1 3q5 0 5 6".into());
-            layer(person.origin(0.33, 0.88).rotate(0.095 * beat)).child(
-                friend
-                    .origin(0.8, 0.88)
-                    .rotate(-0.085 * beat)
-                    .absolute(0., 0.),
-            )
+            let person = turned("M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 6-4t6 4v2",
+                                5.4 * beat, (8., 21.), size, fg);
+            let friend = turned("M16 4a4 4 0 0 1 0 8m1 3q5 0 5 6",
+                                -4.9 * beat, (19., 21.), size, fg);
+            layer(person).child(friend.absolute(0., 0.))
         }
         "daybook" => {
             let y = 11. + 10. * smooth(t);
@@ -261,7 +272,7 @@ pub(super) fn draw(
             for axle in [6, 18] {
                 d += &format!("M{axle} 18l{} {}", angle.cos() * 2., angle.sin() * 2.);
             }
-            let truck = line(d).rotate(-0.11 * (t * PI * 2.).sin());
+            let truck = turned(&d, -6.3 * (t * PI * 2.).sin(), (12., 12.), size, fg);
             col().size(size, size).child(
                 col()
                     .size(42., 42.)

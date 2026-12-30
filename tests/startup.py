@@ -463,11 +463,11 @@ if "setup" in groups:
             if mode == "off":
                 (copy / "Shoppi/motion-off").write_bytes(b"off")
             replay(stage, opened + ["Enter"], "Your store is ready.", frame_ms=ms,
-                   video=ms == 550 and mode != "reduced", reduced=mode == "reduced")
+                   video=ms == 550, reduced=mode == "reduced")
             assert "focused" in control_states(stage, "Add Item")
             replay(f"empty-box-{mode}-{ms}", opened + ["g", "c"], "No products found.",
                    size="1366x900", theme="dark", frame_ms=ms, reduced=mode == "reduced",
-                   video=ms == 550 and mode != "reduced")
+                   video=ms == 550)
     for stage, tabs, destination in (("add-item", 0, "Add Item"), ("new-invoice", 1, "New Invoice")):
         # Each run needs its own unfinished synthetic books: Done lasts one session.
         os.environ[data_home] = str(shutil.copytree(fresh, root / stage))
@@ -985,7 +985,7 @@ if "commands" in groups:
                     (copy / "Shoppi/motion-off").write_bytes(b"off")
                 stage = f"saved-{mode}-{ms}"
                 replay(stage, review_paid + ["Enter"], "Posted INV/", frame_ms=ms,
-                       reduced=mode == "reduced", video=ms == 520 and mode != "reduced", size="900x900")
+                       reduced=mode == "reduced", video=ms == 520, size="900x900")
                 assert "focused" in control_states(stage, "Start New Invoice")
                 os.environ[data_home] = str(fresh)
     with tempfile.TemporaryDirectory() as folder:
@@ -1023,7 +1023,7 @@ if "commands" in groups:
     copy_replay("copy-mid", 130)
     copy_replay("copy-denied", 130, accepted=False)
     replay("copy-key", detail + ["Tab", "Tab", "Enter"], "Invoice number copied.",
-           size="900x900", frame_ms=130, reduced=True, theme="dark", outcome="copy=accepted")
+           size="900x900", frame_ms=130, reduced=True, theme="dark", video=True, outcome="copy=accepted")
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
         os.environ[data_home] = str(copy)
@@ -1063,7 +1063,7 @@ if "commands" in groups:
                 stage = f"quantity-{mode}-{ms}"
                 scans = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter"] * 3
                 replay(stage, scans, "2. North Leaf", size="1080x900", frame_ms=ms,
-                       rapid=4, reduced=mode == "reduced", video=ms == 350 and mode != "reduced")
+                       rapid=4, reduced=mode == "reduced", video=ms == 350)
                 assert "focused" in control_states(stage, "Scan or enter barcode / model / SKU")
                 assert control_node(stage, "Item quantity 3")
                 os.environ[data_home] = str(fresh)

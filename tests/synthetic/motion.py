@@ -68,7 +68,7 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
         os.environ["SHOPPI_PRINT_REPLAY"] = "accepted"
         try:
             replay("print-" + mode, request, "Print dialog requested.", size="1100x900",
-                   frame_ms=600, video=not reduced, reduced=reduced)
+                   frame_ms=600, video=True, reduced=reduced)
             if mode == "normal":
                 replay("print-feed", request, "Print dialog requested.", size="1100x900", frame_ms=190)
                 for outcome, message in (("cancelled", "Print cancelled."), ("failed", "Cannot open print dialog.")):
@@ -102,10 +102,13 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
         for at in (ms, 500):
             replay(f"tools-{action}-{at}", login + [tap(action)], label, size="1366x900",
                    frame_ms=at, theme="light")
-    assert ImageChops.difference(button_ink(output, "tools-refresh-130", "refresh"),
-                                button_ink(output, "tools-refresh-500", "refresh")).getbbox()
-    replay("tools-list", login + ["g", "v", tap("refresh-list")], "Local books refreshed.",
-           size="1366x900", frame_ms=130, theme="light", video=True)
+    assert glyph_changed(button_ink(output, "tools-refresh-130", "refresh"),
+                         button_ink(output, "tools-refresh-500", "refresh")), "toolbar rotation"
+    for stage, ms in (("tools-list-mid", 130), ("tools-list", 500)):
+        replay(stage, login + ["g", "v", tap("refresh-list")], "Local books refreshed.",
+               size="1366x900", frame_ms=ms, theme="light", video=ms == 500)
+    assert glyph_changed(button_ink(output, "tools-list-mid", "refresh-list", 20),
+                         button_ink(output, "tools-list", "refresh-list", 20)), "list rotation"
     replay("tools-failed", login + [tap("refresh")], "Cannot refresh local books.",
            outcome="refresh=failed", size="1366x900", frame_ms=130, theme="light")
     replay("tools-repeat", login + [tap("refresh"), tap("refresh")], "Local books refreshed.",
@@ -128,8 +131,10 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
     for ms in (160, 460):
         replay(f"rail-key-{ms}", login + [tap("change-password")], "Current password",
                size="1080x820", frame_ms=ms)
-    assert ImageChops.difference(button_ink(output, "rail-key-160", "access-glyph"),
-                                button_ink(output, "rail-key-460", "access-glyph")).getbbox()
+    # Align the 4 px diagonal advance so a slide alone cannot pass as a turn.
+    turned = button_ink(output, "rail-key-160", "access-glyph").crop((4, 0, 24, 20))
+    resting = button_ink(output, "rail-key-460", "access-glyph").crop((0, 4, 20, 24))
+    assert glyph_changed(turned, resting), "access key rotation"
     for route, label, duration in routes:
         times = [duration // 2, duration + 100]
         if route == "suppliers":

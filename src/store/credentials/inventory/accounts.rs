@@ -288,11 +288,20 @@ impl Session {
         }
         let term = search.trim().to_lowercase();
         let tx = a.books.unchecked_transaction()?;
-        prepare_invoices(&tx)?;
-        tx.execute_batch(PROFILES)?;
-        tx.execute_batch(REFERENCES)?;
-        tx.execute_batch(super::orders::ORDERS)?;
-        let mut q = tx.prepare(ACTIVITY)?;
+        // Preparing the actual read verifies all required tables in this snapshot.
+        // Only writes need to install invoice guards and backfill seals.
+        let mut q = match tx.prepare(ACTIVITY) {
+            Ok(query) => query,
+            Err(_) => {
+                // Empty and partial books still get the original temporary setup.
+                // Retry inside the same rollback-only transaction.
+                prepare_invoices(&tx)?;
+                tx.execute_batch(PROFILES)?;
+                tx.execute_batch(REFERENCES)?;
+                tx.execute_batch(super::orders::ORDERS)?;
+                tx.prepare(ACTIVITY)?
+            }
+        };
         let mut rows = q.query(params![a.slots.company, buyer, from, to, kind])?;
         // Leave unfiltered ledger and receipt reads on the original query.
         // Keep only matching invoice IDs and preserve Rust Unicode matching.
@@ -371,4 +380,42 @@ impl Session {
         // Roll back any schema initialization on previously empty books.
         Ok(result)
     }
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn daybook_rechecks_schema_without_persisting_setup() -> Result<()> {
+    use super::super::{Store, sales::text_id, uuid};
+    let store = Store::new(&std::env::temp_dir().join(text_id(uuid()?)), 10)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    {
+        let session = store.unlock(owner)?;
+        let db = &session.authorize(10, Operation::Billing)?.books;
+        let version = || db.query_row("PRAGMA schema_version", [], |r| r.get::<_, i64>(0));
+        let read = || session.daybook(10, ("", ""), "", "");
+        let empty = version()?;
+        assert!(read()?.rows.is_empty());
+        assert_eq!(version()?, empty);
+
+        prepare_invoices(db)?;
+        db.execute_batch(PROFILES)?;
+        db.execute_batch(REFERENCES)?;
+        db.execute_batch(super::orders::ORDERS)?;
+        db.execute_batch("PRAGMA query_only=ON")?;
+        for _ in 0..2 {
+            assert!(read()?.rows.is_empty());
+        }
+        db.execute_batch("PRAGMA query_only=OFF; DROP TABLE reference_vouchers")?;
+        let partial = version()?;
+        db.execute_batch("PRAGMA query_only=ON")?;
+        assert!(read().is_err());
+        db.execute_batch("PRAGMA query_only=OFF")?;
+        assert!(read()?.rows.is_empty());
+        assert_eq!(version()?, partial);
+        assert!(!db.table_exists(None, "reference_vouchers")?);
+    }
+    let reopened = store.unlock(owner)?;
+    assert!(reopened.daybook(10, ("", ""), "", "")?.rows.is_empty());
+    Ok(())
 }

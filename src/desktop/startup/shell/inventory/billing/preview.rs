@@ -196,6 +196,10 @@ struct Reviewed {
 }
 
 pub(super) struct Preview {
+    hover: bool,
+    focus: bool,
+    fold_from: f32,
+    activated: bool,
     reviewed: std::cell::OnceCell<Reviewed>,
     delivery: Option<Delivery>,
     source: Source,
@@ -217,7 +221,16 @@ impl Startup {
             return self.feedback("Local preferences unavailable.", tx);
         };
         let paper = source.surface().read(&dir);
+        self.shell.motion.effects = Default::default();
+        if source.surface() == Surface::Invoice {
+            self.shell.motion.page = None;
+            self.effect(0, "paper", tx);
+        }
         self.shell.bill.preview = Some(Preview {
+            hover: false,
+            focus: false,
+            fold_from: 0.,
+            activated: false,
             source,
             reviewed: Default::default(),
             delivery: None,
@@ -244,6 +257,7 @@ impl Startup {
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
         if let Some(preview) = self.shell.bill.preview.take() {
             self.shell.motion.gesture = None;
+            self.shell.motion.effects = Default::default();
             self.shell.bill.path = TextEdit::new("");
             tx.focus_when_shown(preview.source.focus(), true);
             tx.scroll_center(preview.source.focus());
@@ -402,6 +416,25 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
 }
 
 impl Preview {
+    fn corner(&self, t: f32) -> f32 {
+        if self.activated { return 0.; }
+        let end = if self.hover || self.focus { 1. } else { 0. };
+        self.fold_from + (end - self.fold_from) * t * t * (3. - 2. * t)
+    }
+
+    fn fold(s: &mut Startup, pointer: bool, active: bool, tx: &mut Tx) {
+        let t = s.progress("fold").unwrap_or(1.);
+        let Some(view) = &mut s.shell.bill.preview else { return };
+        let before = view.hover || view.focus;
+        let from = view.corner(t);
+        if pointer { view.hover = active; } else { view.focus = active; }
+        if before != (view.hover || view.focus) {
+            view.fold_from = from;
+            view.activated = false;
+            if s.progress("print").is_none() { s.effect(0, "fold", tx); }
+        }
+    }
+
     // A changed book must be reviewed explicitly. Never substitute a new
     // document during scrolling or between the preview and delivery.
     fn review(&self, s: &Startup) -> Option<&Document> {
@@ -746,12 +779,32 @@ impl Preview {
             sheet = sheet.child(caption(value).wrap());
         }
         let mut print = button(p, "print-document", "System print…", |s, tx| {
+            if let Some(v) = &mut s.shell.bill.preview { v.activated = true; }
             s.deliver_document(tx, Action::Print)
         });
         if surface == Surface::Invoice {
             let feed = s.progress("print").unwrap_or(1.);
-            print = print.child(super::super::super::gestures::receipt(feed, p.foreground)
-                .absolute(12., 8.));
+            let corner = if s.animations && !s.system_still.get() && feed == 1. {
+                self.corner(s.progress("fold").unwrap_or(1.))
+            } else { 0. };
+            print = print
+                .on_hover_change(|s: &mut Startup, on, tx| Self::fold(s, true, on, tx))
+                .on_focus_change(|s: &mut Startup, on, tx| Self::fold(s, false, on, tx))
+                .child(super::super::super::gestures::receipt(feed, p.foreground, corner)
+                    .absolute(12., 8.).inert());
+            if let Some(t) = s.progress("paid") {
+                let ms = t * 288.;
+                let scale = if ms < 180. { 0.98 + 0.14 * (1. - ms / 180.).powi(2) }
+                    else { 1. - 0.02 * ((288. - ms) / 108.).powi(2) };
+                let angle = (-6_f32).to_radians();
+                let (sin, cos) = (angle.sin() * scale, angle.cos() * scale);
+                sheet = sheet.child(caption("PAID").color(p.stock_healthy).padding(5.)
+                    .border(2., p.stock_healthy).radius(4.).absolute((width - 84.).max(0.), 6.)
+                    .transform_matrix([cos, sin, -sin, cos, 0., 0.]).inert());
+            }
+            let dy = -12. * (1. - s.progress("paper").unwrap_or(1.)).powi(3);
+            sheet = rune::col().w_full().clip_rounded(0.)
+                .child(sheet.transform_matrix([1., 0., 0., 1., 0., dy]));
         }
         el = el
             .child(sheet)

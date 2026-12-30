@@ -124,6 +124,7 @@ pub(in crate::desktop::startup::shell) struct Bill {
     fields: [TextEdit; 11],
     sale: sales::Entry,
     invoice_scroll: [f32; 2],
+    gap: Option<(usize, f32)>,
     opening_invoice: bool,
     submission: Option<[u8; 16]>,
     recovery: Option<Draft>,
@@ -148,6 +149,7 @@ impl Default for Bill {
         Self {
             sale: Default::default(),
             invoice_scroll: [0.; 2],
+            gap: None,
             opening_invoice: false,
             fields: ["", "", "", "", "1", "", "", "", "", "", ""].map(TextEdit::new),
             submission: None,
@@ -419,7 +421,9 @@ impl Startup {
                     if acknowledged && let Some(browser) = &mut self.shell.bill.history {
                         browser.pending = false;
                     }
+                    let paid = r.due == 0 && r.totals.grand > 0;
                     self.preview_document(preview::Source::Invoice(r.invoice), tx);
+                    if paid && self.shell.bill.preview.is_some() { self.effect(1, "paid", tx); }
                 } else {
                     self.animate("saved", tx);
                 }
@@ -748,7 +752,11 @@ impl Startup {
         for (i, value) in ["", "1", "", ""].into_iter().enumerate() {
             b.fields[i + 3] = TextEdit::new(value)
         }
+        let discounted = b.lines.last().is_some_and(|l| l.discount.unwrap_or(0) > 0);
+        b.gap = None;
         self.animate("quantity", tx);
+        self.effect(1, "line", tx);
+        if discounted { self.effect(0, "discount", tx); }
         self.focus_product(tx);
     }
 }
@@ -888,7 +896,7 @@ pub(in crate::desktop::startup::shell) fn view(
         ));
     }
     el = sales::upper(el, s, p, session, id, width);
-    let mut items = sales::items(b, p, width, s.progress("quantity").unwrap_or(1.));
+    let mut items = sales::items(s, b, p, width, s.progress("quantity").unwrap_or(1.));
     for (index, row) in b.lines.iter().enumerate() {
         let product = &row.product;
         let mut parts = vec![format!("{}. {}", index + 1, product.name)];
@@ -907,15 +915,32 @@ pub(in crate::desktop::startup::shell) fn view(
         }
         parts.push(format!("GST {}%", decimal(product.gst)));
         let label = parts.join(" · ");
-        items = items
+        let newest = index + 1 == b.lines.len();
+        let dy = match (b.gap, s.progress("remove")) {
+            (Some((first, height)), Some(t)) if (first..first + 4).contains(&index) =>
+                height * (1. - t).powi(3),
+            _ => 0.,
+        };
+        let mut summary = rune::col().w_full()
             .child(
                 caption(label.clone())
                     .label(label)
                     .wrap()
                     .padding(10.)
-                    .fill(p.muted)
+                    .fill(if newest && let Some(t) = s.progress("line") {
+                        p.primary.alpha(0.12 * (1. - t))
+                    } else { p.muted })
                     .radius(8.),
-            )
+            );
+        if newest && let Some(t) = s.progress("discount") {
+            let angle = -12. * (1. - t).powi(2);
+            let svg = format!(r#"<path transform="rotate({angle} 12 12)" d="M5 19L19 5M6 5a2 2 0 1 0 .1 0M18 15a2 2 0 1 0 .1 0" stroke="currentColor" stroke-width="2" fill="none"/>"#);
+            summary = summary.child(rune::icon(rune::OwnedIcon::from_parts("percent", 24., svg), 18.)
+                .color(p.primary).absolute(width - 22., 6.).inert());
+        }
+        let line = rune::col().key(format!("invoice-row-{index}")).w_full().gap(12.)
+            .transform_matrix([1., 0., 0., 1., 0., dy])
+            .child(summary)
             .child(button(
                 p,
                 &format!("edit-line-{index}"),
@@ -938,11 +963,26 @@ pub(in crate::desktop::startup::shell) fn view(
                 p,
                 &format!("remove-{index}"),
                 &format!("Remove line {}", index + 1),
-                move |s, _| {
-                    s.shell.bill.edit_lines().remove(index);
-                    s.shell.bill.counted_item = None;
+                move |s, tx| {
+                    let repeated = s.progress("remove").is_some();
+                    let b = &mut s.shell.bill;
+                    if index >= b.lines.len() { return; }
+                    b.edit_lines().remove(index);
+                    b.counted_item = None;
+                    b.gap = None;
+                    s.shell.motion.effects = Default::default();
+                    if !repeated && index < b.lines.len() {
+                        tx.read_layout(format!("invoice-row-{index}"), move |s: &mut Startup, rect, tx| {
+                            if let Some([_, _, _, height]) = rect {
+                                s.shell.bill.gap = Some((index, height + 12.));
+                                s.effect(1, "remove", tx);
+                            }
+                        });
+                    }
+                    tx.focus_when_shown("barcode", true);
                 },
             ));
+        items = items.child(line);
     }
     el = el.child(items.child(sales::line_card(b, p, session, id, width)));
     let mut quoted = b.lines.clone();

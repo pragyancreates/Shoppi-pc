@@ -40,6 +40,12 @@ impl Startup {
         self.shell.motion.gesture = None;
         b.opening_invoice = true;
         b.invoice_scroll = [0.; 2];
+        let blank = !b.saved && b.lines.is_empty() && b.buyer.is_none()
+            && b.last.as_ref().is_some_and(|last| last.fields.iter().zip(&b.fields)
+                .all(|(value, field)| value == field.text.as_str())
+                && last.entry.as_ref().is_some_and(|entry| b.sale.matches_saved(entry)));
+        self.shell.motion.effects = Default::default();
+        if blank { self.effect(1, "fresh", tx); }
         tx.focus_when_shown("barcode", true);
         tx.scroll_to("billing-body", 0., 0.);
     }

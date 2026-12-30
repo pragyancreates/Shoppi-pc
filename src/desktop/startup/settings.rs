@@ -456,6 +456,7 @@ impl Startup {
             return;
         };
         let id = self.companies[*i].id;
+        self.speed.pending = None;
         self.notice = "";
         self.editor = Editor {
             tab,
@@ -1383,7 +1384,9 @@ fn system(s: &Startup, p: &theme::Palette, width: f32, id: u64) -> El {
                 .role("switch").checked(s.animations).min_h(36.)
                 .child(row().center_y().gap(12.)
                     .child(super::shell::toggle(p, s.animations))
-                    .child(caption("Interactive animations"))))
+                    .child(caption("Interactive animations"))
+                    .child(super::speed::demo(s, p))))
+            .child(super::speed::picker(s, p, width))
             .child(hint(p, "Animate icons, transitions and actions while you work. First-time company setup is separate."))
             .child(caption(format!(
                 "Lock after inactivity · Current: {duration}"

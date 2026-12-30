@@ -7,7 +7,7 @@ pub(super) use inventory::report_pdf;
 pub(super) mod gestures;
 mod help;
 mod planning;
-pub(super) use planning::toggle;
+pub(super) use planning::{toggle, thumb};
 mod migration;
 use super::control;
 use rune::Key;
@@ -275,6 +275,9 @@ enum Panel {
 #[derive(Default)]
 struct Motion {
     gesture: Option<gestures::Gesture>,
+    effects: [Option<gestures::Gesture>; 2],
+    wall: Option<f64>,
+    rate: u8,
     now: f64,
     opened: Option<f64>,
     closing: Option<(Panel, f64)>,
@@ -282,8 +285,14 @@ struct Motion {
 }
 
 impl Motion {
+    // Only the visual timeline is scaled. Wake deadlines stay on Rune's clock.
+    fn advance(&mut self, wall: f64) {
+        let previous = self.wall.replace(wall).unwrap_or(wall);
+        self.now += (wall - previous).max(0.) * f64::from(self.rate.max(1));
+    }
+
     fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
-        self.now = tx.clock();
+        self.advance(tx.clock());
         if matches!(slug, "theme" | "eye") && let Some(g) = self.gesture.as_mut().filter(|g| g.matches(slug)) {
             g.reverse(self.now);
         } else {
@@ -291,16 +300,16 @@ impl Motion {
         }
         if self.gesture.is_some() {
             tx.instant();
-            tx.wake_at(self.now + 1. / 60.);
+            tx.wake_at(tx.clock() + 1. / 60.);
         }
     }
 
     fn progress(&self, slug: &str) -> Option<f32> {
-        self.gesture.filter(|g| g.matches(slug)).map(|g| g.progress(self.now))
+        self.effects.iter().copied().flatten().chain(self.gesture).find(|g| g.matches(slug)).map(|g| g.progress(self.now))
     }
 
     fn active(&self) -> bool {
-        self.gesture.is_some()
+        self.gesture.is_some() || self.effects.iter().any(Option::is_some)
             || self.opened.is_some()
             || self.closing.is_some()
             || self.page.is_some()
@@ -310,13 +319,16 @@ impl Motion {
         if !self.active() {
             return false;
         }
-        self.now = tx.clock();
+        self.advance(tx.clock());
+        for effect in &mut self.effects {
+            *effect = effect.filter(|g| g.progress(self.now) < 1.);
+        }
         self.gesture = self.gesture.filter(|g| g.progress(self.now) < 1.);
         self.opened = self.opened.filter(|start| self.now - start < 0.2);
         self.page = self.page.filter(|start| self.now - start < 0.18);
         self.closing = self.closing.filter(|(_, start)| self.now - start < 0.15);
         tx.instant();
-        tx.wake_at(self.now + 1. / 60.);
+        if self.active() { tx.wake_at(tx.clock() + 1. / 60.); }
         true
     }
 
@@ -367,6 +379,11 @@ pub(super) struct Shell {
     customer_editor: inventory::billing::Bill,
     specs: Specifications,
     motion: Motion,
+    switch: Option<(String, f32)>,
+    plot: planning::Plot,
+    alert_counts: std::cell::Cell<Option<(usize, usize)>>,
+    alert_pending: std::cell::Cell<Option<&'static str>>,
+    alert_row: Option<usize>,
     panel: Option<(Panel, String)>,
     request: Option<Command>,
     prefix: Option<(char, f64)>,
@@ -410,6 +427,11 @@ impl Default for Shell {
     fn default() -> Self {
         Self {
             motion: Motion::default(),
+            switch: None,
+            plot: Default::default(),
+            alert_counts: Default::default(),
+            alert_pending: Default::default(),
+            alert_row: None,
             prefix: None,
             panel: None,
             request: None,
@@ -441,6 +463,22 @@ impl Default for Shell {
 }
 
 impl Startup {
+    pub(super) fn flip(&mut self, key: &str, on: bool, tx: &mut Tx) {
+        let (from, _) = self.thumb(key, on);
+        self.shell.switch = Some((key.to_owned(), from));
+        self.effect(0, "switch", tx);
+    }
+
+    pub(super) fn thumb(&self, key: &str, on: bool) -> (f32, f32) {
+        let end = if on { 1. } else { 0. };
+        if let Some((target, from)) = &self.shell.switch
+            && target == key && let Some(t) = self.progress("switch") {
+            let ease = t * t * (3. - 2. * t);
+            return (from + (end - from) * ease, 1. - 0.06 * (t * std::f32::consts::PI).sin());
+        }
+        (end, 1.)
+    }
+
     pub(super) fn toggle_animations(&mut self, tx: &mut Tx) {
         let saved = super::Store::local_root().is_ok_and(|root| {
             let path = root.join("Shoppi/motion-off");
@@ -455,13 +493,32 @@ impl Startup {
             return;
         }
         self.animations = !self.animations;
+        self.speed.pending = None;
         self.shell.motion = Motion::default();
         tx.settle();
+        if self.animations { self.effect(0, "demo", tx); }
         tx.focus_when_shown("interactive-animations", true);
+    }
+
+    pub(super) fn change_rate(&mut self, rate: u8, tx: &mut Tx) {
+        self.shell.motion.advance(tx.clock());
+        self.shell.motion.rate = rate;
+        self.speed.rate = rate;
+    }
+
+    pub(super) fn effect(&mut self, slot: usize, name: &'static str, tx: &mut Tx) {
+        if !self.animations || self.system_still.get() { return; }
+        let motion = &mut self.shell.motion;
+        motion.rate = self.speed.rate;
+        motion.advance(tx.clock());
+        motion.effects[slot] = gestures::Gesture::start(name, motion.now);
+        tx.instant();
+        tx.wake_at(tx.clock() + 1. / 60.);
     }
 
     pub(super) fn animate(&mut self, slug: &'static str, tx: &mut Tx) {
         if self.animations && !self.system_still.get() {
+            self.shell.motion.rate = self.speed.rate;
             self.shell.motion.activate(slug, tx);
         } else {
             // Land implicit Rune color and layout tracks on this same input frame.
@@ -477,8 +534,9 @@ impl Startup {
         tx.instant();
         let now = tx.clock();
         self.shell.motion = Motion {
-            now,
-            opened: Some(now),
+            wall: Some(now),
+            rate: self.speed.rate,
+            opened: Some(0.),
             ..Motion::default()
         };
         tx.wake_at(now + 1. / 60.);
@@ -575,6 +633,11 @@ impl Startup {
     }
 
     pub(super) fn shell_key(&mut self, event: &rune::KeyEvent, tx: &mut Tx) -> bool {
+        if self.speed.pending.is_some() && event.key == Key::Escape {
+            self.speed.pending = None;
+            tx.focus_when_shown("animation-speed", true);
+            return true;
+        }
         let prefix = self.shell.prefix.take();
         if !matches!(self.page, Page::Open(..))
             || self.setup.is_some()
@@ -673,7 +736,7 @@ impl Startup {
         false
     }
 
-    fn feedback(&mut self, message: &'static str, tx: &mut Tx) {
+    pub(super) fn feedback(&mut self, message: &'static str, tx: &mut Tx) {
         let until = tx.clock() + 5.0;
         self.shell.feedback = Some((message, until));
         tx.wake_at(until);
@@ -691,6 +754,10 @@ impl Startup {
     }
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
+        self.shell.motion.rate = self.speed.rate;
+        if let Some(event) = self.shell.alert_pending.take() {
+            self.effect(1, event, tx);
+        }
         let closing = self.shell.motion.closing.is_some();
         let stopped = (!self.animations || self.system_still.get()) && self.shell.motion.active();
         if stopped {
@@ -725,13 +792,6 @@ impl Startup {
             self.shell.close_panel(panel, tx);
         }
         let entering = destination.slug != self.shell.current.slug;
-        if entering {
-            tx.instant();
-            let now = tx.clock();
-            self.shell.motion.now = now;
-            self.shell.motion.page = Some(now);
-            tx.wake_at(now + 1. / 60.);
-        }
         if self.shell.current.slug == "invoices" && self.shell.bill.pending_receipt() {
             tx.focus_when_shown("back-history", true);
             return false;
@@ -766,7 +826,22 @@ impl Startup {
         self.shell.feedback = None;
         self.after_setup = None;
         self.settings = destination.slug == "settings";
-        self.shell.motion.activate(destination.slug, tx);
+        self.speed.pending = None;
+        self.shell.switch = None;
+        self.shell.plot = Default::default();
+        self.shell.alert_row = None;
+        self.shell.alert_pending.set(None);
+        self.shell.motion = Motion::default();
+        if entering && self.animations && !self.system_still.get() {
+            if destination.slug == "dashboard" {
+                self.effect(0, "cards", tx);
+            } else {
+                self.shell.motion.page = Some(0.);
+                tx.instant();
+                tx.wake_at(tx.clock() + 1. / 60.);
+            }
+        }
+        self.animate(destination.slug, tx);
         self.shell.current = destination;
         if destination.slug == "help" {
             self.shell.faq = TextEdit::new("");
@@ -842,6 +917,8 @@ impl Startup {
 }
 
 impl Shell {
+    pub(super) fn alert_waiting(&self) -> bool { self.alert_pending.get().is_some() }
+
     pub(super) fn discard_summary(&mut self) {
         self.invoices = None;
     }
@@ -850,8 +927,9 @@ impl Shell {
         tx.instant();
         let now = tx.clock();
         self.motion = Motion {
-            now,
-            closing: Some((panel, now)),
+            wall: Some(now),
+            rate: self.motion.rate,
+            closing: Some((panel, 0.)),
             ..Motion::default()
         };
         tx.wake_at(now + 1. / 60.);
@@ -1280,7 +1358,9 @@ pub(super) fn view(
     let mut tool = |el: El, glyph: &'static Icon, label: &'static str| {
         right -= size + 8.;
         let ink = p.sidebar_foreground;
-        let face = if glyph.name == icons::MODE.name && s.dark.is_some() {
+        let face = if glyph.name == icons::BELL.name {
+            gestures::bell(s, size * 0.45, ink)
+        } else if glyph.name == icons::MODE.name && s.dark.is_some() {
             gestures::theme(dark, s.progress("theme").unwrap_or(1.), size * 0.45, ink)
         } else {
             let action = if glyph.name == icons::REFRESH.name { "refresh" }
@@ -1311,6 +1391,11 @@ pub(super) fn view(
     let unread = inbox
         .as_ref()
         .map_or(0, |i| i.unread);
+    if let Ok(data) = &inbox && !data.orders_unavailable
+        && let Some((before, low)) = shell.alert_counts.replace(Some((unread, data.low_stock)))
+        && !reduced && unread > before {
+        shell.alert_pending.set(Some(if data.low_stock > low { "stock-arrival" } else { "arrival" }));
+    }
     let mut notifications = tool(
         control(
             p,
@@ -1325,6 +1410,12 @@ pub(super) fn view(
         &icons::BELL,
         "Notifications",
     );
+    if let Some(t) = s.progress("last").filter(|_| unread == 0) {
+        let k = (t * 312. / 168.).min(1.);
+        let diameter = 10. * (1. - k);
+        notifications = notifications.child(col().size(diameter, diameter).radius(diameter / 2.)
+            .absolute(size * 0.71 - k * 5., k * 10.).fill(p.primary).inert());
+    }
     if unread > 0 {
         let badge = if unread > 99 {
             "99+".to_owned()
@@ -1411,7 +1502,7 @@ pub(super) fn view(
                 p,
                 control(p, "menu", menu, |s, tx| {
                     s.shell.expanded ^= true;
-                    s.shell.motion.activate("menu", tx);
+                    s.animate("menu", tx);
                 }),
                 menu_size,
             )
@@ -1690,7 +1781,7 @@ pub(super) fn view(
         }
         "analytics" | "ai-insights" => {
             let insights = shell.current.slug == "ai-insights";
-            let render = || planning::view(content, p, session, company.id, &shell.planning, insights);
+            let render = || planning::view(content, p, session, company.id, &shell.planning, insights, &shell.plot);
             // Keep full movement text, keyboard targets and export rows together.
             // Reuse only after a fresh access check. Rolling age can change
             // between commits even if no writes have taken place.
@@ -1705,6 +1796,9 @@ pub(super) fn view(
             } else {
                 render()
             };
+            if !insights {
+                content = content.child(shell.plot.draw(s, p, page_width - 34.));
+            }
         }
         "purchase-orders" => {
             content = inventory::billing::purchases::view(
@@ -2314,4 +2408,38 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
     }
     std::fs::remove_dir_all(root)?;
     Ok(())
+}
+
+#[test]
+fn timed_visuals_preserve_pose_when_speed_changes() {
+    let mut motion = Motion::default();
+    motion.advance(10.);
+    motion.gesture = gestures::Gesture::start("suppliers", motion.now);
+    motion.advance(10.210);
+    motion.rate = 3;
+    assert!((motion.progress("suppliers").unwrap() - 0.5).abs() < 0.00001);
+    motion.advance(10.280);
+    assert!((motion.progress("suppliers").unwrap() - 1.).abs() < 0.00001);
+}
+
+#[test]
+fn visual_durations_scale_once_at_all_four_speeds() {
+    for rate in 1..=4 {
+        for (name, ms) in [
+            ("demo", 336.), ("cards", 408.), ("plot", 480.), ("period", 360.),
+            ("point", 144.), ("switch", 180.), ("arrival", 480.), ("last", 312.),
+            ("dismiss", 216.), ("read", 168.), ("scan", 228.), ("reject", 144.),
+            ("line", 360.), ("remove", 216.), ("discount", 240.), ("buyer", 300.),
+            ("method", 204.), ("paid", 288.), ("paper", 336.), ("fold", 168.), ("fresh", 264.)
+        ] {
+            let mut motion = Motion { rate, ..Motion::default() };
+            motion.advance(0.);
+            motion.effects[0] = gestures::Gesture::start(name, 0.);
+            let duration = ms / 1000. / f64::from(rate);
+            motion.advance(duration / 2.);
+            assert!((motion.progress(name).unwrap() - 0.5).abs() < 0.00001, "{name}");
+            motion.advance(duration + 0.000001);
+            assert_eq!(motion.progress(name), Some(1.), "{name}");
+        }
+    }
 }

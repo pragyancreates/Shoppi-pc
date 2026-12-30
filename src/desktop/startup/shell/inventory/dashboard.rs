@@ -194,7 +194,12 @@ pub(in crate::desktop::startup::shell) fn view(
         let mut row = rune::row().gap(16.).w_full();
         let width = (width - 16. * (cols - 1) as f32) / cols as f32;
         for n in start..start + cols {
-            row = row.child(metric(p, n, labels[n], counts, group, width));
+            let mut tile = metric(p, n, labels[n], counts, group, width);
+            if let Some(t) = s.progress("cards") {
+                let phase = ((408. * t - 36. * n as f32) / 300.).clamp(0., 1.);
+                tile = tile.transform_matrix([1., 0., 0., 1., 0., 4. * (1. - phase).powi(3)]);
+            }
+            row = row.child(tile);
         }
         el = el.child(row);
     }

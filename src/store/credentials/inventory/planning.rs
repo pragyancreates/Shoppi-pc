@@ -98,6 +98,7 @@ pub struct Alert {
 }
 #[derive(Default)]
 pub struct Inbox {
+    pub low_stock: usize,
     pub unread: usize,
     pub events: Vec<Alert>,
     pub muted: i64,
@@ -132,11 +133,13 @@ impl Session {
         let muted = states.remove("preferences").unwrap_or_default();
         let mut events = Vec::new();
         let mut unread = 0;
+        let mut low_stock = 0;
         let mut emit = |bit: i64, source: String, label: std::fmt::Arguments<'_>| {
             let id = format!("{bit}-{source}");
             let state = states.get(&id).copied().unwrap_or_default();
             if state != 2 && muted & bit == 0 {
                 unread += usize::from(state != 1);
+                low_stock += usize::from(bit == 1);
                 if !detailed { return; }
                 events.push(Alert {
                     id,
@@ -185,6 +188,7 @@ impl Session {
         let orders = if display { self.due_orders(id) } else { self.orders(id).map(std::sync::Arc::new) };
         let Ok(orders) = orders else {
             return Ok(Inbox {
+                low_stock,
                 events,
                 muted,
                 unread,
@@ -206,6 +210,7 @@ impl Session {
             }
         }
         Ok(Inbox {
+            low_stock,
             events,
             muted,
             unread,

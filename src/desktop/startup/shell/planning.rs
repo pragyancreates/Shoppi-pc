@@ -111,13 +111,14 @@ pub(super) fn inbox(
                     p,
                     &format!("pref-{bit}"),
                     &format!("{name} · {}", if on { "On" } else { "Off" }),
-                    move |s, _| {
+                    move |s, tx| {
+                        s.flip(&format!("pref-{bit}"), on, tx);
                         if let Some(value) = &mut s.shell.planning.draft {
                             *value ^= bit;
                         }
                     },
                 )
-                .role("switch")
+                .role("switch").checked(on)
                 .radius(12.)
                 .border(1., p.border)
                 .padding(13.)
@@ -139,7 +140,7 @@ pub(super) fn inbox(
                                         .wrap(),
                                 ),
                         )
-                        .child(toggle(p, on)),
+                        .child(thumb(p, on, s.thumb(&format!("pref-{bit}"), on))),
                 ),
             );
         }
@@ -153,6 +154,7 @@ pub(super) fn inbox(
                     if let Page::Open(session, ..) = &s.page
                         && session.alert(id, Action::Preferences(mask)).is_ok()
                     {
+                        s.shell.alert_counts.set(None);
                         close(s, tx);
                         s.feedback("Notification preferences saved.", tx);
                     } else {
@@ -199,15 +201,27 @@ pub(super) fn inbox(
     let Some(inbox) = data else {
         return layer.child(sheet.child(caption("Notifications unavailable.")));
     };
-    let action = |key: &str, label: &str, a: Action| {
+    let unread = inbox.unread;
+    let action = |key: &str, label: &str, a: Action, index: usize| {
         control(p, key, label, move |s, tx| {
             if let Page::Open(session, ..) = &s.page {
                 s.shell.planning.error = session.alert(id, a.clone()).is_err();
+                if !s.shell.planning.error {
+                    let after = session.display_inbox(id, false).ok().map(|i| i.unread);
+                    s.shell.alert_row = Some(index);
+                    if matches!(a, Action::Dismiss(_)) {
+                        s.effect(0, "dismiss", tx);
+                    }
+                    if unread > 0 && after == Some(0) {
+                        s.effect(1, "last", tx);
+                    } else if matches!(a, Action::Read(_)) && after.is_some_and(|n| n < unread) {
+                        s.effect(0, "read", tx);
+                    }
+                }
                 tx.focus_when_shown(format!("alert-tab-{}", s.shell.planning.tab), true);
             }
         })
     };
-    let unread = inbox.unread;
     let mut header = row().px(16.).h(56.).center_y().child(
         caption("Notifications")
             .font(title)
@@ -224,7 +238,7 @@ pub(super) fn inbox(
                     .color(p.primary_foreground),
             )
             .child(
-                action("read-all", "Mark all read", Action::ReadAll)
+                action("read-all", "Mark all read", Action::ReadAll, usize::MAX)
                     .size(102., 32.)
                     .center()
                     .hover(p.muted)
@@ -251,6 +265,7 @@ pub(super) fn inbox(
     let mut tabs = row().w(inner - 32.).padding(4.).radius(12.).fill(p.muted);
     for (i, name) in ["All", "Unread", "Stock", "PO"].into_iter().enumerate() {
         let mut tab = control(p, &format!("alert-tab-{i}"), name, move |s, tx| {
+            s.shell.alert_row = None;
             s.shell.planning.tab = i;
             tx.scroll_to("alert-list", 0., 0.);
         })
@@ -273,7 +288,9 @@ pub(super) fn inbox(
     }
     // Preserve the full focus and accessibility tree, including read and
     // dismiss controls outside the viewport. Only build it when inputs change.
-    let version = (id, inner.to_bits(), height.to_bits(), state.tab, state.error,
+    let dismissing = s.progress("dismiss");
+    let reading = s.progress("read");
+    let version = (s.shell.alert_row, dismissing.map(f32::to_bits), reading.map(f32::to_bits), id, inner.to_bits(), height.to_bits(), state.tab, state.error,
         inbox.orders_unavailable, &inbox.events, std::ptr::from_ref(p));
     let list = rune::memo("notification-rows", version, || {
         let mut list = col()
@@ -288,6 +305,9 @@ pub(super) fn inbox(
             list = list.child(caption("Order alerts unavailable. Showing stock alerts only.").wrap());
         }
         let mut empty = true;
+        let mut index = 0;
+        let ghost = |t: f32| col().h(48. * (1. - t)).w(inner - 12.).radius(8.)
+            .fill(p.muted).opacity(1. - t).transform_matrix([1., 0., 0., 1., 8. * t, 0.]).inert();
         for e in &inbox.events {
             let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
             if match state.tab {
@@ -299,6 +319,9 @@ pub(super) fn inbox(
                 continue;
             }
             empty = false;
+            let selected = s.shell.alert_row == Some(index);
+            if selected && let Some(t) = dismissing { list = list.child(ghost(t)); }
+            let dot = if !e.read { 6. } else if selected { 6. * (1. - reading.unwrap_or(1.)) } else { 0. };
             let label = caption(e.label.clone())
                 .font(TextStyle::new(14., 500.))
                 .w(inner - 96.)
@@ -309,7 +332,7 @@ pub(super) fn inbox(
                 action(
                     &format!("read-{}", e.id),
                     &format!("Mark read · {}", e.label),
-                    Action::Read(e.id.clone()),
+                    Action::Read(e.id.clone()), index,
                 )
                 .child(label)
             };
@@ -332,11 +355,13 @@ pub(super) fn inbox(
                         }),
                     )
                     .child(content)
+                    .child(col().absolute(26. - dot / 2., 10. - dot / 2.)
+                        .size(dot, dot).radius(dot / 2.).fill(p.primary).inert())
                     .child(
                         action(
                             &format!("alert-dismiss-{}", e.id),
                             "Dismiss",
-                            Action::Dismiss(e.id.clone()),
+                            Action::Dismiss(e.id.clone()), index,
                         )
                         .size(24., 24.)
                         .center()
@@ -344,7 +369,9 @@ pub(super) fn inbox(
                         .child(icon(&icons::CROSS, 14.)),
                     ),
             );
+            index += 1;
         }
+        if s.shell.alert_row == Some(index) && let Some(t) = dismissing { list = list.child(ghost(t)); }
         if empty {
             list = list.child(
                 col()
@@ -376,14 +403,18 @@ pub(super) fn inbox(
 }
 
 pub(in crate::desktop::startup) fn toggle(p: &theme::Palette, on: bool) -> El {
+    thumb(p, on, (if on { 1. } else { 0. }, 1.))
+}
+
+pub(in crate::desktop::startup) fn thumb(p: &theme::Palette, on: bool, (x, scale): (f32, f32)) -> El {
     col()
         .size(36., 20.)
         .radius(10.)
         .fill(if on { p.primary } else { p.border })
         .child(
             col()
-                .absolute(if on { 18. } else { 2. }, 2.)
-                .size(16., 16.)
+                .absolute(2. + 16. * x + 8. * (1. - scale), 2.)
+                .size(16. * scale, 16.)
                 .radius(8.)
                 .fill(p.background)
                 .shadow(1., 3., Color::default().alpha(0.14)),
@@ -405,7 +436,9 @@ pub(super) fn view(
     id: u64,
     state: &State,
     insights: bool,
+    plot: &Plot,
 ) -> El {
+    plot.days.borrow_mut().clear();
     // Keep exactly the rows reviewed on screen. Encoding is an export action,
     // never part of layout, scrolling or editing the destination.
     use crate::store::inventory::planning::{Row, Spend};
@@ -521,7 +554,15 @@ pub(super) fn view(
                         p,
                         &format!("range-{n}"),
                         &format!("{n} days"),
-                        move |s, _| s.shell.planning.days = n,
+                        move |s, tx| {
+                            if s.shell.planning.days != n {
+                                s.shell.plot.previous = s.shell.plot.positions(s.progress("period").unwrap_or(1.));
+                                s.shell.plot.hover = None;
+                                s.shell.plot.focus = None;
+                                s.shell.planning.days = n;
+                                s.effect(1, "period", tx);
+                            }
+                        },
                     )
                     .w(90.)
                     .fill(if n == state.days { p.muted } else { p.card }),
@@ -600,16 +641,8 @@ pub(super) fn view(
                 pair[usize::from(m.units < 0)] += i128::from(m.units).abs();
             }
             if !trend.is_empty() {
-                let peak = trend.values().map(|v| v[0] + v[1]).max().unwrap_or(0);
-                el = el.child(caption("Movement by day · UTC").font(theme::TITLE));
-                for (day, [added, removed]) in trend {
-                    el = el.child(chart(
-                        p,
-                        format!("{day} · +{added} in · −{removed} out"),
-                        added + removed,
-                        peak,
-                    ));
-                }
+                *plot.days.borrow_mut() = trend.into_iter()
+                    .map(|(day, units)| (day.to_owned(), units)).collect();
             }
             el = el.child(caption("Stock value and turnover").font(theme::TITLE));
         }
@@ -713,4 +746,106 @@ pub(super) fn view(
               }).is_ok_and(|bytes| output::save_bytes(path, &bytes).is_ok());
           s.feedback(if ok{"Report saved."}else{"Enter a new local CSV path."},tx)
       }))
+}
+
+// The report memo owns the query. Only the compact daily series is redrawn
+// on visual frames. No product, account or supplier details enter the plot.
+#[derive(Default)]
+pub(super) struct Plot {
+    days: std::cell::RefCell<Vec<(String, [i128; 2])>>,
+    previous: Vec<(String, f32)>,
+    entered: bool,
+    hover: Option<usize>,
+    focus: Option<usize>,
+    target: Option<usize>,
+    from: f32,
+}
+
+impl Plot {
+    fn positions(&self, t: f32) -> Vec<(String, f32)> {
+        let days = self.days.borrow();
+        let peak = days.iter().map(|(_, [a,b])| a + b).max().unwrap_or(1).max(1);
+        days.iter().map(|(day, [a,b])| {
+            let end = (a + b) as f32 / peak as f32;
+            let start = self.previous.binary_search_by(|(key, _)| key.cmp(day))
+                .ok().map_or(end, |i| self.previous[i].1);
+            (day.clone(), start + (end - start) * t)
+        }).collect()
+    }
+
+    fn radius(&self, t: f32) -> f32 {
+        let end = if self.hover.or(self.focus).is_some() { 5. } else { 3. };
+        self.from + (end - self.from) * t * t * (3. - 2. * t)
+    }
+
+    fn select(s: &mut Startup, index: usize, pointer: bool, active: bool, tx: &mut Tx) {
+        let t = s.progress("point").unwrap_or(1.);
+        let plot = &mut s.shell.plot;
+        let old = plot.hover.or(plot.focus);
+        let radius = plot.radius(t);
+        let slot = if pointer { &mut plot.hover } else { &mut plot.focus };
+        if active { *slot = Some(index); }
+        else if *slot == Some(index) { *slot = None; }
+        let next = plot.hover.or(plot.focus);
+        if old != next {
+            plot.from = radius;
+            plot.target = next.or(old);
+            s.effect(0, "point", tx);
+        }
+    }
+
+    pub(super) fn draw(&self, s: &Startup, p: &theme::Palette, width: f32) -> El {
+        let days = self.days.borrow();
+        if days.is_empty() { return col(); }
+        let width = width.clamp(64., 760.);
+        let t = s.progress("period").unwrap_or(1.);
+        let points = self.positions(1. - (1. - t).powi(3));
+        let path = |series: &[(String, f32)]| {
+            let mut d = String::new();
+            for (i, (_, v)) in series.iter().enumerate() {
+                let x = 6. + (width - 12.) * i as f32 / (series.len() - 1).max(1) as f32;
+                let y = 90. - 80. * v;
+                d += &format!("{} {x} {y} ", if i == 0 { "M" } else { "L" });
+            }
+            let svg = format!(r#"<path d="{d}" fill="none" stroke="currentColor" stroke-width="2"/>"#);
+            icon(rune::OwnedIcon::from_parts("daily", width, svg), width)
+                .color(p.primary).absolute(0., 0.).inert()
+        };
+        let fade = t < 1. && !self.previous.is_empty()
+            && !points.iter().any(|(d, _)| self.previous.binary_search_by(|(k, _)| k.cmp(d)).is_ok());
+        let reveal = s.progress("plot").unwrap_or(1.);
+        let mut graph = col().size(width, 100.).clip_rounded(0.)
+            .child(col().absolute(0., 90.).size(width, 1.).fill(p.border))
+            .on_mount(|s: &mut Startup, tx| {
+                if !s.shell.plot.entered {
+                    s.shell.plot.entered = true;
+                    if s.progress("period").is_none() { s.effect(1, "plot", tx); }
+                }
+            });
+        if fade { graph = graph.child(path(&self.previous).opacity(1. - t)); }
+        let mut series = col().absolute(0., 0.).size(width * reveal, 100.).clip_rounded(0.)
+            .child(path(&points)).opacity(if fade { t } else { 1. });
+        let mut labels = col().gap(4.).child(caption("Movement by day · UTC").font(theme::TITLE));
+        let radius = self.radius(s.progress("point").unwrap_or(1.));
+        for (n, (day, v)) in points.iter().enumerate() {
+            let [added, removed] = days[n].1;
+            let label = format!("{day} · +{added} in · −{removed} out");
+            let step = (width - 12.) / (points.len() - 1).max(1) as f32;
+            let x = 6. + n as f32 * step;
+            let y = 90. - 80. * v;
+            let r = if self.target == Some(n) { radius } else { 3. };
+            series = series.child(col().absolute(x - r, y - r).size(2. * r, 2. * r)
+                .radius(r).fill(p.primary).inert());
+            let hit = step.min(12.);
+            graph = graph.child(col().absolute(x - hit / 2., 0.).size(hit, 100.)
+                .key(format!("movement-{n}")).label(label.clone()).focusable(true)
+                .focus_ring(1., 0., p.ring)
+                .on_hover_change(move |s: &mut Startup, on, tx| Self::select(s, n, true, on, tx))
+                .on_focus_change(move |s: &mut Startup, on, tx| Self::select(s, n, false, on, tx)));
+            labels = labels.child(caption(label).wrap().color(if self.hover.or(self.focus) == Some(n) {
+                p.primary
+            } else { p.foreground }));
+        }
+        col().gap(6.).child(graph.child(series.inert())).child(labels)
+    }
 }

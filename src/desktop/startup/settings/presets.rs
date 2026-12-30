@@ -1,4 +1,4 @@
-use super::super::shell::toggle;
+use super::super::shell::thumb;
 use super::*;
 use crate::store::{
     Session,
@@ -177,7 +177,7 @@ fn primary(el: El, p: &theme::Palette, name: &str) -> El {
         .radius(12.)
         .child(label(name).color(p.primary_foreground))
 }
-fn switch(p: &theme::Palette, key: &str, name: &str, on: bool, count: i64) -> El {
+fn switch(s: &Startup, p: &theme::Palette, key: &str, name: &str, on: bool, count: i64) -> El {
     let target = key.to_owned();
     let text = name.to_owned();
     control(
@@ -190,13 +190,14 @@ fn switch(p: &theme::Palette, key: &str, name: &str, on: bool, count: i64) -> El
                 tx.focus_when_shown("cancel-preset", true);
             } else {
                 s.switch_preset(&target, !on);
+                if s.notice.is_empty() { s.flip(&target, on, tx); }
             }
         },
     )
-    .role("switch")
+    .role("switch").checked(on)
     .center()
     .size(36., 32.)
-    .child(toggle(p, on))
+    .child(thumb(p, on, s.thumb(key, on)))
 }
 
 pub(super) fn workspace(s: &Startup, p: &theme::Palette, w: f32, session: &Session, id: u64) -> El {
@@ -298,7 +299,7 @@ pub(super) fn workspace(s: &Startup, p: &theme::Palette, w: f32, session: &Sessi
         }
         let mut card = glass::card(col().w(w), p)
             .radius(16.)
-            .child(line.child(switch(p, target, group, *on, total)));
+            .child(line.child(switch(s, p, target, group, *on, total)));
         for (key, name, enabled) in items {
             let num = count(key);
             let fields =
@@ -320,7 +321,7 @@ pub(super) fn workspace(s: &Startup, p: &theme::Palette, w: f32, session: &Sessi
             );
             card = card
                 .child(row().px(16.).child(col().size(w - 34., 1.).fill(p.border)))
-                .child(line.child(switch(p, key, name, *enabled, num)));
+                .child(line.child(switch(s, p, key, name, *enabled, num)));
         }
         body = body.child(card);
     }
@@ -357,7 +358,7 @@ pub(super) fn workspace(s: &Startup, p: &theme::Palette, w: f32, session: &Sessi
                         s.edit_custom(Some(&k), 0, tx);
                     }
                 }))
-                .child(switch(p, key, name, *on, count(key))),
+                .child(switch(s, p, key, name, *on, count(key))),
         );
     }
     body.child(action(
@@ -682,7 +683,8 @@ pub(in crate::desktop::startup) fn dialog(
                         p,
                         &format!("template-toggle-{n}"),
                         &format!("{name} · {}", if value { "On" } else { "Off" }),
-                        move |s, _| {
+                        move |s, tx| {
+                            s.flip(&format!("template-toggle-{n}"), value, tx);
                             let t = &mut s.draft().template;
                             if n == 0 {
                                 t.track ^= true;
@@ -691,8 +693,8 @@ pub(in crate::desktop::startup) fn dialog(
                             }
                         },
                     )
-                    .role("switch")
-                    .child(toggle(p, value)),
+                    .role("switch").checked(value)
+                    .child(thumb(p, value, s.thumb(&format!("template-toggle-{n}"), value))),
                 ),
         );
     }

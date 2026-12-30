@@ -5,6 +5,7 @@ mod onboarding;
 mod output;
 mod settings;
 mod shell;
+mod speed;
 mod signin;
 mod updates;
 mod welcome;
@@ -70,6 +71,7 @@ struct Startup {
     connected: connected::State,
     welcome: welcome::Scene,
     animations: bool,
+    speed: speed::Preference,
     system_still: std::cell::Cell<bool>,
     dark: Option<bool>,
     shell: shell::Shell,
@@ -100,6 +102,7 @@ impl Startup {
             updates: Default::default(),
             connected: Default::default(),
             welcome: welcome::Scene::new(matches!(page, Page::Create), None),
+            speed: speed::Preference::load(),
             animations: Store::local_root()
                 .ok()
                 .is_none_or(|root| !root.join("Shoppi/motion-off").exists()),
@@ -155,6 +158,7 @@ impl Startup {
         };
         self.connected = Default::default();
         self.page = page;
+        self.speed.pending = None;
         self.shell = shell::Shell::default();
         self.setup = None;
         self.after_setup = None;
@@ -401,21 +405,14 @@ fn control(
     label: &str,
     action: impl Fn(&mut Startup, &mut Tx) + Clone + 'static,
 ) -> El {
-    let press = action.clone();
-    col()
+    speed::surface(col(), key)
         .key(key.to_owned())
         .role("button")
         .label(label.to_owned())
         .focusable(true)
         .focus_ring(2.0, 2.0, p.ring)
-        .on_key(move |s: &mut Startup, event, tx| {
-            if event.key == rune::Key::Enter {
-                action(s, tx);
-                return true;
-            }
-            false
-        })
-        .on_press(press)
+        .press_on_return()
+        .on_press(action)
 }
 
 #[derive(Clone, Copy)]
@@ -432,6 +429,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     s.system_still.set(system_still);
     let reduced = system_still || !s.animations;
     cx.reduced_motion(reduced);
+    speed::configure_buttons(s.speed.rate, reduced);
     let wizard = matches!(
         s.page,
         Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud
@@ -568,7 +566,11 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
                     .on_focus(true)
                     .delay(0.),
             );
-            shell::view(body, s, p, size, dark, reduced, frame)
+            let workspace = shell::view(body, s, p, size, dark, reduced, frame);
+            if s.shell.alert_waiting() {
+                cx.wake_at_wall_time(cx.wall_time() + std::time::Duration::from_millis(1));
+            }
+            workspace
         }
         Page::ChangePassword(i, _) => body
             .child(rune::row().center_y().gap(6.)

@@ -1296,6 +1296,12 @@ if "commands" in groups:
     bottom = dict(type="wheel", x=300, y=400, dy=-16000, precise=True)
     motion = settings + [bottom]
     replay("motion-default", motion, "Interactive animations · On")
+    speed = motion + [tap("animation-speed")]
+    replay("speed-default", speed, "1× Default")
+    replay("speed-cancel", speed + ["End", "Escape"], "Animation speed · 1 times")
+    replay("speed-save", speed + ["Home", "Right", "Right", "Enter"],
+           "Animation speed · 3 times", size="1080x920", frame_ms=400, video=True)
+    replay("speed-restart", motion, "Animation speed · 3 times", theme="dark")
     replay("motion-off", motion + [tap("interactive-animations")], "Interactive animations · Off")
     replay("motion-restart", motion, "Interactive animations · Off")
     replay("motion-keyboard", motion + [tap("interactive-animations"), "Enter"],
@@ -1312,6 +1318,12 @@ if "commands" in groups:
                 frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
         assert sum(x != y for x, y in zip(frames[0].getdata(), frames[1].getdata())) < 500, stage
     replay("motion-on", motion + [tap("interactive-animations")], "Interactive animations · On")
+    replay("speed-retained", motion, "Animation speed · 3 times")
+    replay("speed-system", speed + ["End", "Enter"], "Animation speed · 4 times", reduced=True)
+    replay("speed-company", other + login("south-pass")[2:] + [tap("settings"), "Left", "Left", bottom],
+           "Animation speed · 4 times")
+    replay("speed-tab", speed + ["Home", "Right", "Tab"], "Animation speed · 2 times")
+    replay("speed-restore", speed + ["Home", "Enter"], "Animation speed · 1 times")
     presets = profile + ["Left"]
     library = presets + [bottom, tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]

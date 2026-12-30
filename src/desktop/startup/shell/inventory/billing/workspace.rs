@@ -146,7 +146,7 @@ pub(in crate::desktop::startup::shell) fn dialog(
         body = preview.view(body.fill(p.muted.alpha(0.25)), s, p, inner - 10.);
     } else if let Some(editor) = &b.account {
         body = editor.view(
-            body,
+            s, body,
             p,
             !b.receipt
                 && session
@@ -323,6 +323,9 @@ fn invoice_dialog(
     } else {
         view(content, s, p, session, id, inner)
     };
+    if let Some(t) = s.progress("fresh") {
+        content = content.transform_matrix([1., 0., 0., 1., 0., 6. * (1. - t).powi(3)]);
+    }
     let panel = col()
         .role("dialog")
         .label(title.to_owned())
@@ -337,6 +340,7 @@ fn invoice_dialog(
             if s.shell.bill.invoice_scroll == next {
                 tx.live_only();
             } else {
+                if s.shell.bill.invoice_scroll[0] != next[0] { s.shell.bill.gap = None; }
                 s.shell.bill.invoice_scroll = next;
             }
         })

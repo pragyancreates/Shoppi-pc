@@ -276,21 +276,32 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
     let b = &mut s.shell.bill;
     match session.exact_item(s.companies[*i].id, &b.sale.scan.text) {
         Ok(product) => {
+            let repeat = b.counted_item.as_ref() == Some(&product.id);
+            let mut added = false;
             if !b.fields[3].text.is_empty() {
                 let Ok(line) = b.pending_line(session, s.companies[*i].id) else {
+                    s.effect(0, "reject", tx);
                     return s.feedback("Finish the current line first.", tx);
                 };
                 b.edit_lines().push(line);
+                added = !repeat;
                 for (index, value) in [(4, "1"), (5, ""), (6, ""), (10, "")] {
                     b.fields[index] = TextEdit::new(value);
                 }
             }
             b.pick_product(&product);
             b.counted_item = Some(product.id.clone());
+            b.gap = None;
             s.animate("quantity", tx);
+            s.effect(0, "scan", tx);
+            if added { s.effect(1, "line", tx); }
+            else { s.shell.motion.effects[1] = None; }
             tx.focus_when_shown("barcode", true);
         }
-        Err(_) => s.feedback("No unique match. Check barcode, model or SKU.", tx),
+        Err(_) => {
+            s.effect(0, "reject", tx);
+            s.feedback("No unique match. Check barcode, model or SKU.", tx);
+        }
     }
 }
 
@@ -542,6 +553,17 @@ pub(super) fn upper(
                 ),
             w,
         ));
+    if let Some(Buyer::Existing { label, .. }) = &b.buyer {
+        let initials: String = label.split_whitespace().filter_map(|word| word.chars().next()).take(2).collect();
+        let t = s.progress("buyer").unwrap_or(1.);
+        let angle = t.min(0.99999) * std::f32::consts::TAU;
+        let x = 14. + 13. * angle.sin();
+        let y = 14. - 13. * angle.cos();
+        let svg = format!(r#"<path d="M14 1A13 13 0 {} 1 {x} {y}" fill="none" stroke="currentColor" stroke-width="2"/>"#, u8::from(t > 0.5));
+        buyer = buyer.child(col().size(28., 28.).center().child(caption(initials).font(XS))
+            .child(icon(rune::OwnedIcon::from_parts("buyer-ring", 28., svg), 28.)
+                .absolute(0., 0.).color(p.primary).inert()));
+    }
     if b.buyer.is_none() && !b.fields[0].text.trim().is_empty() {
         buyer = buyer.child(button(p, "new-customer", "New customer", Startup::new_customer).w(w));
         if let Ok(rows) = session.buyer_suggestions(id, &b.fields[0].text) {
@@ -569,6 +591,7 @@ pub(super) fn upper(
                         b.fields[7] = TextEdit::new(&c.contact.state);
                         b.fields[8] = TextEdit::new("");
                         b.counter = false;
+                        s.effect(0, "buyer", tx);
                         tx.focus_when_shown("buyer-phone", true);
                     })
                     .w(w),
@@ -769,7 +792,7 @@ pub(super) fn upper(
     el
 }
 
-pub(super) fn items(b: &Bill, p: &Palette, width: f32, progress: f32) -> El {
+pub(super) fn items(s: &Startup, b: &Bill, p: &Palette, width: f32, progress: f32) -> El {
     let wide = width >= 590.;
     let text_width = if wide { width - 108. } else { width };
     let head=if wide {row().center_y()}else{col()}.gap(12.).child(col().w(text_width).child(caption("Electronics Items & Model Details").font(HEADING).wrap())
@@ -812,6 +835,12 @@ pub(super) fn items(b: &Bill, p: &Palette, width: f32, progress: f32) -> El {
         .py(9.)
         .on_edit(|s: &mut Startup| &mut s.shell.bill.sale.scan)
         .on_submit(scan);
+    let mut scanner = col().size(input_width, 36.).child(scanner);
+    if let Some(y) = s.progress("scan").map(|t| 2. + 30. * t)
+        .or_else(|| s.progress("reject").map(|t| 17. - 15. * t)) {
+        scanner = scanner.child(col().absolute(8., y).size((input_width - 16.).max(0.), 2.)
+            .fill(p.stock_healthy).inert());
+    }
     let scanner = match count {
         Some(qty) => row().w(width).center_y().child(scanner).child(qty),
         None => scanner,

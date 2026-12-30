@@ -12,6 +12,24 @@ pub(super) struct Gesture {
 impl Gesture {
     pub fn start(slug: &'static str, start: f64) -> Option<Self> {
         let duration = match slug {
+            "plot" => 480.,
+            "period" => 360.,
+            "point" => 144.,
+            "demo" | "paper" => 336.,
+            "cards" => 408.,
+            "switch" => 180.,
+            "scan" => 228.,
+            "reject" => 144.,
+            "line" | "change" => 360.,
+            "remove" | "dismiss" => 216.,
+            "discount" => 240.,
+            "buyer" => 300.,
+            "method" => 204.,
+            "paid" => 288.,
+            "fresh" => 264.,
+            "fold" | "read" => 168.,
+            "arrival" | "stock-arrival" => 480.,
+            "last" => 312.,
             "menu" => 220.,
             "dashboard" | "tally-import" | "theme" | "access" => 320.,
             "invoices" | "refresh" | "refresh-list" => 360.,
@@ -144,7 +162,13 @@ pub(super) fn open_box(t: f32, fg: Color) -> El {
     stroke(format!("M6 9l6 3 6-3v9l-6 3-6-3zM12 12v9M6 9l{x} -{y} 6 3L12 12l{} -{y} 6-3L18 9", -x), 36., fg)
 }
 
-pub(super) fn receipt(t: f32, fg: Color) -> El {
+pub(super) fn receipt(t: f32, fg: Color, corner: f32) -> El {
+    if corner > 0. {
+        let lift = 2.4 * corner;
+        let x = 18. - lift;
+        let y = 14. + lift;
+        return stroke(format!("M6 8V7h12V8M6 17H3V8h18v9h-3M6 14H{x}L18 {y}V22H6zM{x} 14V{y}H18M17 11h1"), 20., fg);
+    }
     let feed = smooth(t);
     stroke(format!("M6 8V{}h12V8M6 17H3V8h18v9h-3M6 14h12v{}H6zM17 11h1",
         2. + feed * 5., 1. + feed * 7.), 20., fg)
@@ -300,4 +324,27 @@ pub(super) fn draw(
                 .absolute(0., 0.),
         ),
     }
+}
+
+fn angle(ms: f32, keys: &[(f32, f32)]) -> f32 {
+    for pair in keys.windows(2) {
+        let [(a, left), (b, right)] = [pair[0], pair[1]];
+        if ms <= b { return left + (right - left) * smooth((ms - a) / (b - a)); }
+    }
+    0.
+}
+
+pub(super) fn bell(s: &super::Startup, size: f32, ink: Color) -> El {
+    let rotation = if let Some(t) = s.progress("last") {
+        angle(312. * t, &[(0.,0.), (168.,0.), (228.,4.), (312.,0.)])
+    } else if let Some(t) = s.progress("arrival").or_else(|| s.progress("stock-arrival")) {
+        angle(480. * t, &[(0.,0.), (80.,10.), (180.,-8.), (280.,5.), (380.,-3.), (480.,0.)])
+    } else { return icon(&icons::BELL, size).color(ink); };
+    let bell = turned("M3 17q3-3 3-8a6 6 0 0 1 12 0q0 5 3 8zM10 21h4", rotation, (12.,3.), size, ink);
+    if let Some(t) = s.progress("stock-arrival").filter(|t| *t < 0.75) {
+        let tilt = angle(t * 480., &[(0.,0.), (100.,-7.), (220.,4.), (360.,0.)]);
+        return bell.child(turned("M12 3L2 21h20L12 3M12 10v4M12 17v1", tilt,
+            (12.,12.), 12., ink).absolute(-8., -4.));
+    }
+    bell
 }

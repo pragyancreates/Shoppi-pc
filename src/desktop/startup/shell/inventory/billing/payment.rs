@@ -6,6 +6,7 @@ pub(super) struct Editor {
     heading: String,
 
     method: &'static str,
+    indicator_from: f32,
     preview: Option<Payment>,
     receipt: Option<String>,
 }
@@ -182,6 +183,7 @@ fn customer_button(
                 buyer: key.clone(),
                 heading,
                 method: "Cash",
+                indicator_from: 0.,
                 preview: None,
                 receipt: None,
             });
@@ -211,6 +213,7 @@ impl Editor {
 
     pub(super) fn view(
         &self,
+        s: &Startup,
         mut el: El,
         p: &theme::Palette,
         admin: bool,
@@ -364,18 +367,28 @@ impl Editor {
                 {
                     el = field(el, p, fields, n, label)
                 }
-                for method in ["Cash", "UPI", "Bank Transfer"] {
+                const METHODS: [&str; 3] = ["Cash", "UPI", "Bank Transfer"];
+                let selected = METHODS.iter().position(|&m| m == self.method).unwrap_or(0) as f32;
+                let position = move |from: f32, t: f32| selected + (from - selected) * (1. - t).powi(3);
+                let y = position(self.indicator_from, s.progress("method").unwrap_or(1.));
+                let mut methods = rune::col().gap(12.).w_full();
+                for method in METHODS {
                     let label = if self.method == method {
                         format!("{method} · selected")
                     } else {
                         method.into()
                     };
-                    el = el.child(button(p, method, &label, move |s, _| {
-                        if let Some(e) = &mut s.shell.bill.account {
+                    methods = methods.child(button(p, method, &label, move |s, tx| {
+                        let t = s.progress("method").unwrap_or(1.);
+                        if let Some(e) = &mut s.shell.bill.account && e.method != method {
+                            e.indicator_from = position(e.indicator_from, t);
                             e.method = method;
+                            s.effect(0, "method", tx);
                         }
-                    }));
+                    }).h(40.).role("radio").checked(self.method == method));
                 }
+                el = el.child(methods.child(rune::col().absolute(6., 10. + 52. * y)
+                    .size(3., 20.).radius(1.5).fill(p.primary).inert()));
                 let valid = hundredths(&fields[0].text).is_some_and(|amount| {
                     amount > 0
                         && session.validate_date(id, &fields[1].text).is_ok()

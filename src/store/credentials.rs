@@ -432,21 +432,35 @@ impl Session {
         self.authorize(company, operation).map(|_| ())
     }
 
-    fn authorize(&self, company: u64, operation: Operation) -> Result<&Active> {
-        use Operation::*;
+    fn validated(&self, company: u64) -> Result<&Active> {
         let active = self.0.as_ref().ok_or(DENIED)?;
         if active.slots.company != company.to_string()
             || active.slots.nonce(&active.name)? != active.nonce
         {
             return Err(DENIED.into());
         }
+        Ok(active)
+    }
+
+    fn permits(active: &Active, operation: Operation) -> bool {
+        use Operation::*;
         match operation {
-            Billing | Inventory | Export => Ok(active),
-            Users | Settings | Tally | EditOpeningDebt | ReverseReceipt | DeleteInvoice => {
-                active.admin.then_some(active).ok_or_else(|| DENIED.into())
-            }
-            Platform => Err(DENIED.into()),
+            Billing | Inventory | Export => true,
+            Users | Settings | Tally | EditOpeningDebt | ReverseReceipt | DeleteInvoice => active.admin,
+            Platform => false,
         }
+    }
+
+    // Borrowed only for rendering labels. Reads and actions always revalidate.
+    #[cfg(feature = "rune")]
+    pub(crate) fn display_shortcuts(&self, company: u64) -> Result<impl Fn(Operation) -> bool + '_> {
+        let active = self.validated(company)?;
+        Ok(move |operation| Self::permits(active, operation))
+    }
+
+    fn authorize(&self, company: u64, operation: Operation) -> Result<&Active> {
+        let active = self.validated(company)?;
+        Self::permits(active, operation).then_some(active).ok_or_else(|| DENIED.into())
     }
 
     // Legacy partial rows exist only in the authorization fixtures.

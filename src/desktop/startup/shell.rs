@@ -215,6 +215,15 @@ impl Command {
 }
 
 fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
+    command_rows(session, company, input, |op| session.shortcut(company, op).is_ok())
+}
+
+fn command_rows(
+    session: &Session,
+    company: u64,
+    input: &str,
+    visible: impl Fn(Operation) -> bool,
+) -> Vec<Command> {
     let q = input.trim().to_ascii_lowercase();
     if q.starts_with('/') {
         return resolve(session, company, &q)
@@ -250,14 +259,14 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
     for route in &pages {
         if route.visible()
             && route.label.to_ascii_lowercase().contains(&q)
-            && route.allowed(session, company)
+            && visible(route.operation)
         {
             rows.push(Command::Page(*route));
         }
     }
     for action in ACTIONS {
         if action.label.to_ascii_lowercase().contains(&q)
-            && session.shortcut(company, action.operation).is_ok()
+            && visible(action.operation)
         {
             rows.push(Command::Launch(*action));
         }
@@ -886,7 +895,10 @@ pub(super) fn view(
     let company = &s.companies[*i];
     let shell = &s.shell;
     let gesture = shell.motion.gesture.filter(|_| !reduced);
-    let allowed = |route: Route| route.allowed(session, company.id);
+    let Ok(visible) = session.display_shortcuts(company.id) else {
+        return body.child(caption("Access denied."));
+    };
+    let allowed = |route: Route| visible(route.operation);
     if !allowed(shell.current) {
         return body.child(caption("Access denied."));
     }
@@ -968,7 +980,7 @@ pub(super) fn view(
                             ),
                     )
                     .child(col().size(inner, 1.).fill(p.border));
-                let rows = commands(session, company.id, &shell.search.text);
+                let rows = command_rows(session, company.id, &shell.search.text, &visible);
                 let parsed = crate::store::inventory::PaletteQuery::parse(&shell.search.text);
                 let filters = |empty| {
                     let mut badges = col().gap(4.).px(8.);
@@ -1282,14 +1294,14 @@ pub(super) fn view(
         pill_face(p, el.help(label), size)
             .child(face.absolute(size * 0.275, size * 0.275)).absolute(right, toolbar_y)
     };
-    if session.shortcut(company.id, Operation::Users).is_ok() {
+    if visible(Operation::Users) {
         body = body.child(tool(
             control(p, "staff", "Manage staff", |s, tx| s.team(true, tx)),
             &icons::PEOPLE,
             "Manage staff",
         ));
     }
-    if session.shortcut(company.id, Settings).is_ok() {
+    if visible(Settings) {
         body = body.child(tool(
             control(p, "settings", "Settings", |s, tx| {
                 s.navigate("/app/settings", tx);
@@ -2295,10 +2307,33 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
         if login == clerk {
             assert!(session.set_timeout(id, 5).is_err());
         }
+        assert!(session.display_shortcuts(id.wrapping_add(1)).is_err());
+        {
+            let visible = session.display_shortcuts(id)?;
+            assert_eq!(visible(Settings), login == owner);
+            assert!(!visible(Operation::Platform));
+            let labels = |rows: Vec<Command>| rows.iter().map(|r| r.label().to_owned()).collect::<Vec<_>>();
+            assert_eq!(labels(command_rows(&session, id, "", visible)), labels(commands(&session, id, "")));
+        }
         session.logout();
+        assert!(session.display_shortcuts(id).is_err());
         assert!(commands(&session, id, "").is_empty());
         assert!(resolve(&session, id, "/app/help").is_none());
         assert!(session.set_timeout(id, 5).is_err());
+    }
+    {
+        let admin = store.unlock(owner)?;
+        let stale = store.unlock(clerk)?;
+        admin.manage(id, StaffChange::Edit(clerk.0, clerk, Role::Admin))?;
+        assert!(stale.display_shortcuts(id).is_err());
+        let promoted = store.unlock(clerk)?;
+        let visible = promoted.display_shortcuts(id)?;
+        assert!(visible(Settings));
+        admin.manage(id, StaffChange::Disable(clerk.0))?;
+        // Even with the current render alive, a protected read must fail.
+        assert!(promoted.staff(id).is_err());
+        assert!(promoted.shortcut(id, Settings).is_err());
+        assert!(promoted.display_shortcuts(id).is_err());
     }
     std::fs::remove_dir_all(root)?;
     Ok(())

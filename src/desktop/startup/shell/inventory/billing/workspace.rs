@@ -50,7 +50,7 @@ pub(in crate::desktop::startup::shell) fn workspace(
     b.history
         .as_ref()
         .unwrap_or(&b.parked)
-        .view(el, p, session, id, &b.history_query, width)
+        .view(el, p, session, id, s, width)
 }
 
 fn close(s: &mut Startup, tx: &mut Tx) {

@@ -380,7 +380,7 @@ impl Startup {
             return self.feedback("Review or cancel pending scans before posting.", tx);
         }
         b.flush(session, id);
-        if b.failed {
+        if b.failed || super::super::replay_outcome("save").as_deref() == Some("failed") {
             return self.feedback("Save failed. Retry after checking storage.", tx);
         }
         let draft = match b.submission_draft(session, id) {

@@ -169,6 +169,9 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         (output / f"{stage}-timing.json").write_text(json.dumps(
             dict(args=timing, last_input=events[-1]["t"], reduced=reduced)))
     env = os.environ.copy()
+    failure = {"saved-failed": "save", "tools-failed": "refresh", "empty-box-failed": "catalog"}
+    if stage in failure:
+        env["SHOPPI_REPLAY_OUTCOME"] = failure[stage] + "=failed"
     if reduced:
         env["SHOPPI_REDUCE_MOTION"] = "1"
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
@@ -414,8 +417,30 @@ if shard:
 opened = login("synthetic-pass")
 if "setup" in groups:
     reveal = dict(type="tap", key="password-visibility", hold=.01)
-    replay("eye-open", opened[:4] + [reveal], "Hide password", frame_ms=240)
-    assert control_node("eye-open", "password", "key")["role"] == "password-input"
+    from synthetic.motion import button_ink
+    from PIL import ImageChops
+    blank = opened[:4]
+    marker = fresh / "Shoppi/motion-off"
+    for mode in ("normal", "off", "reduced"):
+        if mode == "off":
+            marker.write_bytes(b"off")
+        frames = []
+        for ms in (90, 300):
+            stage = f"eye-{mode}-{ms}"
+            replay(stage, blank + [reveal], "Hide password", frame_ms=ms,
+                   size="1080x820", reduced=mode == "reduced", video=ms == 300)
+            field = control_node(stage, "password", "key")
+            assert field["role"] == "password-input" and "value" not in field
+            assert "focused" in field["states"]
+            frames.append(button_ink(output, stage, "password-visibility"))
+        assert bool(ImageChops.difference(*frames).getbbox()) == (mode == "normal"), mode
+        replay("eye-close-" + mode, blank + ["Tab", "Enter", "Tab", "Enter"],
+               "Show password", frame_ms=310, size="420x680", scale=1.25,
+               reduced=mode == "reduced", video=True, theme="dark")
+        if mode == "off":
+            marker.unlink()
+    replay("eye-reverse", blank + [reveal, reveal], "Show password", frame_ms=260,
+           rapid=2, video=True, size="1080x820")
     replay("welcome", opened, "Step 1 of 4: Welcome")
 replay("details", opened + ["Enter"], "Step 2 of 4: Store details")
 if "setup" in groups:
@@ -451,6 +476,15 @@ if "setup" in groups:
         replay(stage, opened + ["Enter"] + ["Tab"] * tabs + ["Enter"],
                "Item name" if stage == "add-item" else "Find customer")
     assert "focused" in control_states("new-invoice", "Find customer")
+    # One uninterrupted process: finish, enter books, sign out, sign back in,
+    # change routes quickly and begin an invoice without waiting for motion.
+    os.environ[data_home] = str(shutil.copytree(fresh, root / "journey"))
+    journey = opened + ["Enter", "Tab", "Tab", "Enter", "Enter"] + opened[1:]
+    journey += [dict(type="tap", key="nav-" + route, hold=.01)
+                for route in ("tally-import", "customers", "catalog")]
+    journey += ["n", "v"]
+    replay("motion-journey", journey, "Find customer", size="1366x900",
+           rapid=5, frame_ms=650, video=True)
     os.environ[data_home] = str(fresh)
 replay("finish", opened + ["Enter"], "Done")
 done = (output / "finish-tree.json").read_text(encoding="utf-8")
@@ -575,6 +609,10 @@ if "workspace" in groups:
         for hidden in ("Analytics", "AI Insights", "Movements"):
             assert hidden not in workspace
         assert ("Tally XML Import" in workspace) == (stage == "active-company")
+        controls = {node.get("key") for node in json.loads(workspace)["elements"]}
+        assert {"change-password", "logout", "nav-help"} <= controls
+        for key in ("settings", "nav-tally-import"):
+            assert (key in controls) == (stage == "active-company"), (stage, key)
 
 search = {"type": "key", "name": "k", "cmd": True}
 if "help" in groups:
@@ -666,6 +704,8 @@ if "workspace" in groups:
 if "commands" in groups:
     replay("journey-catalog", north + ["g", "p", search, enter("catalog"), "Enter"],
            "Workspace: Stock Catalog")
+    replay("empty-box-failed", clerk + ["g", "c"], "Cannot load items.", frame_ms=140)
+    assert "No products found." not in (output / "empty-box-failed-tree.json").read_text(encoding="utf-8")
     replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
     for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
                          ("gs", "Suppliers"), ("gp", "Purchase Orders")]:
@@ -713,6 +753,13 @@ if "commands" in groups:
         assert "focused" in control_states(stage, target), target
     replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 12 + ["Enter"],
            "Edit North Leaf")
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        replay("empty-box-stock", clerk + ["g", "c"], "Archive item North Leaf", size="1440x990")
+        archive = control_node("empty-box-stock", "Archive item North Leaf")["key"]
+        replay("empty-box-return", clerk + ["g", "c", dict(type="tap", key=archive, hold=.01)],
+               "No products found.", size="1440x990", frame_ms=600, video=True)
+        os.environ[data_home] = str(fresh)
     service = clerk + ["n", "i", enter("Dispatch"), "Tab", "Enter", "Enter"]
     replay("service-editor", service, "SAC", size="420x680", theme="dark")
     replay("service-save", service + ["Tab"] * 22 + ["Enter"], "Edit Dispatch")
@@ -944,6 +991,15 @@ if "commands" in groups:
                        reduced=mode == "reduced", video=ms == 520 and mode != "reduced", size="900x900")
                 assert "focused" in control_states(stage, "Start New Invoice")
                 os.environ[data_home] = str(fresh)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
+        replay("saved-failed", review_paid + ["Enter"], "Save failed. Retry after checking storage.",
+               size="900x900", frame_ms=180)
+        assert "Posted INV/" not in (output / "saved-failed-tree.json").read_text(encoding="utf-8")
+        replay("saved-rapid", review_paid + ["Enter", "Enter"], "Signed in to local books",
+               rapid=2, frame_ms=550, size="900x900", video=True)
+        replay("saved-count", clerk + ["g", "v"], "of 1 invoices", size="900x900")
+        os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
     replay("posted-reopen", clerk, "Workspace: Dashboard")
     recent_sale = clerk + [{"type": "tap", "key": "activity-0"}]
@@ -958,7 +1014,25 @@ if "commands" in groups:
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
     assert "focused" in control_states("invoice-detail", "Back to history")
     copy_number = dict(type="tap", key="copy-invoice", hold=.01)
-    replay("copy-success", detail + [copy_number], "Invoice number copied.", size="1080x900", frame_ms=340)
+    try:
+        os.environ["SHOPPI_REPLAY_OUTCOME"] = "copy=accepted"
+        replay("copy-success", detail + [copy_number], "Invoice number copied.", size="1080x900",
+               frame_ms=340, video=True)
+        replay("copy-mid", detail + [copy_number], "Invoice number copied.", size="1080x900", frame_ms=130)
+        replay("copy-key", detail + ["Tab", "Tab", "Enter"], "Invoice number copied.",
+               size="900x900", frame_ms=130, reduced=True, theme="dark")
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
+            os.environ[data_home] = str(copy)
+            (copy / "Shoppi/motion-off").write_bytes(b"off")
+            replay("copy-off", detail + [copy_number], "Invoice number copied.",
+                   size="1080x900", frame_ms=130, video=True)
+            os.environ[data_home] = str(fresh)
+        os.environ["SHOPPI_REPLAY_OUTCOME"] = "copy=denied"
+        replay("copy-denied", detail + [copy_number], "Could not copy invoice number.",
+               size="1080x900", frame_ms=130)
+    finally:
+        os.environ.pop("SHOPPI_REPLAY_OUTCOME", None)
     preview = detail + ["Tab", "Enter"]
     replay("invoice-preview", preview, "Amount in words", size="900x900")
     assert "focused" in control_states("invoice-preview", "Close preview")
@@ -1102,7 +1176,7 @@ if "commands" in groups:
         admin_detail = north + detail[len(clerk):]
         replay("admin-print-focus", admin_detail + ["Tab"], "Preview, PDF & print", size="900x900")
         assert "focused" in control_states("admin-print-focus", "Preview, PDF & print")
-        confirm = admin_detail + ["Tab", "Tab", "Enter"]
+        confirm = admin_detail + ["Tab"] * 3 + ["Enter"]
         replay("delete-sale", confirm, "Confirm deletion", size="900x900")
         assert "focused" in control_states("delete-sale", "Cancel deletion")
         replay("deleted-sale", confirm + ["Tab", "Enter"], "No invoices found.", size="900x900")

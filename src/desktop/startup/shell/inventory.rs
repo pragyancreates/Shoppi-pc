@@ -1137,6 +1137,9 @@ pub(super) fn directory(
             }
             el = el.child(list);
         }
+        if super::replay_outcome("catalog").as_deref() == Some("failed") {
+            return el.child(caption("Cannot load items."));
+        }
         let Ok(rows) = session.catalog_with_units(
             id,
             &state.search.text,
@@ -1189,8 +1192,10 @@ pub(super) fn directory(
                 && state.facets.iter().all(|(key, _)| key.is_empty())
                 && matches!(session.catalog_counts(id), Ok((0, _)))
             {
-                let t = s.progress("catalog").filter(|_| state.entering).unwrap_or(1.);
-                empty = empty.child(super::gestures::open_box(t * 440. / 300., p.primary));
+                let t = s.progress("empty-box").or_else(|| {
+                    s.progress("catalog").filter(|_| state.entering).map(|t| t * 440. / 300.)
+                });
+                empty = empty.child(super::gestures::open_box(t.unwrap_or(1.), p.primary));
             }
             table = table.child(empty.child(caption("No products found.")));
         }
@@ -1266,7 +1271,11 @@ pub(super) fn directory(
                                 return;
                             };
                             if session.archive_item(id, &key).is_ok() {
+                                let last = matches!(session.catalog_counts(id), Ok((0, _)));
                                 s.close_record(tx);
+                                if last {
+                                    s.animate("empty-box", tx);
+                                }
                                 s.feedback("Item archived.", tx)
                             } else {
                                 s.feedback("Unable to archive item.", tx)

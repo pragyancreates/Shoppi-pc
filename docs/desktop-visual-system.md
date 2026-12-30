@@ -33,7 +33,30 @@ artifacts for that SHA. `tests/startup.py` uses temporary synthetic companies,
 Linux network isolation and tracing or the Windows outbound block and audit.
 Check that login stays light at 100%, 125% and 150%, the password stays
 private, a clerk cannot manage staff or settings, and North credentials
-cannot open South.
+cannot open South. On local sign-in, Show password reveals only the current
+field. Hide password restores masking. Both actions return focus to the editor.
+Use a blank field for recordings. Verify selection and accessibility redaction
+with the in-memory Rune test.
+
+### Interaction recordings
+
+Use the paired Windows and Linux startup artifacts from the same revision.
+Every timed stage has a PNG, an accessibility tree and a timing file. Use
+the silent MP4s at original speed to check pacing and interruptions.
+
+- In setup, compare `eye-*` with motion on, off and reduced. Check
+  `motion-journey` for immediate navigation from setup through a new login
+  and invoice entry.
+- In workspace, inspect `rail-key-*` and `rail-exit-*`. Change password
+  closes the session before showing the key on the incoming form. Sign out
+  removes the entire rail immediately. Check both Refresh buttons using
+  `tools-refresh-*` and `tools-list`.
+- In commands, compare `copy-*`, `saved-*` and `empty-box-return`.
+  Copy invoice number uses the displayed invoice number only. The native
+  replay simulates accepted and denied clipboard writes. The Rune runtime
+  test separately checks the outgoing payload and delivers host results.
+  Failed save, refresh and catalog captures use scripted failures. They
+  do not simulate disk damage or exercise physical devices.
 
 For `tests/billing.py`, inspect `item` and `ready` in each appearance at
 900×600, 1125×750 and 1350×900. Compare the dialog, buyer search icon,

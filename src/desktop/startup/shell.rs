@@ -382,6 +382,14 @@ pub(super) struct Shell {
     feedback: Option<(&'static str, f64)>,
 }
 
+// Only hosted scripted captures can opt into a synthetic device or storage outcome.
+fn replay_outcome(operation: &str) -> Option<String> {
+    let value = std::env::var("SHOPPI_REPLAY_OUTCOME").ok()?;
+    let (name, outcome) = value.split_once('=')?;
+    (name == operation && std::env::args_os().any(|arg| arg == "--script"))
+        .then(|| outcome.to_owned())
+}
+
 fn timestamp() -> String {
     if std::env::args_os().any(|arg| arg == "--snap") {
         return "Updated 12:00:00 UTC".into();
@@ -805,12 +813,14 @@ impl Startup {
         true
     }
 
-    pub(super) fn refresh(&mut self, tx: &mut Tx) {
+    fn refresh(&mut self, action: &'static str, tx: &mut Tx) {
         let Page::Open(session, i, _) = &self.page else {
             return;
         };
         let id = self.companies[*i].id;
-        if !self.shell.current.allowed(session, id) || !matches!(session.setup_state(id), Ok(None))
+        if !self.shell.current.allowed(session, id)
+            || !matches!(session.setup_state(id), Ok(None))
+            || replay_outcome("refresh").as_deref() == Some("failed")
         {
             self.feedback("Cannot refresh local books. Sign in again.", tx);
             return;
@@ -822,7 +832,7 @@ impl Startup {
         session.discard_overview();
         self.shell.invoices = Some(count);
         self.shell.updated = timestamp();
-        self.animate("refresh", tx);
+        self.animate(action, tx);
         self.feedback("Local books refreshed.", tx);
     }
 }
@@ -1238,6 +1248,8 @@ pub(super) fn view(
                 session.logout();
                 let page = Page::ChangePassword(*index, std::mem::take(username));
                 s.go(page, tx);
+                // The old session is gone. Only the new form owns this animation.
+                s.animate("access", tx);
             }
         }),
         &icons::KEY,
@@ -1326,7 +1338,7 @@ pub(super) fn view(
         );
     }
     let refresh = tool(
-        control(p, "refresh", "Refresh", Startup::refresh),
+        control(p, "refresh", "Refresh", |s, tx| s.refresh("refresh", tx)),
         &icons::REFRESH,
         "Refresh",
     );
@@ -1541,7 +1553,7 @@ pub(super) fn view(
                             .color(p.muted_foreground),
                     )
                     .child(
-                        control(p, "refresh-list", "Refresh", Startup::refresh)
+                        control(p, "refresh-list", "Refresh", |s, tx| s.refresh("refresh-list", tx))
                             .center()
                             .min_h(30.)
                             .w(88.)
@@ -1552,7 +1564,10 @@ pub(super) fn view(
                                     .gap(5.)
                                     .center_y()
                                     .child(
-                                        rune::icon(&icons::REFRESH, 14.).color(p.muted_foreground),
+                                        gestures::draw(
+                                            gesture, shell.motion.now, "refresh-list",
+                                            &icons::REFRESH, false, 14., p.muted_foreground,
+                                        ),
                                     )
                                     .child(
                                         caption("Refresh")

@@ -97,6 +97,12 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
                    frame_ms=at, theme="light")
     assert ImageChops.difference(button_ink(output, "tools-refresh-130", "refresh"),
                                 button_ink(output, "tools-refresh-500", "refresh")).getbbox()
+    replay("tools-list", login + ["g", "v", tap("refresh-list")], "Local books refreshed.",
+           size="1366x900", frame_ms=130, theme="light", video=True)
+    replay("tools-failed", login + [tap("refresh")], "Cannot refresh local books.",
+           size="1366x900", frame_ms=130, theme="light")
+    replay("tools-repeat", login + [tap("refresh"), tap("refresh")], "Local books refreshed.",
+           size="1366x900", rapid=2, frame_ms=500, video=True, theme="light")
     replay("tools-compact-reduced", login + [tap("refresh"), search, enter("catalog")],
            "Stock Catalog", size="780x680", scale=1.25, reduced=True, frame_ms=110)
     for key, label in (("logout", "Choose a company"), ("change-password", "Current password")):
@@ -107,11 +113,16 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
                 marker.write_bytes(b"off")
             name = stage + "-" + mode
             replay(name, login + [tap("nav-tally-import"), tap(key)], label, size="1080x820",
-                   rapid=2, frame_ms=100, video=mode != "reduced", reduced=mode == "reduced")
+                   rapid=2, frame_ms=500, video=True, reduced=mode == "reduced")
             if mode == "off":
                 marker.unlink()
             tree = (output / f"{name}-tree.json").read_text(encoding="utf-8")
             assert "Current page:" not in tree and "synthetic-pass" not in tree
+    for ms in (160, 460):
+        replay(f"rail-key-{ms}", login + [tap("change-password")], "Current password",
+               size="1080x820", frame_ms=ms)
+    assert ImageChops.difference(button_ink(output, "rail-key-160", "access-glyph"),
+                                button_ink(output, "rail-key-460", "access-glyph")).getbbox()
     for route, label, duration in routes:
         times = [duration // 2, duration + 100]
         if route == "suppliers":

@@ -3,6 +3,7 @@ use crate::store::inventory::history::Invoice;
 
 use super::super::super::{control, glass, icons, table_row};
 use reports::money;
+use std::sync::Arc;
 use rune::{TextStyle, col, row};
 
 #[derive(Default)]
@@ -12,6 +13,7 @@ pub(super) struct Browser {
     key: Option<String>,
     pub(super) pending: bool,
     confirm: bool,
+    copying: Option<Arc<()>>,
 }
 
 impl Bill {
@@ -66,6 +68,7 @@ impl Startup {
             key,
             pending,
             confirm: false,
+            copying: None,
         });
         tx.scroll_to("workspace", 0., 0.);
         tx.focus_when_shown(
@@ -96,6 +99,7 @@ impl Startup {
                 }
                 browser.pending = false;
             }
+            browser.copying = None;
             browser.key = None;
             tx.focus_when_shown("history-search", true);
         } else {
@@ -111,7 +115,7 @@ impl Browser {
         p: &theme::Palette,
         session: &Session,
         id: u64,
-        query: &TextEdit,
+        s: &Startup,
         width: f32,
     ) -> El {
         if let Some(key) = &self.key {
@@ -125,10 +129,11 @@ impl Browser {
                 el = el.child(caption("Already posted · Do not submit again").wrap());
             }
             return match session.invoice(id, key) {
-                Ok(invoice) => self.detail(el, p, session, id, invoice),
+                Ok(invoice) => self.detail(el, p, session, id, invoice, s.progress("copy")),
                 Err(_) => el.child(caption("Saved invoice unavailable.")),
             };
         }
+        let query = &s.shell.bill.history_query;
         let wide = width >= 1080.;
         let Ok(rows) = session.invoices(id, &query.text, self.page, self.by_number) else {
             return el.child(caption("Unable to read invoices."));
@@ -451,6 +456,7 @@ impl Browser {
         session: &Session,
         id: u64,
         invoice: Invoice,
+        copy_progress: Option<f32>,
     ) -> El {
         let h = invoice.header;
         el = el
@@ -508,6 +514,14 @@ impl Browser {
             preview::Source::Invoice(h.key.clone()),
             "Preview, PDF & print",
         ));
+        let number = h.number.clone();
+        let label = "Copy invoice number";
+        let sheets = super::super::super::gestures::sheets(copy_progress.unwrap_or(1.), p.primary);
+        el = el.child(control(p, "copy-invoice", label, move |s, tx| {
+            s.copy_invoice_number(number.clone(), tx);
+        })
+        .w(236.).radius(10.).hover(p.muted)
+        .child(row().center_y().gap(8.).padding(10.).child(sheets).child(caption(label))));
         if self.pending
             || session
                 .shortcut(id, crate::store::Operation::DeleteInvoice)
@@ -548,6 +562,37 @@ impl Browser {
 }
 
 impl Startup {
+    fn copy_invoice_number(&mut self, number: String, tx: &mut Tx) {
+        let Some(browser) = self.shell.bill.history.as_mut() else { return };
+        let request = Arc::new(());
+        browser.copying = Some(request.clone());
+        self.shell.motion.gesture = None;
+        self.shell.feedback = None;
+        // Native replay uses an isolated clipboard outcome on hosted runners.
+        if let Some(result) = super::super::super::replay_outcome("copy") {
+            self.finish_copy(request, result == "accepted", tx);
+            return;
+        }
+        tx.copy_then(number, move |s: &mut Startup, result, tx| {
+            s.finish_copy(request, result.is_ok(), tx);
+        });
+    }
+
+    fn finish_copy(&mut self, request: Arc<()>, accepted: bool, tx: &mut Tx) {
+        // Ignore superseded writes and callbacks from a closed invoice or session.
+        let Some(browser) = self.shell.bill.history.as_mut() else { return };
+        if !browser.copying.as_ref().is_some_and(|id| Arc::ptr_eq(id, &request)) {
+            return;
+        }
+        browser.copying = None;
+        if accepted {
+            self.animate("copy", tx);
+            self.feedback("Invoice number copied.", tx);
+        } else {
+            self.feedback("Could not copy invoice number.", tx);
+        }
+    }
+
     fn delete_sale(&mut self, tx: &mut Tx) {
         let Page::Open(session, i, ..) = &self.page else {
             return;
@@ -562,6 +607,7 @@ impl Startup {
         if session.delete_invoice(id, key).is_err() {
             return self.feedback("Deletion failed. Check allocations and import status.", tx);
         }
+        h.copying = None;
         h.key = None;
         h.confirm = false;
         h.page = 0;
@@ -570,4 +616,34 @@ impl Startup {
         tx.focus_when_shown("history-search", true);
         self.feedback("Invoice deleted. Stock and accounts updated.", tx);
     }
+}
+
+#[test]
+fn invoice_copy_waits_for_one_host_result_and_ignores_closed_details() {
+    let mut state = Startup::launch(Ok(vec![]));
+    state.animations = true;
+    state.shell.bill.recent();
+    let mut rt = rune::Runtime::new(state, |_, _| rune::col(), (320., 200.), rune::Env::new(false, 1.));
+    rt.frame(0.);
+    for accepted in [false, true] {
+        rt.update(|s, tx| s.copy_invoice_number("INV/42".into(), tx));
+        let write = rt.take_copy_request().unwrap();
+        assert_eq!(write.content().text(), "INV/42");
+        assert!(rt.take_copy_request().is_none());
+        assert!(rt.state.shell.feedback.is_none());
+        assert!(rt.state.progress("copy").is_none());
+        let result = if accepted { Ok(()) } else { Err(rune::CopyError::Failed("denied".into())) };
+        assert!(rt.complete_copy(write.id().unwrap(), result));
+        rt.frame(0.01);
+        assert_eq!(rt.state.progress("copy").is_some(), accepted);
+        let expected = if accepted { "Invoice number copied." } else { "Could not copy invoice number." };
+        assert_eq!(rt.state.shell.feedback.unwrap().0, expected);
+    }
+    rt.update(|s, tx| s.copy_invoice_number("INV/43".into(), tx));
+    let id = rt.take_copy_request().unwrap().id().unwrap();
+    rt.state.shell.bill.recent();
+    assert!(rt.complete_copy(id, Ok(())));
+    rt.frame(0.02);
+    assert!(rt.state.shell.feedback.is_none());
+    assert!(rt.state.progress("copy").is_none());
 }

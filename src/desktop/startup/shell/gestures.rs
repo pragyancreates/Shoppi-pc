@@ -13,8 +13,8 @@ impl Gesture {
     pub fn start(slug: &'static str, start: f64) -> Option<Self> {
         let duration = match slug {
             "menu" => 220.,
-            "dashboard" | "tally-import" | "theme" => 320.,
-            "invoices" | "refresh" => 360.,
+            "dashboard" | "tally-import" | "theme" | "access" => 320.,
+            "invoices" | "refresh" | "refresh-list" => 360.,
             "customers" | "purchase-orders" => 300.,
             "daybook" | "settings" => 340.,
             "help" => 280.,
@@ -22,7 +22,7 @@ impl Gesture {
             "quantity" | "eye" => 180.,
             "copy" => 260.,
             "print" => 380.,
-            "finish" => 300.,
+            "finish" | "empty-box" => 300.,
             "saved" => 420.,
             "ledgers" => 380.,
             "catalog" => 440.,
@@ -56,9 +56,18 @@ fn stroke(d: String, size: f32, fg: Color) -> El {
     icon(OwnedIcon::from_parts("rail", 24., body), size).color(fg)
 }
 
+pub(in crate::desktop::startup) fn access_key(t: f32, ink: Color) -> El {
+    let advance = smooth(t / 0.3) - smooth((t - 0.7) / 0.3);
+    let turn = smooth((t - 0.25) / 0.25) - smooth((t - 0.5) / 0.25);
+    col().key("access-glyph").size(36., 36.).child(
+        icon(&icons::KEY, 20.).color(ink).rotate(turn * PI / 6.)
+            .absolute(8. + 4. * advance, 8. - 4. * advance)
+    )
+}
+
 pub(in crate::desktop::startup) fn eye(visible: bool, t: f32, ink: Color) -> El {
     let open = smooth(if visible { t } else { 1. - t });
-    let top = 16. - 26. * open;
+    let top = 16. - 16. * open;
     let bottom = 16. + 6. * open;
     let mut path = format!("M2 12 Q12 {top} 22 12 Q12 {bottom} 2 12");
     if open > 0.35 {
@@ -68,13 +77,13 @@ pub(in crate::desktop::startup) fn eye(visible: bool, t: f32, ink: Color) -> El 
                          12. - r, 2. * r, -2. * r);
     } else {
         let length = 3. * (1. - open / 0.35);
-        path += &format!(" M6 13.3 l{} {length} M12 14 v{length} M18 13.3 l1 {length}", -length / 3.);
+        path += &format!(" M6 13.3 l{} {length} M12 14 v{length} M18 13.3 l{} {length}", -length / 3., length / 3.);
     }
     stroke(path, 20., ink)
 }
 
 pub(super) fn sheets(t: f32, ink: Color) -> El {
-    let d = 2. * (PI * t).sin();
+    let d = 2. * (PI * t).sin().max(0.);
     let back = 4. - d;
     let front = 9. + d;
     stroke(format!("M{back} {} v-11 h11 v3 M{front} {front} h12 v12 h-12 Z", back + 11.), 20., ink)
@@ -158,7 +167,7 @@ pub(super) fn draw(
         "help" => layer(line("M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 17h.01".into()))
             .child(line("M9 9a3 3 0 1 1 4 3q-1 0-1 2".into())
                 .origin(0.5, 17. / 24.).rotate(0.32 * beat).absolute(0., 0.)),
-        "refresh" => icon(glyph, size).color(fg).rotate(2. * PI * smooth(t)),
+        "refresh" | "refresh-list" => icon(glyph, size).color(fg).rotate(2. * PI * smooth(t)),
         "search" => icon(glyph, size).color(fg)
             .transform_matrix([1., 0., 0., 1., 3. * beat, -beat]),
         "menu" => {

@@ -571,10 +571,9 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
             shell::view(body, s, p, size, dark, reduced, frame)
         }
         Page::ChangePassword(i, _) => body
-            .child(caption(format!(
-                "Change password for {}",
-                s.companies[*i].label
-            )))
+            .child(rune::row().center_y().gap(6.)
+                .child(shell::gestures::access_key(s.progress("access").unwrap_or(1.), p.primary))
+                .child(caption(format!("Change password for {}", s.companies[*i].label)).wrap()))
             .child(caption("Current password"))
             .child(
                 field(&s.password, "Current password".into())
@@ -742,6 +741,33 @@ fn clean_launch_names_both_storage_choices() {
 }
 
 #[cfg(test)]
+#[test]
+fn revealing_sign_in_preserves_the_editor_and_resets_on_company_change() {
+    let mut s = Startup::launch(Ok(vec![Company { id: 1, label: "North".into() }]));
+    s.page = Page::Login(0);
+    s.password = TextEdit::new("sample").secure();
+    s.password.set_selection(1, 4);
+    let mut rt = rune::Runtime::new(s, view, (900., 760.), rune::Env::new(false, 1.));
+    rt.frame(0.1);
+    for visible in [true, false, true] {
+        rt.click("password-visibility");
+        rt.frame(0.04);
+        let edit = &rt.state.password;
+        assert!(edit.is_secure());
+        assert_eq!(edit.is_revealed(), visible);
+        assert_eq!(edit.range(), (1, 4));
+        assert!(edit.text.as_str() == "sample");
+        assert!(rt.accessibility_tree().nodes.iter().all(|(_, node)| {
+            node.value() != Some("sample") && node.label() != Some("sample")
+        }));
+    }
+    rt.click("picker");
+    rt.frame(0.04);
+    assert!(rt.state.password.text.is_empty());
+    assert!(!rt.state.password.is_revealed());
+    assert!(rt.state.progress("eye").is_none());
+}
+
 #[test]
 fn first_company_keeps_one_headline_and_focuses_the_form_immediately() {
     let state = Startup::launch(Ok(vec![]));

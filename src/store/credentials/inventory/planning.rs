@@ -358,7 +358,7 @@ pub struct Row {
 impl Row {
     pub fn recent_alerts(&self) -> Vec<&'static str> {
         let start = self.moves.partition_point(|m| m.age > 30);
-        forecast(&self.moves[start..], None, self.units).alerts
+        movement_alerts(&self.moves[start..], |_, _| {})
     }
     pub fn value(&self) -> i128 {
         i128::from(self.units) * i128::from(self.cost)
@@ -717,7 +717,10 @@ fn sparse_history_needs_a_known_lead_time() {
     });
     let f = forecast(&moves, Some(2), 0);
     assert_eq!(f.suggested.map(|x| x.1), Some(33));
-    assert_eq!(f.alerts.len(), 3);
+    assert_eq!(f.alerts, ["Quantity spike", "Unusual weekend", "Frequent adjustments"]);
+    assert_eq!(movement_alerts(&moves, |_, _| {}), f.alerts);
+    assert!(movement_alerts(&moves[..4], |_, _| {}).is_empty());
+    assert_eq!(movement_alerts(&moves[..5], |_, _| {}), ["Frequent adjustments"]);
     assert_eq!(f.remaining, Some(0));
     assert_eq!(forecast(&[], Some(2), 0).suggested, Some((0, 1)));
 }
@@ -729,14 +732,18 @@ pub struct Forecast {
     pub suggested: Option<(i64, i64)>,
     pub alerts: Vec<&'static str>,
 }
-pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64) -> Forecast {
-    let mut daily = [0.; 90];
+// The dashboard needs only alerts. Forecast cards also accumulate consumption
+// in the same pass, without changing the order used for spike detection.
+fn movement_alerts(
+    moves: &[Movement],
+    mut consumption: impl FnMut(usize, f64),
+) -> Vec<&'static str> {
     let (mut total, mut weekends, mut counts) = (0., 0, 0);
     let mut alerts = vec![];
     for (n, m) in moves.iter().enumerate() {
         let qty = (m.units as f64).abs();
         if m.age <= 90 && m.units < 0 {
-            daily[m.age.min(89)] += qty
+            consumption(m.age.min(89), qty)
         }
         if n >= 5 {
             if total > 0. && qty * n as f64 > total * 3. && !alerts.contains(&"Quantity spike") {
@@ -755,6 +762,12 @@ pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64) -> Forecast {
     if counts > 3 && moves.len() >= 5 {
         alerts.push("Frequent adjustments")
     }
+    alerts
+}
+
+pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64) -> Forecast {
+    let mut daily = [0.; 90];
+    let alerts = movement_alerts(moves, |day, qty| daily[day] += qty);
     let mean = daily.iter().sum::<f64>() / 90.;
     let deviation = (daily.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / 90.).sqrt();
     let confidence = match moves.iter().map(|m| m.age).max().unwrap_or(0) {
@@ -971,4 +984,92 @@ pub fn stock_csv(rows: &[Row]) -> Result<Vec<u8>> {
         }
     }
     Ok(csv.into_inner()?)
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn catalog_search_text_and_reporting_categories() -> Result<()> {
+    use super::super::Store;
+    let owner = ("owner", "synthetic owner");
+    let root = std::env::temp_dir().join(new_id()?);
+    let mut company = Store::prepare(&root, "North", owner)?;
+    company.confirm()?;
+    let id = company.id();
+    let store = Store::new(&root, id)?;
+    let session = store.unlock(owner)?;
+    session.set_classification(id, "group:grocery", true)?;
+    let preset = session.save_custom(id, None, "Blend", "chai", "Origin", "")?;
+    let mut keys = vec![];
+    for (name, category, key) in [
+        ("Built-in", "", "tea_coffee"),
+        ("Stored", "Spices", ""),
+        ("Custom", "Blends", preset.as_str()),
+        ("None", "", ""),
+    ] {
+        let values: &[(&str, &str)] = if key == preset {
+            &[("Origin", "Assam")]
+        } else {
+            &[]
+        };
+        keys.push(session.save_item(
+            id,
+            &Item {
+                name: name.into(),
+                category: category.into(),
+                preset: key.into(),
+                kind: "Tracked".into(),
+                opening: 2,
+                cost: 25,
+                ..Item::default()
+            },
+            values,
+        )?);
+    }
+    let check = |label: &str| -> Result<()> {
+        let rows = session.stock_report(id, 30)?;
+        let catalog = session.catalog(id, "", "Active", false, 0)?;
+        let bytes = stock_csv(&rows)?;
+        let csv = csv::Reader::from_reader(bytes.as_slice()).records()
+            .collect::<std::result::Result<Vec<_>,_>>()?;
+        assert_eq!(catalog.len(), 4);
+        assert_eq!(rows.len(), 4);
+        assert_eq!(csv.len(), 4);
+        assert_eq!(rows.iter().map(Row::value).sum::<i128>(), 200);
+        for term in ["Spices", "Blends", label] {
+            let found = session.catalog(id, term, "Active", false, 0)?;
+            assert_eq!(found.len(), 1);
+            assert!(found[0].category.contains(term));
+        }
+        for (index, key) in keys.iter().enumerate() {
+            let item = catalog.iter().find(|i| i.id == *key).ok_or("Missing catalog item")?;
+            let row = rows.iter().find(|r| r.key == *key).ok_or("Missing report item")?;
+            let exported = csv.iter().find(|r| r.get(1) == Some(key.as_str())).ok_or("Missing CSV row")?;
+            assert_eq!(row.category, &exported[4]);
+            assert_eq!(row.value(), 50);
+            assert_eq!(&exported[8], "50");
+            if index == 0 {
+                assert!(item.category.ends_with(label));
+                assert_eq!(row.category, label);
+            } else {
+                // The catalog includes searchable text. Reports group by
+                // registered built-in category, even for a named custom preset.
+                assert_eq!(item.category, ["", "Spices", "Blends", ""][index]);
+                assert!(row.category.is_empty());
+            }
+        }
+        Ok(())
+    };
+    let slug = super::super::registry::PRESETS
+        .iter()
+        .find(|p| p.0 == "tea_coffee")
+        .unwrap()
+        .2;
+    let db = &session.authorize(id, Operation::Inventory)?.books;
+    let original: String = db.query_row("SELECT name FROM categories WHERE slug=?", [slug], |r| r.get(0))?;
+    check(&original)?;
+    session.change_category(id, Some(slug), Some("Pantry"))?;
+    check("Pantry")?;
+    session.set_classification(id, "group:grocery", false)?;
+    check("Pantry")?;
+    Ok(())
 }

@@ -19,7 +19,8 @@ impl Gesture {
             "daybook" | "settings" => 340.,
             "help" => 280.,
             "search" => 240.,
-            "quantity" => 180.,
+            "quantity" | "eye" => 180.,
+            "copy" => 260.,
             "print" => 380.,
             "finish" => 300.,
             "saved" => 420.,
@@ -53,6 +54,30 @@ fn stroke(d: String, size: f32, fg: Color) -> El {
         r#"<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="{d}"/>"#
     );
     icon(OwnedIcon::from_parts("rail", 24., body), size).color(fg)
+}
+
+pub(in crate::desktop::startup) fn eye(visible: bool, t: f32, ink: Color) -> El {
+    let open = smooth(if visible { t } else { 1. - t });
+    let top = 16. - 26. * open;
+    let bottom = 16. + 6. * open;
+    let mut path = format!("M2 12 Q12 {top} 22 12 Q12 {bottom} 2 12");
+    if open > 0.35 {
+        let r = 3. * (open - 0.35) / 0.65;
+        let y = 14. - 2. * open;
+        path += &format!(" M{} {y} a{r} {r} 0 1 0 {} 0 a{r} {r} 0 1 0 {} 0",
+                         12. - r, 2. * r, -2. * r);
+    } else {
+        let length = 3. * (1. - open / 0.35);
+        path += &format!(" M6 13.3 l{} {length} M12 14 v{length} M18 13.3 l1 {length}", -length / 3.);
+    }
+    stroke(path, 20., ink)
+}
+
+pub(super) fn sheets(t: f32, ink: Color) -> El {
+    let d = 2. * (PI * t).sin();
+    let back = 4. - d;
+    let front = 9. + d;
+    stroke(format!("M{back} {} v-11 h11 v3 M{front} {front} h12 v12 h-12 Z", back + 11.), 20., ink)
 }
 
 fn smooth(t: f32) -> f32 {

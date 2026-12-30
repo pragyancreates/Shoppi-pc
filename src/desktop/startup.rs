@@ -256,6 +256,7 @@ impl Startup {
         let Page::Login(index) = self.page else {
             return;
         };
+        self.password.set_revealed(false);
         let result = Store::local(self.companies[index].id)
             .and_then(|store| store.unlock((&self.name.text, &self.password.text)));
         match result {

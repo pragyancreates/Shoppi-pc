@@ -74,13 +74,23 @@ pub(super) fn view(s: &Startup, p: &theme::Palette, (w, h): (f32, f32), index: O
                 .border(1., ink.alpha(0.38))
                 .child(text(s.notice).font(LABEL.lh(19.)).color(ink).w(width - 30.).wrap()));
         }
+        let visible = s.password.is_revealed();
+        let label = if visible { "Hide password" } else { "Show password" };
+        let eye = super::control(p, "password-visibility", label, |s, tx| {
+            s.password.set_revealed(!s.password.is_revealed());
+            s.animate("eye", tx);
+            tx.focus("password", true);
+        })
+        .size(36., 36.).radius(18.).center().hover(p.muted)
+        .absolute(width - 40., (height - 36.) / 2.)
+        .child(super::shell::gestures::eye(visible, s.progress("eye").unwrap_or(1.), p.foreground));
         form = form
             .child(group("Username", &USER, input(&s.name, "Username", field).key("username")
                 .on_edit(|s: &mut Startup| &mut s.name)
                 .on_submit(|_: &mut Startup, tx| tx.focus("password", true))))
-            .child(group("Password", &LOCK, input(&s.password, "Password", field.mono()).secure()
+            .child(group("Password", &LOCK, col().child(input(&s.password, "Password", field.mono()).secure().revealed(visible)
                 .key("password").on_edit(|s: &mut Startup| &mut s.password)
-                .on_submit(Startup::sign_in)))
+                .on_submit(Startup::sign_in)).child(eye)))
             .child(button(p, "login", "Sign in", Startup::sign_in)
                 .size(width, height).radius(24.).center()
                 .linear_gradient(135_f32.to_radians(), [

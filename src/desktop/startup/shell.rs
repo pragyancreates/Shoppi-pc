@@ -284,7 +284,7 @@ struct Motion {
 impl Motion {
     fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
         self.now = tx.clock();
-        if slug == "theme" && let Some(g) = self.gesture.as_mut().filter(|g| g.matches(slug)) {
+        if matches!(slug, "theme" | "eye") && let Some(g) = self.gesture.as_mut().filter(|g| g.matches(slug)) {
             g.reverse(self.now);
         } else {
             self.gesture = gestures::Gesture::start(slug, self.now);

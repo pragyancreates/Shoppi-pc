@@ -1738,7 +1738,7 @@
         481.0,
         80.0,
         1034.0,
-        965.5
+        987.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -2381,7 +2381,7 @@
         497.0,
         232.0,
         1002.0,
-        797.5
+        819.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4548,7 +4548,7 @@
         497.0,
         808.0,
         1000.0,
-        221.5
+        243.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4745,11 +4745,255 @@
       ]
     },
     {
+      "path": "#0/workspace/#0/#2/#2/interactive-animations/#0/#2",
+      "role": "group",
+      "rect": [
+        722.08,
+        832.0,
+        20.0,
+        20.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#0",
+      "role": "group",
+      "rect": [
+        723.08,
+        838.0,
+        18.0,
+        1.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e1913ff"
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#1",
+      "role": "group",
+      "rect": [
+        726.08,
+        835.5,
+        6.0,
+        6.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 3.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#007346ff"
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#2",
+      "role": "group",
+      "rect": [
+        723.08,
+        846.0,
+        18.0,
+        1.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e1913ff"
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#3",
+      "role": "group",
+      "rect": [
+        732.08,
+        843.5,
+        6.0,
+        6.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 3.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#007346ff"
+    },
+    {
       "path": "#0/workspace/#0/#2/#2/#1",
+      "role": "group",
+      "rect": [
+        521.0,
+        878.0,
+        952.0,
+        54.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "baseline": 897.0
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/#1/animation-speed",
+      "role": "button",
+      "rect": [
+        521.0,
+        878.0,
+        340.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 6.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "animation-speed",
+      "label": "Animation speed · 1 time",
+      "baseline": 897.0
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/#1/animation-speed/#0",
       "role": "text",
       "rect": [
         521.0,
-        892.0,
+        884.0,
+        340.0,
+        17.5
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Animation speed · 1× ▾",
+      "color": "#007346ff",
+      "textStyle": {
+        "size": 14.0,
+        "weight": 400.0,
+        "lineHeight": 17.5,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        139.67,
+        17.5
+      ],
+      "baseline": 897.0,
+      "inkBounds": [
+        521.0,
+        884.0,
+        139.66,
+        17.5
+      ]
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/#1/#1",
+      "role": "text",
+      "rect": [
+        521.0,
+        916.0,
+        952.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Higher speeds shorten animations. 4× takes a quarter of the time.",
+      "color": "#626c66ff",
+      "textStyle": {
+        "size": 12.0,
+        "weight": 400.0,
+        "lineHeight": 16.0,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        356.91,
+        16.0
+      ],
+      "baseline": 928.0,
+      "inkBounds": [
+        521.0,
+        916.0,
+        356.9,
+        16.0
+      ]
+    },
+    {
+      "path": "#0/workspace/#0/#2/#2/#2",
+      "role": "text",
+      "rect": [
+        521.0,
+        942.0,
         952.0,
         16.0
       ],
@@ -4779,20 +5023,20 @@
         504.39,
         16.0
       ],
-      "baseline": 904.0,
+      "baseline": 954.0,
       "inkBounds": [
         521.0,
-        892.0,
+        942.0,
         504.38,
         16.0
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#2",
+      "path": "#0/workspace/#0/#2/#2/#3",
       "role": "text",
       "rect": [
         521.0,
-        932.0,
+        968.0,
         952.0,
         17.5
       ],
@@ -4822,20 +5066,20 @@
         261.64,
         17.5
       ],
-      "baseline": 945.0,
+      "baseline": 981.0,
       "inkBounds": [
         521.0,
-        932.0,
+        968.0,
         261.63,
         17.5
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3",
+      "path": "#0/workspace/#0/#2/#2/#4",
       "role": "group",
       "rect": [
         521.0,
-        973.5,
+        995.5,
         952.0,
         32.0
       ],
@@ -4851,14 +5095,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-5",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-5",
       "role": "button",
       "rect": [
         521.0,
-        973.5,
+        995.5,
         64.0,
         32.0
       ],
@@ -4876,14 +5120,14 @@
       "fill": "#fcfefdff",
       "key": "idle-5",
       "label": "5m",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-5/#0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-5/#0",
       "role": "text",
       "rect": [
         542.48,
-        980.75,
+        1002.75,
         21.05,
         17.5
       ],
@@ -4913,20 +5157,20 @@
         21.05,
         17.5
       ],
-      "baseline": 993.75,
+      "baseline": 1015.75,
       "inkBounds": [
         542.48,
-        980.75,
+        1002.75,
         21.04,
         17.5
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-15",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-15",
       "role": "button",
       "rect": [
         593.0,
-        973.5,
+        995.5,
         64.0,
         32.0
       ],
@@ -4944,14 +5188,14 @@
       "fill": "#007346ff",
       "key": "idle-15",
       "label": "15m",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-15/#0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-15/#0",
       "role": "text",
       "rect": [
         611.8,
-        980.75,
+        1002.75,
         26.42,
         17.5
       ],
@@ -4981,20 +5225,20 @@
         26.42,
         17.5
       ],
-      "baseline": 993.75,
+      "baseline": 1015.75,
       "inkBounds": [
         611.8,
-        980.75,
+        1002.75,
         26.42,
         17.5
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-30",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-30",
       "role": "button",
       "rect": [
         665.0,
-        973.5,
+        995.5,
         64.0,
         32.0
       ],
@@ -5012,14 +5256,14 @@
       "fill": "#fcfefdff",
       "key": "idle-30",
       "label": "30m",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-30/#0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-30/#0",
       "role": "text",
       "rect": [
         681.92,
-        980.75,
+        1002.75,
         30.16,
         17.5
       ],
@@ -5049,20 +5293,20 @@
         30.16,
         17.5
       ],
-      "baseline": 993.75,
+      "baseline": 1015.75,
       "inkBounds": [
         681.92,
-        980.75,
+        1002.75,
         30.14,
         17.5
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-60",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-60",
       "role": "button",
       "rect": [
         737.0,
-        973.5,
+        995.5,
         64.0,
         32.0
       ],
@@ -5080,14 +5324,14 @@
       "fill": "#fcfefdff",
       "key": "idle-60",
       "label": "60m",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-60/#0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-60/#0",
       "role": "text",
       "rect": [
         754.06,
-        980.75,
+        1002.75,
         29.88,
         17.5
       ],
@@ -5117,20 +5361,20 @@
         29.88,
         17.5
       ],
-      "baseline": 993.75,
+      "baseline": 1015.75,
       "inkBounds": [
         754.06,
-        980.75,
+        1002.75,
         29.86,
         17.5
       ]
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-0",
       "role": "button",
       "rect": [
         809.0,
-        973.5,
+        995.5,
         64.0,
         32.0
       ],
@@ -5148,14 +5392,14 @@
       "fill": "#fcfefdff",
       "key": "idle-0",
       "label": "Never",
-      "baseline": 993.75
+      "baseline": 1015.75
     },
     {
-      "path": "#0/workspace/#0/#2/#2/#3/idle-0/#0",
+      "path": "#0/workspace/#0/#2/#2/#4/idle-0/#0",
       "role": "text",
       "rect": [
         822.03,
-        980.75,
+        1002.75,
         37.94,
         17.5
       ],
@@ -5185,18 +5429,16 @@
         37.94,
         17.5
       ],
-      "baseline": 993.75,
+      "baseline": 1015.75,
       "inkBounds": [
         822.03,
-        980.75,
+        1002.75,
         37.93,
         17.5
       ]
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"#0/workspace/#0/#2\" (5 -> 3 unkeyed children; reused \"#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"#0/workspace/#0/#2/#1\" (7 -> 2 unkeyed children; reused \"#0/workspace/#0/#2/#1/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
     "overflow: #0/notifications/#1 3.8pt past its parent"
   ],
   "title": "Shoppi",
@@ -6070,11 +6312,40 @@
           },
           {
             "actions": [
+              "click",
+              "focus",
               "scroll-into-view"
             ],
             "bounds": [
               521.0,
-              892.0,
+              878.0,
+              340.0,
+              32.0
+            ],
+            "key": "animation-speed",
+            "name": "Animation speed · 1 time",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "scroll-into-view"
+            ],
+            "bounds": [
+              521.0,
+              916.0,
+              952.0,
+              16.0
+            ],
+            "name": "Higher speeds shorten animations. 4× takes a quarter of the time.",
+            "role": "label"
+          },
+          {
+            "actions": [
+              "scroll-into-view"
+            ],
+            "bounds": [
+              521.0,
+              942.0,
               952.0,
               16.0
             ],
@@ -6087,7 +6358,7 @@
             ],
             "bounds": [
               521.0,
-              932.0,
+              968.0,
               952.0,
               17.5
             ],
@@ -6102,7 +6373,7 @@
             ],
             "bounds": [
               521.0,
-              973.5,
+              995.5,
               64.0,
               32.0
             ],
@@ -6118,7 +6389,7 @@
             ],
             "bounds": [
               593.0,
-              973.5,
+              995.5,
               64.0,
               32.0
             ],
@@ -6134,7 +6405,7 @@
             ],
             "bounds": [
               665.0,
-              973.5,
+              995.5,
               64.0,
               32.0
             ],
@@ -6150,7 +6421,7 @@
             ],
             "bounds": [
               737.0,
-              973.5,
+              995.5,
               64.0,
               32.0
             ],
@@ -6166,7 +6437,7 @@
             ],
             "bounds": [
               809.0,
-              973.5,
+              995.5,
               64.0,
               32.0
             ],

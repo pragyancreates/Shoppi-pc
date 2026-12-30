@@ -92,3 +92,67 @@ License-Expression: Apache-2.0
 Location: C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages
 Requires:
 Required-by:
+
+Owner-approved Settings #158 dataset-typical-50-1920x1080-light-1
+80eb084754ed40ce9ab66cf43140939687a64ce1 win25-vs2026 20261213.340.1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Name: pillow
+Version: 13.0.0
+Summary: Python Imaging Library (fork)
+Home-page: https://python-pillow.org
+Author: 
+Author-email: Jeffrey 'Alex' Clark <aclark@aclark.net>
+License-Expression: MIT-CMU
+Location: C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages
+Requires: 
+Required-by: 
+---
+Name: zxing-cpp
+Version: 3.2.3
+Summary: Python bindings for the zxing-cpp barcode library
+Home-page: https://github.com/zxing-cpp/zxing-cpp
+Author: 
+Author-email: zxing-cpp community <zxingcpp@gmail.com>
+License-Expression: Apache-2.0
+Location: C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages
+Requires: 
+Required-by: 
+
+Owner-approved Settings #158 dataset-typical-50-1536x864-light-1.25
+80eb084754ed40ce9ab66cf43140939687a64ce1 win25-vs2026 20261213.340.1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Name: pillow
+Version: 13.0.0
+Summary: Python Imaging Library (fork)
+Home-page: https://python-pillow.org
+Author: 
+Author-email: Jeffrey 'Alex' Clark <aclark@aclark.net>
+License-Expression: MIT-CMU
+Location: C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages
+Requires: 
+Required-by: 
+---
+Name: zxing-cpp
+Version: 3.2.3
+Summary: Python bindings for the zxing-cpp barcode library
+Home-page: https://github.com/zxing-cpp/zxing-cpp
+Author: 
+Author-email: zxing-cpp community <zxingcpp@gmail.com>
+License-Expression: Apache-2.0
+Location: C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages
+Requires: 
+Required-by: 

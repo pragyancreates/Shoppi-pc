@@ -310,14 +310,21 @@ impl Motion {
         if !self.active() {
             return false;
         }
-        self.now = tx.clock();
+        self.advance(tx.clock());
+        // Render the settled state even when no effect needs another frame.
+        tx.instant();
+        if self.active() {
+            tx.wake_at(self.now + 1. / 60.);
+        }
+        true
+    }
+
+    fn advance(&mut self, now: f64) {
+        self.now = now;
         self.gesture = self.gesture.filter(|g| g.progress(self.now) < 1.);
         self.opened = self.opened.filter(|start| self.now - start < 0.2);
         self.page = self.page.filter(|start| self.now - start < 0.18);
         self.closing = self.closing.filter(|(_, start)| self.now - start < 0.15);
-        tx.instant();
-        tx.wake_at(self.now + 1. / 60.);
-        true
     }
 
     // Shoppi Web styles.css: each segment has its own cubic easing.
@@ -2295,4 +2302,24 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
     }
     std::fs::remove_dir_all(root)?;
     Ok(())
+}
+
+#[test]
+fn motion_settles_only_after_the_last_overlapping_effect() {
+    let mut motion = Motion {
+        page: Some(0.),
+        opened: Some(0.),
+        closing: Some((Panel::Search, 0.)),
+        gesture: gestures::Gesture::start("theme", 0.),
+        now: 0.,
+    };
+    motion.advance(0.16);
+    assert!(motion.closing.is_none() && motion.active());
+    motion.gesture.as_mut().unwrap().reverse(0.16);
+    motion.advance(0.19);
+    assert!(motion.page.is_none() && motion.opened.is_some());
+    motion.advance(0.21);
+    assert!(motion.opened.is_none() && motion.active());
+    motion.advance(0.33);
+    assert!(!motion.active());
 }

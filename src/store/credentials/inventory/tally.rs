@@ -123,15 +123,21 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts
     assert!(s.staged(81)?.is_none());
     s.stage_import(81, &bundle)?;
     drop(s);
-    let status = std::process::Command::new(std::env::current_exe()?)
-        .arg("reviewed_history_survives_exit")
-        .env("SHOPPI_TALLY_PROBE", &root)
-        .status()?;
-    assert_eq!(status.code(), Some(83));
+    let interrupt = |when: &str| -> Result<Option<i32>> {
+        Ok(std::process::Command::new(std::env::current_exe()?)
+            .arg("reviewed_history_survives_exit")
+            .env("SHOPPI_TALLY_PROBE", &root)
+            .env("SHOPPI_TALLY_COMMIT_POINT", when)
+            .status()?.code())
+    };
+    assert_eq!(interrupt("before")?, Some(83));
     let s = store.unlock(owner)?;
     assert!(s.daybook(81, ("", ""), "", "")?.rows.is_empty());
     let staged = s.staged(81)?.ok_or("Missing bundle")?;
-    s.commit_import(81, &staged)?;
+    drop(s);
+    assert_eq!(interrupt("after")?, Some(84));
+    let s = store.unlock(owner)?;
+    assert!(!s.has_stage(81)?);
     assert!(s.commit_import(81, &staged).is_err());
     assert!(s.stage_import(81, &bundle).is_err());
     drop(s);
@@ -892,10 +898,14 @@ impl Session {
         empty(&tx)?;
         b.publish(&tx, c)?;
         #[cfg(test)]
-        if std::env::var_os("SHOPPI_TALLY_PROBE").is_some() {
+        if std::env::var("SHOPPI_TALLY_COMMIT_POINT").as_deref() == Ok("before") {
             std::process::exit(83)
         }
         tx.commit()?;
+        #[cfg(test)]
+        if std::env::var("SHOPPI_TALLY_COMMIT_POINT").as_deref() == Ok("after") {
+            std::process::exit(84)
+        }
         Ok(())
     }
 }

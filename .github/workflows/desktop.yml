@@ -99,7 +99,7 @@ jobs:
       - name: Storage tests without desktop dependencies
         if: matrix.profile == 'quick'
         run: |
-          cargo nextest run --locked --cargo-profile quick --no-default-features --features encrypted
+          cargo nextest run --success-output immediate --locked --cargo-profile quick --no-default-features --features encrypted
           cargo build --locked --profile quick --no-default-features --features encrypted
           mkdir -p "$RUNNER_TEMP/desktop-binaries"
           exe=shoppi

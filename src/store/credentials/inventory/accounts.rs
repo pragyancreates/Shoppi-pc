@@ -372,3 +372,60 @@ impl Session {
         Ok(result)
     }
 }
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn phase_d_setup_cost() -> Result<()> {
+    use super::super::{Store, sales::text_id, uuid};
+    use std::time::Instant;
+    let store = Store::new(&std::env::temp_dir().join(text_id(uuid()?)), 10)?;
+    let owner = ("owner", "synthetic owner");
+    store.setup(owner)?;
+    let s = store.unlock(owner)?;
+    let db = &s.authorize(10, Operation::Billing)?.books;
+    let setup = || -> Result<()> {
+        prepare_invoices(db)?;
+        db.execute_batch(PROFILES)?;
+        db.execute_batch(REFERENCES)?;
+        db.execute_batch(super::orders::ORDERS)?;
+        Ok(())
+    };
+    for state in ["empty", "legacy", "ready"] {
+        if state == "legacy" { db.execute_batch(REFERENCES)?; }
+        if state == "ready" { setup()?; }
+        for _ in 0..5 {
+            let tx = db.unchecked_transaction()?;
+            let start = Instant::now();
+            for _ in 0..20 {
+                db.execute_batch("SAVEPOINT sample")?;
+                setup()?;
+                db.execute_batch("ROLLBACK TO sample; RELEASE sample")?;
+            }
+            let batches = start.elapsed().as_micros();
+            let start = Instant::now();
+            for _ in 0..20 { let _ = db.prepare(ACTIVITY); }
+            let prepare = start.elapsed().as_micros();
+            eprintln!("D21 {state} setup20={batches} prepare20={prepare} us");
+            tx.rollback()?;
+        }
+    }
+    db.execute_batch(super::MOVEMENTS)?;
+    db.execute_batch(super::planning::PLANS)?;
+    for _ in 0..5 {
+        let start = Instant::now();
+        for _ in 0..100 {
+            db.execute_batch(super::MOVEMENTS)?;
+            db.execute_batch(super::planning::PLANS)?;
+        }
+        let ddl = start.elapsed().as_micros();
+        let start = Instant::now();
+        for _ in 0..100 {
+            assert!(db.prepare_cached("SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('balances','adjustments','plans','lead_times') HAVING count(*)=4")?.exists([])?);
+        }
+        let check = start.elapsed().as_micros();
+        let start = Instant::now();
+        for _ in 0..100 { s.shortcut(10, Operation::Billing)?; }
+        eprintln!("D21 ddl100={ddl} check100={check} D22 nonce100={} us",start.elapsed().as_micros());
+    }
+    Ok(())
+}

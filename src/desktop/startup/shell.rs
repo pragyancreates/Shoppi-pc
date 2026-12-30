@@ -813,7 +813,11 @@ impl Startup {
         true
     }
 
-    fn refresh(&mut self, action: &'static str, tx: &mut Tx) {
+    pub(super) fn refresh(&mut self, tx: &mut Tx) {
+        self.refresh_from("refresh", tx);
+    }
+
+    fn refresh_from(&mut self, action: &'static str, tx: &mut Tx) {
         let Page::Open(session, i, _) = &self.page else {
             return;
         };
@@ -1338,7 +1342,7 @@ pub(super) fn view(
         );
     }
     let refresh = tool(
-        control(p, "refresh", "Refresh", |s, tx| s.refresh("refresh", tx)),
+        control(p, "refresh", "Refresh", Startup::refresh),
         &icons::REFRESH,
         "Refresh",
     );
@@ -1553,7 +1557,7 @@ pub(super) fn view(
                             .color(p.muted_foreground),
                     )
                     .child(
-                        control(p, "refresh-list", "Refresh", |s, tx| s.refresh("refresh-list", tx))
+                        control(p, "refresh-list", "Refresh", |s, tx| s.refresh_from("refresh-list", tx))
                             .center()
                             .min_h(30.)
                             .w(88.)

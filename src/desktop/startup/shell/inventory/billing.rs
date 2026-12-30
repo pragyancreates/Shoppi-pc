@@ -767,7 +767,7 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     let invoice = s.shell.current.slug == "invoices";
     if invoice && let Some(browser) = &b.history {
-        return browser.view(el, p, session, id, &b.history_query, width);
+        return browser.view(el, p, session, id, s, width);
     }
     if invoice && b.recovering() {
         return el

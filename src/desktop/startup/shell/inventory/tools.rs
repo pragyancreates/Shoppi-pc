@@ -8,6 +8,7 @@ pub(in crate::desktop::startup::shell) struct Tools {
     preview: Option<i64>,
     path: TextEdit,
     report: Vec<String>,
+    labels_saved: bool,
     pub(super) history: Option<(String, String, bool)>,
     adjusting: bool,
     movement: Option<(i64, i64, &'static str)>,
@@ -28,6 +29,7 @@ impl Default for Tools {
             price: TextEdit::new(""),
             preview: None,
             path: TextEdit::new(""),
+            labels_saved: false,
             report: vec![],
             history: None,
             adjusting: false,
@@ -214,6 +216,7 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                 };
                 let result = run();
                 let generated = key == "labels" && result.is_ok();
+                t.labels_saved = generated;
                 t.report = result.unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
                 if generated { s.effect(1, "label", tx); }
                 tx.focus_when_shown("inventory-filter", true);
@@ -226,17 +229,12 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
 }
 
 pub(super) fn feedback(mut el: El, state: &State, s: &Startup, p: &theme::Palette) -> El {
-    if !state.tools.report.is_empty() && let Some(label) = s.outcome("label", p.primary) {
-        el = el.child(label);
-    }
     let t = &state.tools;
     for line in &t.report {
-        el = el.child(
-            caption(line.clone())
-                .role("status")
-                .label(line.clone())
-                .wrap(),
-        )
+        let status = caption(line.clone()).role("status").label(line.clone()).wrap();
+        el = el.child(if t.labels_saved {
+            rune::row().center_y().gap(6.).child(s.confirmation("label", p.primary)).child(status)
+        } else { status });
     }
     el
 }
@@ -291,7 +289,7 @@ pub(super) fn product(
                 .wrap(),
         );
         if let Some((before, after, cue)) = t.movement && after == units {
-            let icon = super::super::gestures::outcome(cue, s.progress(cue).unwrap_or(1.), p.primary);
+            let icon = s.confirmation(cue, p.primary);
             el = el.child(rune::row().center_y().gap(6.)
                 .child(caption(format!("Previous stock {before}")))
                 .child(icon).child(caption(format!("Next stock {after}"))));
@@ -531,6 +529,7 @@ impl Startup {
             return self.feedback("Access denied.", tx);
         };
         t.preview = (!apply).then_some(price);
+        t.labels_saved = false;
         t.report = rows
             .into_iter()
             .zip(&t.selected)

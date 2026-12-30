@@ -1,7 +1,48 @@
 """Native, timed gesture evidence kept separate from approved settled baselines."""
 import json
 import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
 from PIL import Image, ImageChops
+
+
+def sample_motion(replay, source, action, keys, expected, rapid=0):
+    """Repeat an identical script from independent synthetic books on one host."""
+    home = "LOCALAPPDATA" if os.name == "nt" else "XDG_DATA_HOME"
+    previous = os.environ[home]
+    try:
+        for repetition in range(6):  # zero is warm-up, excluded from comparisons
+            for mode in ("off", "1", "4"):
+                with tempfile.TemporaryDirectory() as folder:
+                    copy = shutil.copytree(source, Path(folder) / "books")
+                    os.environ[home] = str(copy)
+                    if mode == "off":
+                        (copy / "Shoppi/motion-off").write_bytes(b"off")
+                    else:
+                        (copy / "Shoppi/motion-speed").write_text(mode)
+                    replay(f"perf-{action}-{mode}-{repetition}", keys, expected, size="1080x900",
+                           frame_ms=650, cadence=.15, rapid=rapid, theme="light")
+    finally:
+        os.environ[home] = previous
+
+
+def record_timing(command, env, output, stage):
+    # Rune measures UI frame work on the hosted runner. Headless playback
+    # cannot measure physical display drops or input-to-display latency.
+    result = subprocess.run(command, env=env, check=True, timeout=180, stderr=subprocess.PIPE)
+    log = result.stderr.decode("utf8", errors="replace")
+    sample = re.search(r"rune: (\d+) frames at .*?frame cpu mean .*? p95 ([\d.]+)", log)
+    misses = re.search(r"over budget (\d+) of (\d+) frames after the first", log)
+    metrics = {"source": "Rune headless frame CPU, 60 Hz", "warmup": stage.endswith("-0")}
+    if sample and misses:
+        metrics.update(frames=int(sample[1]), p95_ms=float(sample[2]),
+                       over_budget=int(misses[1]), steady_frames=int(misses[2]))
+    else:
+        metrics["pending"] = "Rune did not emit frame CPU statistics"
+    (output / f"{stage}-metrics.json").write_text(json.dumps(metrics))
 
 
 def button_ink(output, stage, key, offset=None):

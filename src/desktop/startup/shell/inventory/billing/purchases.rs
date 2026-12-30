@@ -42,6 +42,7 @@ pub(in crate::desktop::startup::shell) struct Purchases {
     party: String,
     due: TextEdit,
     date_dirty: bool,
+    confirmation: Option<&'static str>,
     notes: TextEdit,
     scanner: bool,
     calendar: Option<(usize, i32)>,
@@ -64,6 +65,7 @@ impl Default for Purchases {
             party: String::new(),
             due: TextEdit::new(""),
             date_dirty: false,
+            confirmation: None,
             notes: TextEdit::new(""),
             scanner: false,
             calendar: None,
@@ -343,6 +345,7 @@ impl Startup {
                 let cue = if po.mode == Mode::Receive { Some("delivery") }
                     else if po.number.is_empty() { Some("created") } else { None };
                 self.show_order(&number, tx);
+                self.shell.po.confirmation = cue;
                 if let Some(name) = cue { self.effect(1, name, tx); }
             }
             Err(_)=>self.feedback("Check supplier, date, outstanding units and costs. Reopen to verify before retrying.",tx),
@@ -399,9 +402,9 @@ pub(in crate::desktop::startup::shell) fn view(
         };
         let title = caption(format!("{} · {} · {}", o.number, o.party, o.status)).wrap();
         let cue = if o.status == "Cancelled" {
-            Some(super::super::super::gestures::outcome("cancelled", s.progress("cancelled").unwrap_or(1.), p.primary))
+            Some(s.confirmation("cancelled", p.primary))
         } else {
-            s.outcome("delivery", p.primary).or_else(|| s.outcome("created", p.primary))
+            po.confirmation.map(|name| s.confirmation(name, p.primary))
         };
         let completed = o.status == "Received";
         el = el.child(if cue.is_some() || completed {

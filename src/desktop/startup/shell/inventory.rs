@@ -164,6 +164,7 @@ pub(super) struct Form {
     supplier: String,
     supplier_active: bool,
     inline_supplier: bool,
+    from_shelf: bool,
     preset: String,
     specs: Vec<(String, bool, TextEdit)>,
     template: Option<crate::store::custom::Template>,
@@ -234,6 +235,7 @@ impl Form {
             supplier: i.supplier.clone(),
             supplier_active: true,
             inline_supplier: false,
+            from_shelf: false,
             preset: i.preset.clone(),
             specs: vec![],
             template: None,
@@ -360,6 +362,7 @@ impl Startup {
 
     pub(in crate::desktop::startup) fn new_record(&mut self, tx: &mut Tx) {
         let mut form = Form::new(&Item::default());
+        form.from_shelf = self.shell.inventory.empty_shelf.get();
         if self.shell.current.slug == "suppliers" {
             form.fields = SUPPLIER_FIELDS.iter().map(|_| TextEdit::new("")).collect();
         }
@@ -433,7 +436,7 @@ impl Startup {
             }
         }
         let product = form.id.is_empty() && !form.inline_supplier && self.shell.current.slug != "suppliers";
-        let shelf = product && self.shell.current.slug == "catalog"
+        let shelf = product && form.from_shelf && self.shell.current.slug == "catalog"
             && self.shell.inventory.empty_shelf.get() && matches!(session.catalog_counts(id), Ok((0, _)));
         let result = if self.shell.current.slug == "suppliers" || form.inline_supplier {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
@@ -516,6 +519,7 @@ impl Startup {
             if supplier {
                 self.effect(0, "supplier", tx);
             } else if product {
+                self.shell.feedback_icon = (!shelf).then_some("product");
                 self.effect(1, if shelf { "shelf" } else { "product" }, tx);
             }
         } else {

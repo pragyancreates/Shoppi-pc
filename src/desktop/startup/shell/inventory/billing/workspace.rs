@@ -316,7 +316,9 @@ fn invoice_dialog(
     }
     let mut content = col().w(inner).gap(if b.receipt { 16. } else { 24. });
     if let Some((message, _)) = s.shell.feedback {
-        content = content.child(caption(message).wrap().role("status"));
+        content = content.child(if s.shell.feedback_icon.is_some() {
+            s.feedback_view(message, p)
+        } else { caption(message).wrap().role("status") });
     }
     content = if b.receipt {
         receipt_lookup(content, b, p, session, id, inner)

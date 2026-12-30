@@ -142,7 +142,10 @@ pub(super) fn view(
                         let posted = b.has_vouchers();
                         *state = State::default();
                         s.feedback("History imported. Open Daybook to review.", tx);
-                        if posted { s.effect(1, "entry", tx); }
+                        if posted {
+                            s.shell.feedback_icon = Some("entry");
+                            s.effect(1, "entry", tx);
+                        }
                     } else {
                         if session.stage_import(id, b).is_err() {
                             return s.feedback("Use an empty company with no pending import.", tx);

@@ -179,10 +179,10 @@ pub(super) fn outcome(name: &str, progress: f32, ink: Color) -> El {
         "delivery" => {
             let x = 4.*(arrive(0.,120.)-smooth(phase(420.,540.)));
             let door = 8.*(smooth(phase(120.,204.))-smooth(phase(420.,540.)));
-            let truck = line(format!("M3 15V6h10v9H3M13 9h4l3 4v2h-7M6 18h1M16 18h1M3 6l{} {}",-door/2.,8.-door));
+            let truck = line(format!("M4 6h9v10H4M13 9h4l3 4v3h-7M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 6l{} {}",-door*0.375,10.-door));
             let mut el = canvas.child(truck.absolute(x,0.));
-            if ms >= 204. {
-                el = el.child(line("M1 10h5v5H1z".into())
+            if (204.0..540.0).contains(&ms) {
+                el = el.child(line("M1 10l3-1 3 1v4l-3 1-3-1zM1 10l3 1 3-1M4 11v4".into()).opacity(1.-phase(420.,540.))
                     .absolute(6.*(1.-arrive(204.,348.)),smooth(phase(348.,420.))));
             }
             el
@@ -199,7 +199,9 @@ pub(super) fn outcome(name: &str, progress: f32, ink: Color) -> El {
                 .child(line(format!("M8 16h{}",8.*phase(0.,192.))).opacity(1.-0.5*blend).absolute(0.,0.))
         }
         "collection" => canvas
-            .child(line("M7 2h11v10H7zM10 5h5".into()).absolute(0.,6.*arrive(0.,252.)))
+            .child(col().size(24., 9.+smooth(phase(252.,360.))).clip_rounded(0.)
+                .child(line("M7 1h11v10l-3-2-2 2-3-2-3 2zM10 4h5M10 7h5".into()).absolute(0.,6.*arrive(0.,252.))))
+            .child(col().size(16., 11.).fill(ink).opacity(0.12).absolute(4., 9.+smooth(phase(252.,360.))))
             .child(line("M4 10h16v11H4zM8 10v11".into()).absolute(0.,smooth(phase(252.,360.))-1.)),
         _ => canvas,
     }

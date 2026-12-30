@@ -288,8 +288,7 @@ impl Editor {
         if let Some(payment) = &self.preview {
             if let Some(number) = &self.receipt {
                 el = el.child(rune::row().center_y().gap(6.)
-                    .child(super::super::super::gestures::outcome("collection",
-                        s.progress("collection").unwrap_or(1.), p.primary))
+                    .child(s.confirmation("collection", p.primary))
                     .child(caption(format!("Saved {number}")).role("status")))
             }
             el = el.child(
@@ -319,8 +318,7 @@ impl Editor {
             let previous = due.checked_add(payment.plan.amount).map(decimal);
             let balance = if self.saved() && due == 0 {
                 rune::row().center_y().gap(6.).child(caption(label))
-                    .child(super::super::super::gestures::outcome("settled",
-                        s.progress("settled").unwrap_or(1.), p.primary))
+                    .child(s.confirmation("settled", p.primary))
             } else if self.saved() && due > 0
                 && let Some(old) = previous.filter(|old| old.len() == value.len())
             {

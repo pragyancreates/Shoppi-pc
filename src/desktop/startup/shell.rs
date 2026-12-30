@@ -409,6 +409,7 @@ pub(super) struct Shell {
     selection: usize,
     updated: String,
     invoices: Option<u64>,
+    feedback_icon: Option<&'static str>,
     feedback: Option<(&'static str, f64)>,
 }
 
@@ -471,6 +472,7 @@ impl Default for Shell {
             selection: 0,
             updated: timestamp(),
             invoices: None,
+            feedback_icon: None,
             feedback: None,
         }
     }
@@ -763,8 +765,20 @@ impl Startup {
 
     pub(super) fn feedback(&mut self, message: &'static str, tx: &mut Tx) {
         let until = tx.clock() + 5.0;
+        self.shell.feedback_icon = None;
         self.shell.feedback = Some((message, until));
         tx.wake_at(until);
+    }
+
+    fn confirmation(&self, name: &str, ink: Color) -> El {
+        gestures::outcome(name, self.progress(name).unwrap_or(1.), ink).inert()
+    }
+
+    fn feedback_view(&self, message: &'static str, p: &theme::Palette) -> El {
+        let status = caption(message).role("status").label(message);
+        if let Some(name) = self.shell.feedback_icon {
+            row().center_y().gap(6.).child(self.confirmation(name, p.primary)).child(status.wrap())
+        } else { status }
     }
 
     pub(super) fn flush_bill(&mut self, input: bool, now: std::time::Duration) {
@@ -1757,15 +1771,7 @@ pub(super) fn view(
         }
     }
     if let Some((message, _)) = shell.feedback {
-        let status = caption(message).role("status").label(message);
-        let cue = match message {
-            "Saved to local books." => s.outcome("product", p.primary),
-            "History imported. Open Daybook to review." => s.outcome("entry", p.primary),
-            _ => None,
-        };
-        page = page.child(if let Some(icon) = cue {
-            row().center_y().gap(6.).child(icon).child(status)
-        } else { status });
+        page = page.child(s.feedback_view(message, p));
     }
     let mut content = col().w(page_width).gap(12.).padding(16.);
     if !s.settings

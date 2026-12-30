@@ -33,7 +33,7 @@ fn supplier(
     let mut group = col().gap(2.).child(label("Supplier *"));
     if !po.supplier.is_empty() {
         return body.child(
-            group.child(
+            group.children(s.outcome("supplier", p.primary).map(|icon| icon.absolute(80., 0.))).child(
                 control(p, "change-party", "Change supplier", |s, tx| {
                     s.shell.motion.effects[0] = None;
                     s.shell.po.previous_supplier = Some(std::mem::take(&mut s.shell.po.supplier));
@@ -46,8 +46,7 @@ fn supplier(
                 .radius(10.)
                 .px(12.)
                 .py(7.)
-                .child(caption(po.party.clone()).wrap())
-                .children(s.outcome("supplier", p.primary).map(|icon| icon.absolute(w - 36., 6.).inert())),
+                .child(caption(po.party.clone()).wrap()),
             ),
         );
     }
@@ -400,7 +399,9 @@ pub(in crate::desktop::startup::shell) fn drawer(
         )
         .child(col().h(10.));
     if let Some((message, _)) = s.shell.feedback {
-        body = body.child(caption(message).role("alert").wrap());
+        body = body.child(if s.shell.feedback_icon.is_some() {
+            s.feedback_view(message, p)
+        } else { caption(message).role("alert").wrap() });
     }
     if !b.message.is_empty() && po.scanner {
         body = body.child(caption(b.message.clone()).wrap().role("status"));
@@ -435,8 +436,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
                                 }
                             }),
                     )
-                    .child(calendar::trigger(p, 2).absolute(119., 28.))
-                    .children(s.outcome("expected", p.primary).map(|icon| icon.absolute(150., 28.).inert())),
+                    .child(calendar::trigger(p, 2, s.outcome("expected", p.primary)).absolute(119., 28.)),
             );
         if let Some((2, index)) = po.calendar {
             body = body.child(calendar::view(p, 2, index, w));

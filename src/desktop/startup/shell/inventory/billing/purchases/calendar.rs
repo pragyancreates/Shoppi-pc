@@ -16,11 +16,14 @@ fn set(s: &mut Startup, tx: &mut Tx, field: usize, text: &str) {
         po.list.page[0] = 0;
     }
     po.calendar = None;
-    if field == 2 && !text.is_empty() { s.effect(1, "expected", tx); }
+    if field == 2 {
+        if text.is_empty() { s.shell.motion.effects[1] = None; }
+        else { s.effect(1, "expected", tx); }
+    }
     tx.focus_when_shown(key(field), true);
 }
 
-pub(super) fn trigger(p: &theme::Palette, field: usize) -> El {
+pub(super) fn trigger(p: &theme::Palette, field: usize, cue: Option<El>) -> El {
     let name = [
         "Choose start date",
         "Choose end date",
@@ -62,7 +65,7 @@ pub(super) fn trigger(p: &theme::Palette, field: usize) -> El {
     .radius(8.)
     .center()
     .hover(p.muted)
-    .child(icon(&icons::CALENDAR, 14.))
+    .child(cue.unwrap_or_else(|| icon(&icons::CALENDAR, 14.)))
 }
 
 pub(super) fn view(p: &theme::Palette, field: usize, index: i32, width: f32) -> El {

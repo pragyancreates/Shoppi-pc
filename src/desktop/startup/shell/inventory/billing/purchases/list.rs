@@ -171,7 +171,7 @@ fn filters(
                             s.shell.po.list.dates[i].get_or_insert_with(|| TextEdit::new(""))
                         }),
                 )
-                .child(calendar::trigger(p, i).absolute(dw - 31., 24.)),
+                .child(calendar::trigger(p, i, None).absolute(dw - 31., 24.)),
         );
     }
     strip = strip.child(selector).child(

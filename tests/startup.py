@@ -184,7 +184,10 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         env["PATH"] = str(root) + os.pathsep + env["PATH"]
         frames = round((events[-1]["t"] + frame_ms / 1000) * 60) + 1
         command.extend(["--video", output / f"{stage}.mp4", "--frames", str(frames)])
-    if stage.startswith("dataset-"):
+    if stage.startswith("perf-"):
+        from synthetic.motion import record_timing
+        record_timing(command, env, output, stage)
+    elif stage.startswith("dataset-"):
         if stage.startswith("dataset-typical-0"):
             env["SHOPPI_INVOICE_AS_OF"] = "2026-03-31"
         if stage.startswith("dataset-directory-1"):
@@ -645,6 +648,11 @@ if "help" in groups:
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
     assert "-0.00" not in (output / "stock-report-tree.json").read_text(encoding="utf-8")
     report = north + [search, enter("/app/analytics"), "Enter"]
+    from synthetic.motion import sample_motion
+    filters = north + ["g", "c"] + [dict(type="tap", key="inventory-filter", hold=.01)] * 3
+    filters += ["g", "s", "g", "c"] + report[len(north):]
+    filters += [dict(type="tap", key=f"range-{days}", hold=.01) for days in (90, 30, 365)]
+    sample_motion(replay, Path(os.environ[home_var]), "filters", filters, "365 days", rapid=3)
     replay("movement-period", report + [dict(type="tap", key="range-90", hold=.01),
                                         dict(type="tap", key="range-365", hold=.01)],
            "365 days", frame_ms=380, rapid=2, size="1366x900", video=True)
@@ -750,6 +758,30 @@ if "commands" in groups:
     inactive = directory + ["Tab", "Tab", "Enter"]
     replay("supplier-inactive", inactive, "Reactivate supplier Mill")
     replay("supplier-reactivate", inactive + ["Tab"] * 3 + ["Enter"], "Edit Mill")
+    # Create from the actual empty shelf, then exercise the same item's plan.
+    # Isolate these mutations from the catalog and billing scripts below.
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "shelf"))
+        shelf = clerk + ["g", "c", "Enter", enter("NoMatchingPreset"), "Tab", "Enter"]
+        linked = shelf + [enter("Shelf Tea")] + ["Tab"] * 21 + ["Enter", enter("Mill"),
+                  "Tab", "Tab", "Enter", dict(type="tap", key="save")]
+        replay("shelf-first", linked, "Edit Shelf Tea", size="1366x900", frame_ms=500, video=True)
+        insights = north + [search, enter("/app/ai-insights"), "Enter"]
+        replay("threshold-initial", insights, "Reorder at 10", size="1366x1080")
+        tree = json.loads((output / "threshold-initial-tree.json").read_text(encoding="utf8"))
+        target = next(e["key"][4:] for e in tree["elements"] if (e.get("key") or "").startswith("set-"))
+        def plan_action(action):
+            return dict(type="tap", key=f"{action}-{target}", hold=.01)
+        replay("threshold-lead", insights + [dict(type="tap", key="lead"), enter("4"), plan_action("set")],
+               "Apply point 0", size="1366x1080")
+        apply = insights + [plan_action("apply")]
+        replay("threshold-reverse", apply + [plan_action("undo")], "Reorder at 10",
+               size="1366x1080", frame_ms=360, cadence=.15, video=True)
+        replay("threshold-apply", apply, "Undo reorder change", size="1366x1080", frame_ms=150)
+        replay("threshold-restart", insights + [plan_action("undo")], "Reorder at 10", size="1366x1080")
+        replay("shelf-next", clerk + ["n", "i", enter("Second Tea"), dict(type="tap", key="save")],
+               "Edit Second Tea", size="1366x900", frame_ms=420, video=True)
+        os.environ[data_home] = str(fresh)
     goods = clerk + ["n", "i", enter("North Leaf")]
     for tabs, target in [(8, "Sale price"), (24, "Save item")]:
         stage = f"inventory-tab-{tabs}"
@@ -839,6 +871,8 @@ if "commands" in groups:
                 replay("stock-marker", movements + [enter("5"), "Tab", "Tab", enter("Count"), "Tab", "Enter"],
                        "Next stock 8", size="900x900", frame_ms=360, video=True)
             os.environ[data_home] = str(fresh)
+    from synthetic.motion import sample_motion
+    sample_motion(replay, fresh, "stock", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
     replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15", frame_ms=420, video=True)
     selected = stock + ["Tab", "Enter"]
     preview = selected + [enter("11.20"), "Tab", "Enter"]
@@ -866,7 +900,7 @@ if "commands" in groups:
         home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
         os.environ[home] = str(shutil.copytree(fresh, Path(folder) / "data"))
         purchase = clerk + ["n", "p", enter("Mill"), "Tab", "Enter", enter(barcode.text), "Enter"]
-        replay("order-scan", purchase, "Quantity for North Leaf", size="900x900")
+        replay("order-scan", purchase, "Quantity for North Leaf", size="900x900", frame_ms=300, video=True)
         assert "focused" in control_states("order-scan", "Search or scan item")
         date_picker = purchase + [dict(type="tap", key="po-date"), enter("2028-02-01"),
                                   dict(type="tap", key="calendar-2")]
@@ -920,6 +954,8 @@ if "commands" in groups:
         receive = detail_po + ["Tab", "Tab", "Enter"]
         replay("admin-order", north + detail_po[len(clerk):], "Receive delivery", size="900x1100")
         replay("order-receive", receive, "Record delivery", size="900x900")
+        sample_motion(replay, Path(os.environ[home]), "delivery", receive + ["Tab", "Tab", "Enter"],
+                      "Mill · Received")
         replay("order-partial", receive + ["End", "Backspace", enter("2"), "Tab", "Tab", "Enter"],
                "₹160.00", size="900x900", frame_ms=600, video=True)
         replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900", frame_ms=600, video=True)
@@ -1111,6 +1147,9 @@ if "commands" in groups:
         with Image.open(output / f"quantity-{mode}-65.png") as early, \
              Image.open(output / f"{settled}.png") as final:
             assert glyph_changed(early.crop(bounds), final.crop(bounds)) == (mode == "normal"), mode
+    dense = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter"] * 31
+    dense += [dict(type="wheel", x=540, y=530, dy=dy, precise=True) for dy in (2400, -1200, -1200)]
+    sample_motion(replay, fresh, "dense", dense, "30. North Leaf", rapid=65)
     replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
@@ -1151,6 +1190,16 @@ if "commands" in groups:
             replay("receipt-invalid", lookup + [enter("101")], "outstanding balance", size="1366x768")
             assert "disabled" in control_states("receipt-invalid", "Preview payment")
             valid = lookup + [enter("50")] + ["Tab"]*6 + ["Enter", "Tab", "Enter"]
+            with tempfile.TemporaryDirectory() as roll_copy:
+                original = os.environ[data_home]
+                os.environ[data_home] = str(shutil.copytree(original, Path(roll_copy) / "data"))
+                confirm = ["Tab"] * 6 + ["Enter", "Tab", "Enter"]
+                replay("receipt-reformat", lookup + [enter("10")] + confirm, "Remaining due ₹90.00",
+                       size="1366x768", frame_ms=130)
+                replay("receipt-roll", lookup + [enter("40")] + confirm, "Remaining due ₹50.00",
+                       size="1366x768", frame_ms=430, video=True)
+                replay("receipt-roll-reopen", clerk + account, "Due ₹50.00")
+                os.environ[data_home] = original
             replay("receipt-once", valid, "Saved RCPT/", size="1366x768", frame_ms=420, video=True)
             replay("receipt-in-customers", clerk + account, "Due ₹50.00")
             dedicated = clerk + [search, enter("/app/ledgers"), "Enter", enter("Mira"),
@@ -1172,6 +1221,8 @@ if "commands" in groups:
             os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "statement"))
             replay("payment-save-statement", preview_payment + ["Tab"] * 3 + ["Enter"], "Total due ₹50.00", size="900x900")
             os.environ[data_home] = str(Path(folder) / "data")
+        sample_motion(replay, Path(folder) / "data", "receipt", preview_payment + ["Tab", "Enter"],
+                      "Saved RCPT/")
         replay("payment-saved", preview_payment + ["Tab", "Enter"], "Saved RCPT/", size="900x900")
         replay("payment-reopen", clerk + account, "Due ₹50.00", size="900x900")
         ledger = [search, enter("customers"), "Enter", enter("mra")] + ["Tab"] * 4 + ["Enter"]
@@ -1320,6 +1371,9 @@ if "help" in groups:
         replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
                f"Current page: {label}", size="1920x990", theme="light")
     truck = dict(type="tap", key="nav-suppliers", hold=.01)
+    for step in (.1, .21, .32):
+        replay(f"truck-return-{round(step*1000)}", north + [truck, truck], "Current page: Suppliers",
+               size="1366x900", cadence=step, frame_ms=75)
     replay("truck-repeat", north + [truck, truck], "Current page: Suppliers",
            size="1920x990", rapid=2, frame_ms=220, video=True)
     replay("narrow-menu", expanded, "Help & Shortcuts", size="420x680")

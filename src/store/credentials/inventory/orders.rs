@@ -842,3 +842,50 @@ impl Session {
         .query_map((&a.slots.company,code.trim()),|r|r.get(0))?.collect::<rusqlite::Result<_>>()?)
     }
 }
+#[test]
+fn measure_order_paths() {
+    use std::{time::Instant, hint::black_box};
+    for n in [4usize,32,64,128,256,512,1024,2048] {
+        let mut lines: Vec<_> = (0..n).map(|i| Line::new(&format!("00000000-0000-0000-0000-{i:012}"),1,1)).collect();
+        lines[n-1].item = lines[0].item.clone();
+        let mut prior = lines.clone();
+        prior.reverse();
+        for x in prior.iter_mut().step_by(5) { x.item.push('x'); }
+        for probes in [1,n] {
+            for round in 0..7 {
+                let iters = 1+1000000/(n*probes);
+                let mut ns = [0;4];
+                for j in 0..4 {
+                    let k = (j+round)%4;
+                    let mut elapsed=0;
+                    if k>=2 && probes==1 {continue}
+                    for _ in 0..iters.min(5000) {
+                        let ordered = black_box(&lines);
+                        if k<2 {
+                            let start=Instant::now();
+                            let mut src = OrderLines::new(ordered);
+                            for x in &prior[..probes] {
+                                black_box(if k==0 {ordered.iter().find(|y|y.item==x.item)} else {src.lookup(&x.item)});
+                            }
+                            drop(src);
+                            elapsed+=start.elapsed().as_nanos();
+                        } else {
+                            let prev = prior.clone();
+                            let mut out = vec![];
+                            let start=Instant::now();
+                            if k==2 {
+                                out.extend(prev.into_iter().filter(|l| !ordered.iter().any(|c| c.item==l.item)));
+                            } else {
+                                collect_removed(&mut out,prev,ordered);
+                            }
+                            elapsed+=start.elapsed().as_nanos();
+                            black_box(out);
+                        }
+                    }
+                    ns[k]=elapsed/iters.min(5000) as u128;
+                }
+                println!("LOOKUP {n} {probes} {ns:?}");
+            }
+        }
+    }
+}

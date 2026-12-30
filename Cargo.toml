@@ -46,3 +46,6 @@ opt-level = 3
 
 [dev-dependencies]
 rcgen = "0.13"
+
+[profile.quick.package.shoppi]
+opt-level = 3

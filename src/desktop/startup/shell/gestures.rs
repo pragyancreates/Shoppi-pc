@@ -185,8 +185,9 @@ pub(super) fn draw(
             .child(turned("M9 9a3 3 0 1 1 4 3q-1 0-1 2", 18. * beat, (12., 17.), size, fg)
                 .absolute(0., 0.)),
         "refresh" | "refresh-list" => turned(icons::REFRESH_PATH, 360. * smooth(t), (12., 12.), size, fg),
-        "search" => icon(glyph, size).color(fg)
-            .transform_matrix([1., 0., 0., 1., 3. * beat, -beat]),
+        "search" => col().size(size, size).child(
+            icon(glyph, size).color(fg).absolute(3. * beat, -beat),
+        ),
         "menu" => {
             let x = 9. + (if expanded { 5. } else { -4. }) * beat;
             line(format!("M3 4h18v16H3zM{x} 4v16"))
@@ -210,10 +211,9 @@ pub(super) fn draw(
             let feed = 2.8 * beat;
             let first = 6. * smooth((t - 0.16) * 3.);
             let second = 4. * smooth((t - 0.34) * 3.);
-            line(format!(
+            col().size(size, size).child(line(format!(
                 "M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2zM9 9h{first}M9 14h{second}"
-            ))
-            .transform_matrix([1., 0., 0., 1., 0., feed * k])
+            )).absolute(0., feed * k))
         }
         "customers" => {
             let person = turned("M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 6-4t6 4v2",

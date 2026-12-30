@@ -1067,6 +1067,14 @@ if "commands" in groups:
                 assert "focused" in control_states(stage, "Scan or enter barcode / model / SKU")
                 assert control_node(stage, "Item quantity 3")
                 os.environ[data_home] = str(fresh)
+        # Use the settled bounds for both images. A transformed accessibility
+        # rectangle alone doesn't establish that the renderer moved the digit.
+        settled = f"quantity-{mode}-350"
+        x, y, w, h = control_node(settled, "Item quantity 3")["bounds"]
+        bounds = tuple(round(v) for v in (x, y, x + w, y + h))
+        with Image.open(output / f"quantity-{mode}-65.png") as early, \
+             Image.open(output / f"{settled}.png") as final:
+            assert glyph_changed(early.crop(bounds), final.crop(bounds)) == (mode == "normal"), mode
     replay("scan-label", scan, "1. North Leaf", size="900x900")
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")

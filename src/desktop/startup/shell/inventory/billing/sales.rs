@@ -787,12 +787,16 @@ pub(super) fn items(b: &Bill, p: &Palette, width: f32, progress: f32) -> El {
         }
         if units > 0 {
             let dy = 14. * (1. - progress).powi(2);
-            let badge = (units.to_string().len() as f32 * 9. + 40.).max(96.).min(width * 0.6);
+            let digits = units.to_string();
+            let number_width = digits.len() as f32 * 9.;
+            let badge = (number_width + 40.).max(96.).min(width * 0.6);
             input_width -= badge;
             count = Some(row().w(badge).h(32.).clip_rounded(4.).center().gap(5.)
                 .child(caption("Qty").font(SMALL))
-                .child(caption(units.to_string()).label(format!("Item quantity {units}")).color(p.primary).font(HEADING)
-                    .transform_matrix([1., 0., 0., 1., 0., dy])));
+                .child(col().size(number_width, 20.).child(
+                    caption(digits).label(format!("Item quantity {units}"))
+                        .color(p.primary).font(HEADING).absolute(0., dy),
+                )));
         }
     }
     let scanner = input(

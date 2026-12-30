@@ -24,6 +24,18 @@ fn inbox_follows_activity_and_account() -> Result<()> {
     assert_eq!(badge.unread, 1);
     let event = s.display_inbox(77, true)?.events[0].id.clone();
     assert_eq!(event, s.inbox(77)?.events[0].id);
+    {
+        let db = &s.authorize(77, Operation::Inventory)?.books;
+        assert_eq!(planning_tables(db)?, (true, true));
+        let tx = db.unchecked_transaction()?;
+        tx.execute_batch("DROP TABLE lead_times")?;
+        assert_eq!(planning_tables(&tx)?, (true, false));
+        tx.rollback()?;
+        assert_eq!(planning_tables(db)?, (true, true));
+        db.execute_batch("DROP TABLE plans")?;
+        assert_eq!(s.display_inbox(77, false)?.unread, 1);
+        assert_eq!(planning_tables(db)?, (true, true));
+    }
     let event = s.inbox(77)?.events.remove(0);
     assert!(event.label.starts_with("Low Stock"));
     assert!(!event.read);
@@ -145,9 +157,12 @@ impl Session {
                 })
             }
         };
-        if db.table_exists(None, "opening_movements")? {
-            db.execute_batch(MOVEMENTS)?;
-            db.execute_batch(PLANS)?;
+        let (stock, ready) = planning_tables(db)?;
+        if stock {
+            if !ready {
+                db.execute_batch(MOVEMENTS)?;
+                db.execute_batch(PLANS)?;
+            }
             let point = if db.table_exists(None, "company_settings")? {
                 db.query_row("SELECT point FROM company_settings WHERE id=1", [], |r| {
                     r.get::<_, i64>(0)
@@ -307,6 +322,16 @@ fn report_includes_inactive_and_untracked_and_uses_strict_threshold() -> Result<
     Ok(())
 }
 
+// Recheck the schema on every read, caching only the statement. This replaces
+// the opening_movements lookup without retaining a capability across restores.
+fn planning_tables(db: &Connection) -> Result<(bool, bool)> {
+    Ok(db.prepare_cached(
+        "SELECT count(*) FILTER (WHERE name='opening_movements')=1, count(*)=5
+         FROM main.sqlite_schema WHERE type='table' AND name IN
+         ('opening_movements','balances','adjustments','plans','lead_times')",
+    )?.query_row([], |r| Ok((r.get(0)?, r.get(1)?)))?)
+}
+
 pub(super) const PLANS:&str="CREATE TABLE IF NOT EXISTS plans(
  company TEXT,item TEXT,point INTEGER,qty INTEGER,previous_point INTEGER,previous_qty INTEGER,
  applied INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,PRIMARY KEY(company,item)) STRICT;
@@ -379,12 +404,15 @@ impl Session {
             return Err("Invalid interval".into());
         }
         let db = &a.books;
-        if !db.table_exists(None, "opening_movements")? {
+        let (stock, ready) = planning_tables(db)?;
+        if !stock {
             return Ok(vec![]);
         }
         let defaults = self.settings(id)?;
-        db.execute_batch(PLANS)?;
-        db.execute_batch(MOVEMENTS)?;
+        if !ready {
+            db.execute_batch(PLANS)?;
+            db.execute_batch(MOVEMENTS)?;
+        }
         let categories: std::collections::HashMap<String, String> =
             if db.table_exists(None, "categories")? {
                 db.prepare("SELECT slug,name FROM categories")?

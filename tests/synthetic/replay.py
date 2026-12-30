@@ -252,7 +252,13 @@ def capture(replay, login, search, enter, output, shard="all"):
                   "1366x768", "dark", scale)
         check("typical", "supplier-history", ["g", "s"] + ["Tab"]*7 + ["Enter"], "Purchases ₹")
         analytics = [search, enter("/app/analytics"), "Enter"]
-        check("recent", "analytics", analytics, "below reorder")
+        points = check("recent", "analytics", analytics, "below reorder")
+        if "movement-0" in points:
+            periods = [dict(type="tap", key=f"range-{days}", hold=.01) for days in (90, 365)]
+            replay("movement-recent", login + analytics + periods, "Movement by day",
+                   size="1366x900", theme="light", frame_ms=420, rapid=2, video=True)
+            check("recent", "movement", analytics + periods, "Movement by day",
+                  "900x760", "dark", 1.25)
         check("recent", "deliveries", analytics + ["Enter"], "All deliveries")
         check("typical", "catalog-search", ["g", "c", "Tab", enter("AV-01199")], "AV-01199")
         customer = [search, enter("customers"), "Enter", enter("Zelora")]

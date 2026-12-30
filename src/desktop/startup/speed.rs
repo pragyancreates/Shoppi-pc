@@ -19,7 +19,6 @@ pub(super) fn surface(el: El, key: &str) -> El {
         return el;
     }
     let rate = RATE.get();
-    let el = el.hover_brightness(0.96);
     if rate == 0 { return el; }
     let curve = |seconds: f32| Curve::tween(seconds / f32::from(rate), Easing::EASE_OUT);
     el.hover_motion(curve(0.120), curve(0.120))
@@ -85,7 +84,8 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
             tx.focus_when_shown("speed-slider", true);
             tx.scroll_into_view("speed-slider");
         }
-    }).w(width).min_h(32.).center_y().child(caption(format!("Animation speed · {rate}× ▾")));
+    }).w(width).min_h(32.).py(6.).hover(p.muted).radius(6.)
+        .child(caption(format!("Animation speed · {rate}× ▾")).color(p.primary));
     content = content.child(trigger);
     if open {
         let step = width / 4.;
@@ -131,5 +131,5 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
         content = content.child(slider);
     }
     content.child(caption("Higher speeds shorten animations. 4× takes a quarter of the time.")
-        .color(p.muted_foreground).wrap())
+        .font(rune::TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground).wrap())
 }

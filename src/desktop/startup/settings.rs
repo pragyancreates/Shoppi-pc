@@ -1377,7 +1377,7 @@ fn system(s: &Startup, p: &theme::Palette, width: f32, id: u64) -> El {
         format!("{current} minutes")
     };
     col().gap(24.).child(database).child(info).child(
-        panel(p, width)
+        panel(p, width).gap(10.)
             .child(control(p, "interactive-animations",
                 if s.animations { "Interactive animations · On" } else { "Interactive animations · Off" },
                 Startup::toggle_animations)

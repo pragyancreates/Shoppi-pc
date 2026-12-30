@@ -39,6 +39,8 @@ impl Default for State {
 pub(super) fn close(s: &mut Startup, tx: &mut Tx) {
     let state = &mut s.shell.planning;
     state.open = false;
+    s.shell.departing_alert = None;
+    s.shell.alert_row = None;
     state.draft = None;
     state.error = false;
     tx.focus_when_shown("notifications", true);
@@ -202,7 +204,7 @@ pub(super) fn inbox(
         return layer.child(sheet.child(caption("Notifications unavailable.")));
     };
     let unread = inbox.unread;
-    let action = |key: &str, label: &str, a: Action, index: usize| {
+    let action = |key: &str, label: &str, a: Action, index: usize, departing: Option<(bool, String)>| {
         control(p, key, label, move |s, tx| {
             if let Page::Open(session, ..) = &s.page {
                 s.shell.planning.error = session.alert(id, a.clone()).is_err();
@@ -210,6 +212,7 @@ pub(super) fn inbox(
                     let after = session.display_inbox(id, false).ok().map(|i| i.unread);
                     s.shell.alert_row = Some(index);
                     if matches!(a, Action::Dismiss(_)) {
+                        s.shell.departing_alert = departing.clone();
                         s.effect(0, "dismiss", tx);
                     }
                     if unread > 0 && after == Some(0) {
@@ -238,7 +241,7 @@ pub(super) fn inbox(
                     .color(p.primary_foreground),
             )
             .child(
-                action("read-all", "Mark all read", Action::ReadAll, usize::MAX)
+                action("read-all", "Mark all read", Action::ReadAll, usize::MAX, None)
                     .size(102., 32.)
                     .center()
                     .hover(p.muted)
@@ -266,6 +269,7 @@ pub(super) fn inbox(
     for (i, name) in ["All", "Unread", "Stock", "PO"].into_iter().enumerate() {
         let mut tab = control(p, &format!("alert-tab-{i}"), name, move |s, tx| {
             s.shell.alert_row = None;
+            s.shell.departing_alert = None;
             s.shell.planning.tab = i;
             tx.scroll_to("alert-list", 0., 0.);
         })
@@ -306,8 +310,15 @@ pub(super) fn inbox(
         }
         let mut empty = true;
         let mut index = 0;
-        let ghost = |t: f32| col().h(48. * (1. - t)).w(inner - 12.).radius(8.)
-            .fill(p.muted).opacity(1. - t).transform_matrix([1., 0., 0., 1., 8. * t, 0.]).inert();
+        let ghost = |t: f32| {
+            let Some((stock, label)) = &s.shell.departing_alert else { return col() };
+            col().h(48. * (1. - t)).w(inner - 12.).clip_rounded(0.).inert()
+                .child(row().absolute(8. * t, 0.).w(inner - 12.).padding(12.).gap(10.)
+                    .center_y().opacity(1. - t)
+                    .child(icon(if *stock { &icons::BOX } else { &icons::CART }, 16.))
+                    .child(caption(label.clone()).font(TextStyle::new(14., 500.)).w(inner - 96.).wrap())
+                    .child(icon(&icons::CROSS, 14.)))
+        };
         for e in &inbox.events {
             let stock = e.id.starts_with("1-") || e.id.starts_with("2-");
             if match state.tab {
@@ -332,7 +343,7 @@ pub(super) fn inbox(
                 action(
                     &format!("read-{}", e.id),
                     &format!("Mark read · {}", e.label),
-                    Action::Read(e.id.clone()), index,
+                    Action::Read(e.id.clone()), index, None,
                 )
                 .child(label)
             };
@@ -361,7 +372,7 @@ pub(super) fn inbox(
                         action(
                             &format!("alert-dismiss-{}", e.id),
                             "Dismiss",
-                            Action::Dismiss(e.id.clone()), index,
+                            Action::Dismiss(e.id.clone()), index, Some((stock, e.label.clone())),
                         )
                         .size(24., 24.)
                         .center()

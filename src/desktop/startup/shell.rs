@@ -278,6 +278,7 @@ struct Motion {
     effects: [Option<gestures::Gesture>; 2],
     wall: Option<f64>,
     rate: u8,
+    late_frames: u8,
     now: f64,
     opened: Option<f64>,
     closing: Option<(Panel, f64)>,
@@ -319,7 +320,18 @@ impl Motion {
         if !self.active() {
             return false;
         }
-        self.advance(tx.clock());
+        let wall = tx.clock();
+        // Two frame intervals with no presentation mean at least one miss.
+        self.late_frames = if self.wall.is_some_and(|last| wall - last > 2. / 60.) {
+            self.late_frames.saturating_add(1)
+        } else { 0 };
+        self.advance(wall);
+        if self.late_frames >= 2 {
+            for effect in &mut self.effects {
+                *effect = effect.filter(|g| !g.matches("cards")
+                    && (self.late_frames == 2 || !(g.matches("plot") || g.matches("period") || g.matches("remove"))));
+            }
+        }
         for effect in &mut self.effects {
             *effect = effect.filter(|g| g.progress(self.now) < 1.);
         }
@@ -384,6 +396,7 @@ pub(super) struct Shell {
     alert_counts: std::cell::Cell<Option<(usize, usize)>>,
     alert_pending: std::cell::Cell<Option<&'static str>>,
     alert_row: Option<usize>,
+    departing_alert: Option<(bool, String)>,
     panel: Option<(Panel, String)>,
     request: Option<Command>,
     prefix: Option<(char, f64)>,
@@ -432,6 +445,7 @@ impl Default for Shell {
             alert_counts: Default::default(),
             alert_pending: Default::default(),
             alert_row: None,
+            departing_alert: None,
             prefix: None,
             panel: None,
             request: None,
@@ -633,6 +647,13 @@ impl Startup {
     }
 
     pub(super) fn shell_key(&mut self, event: &rune::KeyEvent, tx: &mut Tx) -> bool {
+        // Rune handles Tab before the focused element's key callback.
+        if self.speed.pending.is_some() && event.key == Key::Tab
+            && tx.focused() == Some("speed-slider") {
+            super::speed::commit(self, tx, false);
+            tx.focus_when_shown(if event.mods.shift { "animation-speed" } else { "idle-5" }, true);
+            return true;
+        }
         if self.speed.pending.is_some() && event.key == Key::Escape {
             self.speed.pending = None;
             tx.focus_when_shown("animation-speed", true);
@@ -766,6 +787,9 @@ impl Startup {
         }
         let moving =
             stopped | self.shell.motion.tick(tx) | self.poll_capture(tx) | self.poll_migration(tx) | self.poll_delivery(tx);
+        if self.shell.departing_alert.is_some() && self.progress("dismiss").is_none() {
+            self.shell.departing_alert = None;
+        }
         if closing && self.shell.motion.closing.is_none() {
             self.shell.search = TextEdit::new("");
         }
@@ -830,6 +854,7 @@ impl Startup {
         self.shell.switch = None;
         self.shell.plot = Default::default();
         self.shell.alert_row = None;
+        self.shell.departing_alert = None;
         self.shell.alert_pending.set(None);
         self.shell.motion = Motion::default();
         self.shell.current = destination;

@@ -423,7 +423,10 @@ impl Startup {
                     }
                     let paid = r.due == 0 && r.totals.grand > 0;
                     self.preview_document(preview::Source::Invoice(r.invoice), tx);
-                    if paid && self.shell.bill.preview.is_some() { self.effect(1, "paid", tx); }
+                    if paid && let Some(preview) = &mut self.shell.bill.preview {
+                        preview.paid = true;
+                        self.effect(1, "paid", tx);
+                    }
                 } else {
                     self.animate("saved", tx);
                 }

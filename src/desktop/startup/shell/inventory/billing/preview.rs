@@ -196,6 +196,7 @@ struct Reviewed {
 }
 
 pub(super) struct Preview {
+    pub(super) paid: bool,
     hover: bool,
     focus: bool,
     fold_from: f32,
@@ -227,6 +228,7 @@ impl Startup {
             self.effect(0, "paper", tx);
         }
         self.shell.bill.preview = Some(Preview {
+            paid: false,
             hover: false,
             focus: false,
             fold_from: 0.,
@@ -792,8 +794,8 @@ impl Preview {
                 .on_focus_change(|s: &mut Startup, on, tx| Self::fold(s, false, on, tx))
                 .child(super::super::super::gestures::receipt(feed, p.foreground, corner)
                     .absolute(12., 8.).inert());
-            if let Some(t) = s.progress("paid") {
-                let ms = t * 288.;
+            if self.paid {
+                let ms = s.progress("paid").unwrap_or(1.) * 288.;
                 let scale = if ms < 180. { 0.98 + 0.14 * (1. - ms / 180.).powi(2) }
                     else { 1. - 0.02 * ((288. - ms) / 108.).powi(2) };
                 let angle = (-6_f32).to_radians();

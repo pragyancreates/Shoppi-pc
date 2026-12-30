@@ -979,7 +979,8 @@ if "commands" in groups:
     assert "focused" in control_states("review-paid", "Post invoice")
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
-        replay("post-print", review_paid + [previous, "Enter"], "Received ₹11.00", size="900x900")
+        replay("post-print", review_paid + [previous, "Enter"], "Received ₹11.00",
+               size="900x900", frame_ms=175, video=True)
         replay("post-print-history", clerk + ["g", "v", "Tab"], "North Leaf")
         os.environ[data_home] = str(fresh)
     for mode in ("normal", "off", "reduced"):
@@ -1303,12 +1304,20 @@ if "commands" in groups:
     motion = settings + [bottom]
     replay("motion-default", motion, "Interactive animations · On")
     speed = motion + [tap("animation-speed")]
+    speed_file = fresh / "Shoppi/motion-speed"
+    speed_file.write_bytes(b"3.5")
     replay("speed-default", speed, "1× Default")
-    replay("speed-cancel", speed + ["End", "Escape"], "Animation speed · 1 times")
+    replay("speed-invalid", motion, "Animation speed · 1 time")
+    speed_file.unlink()
+    replay("speed-drag", speed + [dict(type="drag", key="speed-slider", dx=132, dy=0, dur=.15)],
+           "Animation speed · 4 times", frame_ms=400, video=True)
+    replay("speed-drag-restart", motion, "Animation speed · 4 times")
+    replay("speed-home", speed + ["Home", "Enter"], "Animation speed · 1 time")
+    replay("speed-cancel", speed + ["End", "Escape"], "Animation speed · 1 time")
     replay("speed-save", speed + ["Home", "Right", "Right", "Enter"],
            "Animation speed · 3 times", size="1080x920", frame_ms=400, video=True)
     replay("speed-restart", motion, "Animation speed · 3 times", theme="dark")
-    replay("motion-off", motion + [tap("interactive-animations")], "Interactive animations · Off")
+    replay("motion-off", speed + ["End", tap("interactive-animations")], "Interactive animations · Off")
     replay("motion-restart", motion, "Interactive animations · Off")
     replay("motion-keyboard", motion + [tap("interactive-animations"), "Enter"],
            "Interactive animations · Off")
@@ -1329,7 +1338,11 @@ if "commands" in groups:
     replay("speed-company", other + login("south-pass")[2:] + [tap("settings"), "Left", "Left", bottom],
            "Animation speed · 4 times")
     replay("speed-tab", speed + ["Home", "Right", "Tab"], "Animation speed · 2 times")
-    replay("speed-restore", speed + ["Home", "Enter"], "Animation speed · 1 times")
+    tab_tree = json.loads((output / "speed-tab-tree.json").read_text(encoding="utf-8"))["elements"]
+    assert not any(e.get("key") == "speed-slider" for e in tab_tree)
+    assert any(e.get("key") == "idle-5" and e.get("focused") for e in tab_tree)
+    replay("speed-tab-restart", motion, "Animation speed · 2 times")
+    replay("speed-restore", speed + ["Home", "Enter"], "Animation speed · 1 time")
     presets = profile + ["Left"]
     library = presets + [bottom, tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]

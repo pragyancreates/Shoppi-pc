@@ -44,7 +44,7 @@ impl Preference {
     }
 }
 
-fn commit(s: &mut Startup, tx: &mut Tx, focus: bool) {
+pub(super) fn commit(s: &mut Startup, tx: &mut Tx, focus: bool) {
     if let Some(rate) = s.speed.pending.take() && rate != s.speed.rate {
         if Store::local_root().is_ok_and(|root|
             fs::write(root.join("Shoppi/motion-speed"), [b'0' + rate]).is_ok()) {
@@ -75,7 +75,8 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
     if !s.animations { return content; }
     let rate = s.speed.pending.unwrap_or(s.speed.rate);
     let open = s.speed.pending.is_some();
-    let label = format!("Animation speed · {rate} times");
+    let label = format!("Animation speed · {rate} {}", if rate == 1 { "time" } else { "times" });
+    let width = (width - 48.).clamp(160., 340.);
     let trigger = control(p, "animation-speed", &label, |s, tx| {
         if s.speed.pending.is_some() {
             commit(s, tx, true);
@@ -84,10 +85,9 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
             tx.focus_when_shown("speed-slider", true);
             tx.scroll_into_view("speed-slider");
         }
-    }).min_h(32.).center_y().child(caption(format!("Animation speed · {rate}× ▾")));
+    }).w(width).min_h(32.).center_y().child(caption(format!("Animation speed · {rate}× ▾")));
     content = content.child(trigger);
     if open {
-        let width = (width - 48.).clamp(160., 340.);
         let step = width / 4.;
         let mut slider = col().key("speed-slider").role("slider").label(label)
             .size(width, 60.).focusable(true).focus_ring(2., 2., p.ring)
@@ -99,7 +99,6 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
                     Key::Home => s.speed.pending = Some(1),
                     Key::End => s.speed.pending = Some(4),
                     Key::Enter => commit(s, tx, true),
-                    Key::Tab => { commit(s, tx, false); return false; }
                     Key::Escape => {
                         s.speed.pending = None;
                         tx.focus_when_shown("animation-speed", true);
@@ -111,14 +110,14 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
             .on_drag(|s: &mut Startup, drag, tx| {
                 let Some(previous) = s.speed.pending else { return };
                 if matches!(drag.phase, rune::Phase::Down) { drag.data = f32::from(previous); }
-                if drag.cancelled() {
+                if drag.cancelled() || drag.escaped {
                     s.speed.pending = Some(drag.data as u8);
                     return;
                 }
                 s.speed.pending = Some(1 + (drag.x * 4. / drag.w).floor().clamp(0., 3.) as u8);
                 if matches!(drag.phase, rune::Phase::Up) { commit(s, tx, true); }
             })
-            .child(col().absolute(step / 2., 11.).size(step * 3., 2.).fill(p.border));
+            .child(col().absolute(step / 2., 11.).size(step * 3., 2.).fill(p.muted_foreground.alpha(0.65)));
         for n in 1..=4u8 {
             let x = step * (f32::from(n) - 0.5);
             let ink = if n == rate { p.primary } else { p.muted_foreground };

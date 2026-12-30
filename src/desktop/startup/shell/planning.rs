@@ -429,6 +429,51 @@ fn chart(p: &theme::Palette, label: String, value: i128, max: i128) -> El {
             .fill(p.foreground),
     )
 }
+pub(super) fn controls(mut el: El, s: &Startup, p: &theme::Palette, insights: bool) -> El {
+    let state = &s.shell.planning;
+    if !insights {
+        el = el
+            .child(button(
+                p,
+                "switch-report",
+                if state.suppliers {
+                    "Show stock"
+                } else {
+                    "Show suppliers"
+                },
+                |s, _| s.shell.planning.suppliers ^= true,
+            ))
+            .child(button(p, "insights", "Local reorder insights", |s, tx| {
+                s.navigate("/app/ai-insights", tx);
+            }));
+    }
+    if !insights && !state.suppliers {
+            let mut ranges = row().gap(6.);
+            for n in [30, 90, 365] {
+                ranges = ranges.child(
+                    button(
+                        p,
+                        &format!("range-{n}"),
+                        &format!("{n} days"),
+                        move |s, tx| {
+                            if s.shell.planning.days != n {
+                                s.shell.plot.previous = s.shell.plot.positions(1. - (1. - s.progress("period").unwrap_or(1.)).powi(3));
+                                s.shell.plot.hover = None;
+                                s.shell.plot.focus = None;
+                                s.shell.planning.days = n;
+                                s.effect(1, "period", tx);
+                            }
+                        },
+                    )
+                    .w(90.)
+                    .fill(if n == state.days { p.muted } else { p.card }),
+                )
+            }
+            el = el.child(ranges);
+        }
+    el
+}
+
 pub(super) fn view(
     mut el: El,
     p: &theme::Palette,
@@ -447,22 +492,6 @@ pub(super) fn view(
         Suppliers(Vec<Spend>),
     }
     let report;
-    if !insights {
-        el = el
-            .child(button(
-                p,
-                "switch-report",
-                if state.suppliers {
-                    "Show stock"
-                } else {
-                    "Show suppliers"
-                },
-                |s, _| s.shell.planning.suppliers ^= true,
-            ))
-            .child(button(p, "insights", "Local reorder insights", |s, tx| {
-                s.navigate("/app/ai-insights", tx);
-            }));
-    }
     if state.suppliers && !insights {
         let Ok(rows) = session.spend(id) else {
             return el.child(caption("Spending unavailable."));
@@ -546,29 +575,6 @@ pub(super) fn view(
                     .remaining
                     .unwrap_or(i64::MAX)
             });
-        } else {
-            let mut ranges = row().gap(6.);
-            for n in [30, 90, 365] {
-                ranges = ranges.child(
-                    button(
-                        p,
-                        &format!("range-{n}"),
-                        &format!("{n} days"),
-                        move |s, tx| {
-                            if s.shell.planning.days != n {
-                                s.shell.plot.previous = s.shell.plot.positions(s.progress("period").unwrap_or(1.));
-                                s.shell.plot.hover = None;
-                                s.shell.plot.focus = None;
-                                s.shell.planning.days = n;
-                                s.effect(1, "period", tx);
-                            }
-                        },
-                    )
-                    .w(90.)
-                    .fill(if n == state.days { p.muted } else { p.card }),
-                )
-            }
-            el = el.child(ranges);
         }
         for category in [true, false] {
             let options: std::collections::BTreeSet<_> = rows
@@ -762,6 +768,8 @@ pub(super) struct Plot {
 }
 
 impl Plot {
+    pub(super) fn empty(&self) -> bool { self.days.borrow().is_empty() }
+
     fn positions(&self, t: f32) -> Vec<(String, f32)> {
         let days = self.days.borrow();
         let peak = days.iter().map(|(_, [a,b])| a + b).max().unwrap_or(1).max(1);
@@ -825,7 +833,7 @@ impl Plot {
         if fade { graph = graph.child(path(&self.previous).opacity(1. - t)); }
         let mut series = col().absolute(0., 0.).size(width * reveal, 100.).clip_rounded(0.)
             .child(path(&points)).opacity(if fade { t } else { 1. });
-        let mut labels = col().gap(4.).child(caption("Movement by day · UTC").font(theme::TITLE));
+        let mut labels = col().gap(4.).h((days.len() as f32 * 26.).min(112.)).scroll(ScrollSpec::default());
         let radius = self.radius(s.progress("point").unwrap_or(1.));
         for (n, (day, v)) in points.iter().enumerate() {
             let [added, removed] = days[n].1;
@@ -846,6 +854,12 @@ impl Plot {
                 p.primary
             } else { p.foreground }));
         }
-        col().gap(6.).child(graph.child(series.inert())).child(labels)
+        let selected = self.hover.or(self.focus).and_then(|n| days.get(n));
+        let mut result = col().gap(6.).child(caption("Movement by day · UTC").font(theme::TITLE))
+            .child(graph.child(series.inert()));
+        if let Some((day, [added, removed])) = selected {
+            result = result.child(caption(format!("{day} · +{added} in · −{removed} out")).color(p.primary));
+        }
+        result.child(labels)
     }
 }

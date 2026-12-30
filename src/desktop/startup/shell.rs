@@ -832,16 +832,6 @@ impl Startup {
         self.shell.alert_row = None;
         self.shell.alert_pending.set(None);
         self.shell.motion = Motion::default();
-        if entering && self.animations && !self.system_still.get() {
-            if destination.slug == "dashboard" {
-                self.effect(0, "cards", tx);
-            } else {
-                self.shell.motion.page = Some(0.);
-                tx.instant();
-                tx.wake_at(tx.clock() + 1. / 60.);
-            }
-        }
-        self.animate(destination.slug, tx);
         self.shell.current = destination;
         if destination.slug == "help" {
             self.shell.faq = TextEdit::new("");
@@ -885,6 +875,16 @@ impl Startup {
         } else {
             tx.focus_when_shown("menu", true);
         }
+        if entering && self.animations && !self.system_still.get() {
+            if destination.slug == "dashboard" {
+                self.effect(0, "cards", tx);
+            } else {
+                self.shell.motion.page = Some(0.);
+                tx.instant();
+                tx.wake_at(tx.clock() + 1. / 60.);
+            }
+        }
+        self.animate(destination.slug, tx);
         true
     }
 
@@ -1781,11 +1781,13 @@ pub(super) fn view(
         }
         "analytics" | "ai-insights" => {
             let insights = shell.current.slug == "ai-insights";
-            let render = || planning::view(content, p, session, company.id, &shell.planning, insights, &shell.plot);
+            content = planning::controls(content, s, p, insights);
+            let render = || planning::view(col().w_full().gap(12.), p, session, company.id,
+                &shell.planning, insights, &shell.plot);
             // Keep full movement text, keyboard targets and export rows together.
             // Reuse only after a fresh access check. Rolling age can change
             // between commits even if no writes have taken place.
-            content = if shell.request.is_none() && !s.settings
+            let report = if shell.request.is_none() && !s.settings
                 && let Ok(stamp) = session.display_revision(company.id, Operation::Inventory)
             {
                 let second = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
@@ -1796,9 +1798,10 @@ pub(super) fn view(
             } else {
                 render()
             };
-            if !insights {
+            if !insights && !shell.plot.empty() {
                 content = content.child(shell.plot.draw(s, p, page_width - 34.));
             }
+            content = content.child(report);
         }
         "purchase-orders" => {
             content = inventory::billing::purchases::view(

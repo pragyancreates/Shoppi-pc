@@ -644,6 +644,10 @@ if "help" in groups:
     replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported")
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
     assert "-0.00" not in (output / "stock-report-tree.json").read_text(encoding="utf-8")
+    report = north + [search, enter("/app/analytics"), "Enter"]
+    replay("movement-period", report + [dict(type="tap", key="range-90", hold=.01),
+                                        dict(type="tap", key="range-365", hold=.01)],
+           "365 days", frame_ms=380, rapid=2, size="1366x900", video=True)
     replay("supplier-report", north + [search, enter("/app/analytics"), "Enter", "Enter"], "All deliveries")
     replay("forecast", north + [search, enter("/app/ai-insights"), "Enter"], "low confidence")
     alerts = clerk + ["Tab"] * 3 + ["Enter"]
@@ -652,6 +656,8 @@ if "help" in groups:
         return dict(type="tap", key=key)
     preferences = alerts + [alert_tap("preferences")]
     change = preferences + [alert_tap("pref-1")]
+    replay("alert-switch-reverse", change + [alert_tap("pref-1")], "Low Stock Alerts · On",
+           frame_ms=240, cadence=.15, video=True)
     replay("alert-cancel", change + ["Escape", alert_tap("notifications")], "Low Stock · Tea")
     replay("alert-stock", alerts + [alert_tap("alert-tab-2")], "Low Stock · Tea")
     replay("alert-orders", alerts + [alert_tap("alert-tab-3")], "No notifications")

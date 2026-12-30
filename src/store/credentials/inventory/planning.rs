@@ -1138,3 +1138,50 @@ fn alerts_only(moves:&[Movement])->Vec<&'static str>{
     }
     alerts
 }
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn indexed_movement_costs() -> Result<()> {
+    use std::time::Instant;
+    let owner=("owner","synthetic owner");
+    let root=std::env::temp_dir().join(new_id()?);
+    let store=super::super::Store::new(&root,31)?;
+    store.setup(owner)?;
+    let session=store.unlock(owner)?;
+    let db=&session.authorize(31,Operation::Inventory)?.books;
+    let pages=||db.query_row("SELECT (page_count-freelist_count)*page_size FROM pragma_page_count,pragma_freelist_count,pragma_page_size",[],|r|r.get::<_,i64>(0));
+    let index="CREATE INDEX b_time ON b(company,julianday(created))";
+    for span in [1000,30] {
+        for round in 0..4 {
+            let mut expected:Vec<Vec<(i64,i64,bool)>>=vec![];
+            for j in 0..2 {
+                let k=(round+j)%2;
+                db.execute_batch("DROP TABLE IF EXISTS b; CREATE TABLE b(company TEXT,created TEXT,delta INTEGER)")?;
+                if k==1 {db.execute_batch(index)?;}
+                let start=Instant::now();
+                db.execute_batch(&format!("WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM s WHERE n<100000)
+                    INSERT INTO b SELECT '31',datetime('2026-11-01 08:00:00','-'||(n%{span})||' days'),n FROM s;
+                    INSERT INTO b VALUES ('31','2026-11-01T01:30:00-04:00',1),('31','2026-11-01T01:30:00-05:00',2),
+                    ('31','2026-11-01 08:00:00.001',3),('31','2026-10-02 08:00:00.000',4),
+                    ('31','2026-10-02 07:59:59.999',5),('31','2026-10-02 08:00:00.000',6),('32','2026-11-01 08:00:00',7)"))?;
+                println!("RANGECOST insert {span} {k} {} {}",start.elapsed().as_micros(),pages()?);
+                let pred=if k==0 {"julianday(?1)-julianday(created) BETWEEN 0 AND ?2"} else {"julianday(created) BETWEEN julianday(?1)-?2 AND julianday(?1)"};
+                let sql=format!("SELECT rowid,cast(julianday(?1)-julianday(created) AS INTEGER),strftime('%w',created,'localtime') IN ('0','6') FROM b WHERE company='31' AND {pred} ORDER BY created,rowid");
+                let mut q=db.prepare(&sql)?;
+                for (i,days) in [30,90,365].into_iter().enumerate() {
+                    let start=Instant::now();
+                    let rows=q.query_map(("2026-11-01 08:00:00",days),|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?.collect::<rusqlite::Result<Vec<(i64,i64,bool)>>>()?;
+                    println!("RANGECOST read {span} {k} {days} {} {} {}",start.elapsed().as_micros(),rows.len(),q.reset_status(rusqlite::StatementStatus::FullscanStep));
+                    if j==0 { expected.push(rows) } else { assert_eq!(expected[i],rows) }
+                }
+                drop(q);
+                if k==0 {
+                    let before=pages()?;
+                    let start=Instant::now();
+                    db.execute_batch(index)?;
+                    println!("RANGECOST migrate {span} {} {}",start.elapsed().as_micros(),pages()?-before);
+                }
+            }
+        }
+    }
+    Ok(())
+}

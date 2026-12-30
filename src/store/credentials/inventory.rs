@@ -1064,8 +1064,9 @@ fn failed_movement_rolls_back_balance() -> Result<()> {
         },
         &[],
     )?;
-    session.adjust(id, &key, 5, "Quick Entry")?;
-    session.adjust(id, &key, -2, "Damage")?;
+    assert_eq!(session.adjust(id, &key, 5, "Quick Entry")?, 12);
+    assert_eq!(session.adjust(id, &key, -2, "Damage")?, 10);
+    assert!(session.adjust(id, &key, 0, "No change").is_err());
     assert!(session.adjust(id, &key, -11, "Damage").is_err());
     assert!(session.history(id ^ 1, &key).is_err());
     session.authorize(id,Operation::Inventory)?.books.execute_batch(
@@ -1097,7 +1098,7 @@ CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT 
  FOREIGN KEY(company,item) REFERENCES balances(company,item)) STRICT;";
 
 impl Session {
-    pub fn adjust(&self, company: u64, key: &str, delta: i64, reason: &str) -> Result<()> {
+    pub fn adjust(&self, company: u64, key: &str, delta: i64, reason: &str) -> Result<i64> {
         let a = self.authorize(company, Operation::Inventory)?;
         if delta == 0 || reason.trim().is_empty() {
             return Err("Enter a change and reason".into());
@@ -1111,14 +1112,14 @@ impl Session {
              ON CONFLICT(company,item) DO NOTHING",
             (owner, key),
         )?;
-        if tx.execute("UPDATE balances SET units=units+?1 WHERE company=?2 AND item=?3 AND (?1>0 OR units+?1>=0) AND EXISTS
-            (SELECT 1 FROM stock_items WHERE company_id=?2 AND id=?3 AND kind='Tracked' AND NOT archived)", (delta,owner,key))?!=1 {return Err("Select an active tracked item".into())}
+        let units: i64 = tx.query_row("UPDATE balances SET units=units+?1 WHERE company=?2 AND item=?3 AND (?1>0 OR units+?1>=0) AND EXISTS
+            (SELECT 1 FROM stock_items WHERE company_id=?2 AND id=?3 AND kind='Tracked' AND NOT archived) RETURNING units", (delta,owner,key), |row| row.get(0))?;
         tx.execute(
             "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",
             (owner, key, delta, reason.trim(), &a.name),
         )?;
         tx.commit()?;
-        Ok(())
+        Ok(units)
     }
 
     pub fn history(&self, company: u64, key: &str) -> Result<(i64, Vec<(String, i64)>)> {

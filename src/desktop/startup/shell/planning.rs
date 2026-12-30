@@ -493,6 +493,7 @@ pub(super) fn view(
     state: &State,
     insights: bool,
     plot: &Plot,
+    width: f32,
 ) -> El {
     plot.days.borrow_mut().clear();
     // Keep exactly the rows reviewed on screen. Encoding is an export action,
@@ -685,6 +686,8 @@ pub(super) fn view(
                     r.name,if urgent{"Urgent"}else{"Forecast"},r.units,f.confidence,f.mean,f.deviation)).wrap());
                 let change = |action: Change, label: &str, slug: &str| {
                     let key = r.key.clone();
+                    let point = r.point;
+                    let suggestion = f.suggested.map(|(point, _)| point);
                     button(p, &format!("{slug}-{key}"), label, move |s, tx| {
                         let mut action = action;
                         if matches!(action, Change::Lead(_)) {
@@ -692,10 +695,23 @@ pub(super) fn view(
                                 s.shell.planning.lead.text.trim().parse().unwrap_or(-1),
                             )
                         }
-                        if let Page::Open(session, ..) = &s.page
-                            && session.change_plan(id, &key, action).is_err()
-                        {
-                            s.feedback("Check supplier and lead time (0–365 days).", tx)
+                        let Page::Open(session, ..) = &s.page else { return };
+                        if session.change_plan(id, &key, action).is_err() {
+                            return s.feedback("Check supplier and lead time (0–365 days).", tx);
+                        }
+                        let previous = s.shell.plot.marker.take();
+                        let path = match action {
+                            Change::Apply => suggestion.map(|to| (point, to)),
+                            Change::Undo => previous.as_ref()
+                                .filter(|m| m.matches(&key, point, width))
+                                .map(|m| (point, m.before)),
+                            _ => None,
+                        };
+                        if let Some((before, after)) = path.filter(|(a,b)| a != b) {
+                            let start = previous.as_ref().filter(|m| m.matches(&key, before, width))
+                                .map_or(before as f32, |m| m.position(s.progress("threshold").unwrap_or(1.)));
+                            s.shell.plot.marker = Some(Marker::new(key.clone(), before, after, start, width));
+                            s.effect(1, "threshold", tx);
                         }
                     })
                 };
@@ -706,10 +722,10 @@ pub(super) fn view(
                         "set",
                     ))
                 }
-                el = el.child(caption(format!(
-                    "Reorder at {} · quantity {}",
-                    r.point, r.qty
-                )));
+                let label = caption(format!("Reorder at {} · quantity {}", r.point, r.qty));
+                el = el.child(if let Some(m) = plot.marker.as_ref().filter(|m| m.matches(&r.key, r.point, width)) {
+                    row().center_y().gap(10.).child(label).child(m.track(p))
+                } else { label });
                 if r.applied {
                     el = el.child(change(Change::Undo, "Undo reorder change", "undo"))
                 } else if let Some((point, qty)) = f.suggested {
@@ -769,6 +785,7 @@ pub(super) fn view(
 // on visual frames. No product, account or supplier details enter the plot.
 #[derive(Default)]
 pub(super) struct Plot {
+    marker: Option<Marker>,
     days: std::cell::RefCell<Vec<(String, [i128; 2])>>,
     previous: Vec<(String, f32)>,
     entered: bool,
@@ -778,7 +795,62 @@ pub(super) struct Plot {
     from: f32,
 }
 
+// The memoized report binds only one visible marker. Its live offset can
+// change without repeating the stock query or rebuilding every product row.
+struct Marker {
+    key: String,
+    before: i64,
+    after: i64,
+    start: f32,
+    width: f32,
+    valid: std::cell::Cell<bool>,
+    offset: rune::Live<[f32; 2]>,
+}
+
+#[test]
+fn threshold_undo_retains_only_matching_geometry() {
+    let applied = Marker::new("tea".into(), 5, 8, 5., 900.);
+    assert!(applied.matches("tea", 8, 900.));
+    assert!(!applied.matches("coffee", 8, 900.));
+    assert!(!applied.matches("tea", 7, 900.));
+    assert!(!applied.matches("tea", 8, 420.));
+    let current = applied.position(0.5);
+    assert!(current > 5. && current < 8.);
+    let undo = Marker::new("tea".into(), 8, 5, current, 900.);
+    assert_eq!(undo.position(0.), current);
+    assert_eq!(undo.position(1.), 5.);
+}
+
+impl Marker {
+    fn new(key: String, before: i64, after: i64, start: f32, width: f32) -> Self {
+        Self { key, before, after, start, width, valid: true.into(), offset: rune::Live::new([0., 0.]) }
+    }
+
+    fn matches(&self, key: &str, point: i64, width: f32) -> bool {
+        self.valid.get() && self.key == key && self.after == point && self.width == width
+    }
+
+    fn position(&self, t: f32) -> f32 {
+        self.start + (self.after as f32 - self.start) * rune::Easing::EASE_OUT.eval(t)
+    }
+
+    fn track(&self, p: &theme::Palette) -> El {
+        col().size(54., 10.)
+            .child(col().size(48., 2.).fill(p.border).absolute(3., 4.))
+            .child(col().size(6., 6.).radius(3.).fill(p.primary).absolute(0., 2.).live_offset(&self.offset))
+    }
+}
+
 impl Plot {
+    pub(super) fn update_marker(&self, width: f32, t: f32) {
+        if let Some(m) = &self.marker {
+            if width != m.width { m.valid.set(false); }
+            let scale = m.before.max(m.after).max(1) as f32;
+            let x = 48. * (m.position(t) / scale).clamp(0., 1.);
+            m.offset.set([x, 0.]);
+        }
+    }
+
     pub(super) fn empty(&self) -> bool { self.days.borrow().is_empty() }
 
     fn positions(&self, t: f32) -> Vec<(String, f32)> {

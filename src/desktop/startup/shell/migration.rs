@@ -139,8 +139,10 @@ pub(super) fn view(
                             return s
                                 .feedback("Cannot commit. Check staging and empty company.", tx);
                         }
+                        let posted = b.has_vouchers();
                         *state = State::default();
                         s.feedback("History imported. Open Daybook to review.", tx);
+                        if posted { s.effect(1, "entry", tx); }
                     } else {
                         if session.stage_import(id, b).is_err() {
                             return s.feedback("Use an empty company with no pending import.", tx);

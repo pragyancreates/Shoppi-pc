@@ -420,11 +420,11 @@ impl Startup {
         }
         let serials = pair.serials.clone();
         // Retain the batch when serial validation fails so it can be corrected.
-        let previous = b.fields[10].text.to_string();
-        self.accept_scans(serials, tx);
+        let accepted = self.accept_scans(serials, tx);
         let b = &mut self.shell.bill;
-        if b.fields[10].text != previous {
+        if accepted {
             b.pairing = None;
+            self.effect(1, "serial", tx);
         } else if let Some(pair) = &mut b.pairing {
             pair.target = Some((
                 b.created.clone(),

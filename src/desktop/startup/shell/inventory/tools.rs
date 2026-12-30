@@ -10,6 +10,7 @@ pub(in crate::desktop::startup::shell) struct Tools {
     report: Vec<String>,
     pub(super) history: Option<(String, String, bool)>,
     adjusting: bool,
+    movement: Option<(i64, i64, &'static str)>,
     delta: TextEdit,
     reason: TextEdit,
 }
@@ -30,6 +31,7 @@ impl Default for Tools {
             report: vec![],
             history: None,
             adjusting: false,
+            movement: None,
             delta: TextEdit::new(""),
             reason: TextEdit::new(""),
         }
@@ -53,6 +55,7 @@ pub(super) fn actions(
                 let state = &mut s.shell.inventory;
                 state.opener = format!("details-{}", item.id);
                 state.product = Some(item.clone());
+                state.tools.movement = None;
                 state.tools.delta = TextEdit::new("");
                 state.tools.reason = TextEdit::new("");
                 tx.focus_when_shown("overview-tab", true);
@@ -209,7 +212,10 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                         }
                     }
                 };
-                t.report = run().unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
+                let result = run();
+                let generated = key == "labels" && result.is_ok();
+                t.report = result.unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
+                if generated { s.effect(1, "label", tx); }
                 tx.focus_when_shown("inventory-filter", true);
                 tx.scroll_to("workspace", 0., 0.);
             })
@@ -219,7 +225,10 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
     el.child(bar)
 }
 
-pub(super) fn feedback(mut el: El, state: &State) -> El {
+pub(super) fn feedback(mut el: El, state: &State, s: &Startup, p: &theme::Palette) -> El {
+    if !state.tools.report.is_empty() && let Some(label) = s.outcome("label", p.primary) {
+        el = el.child(label);
+    }
     let t = &state.tools;
     for line in &t.report {
         el = el.child(
@@ -234,14 +243,14 @@ pub(super) fn feedback(mut el: El, state: &State) -> El {
 
 pub(super) fn product(
     mut el: El,
-    state: &State,
+    s: &Startup,
     p: &theme::Palette,
     session: &Session,
     id: u64,
     item: &Item,
     width: f32,
 ) -> El {
-    let t = &state.tools;
+    let t = &s.shell.inventory.tools;
     let key = item.id.clone();
     let name = item.name.clone();
     let archived = item.archived;
@@ -261,6 +270,7 @@ pub(super) fn product(
             .child(
                 button(p, "history-tab", "History", move |s, tx| {
                     s.shell.inventory.tools.adjusting = false;
+                    s.shell.inventory.tools.movement = None;
                     s.shell.inventory.tools.history = Some((key.clone(), name.clone(), archived));
                     tx.focus_when_shown("history-tab", true);
                 })
@@ -280,6 +290,12 @@ pub(super) fn product(
                 .label(format!("On hand {units}"))
                 .wrap(),
         );
+        if let Some((before, after, cue)) = t.movement && after == units {
+            let icon = super::super::gestures::outcome(cue, s.progress(cue).unwrap_or(1.), p.primary);
+            el = el.child(rune::row().center_y().gap(6.)
+                .child(caption(format!("Previous stock {before}")))
+                .child(icon).child(caption(format!("Next stock {after}"))));
+        }
         let mut adjust = rune::col().w_full().gap(10.);
         if !inactive && !t.adjusting {
             adjust = adjust.child(button(p, "show-adjust", "Adjust stock", |s, tx| {
@@ -542,14 +558,35 @@ impl Startup {
         let Ok(delta) = t.delta.text.trim().parse() else {
             return self.feedback("Enter whole units.", tx);
         };
-        if session
-            .adjust(self.companies[*i].id, key, delta, reason)
-            .is_err()
-        {
+        let Ok(after) = session.adjust(self.companies[*i].id, key, delta, reason) else {
             return self.feedback("Check the reason and available units.", tx);
-        }
+        };
+        let before = after - delta;
+        let cue = stock_cue(before, after, quick);
+        t.movement = Some((before, after, cue));
         t.delta = TextEdit::new("");
         t.reason = TextEdit::new("");
+        self.effect(1, cue, tx);
         tx.focus("units", true);
     }
+}
+
+#[test]
+fn depletion_and_restoration_win_over_adjustment() {
+    for quick in [false, true] {
+        assert_eq!(stock_cue(3, 0, quick), "empty");
+        assert_eq!(stock_cue(0, 4, quick), "restore");
+    }
+    assert_eq!(stock_cue(5, 8, true), "restock");
+    assert_eq!(stock_cue(8, 3, true), "reduce");
+    assert_eq!(stock_cue(8, 3, false), "adjust");
+    assert_eq!(stock_cue(-4, -1, true), "restock");
+}
+
+fn stock_cue(before: i64, after: i64, quick: bool) -> &'static str {
+    if before > 0 && after == 0 { "empty" }
+    else if before == 0 && after > 0 { "restore" }
+    else if !quick { "adjust" }
+    else if after > before { "restock" }
+    else { "reduce" }
 }

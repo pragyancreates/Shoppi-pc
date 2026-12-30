@@ -23,17 +23,19 @@ fn input(p: &theme::Palette, edit: &TextEdit, key: &str, name: &str, hint: &str,
 
 fn supplier(
     mut body: El,
-    po: &Purchases,
+    s: &Startup,
     p: &theme::Palette,
     session: &Session,
     id: u64,
     w: f32,
 ) -> El {
+    let po = &s.shell.po;
     let mut group = col().gap(2.).child(label("Supplier *"));
     if !po.supplier.is_empty() {
         return body.child(
             group.child(
                 control(p, "change-party", "Change supplier", |s, tx| {
+                    s.shell.motion.effects[0] = None;
                     s.shell.po.previous_supplier = Some(std::mem::take(&mut s.shell.po.supplier));
                     s.shell.po.supplier_query = TextEdit::new("");
                     tx.focus_when_shown("po-supplier", true);
@@ -44,7 +46,8 @@ fn supplier(
                 .radius(10.)
                 .px(12.)
                 .py(7.)
-                .child(caption(po.party.clone()).wrap()),
+                .child(caption(po.party.clone()).wrap())
+                .children(s.outcome("supplier", p.primary).map(|icon| icon.absolute(w - 36., 6.).inert())),
             ),
         );
     }
@@ -72,6 +75,7 @@ fn supplier(
                 options = options.child(
                     control(p, &r.id.clone(), &name, move |s, tx| {
                         s.shell.po.choose_supplier(&r.id, &r.name);
+                        s.effect(0, "supplier", tx);
                         tx.focus_when_shown("po-scan", true);
                     })
                     .w(w)
@@ -411,7 +415,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
         .shortcut(id, crate::store::Operation::Inventory)
         .is_ok()
     {
-        body = supplier(body, po, p, session, id, w)
+        body = supplier(body, s, p, session, id, w)
             .child(col().w(w).h(1.).fill(p.border))
             .child(items(po, p, session, id, w))
             .child(
@@ -420,9 +424,19 @@ pub(in crate::desktop::startup::shell) fn drawer(
                     .child(label("Expected Delivery"))
                     .child(
                         input(p, &po.due, "po-date", "Expected date", "dd-mm-yyyy", w)
-                            .on_edit(|s: &mut Startup| &mut s.shell.po.due),
+                            .on_edit(|s: &mut Startup| &mut s.shell.po.due)
+                            .on_input_change(|s: &mut Startup, _| s.shell.po.date_dirty = true)
+                            .on_focus_change(|s: &mut Startup, focused, tx| {
+                                if !focused && std::mem::take(&mut s.shell.po.date_dirty)
+                                    && let Page::Open(session, i, ..) = &s.page
+                                    && session.order_filter_date(s.companies[*i].id, &s.shell.po.due.text)
+                                        .is_ok_and(|date| !date.is_empty()) {
+                                    s.effect(1, "expected", tx);
+                                }
+                            }),
                     )
-                    .child(calendar::trigger(p, 2).absolute(119., 28.)),
+                    .child(calendar::trigger(p, 2).absolute(119., 28.))
+                    .children(s.outcome("expected", p.primary).map(|icon| icon.absolute(150., 28.).inert())),
             );
         if let Some((2, index)) = po.calendar {
             body = body.child(calendar::view(p, 2, index, w));

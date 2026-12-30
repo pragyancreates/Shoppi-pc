@@ -51,10 +51,16 @@ impl Startup {
         let Some(e) = &mut self.shell.bill.account else {
             return;
         };
+        if e.saved() { return; }
         let Some(payment) = &e.preview else { return };
         match session.collect_payment(self.companies[*i].id, payment) {
             Ok(number) => {
+                let due = payment.plan.remaining;
                 e.receipt = Some(number);
+                self.effect(0, "collection", tx);
+                if due >= 0 {
+                    self.effect(1, if due == 0 { "settled" } else { "balance" }, tx);
+                }
                 tx.focus_when_shown("close-payment", true);
             }
             Err(_) => self.feedback(
@@ -281,7 +287,10 @@ impl Editor {
         }
         if let Some(payment) = &self.preview {
             if let Some(number) = &self.receipt {
-                el = el.child(caption(format!("Saved {number}")).role("status"))
+                el = el.child(rune::row().center_y().gap(6.)
+                    .child(super::super::super::gestures::outcome("collection",
+                        s.progress("collection").unwrap_or(1.), p.primary))
+                    .child(caption(format!("Saved {number}")).role("status")))
             }
             el = el.child(
                 caption(format!(
@@ -304,13 +313,32 @@ impl Editor {
                     .wrap(),
                 );
             }
-            el = el.child(
-                caption(format!(
-                    "Remaining due ₹{}",
-                    decimal(payment.plan.remaining)
-                ))
-                .wrap(),
-            );
+            let due = payment.plan.remaining;
+            let value = decimal(due);
+            let label = format!("Remaining due ₹{value}");
+            let previous = due.checked_add(payment.plan.amount).map(decimal);
+            let balance = if self.saved() && due == 0 {
+                rune::row().center_y().gap(6.).child(caption(label))
+                    .child(super::super::super::gestures::outcome("settled",
+                        s.progress("settled").unwrap_or(1.), p.primary))
+            } else if self.saved() && due > 0
+                && let Some(old) = previous.filter(|old| old.len() == value.len())
+            {
+                let t = s.progress("balance").unwrap_or(1.);
+                let y = 20. * rune::Easing::EASE_OUT.eval(t);
+                let mut amount = rune::row().center_y().label(label).role("status")
+                    .child(caption("Remaining due ₹"));
+                for (a, b) in old.chars().zip(value.chars()) {
+                    let digit = |c: char| caption(c.to_string()).font(theme::FIGURE.lh(20.));
+                    amount = amount.child(if a == b || t >= 1. { digit(b).w(10.) } else {
+                        rune::col().size(10., 20.).clip_rounded(0.)
+                            .child(digit(a).absolute(0., y).inert())
+                            .child(digit(b).absolute(0., y - 20.))
+                    });
+                }
+                amount
+            } else { caption(label).wrap() };
+            el = el.child(balance);
             if self.receipt.is_none() {
                 el = el
                     .child(button(p, "revise-payment", "Edit payment", |s, tx| {

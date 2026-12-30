@@ -112,6 +112,7 @@ const LABELS: [&str; 19] = [
 
 pub(super) struct State {
     pub(super) entering: bool,
+    empty_shelf: std::cell::Cell<bool>,
     pub(super) search: TextEdit,
     pub(super) tools: tools::Tools,
     product: Option<Item>,
@@ -134,6 +135,7 @@ impl Default for State {
     fn default() -> Self {
         Self {
             entering: false,
+            empty_shelf: Default::default(),
             search: TextEdit::new(""),
             tools: tools::Tools::default(),
             product: None,
@@ -430,6 +432,9 @@ impl Startup {
                 return self.feedback("Enter a positive screen size in inches.", tx);
             }
         }
+        let product = form.id.is_empty() && !form.inline_supplier && self.shell.current.slug != "suppliers";
+        let shelf = product && self.shell.current.slug == "catalog"
+            && self.shell.inventory.empty_shelf.get() && matches!(session.catalog_counts(id), Ok((0, _)));
         let result = if self.shell.current.slug == "suppliers" || form.inline_supplier {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
             let Some(lead_days) = optional_count(&value(6)) else {
@@ -505,8 +510,14 @@ impl Startup {
             if self.shell.current.slug == "suppliers" && !form.supplier_active {
                 self.shell.inventory.opener = "inventory-filter".into();
             }
+            let supplier = form.inline_supplier;
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
+            if supplier {
+                self.effect(0, "supplier", tx);
+            } else if product {
+                self.effect(1, if shelf { "shelf" } else { "product" }, tx);
+            }
         } else {
             if self.shell.inventory.drawer(self.shell.current.slug) {
                 tx.scroll_to("drawer-body", 0., 0.);
@@ -1104,7 +1115,8 @@ pub(super) fn directory(
                 trigger.w_full()
             });
         }
-        el = tools::feedback(el.child(toolbar), state);
+        state.empty_shelf.set(false);
+        el = tools::feedback(el.child(toolbar), state, s, p);
         if let Some(n) = state.facet_menu {
             let mut choices = session.catalog_choices(id, n).unwrap_or_default();
             choices.insert(0, (String::new(), String::new()));
@@ -1192,12 +1204,16 @@ pub(super) fn directory(
                 && state.facets.iter().all(|(key, _)| key.is_empty())
                 && matches!(session.catalog_counts(id), Ok((0, _)))
             {
+                state.empty_shelf.set(true);
                 let t = s.progress("empty-box").or_else(|| {
                     s.progress("catalog").filter(|_| state.entering).map(|t| t * 440. / 300.)
                 });
                 empty = empty.child(super::gestures::open_box(t.unwrap_or(1.), p.primary));
             }
             table = table.child(empty.child(caption("No products found.")));
+        }
+        if !rows.is_empty() && let Some(parcel) = s.outcome("shelf", p.primary) {
+            table = table.child(parcel.absolute(16., 44.).inert());
         }
         for (item, units) in rows.into_iter().take(10) {
             let status = if item.kind != "Tracked" {

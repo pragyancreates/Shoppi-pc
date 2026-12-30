@@ -37,12 +37,27 @@ fn decode(bytes: &[u8]) -> Capture<String> {
     Ok(code.getText().to_string())
 }
 
-pub(super) struct Pending(JoinHandle<Capture<String>>);
+pub(super) struct Pending(JoinHandle<Capture<String>>, bool);
 
 impl Startup {
     pub(super) fn begin_capture(&mut self, camera: bool, tx: &mut Tx) {
         let b = &mut self.shell.bill;
         if b.capture.is_some() || b.pairing.is_some() {
+            return;
+        }
+        // Scripted recognition still goes through the same item and serial validation.
+        if camera && !b.sale.model_scan && self.shell.current.slug == "invoices"
+            && let Some(result) = super::super::super::replay_outcome("camera")
+        {
+            match result.as_str() {
+                "accepted" => {
+                    if self.accept_scans(vec!["USB-001".into()], tx) {
+                        self.effect(1, "serial", tx);
+                    }
+                }
+                "cancelled" => b.message = "Selection cancelled. Serial entry unchanged.".into(),
+                _ => b.message = "Camera unavailable or access denied.".into(),
+            }
             return;
         }
         b.capture = Some(Pending(std::thread::spawn(move || {
@@ -52,7 +67,7 @@ impl Startup {
                 device::photo()
             }?;
             decode(&bytes)
-        })));
+        }), camera));
         tx.focus_when_shown("cancel-scan", true);
         tx.wake_at(tx.clock() + 0.1);
     }
@@ -100,7 +115,11 @@ impl Startup {
                 b.sale.model = TextEdit::new(&serial);
                 tx.focus_when_shown("model", true);
             }
-            Ok(serial) => self.accept_scans(vec![serial], tx),
+            Ok(serial) => {
+                if self.accept_scans(vec![serial], tx) && pending.1 {
+                    self.effect(1, "serial", tx);
+                }
+            }
             Err(message) => {
                 b.message = message.into();
                 tx.focus_when_shown(
@@ -116,7 +135,7 @@ impl Startup {
         true
     }
 
-    pub(super) fn accept_scans(&mut self, serials: Vec<String>, tx: &mut Tx) {
+    pub(super) fn accept_scans(&mut self, serials: Vec<String>, tx: &mut Tx) -> bool {
         let b = &mut self.shell.bill;
         if serials.is_empty()
             || serials
@@ -132,7 +151,7 @@ impl Startup {
                 },
                 true,
             );
-            return;
+            return false;
         }
         let previous = b.fields[10].text.to_string();
         let mut value = previous
@@ -145,7 +164,7 @@ impl Startup {
         }
         value.push_str(&serials.join(","));
         let Page::Open(session, i, ..) = &self.page else {
-            return;
+            return false;
         };
         let id = self.companies[*i].id;
         let product = match &b.created {
@@ -164,6 +183,7 @@ impl Startup {
                 row.serials = value.split(',').map(|v| v.trim().to_string()).collect();
                 row.validate_serials()
             });
+        let accepted = validated.is_ok();
         match validated {
             Err(message) => b.message = message.into(),
             Ok(()) => {
@@ -180,6 +200,7 @@ impl Startup {
             true,
         );
         tx.scroll_center("bill-10");
+        accepted
     }
 }
 

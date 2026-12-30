@@ -41,6 +41,7 @@ pub(in crate::desktop::startup::shell) struct Purchases {
     previous_supplier: Option<String>,
     party: String,
     due: TextEdit,
+    date_dirty: bool,
     notes: TextEdit,
     scanner: bool,
     calendar: Option<(usize, i32)>,
@@ -62,6 +63,7 @@ impl Default for Purchases {
             previous_supplier: None,
             party: String::new(),
             due: TextEdit::new(""),
+            date_dirty: false,
             notes: TextEdit::new(""),
             scanner: false,
             calendar: None,
@@ -163,6 +165,7 @@ impl Purchases {
 
 impl Startup {
     pub(in crate::desktop::startup::shell) fn new_order(&mut self, tx: &mut Tx) {
+        self.shell.motion.effects = Default::default();
         self.shell.po = Purchases {
             mode: Mode::Edit,
             list: self.shell.po.take_filters(),
@@ -172,6 +175,7 @@ impl Startup {
         tx.focus_when_shown("po-supplier", true);
     }
     pub(in crate::desktop::startup::shell) fn show_order(&mut self, n: &str, tx: &mut Tx) {
+        self.shell.motion.effects = Default::default();
         self.shell.po = Purchases {
             mode: Mode::Detail,
             list: self.shell.po.take_filters(),
@@ -335,7 +339,12 @@ impl Startup {
             )
         };
         match result{
-            Ok(number)=>self.show_order(&number,tx),
+            Ok(number) => {
+                let cue = if po.mode == Mode::Receive { Some("delivery") }
+                    else if po.number.is_empty() { Some("created") } else { None };
+                self.show_order(&number, tx);
+                if let Some(name) = cue { self.effect(1, name, tx); }
+            }
             Err(_)=>self.feedback("Check supplier, date, outstanding units and costs. Reopen to verify before retrying.",tx),
         }
     }
@@ -388,7 +397,18 @@ pub(in crate::desktop::startup::shell) fn view(
         let Ok(o) = session.order(id, &po.number) else {
             return el.child(caption("Order unavailable"));
         };
-        el = el.child(caption(format!("{} · {} · {}", o.number, o.party, o.status)).wrap());
+        let title = caption(format!("{} · {} · {}", o.number, o.party, o.status)).wrap();
+        let cue = if o.status == "Cancelled" {
+            Some(super::super::super::gestures::outcome("cancelled", s.progress("cancelled").unwrap_or(1.), p.primary))
+        } else {
+            s.outcome("delivery", p.primary).or_else(|| s.outcome("created", p.primary))
+        };
+        let completed = o.status == "Received";
+        el = el.child(if cue.is_some() || completed {
+            rune::row().center_y().gap(6.).children(cue)
+                .children(completed.then(|| super::super::super::gestures::check(1., p.primary)))
+                .child(title)
+        } else { title });
         if !o.notes.is_empty() {
             el = el.child(caption(o.notes.clone()).wrap());
         }
@@ -424,7 +444,8 @@ pub(in crate::desktop::startup::shell) fn view(
                             return;
                         };
                         if session.cancel_order(id, &o.number, o.revision).is_ok() {
-                            s.show_order(&o.number, tx)
+                            s.show_order(&o.number, tx);
+                            s.effect(1, "cancelled", tx);
                         } else {
                             s.feedback("Reopen this order.", tx)
                         }

@@ -540,6 +540,10 @@ impl Startup {
         }
     }
 
+    fn outcome(&self, name: &str, ink: Color) -> Option<El> {
+        self.progress(name).map(|t| gestures::outcome(name, t, ink).inert())
+    }
+
     pub(super) fn progress(&self, slug: &str) -> Option<f32> {
         self.shell.motion.progress(slug).filter(|_| self.animations && !self.system_still.get())
     }
@@ -1753,7 +1757,15 @@ pub(super) fn view(
         }
     }
     if let Some((message, _)) = shell.feedback {
-        page = page.child(caption(message).role("status").label(message));
+        let status = caption(message).role("status").label(message);
+        let cue = match message {
+            "Saved to local books." => s.outcome("product", p.primary),
+            "History imported. Open Daybook to review." => s.outcome("entry", p.primary),
+            _ => None,
+        };
+        page = page.child(if let Some(icon) = cue {
+            row().center_y().gap(6.).child(icon).child(status)
+        } else { status });
     }
     let mut content = col().w(page_width).gap(12.).padding(16.);
     if !s.settings
@@ -1807,8 +1819,9 @@ pub(super) fn view(
         "analytics" | "ai-insights" => {
             let insights = shell.current.slug == "ai-insights";
             content = planning::controls(content, s, p, insights);
+            shell.plot.update_marker(page_width, s.progress("threshold").unwrap_or(1.));
             let render = || planning::view(col().w_full().gap(12.), p, session, company.id,
-                &shell.planning, insights, &shell.plot);
+                &shell.planning, insights, &shell.plot, page_width);
             // Keep full movement text, keyboard targets and export rows together.
             // Reuse only after a fresh access check. Rolling age can change
             // between commits even if no writes have taken place.
@@ -2073,6 +2086,17 @@ pub(super) fn view(
             move |s, tx| {
                 if compact {
                     s.shell.expanded = false;
+                }
+                if route.slug == "suppliers" && s.shell.current.slug == route.slug
+                    && s.progress("suppliers").is_some()
+                {
+                    let motion = &mut s.shell.motion;
+                    motion.advance(tx.clock());
+                    if let Some(g) = &mut motion.gesture {
+                        g.center_truck(motion.now);
+                    }
+                    tx.instant();
+                    return;
                 }
                 s.navigate(&format!("/app/{}", route.slug), tx);
             },
@@ -2439,6 +2463,18 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
 }
 
 #[test]
+fn delivery_changes_rate_without_jumping() {
+    let mut motion = Motion { rate: 1, ..Motion::default() };
+    motion.advance(0.);
+    motion.effects[1] = gestures::Gesture::start("delivery", 0.);
+    motion.advance(0.270);
+    motion.rate = 3;
+    assert_eq!(motion.progress("delivery"), Some(0.5));
+    motion.advance(0.360);
+    assert_eq!(motion.progress("delivery"), Some(1.));
+}
+
+#[test]
 fn timed_visuals_preserve_pose_when_speed_changes() {
     let mut motion = Motion::default();
     motion.advance(10.);
@@ -2458,7 +2494,12 @@ fn visual_durations_scale_once_at_all_four_speeds() {
             ("point", 144.), ("switch", 180.), ("arrival", 480.), ("last", 312.),
             ("dismiss", 216.), ("read", 168.), ("scan", 228.), ("reject", 144.),
             ("line", 360.), ("remove", 216.), ("discount", 240.), ("buyer", 300.),
-            ("method", 204.), ("paid", 288.), ("paper", 336.), ("fold", 168.), ("fresh", 264.)
+            ("method", 204.), ("paid", 288.), ("paper", 336.), ("fold", 168.), ("fresh", 264.),
+            ("shelf", 420.), ("product", 336.), ("restock", 384.), ("reduce", 300.),
+            ("empty", 360.), ("restore", 420.), ("adjust", 300.), ("serial", 216.),
+            ("label", 336.), ("threshold", 288.), ("created", 336.), ("supplier", 228.),
+            ("expected", 276.), ("delivery", 540.), ("cancelled", 240.), ("entry", 264.),
+            ("collection", 360.), ("balance", 264.), ("settled", 300.), ("suppliers", 420.),
         ] {
             let mut motion = Motion { rate, ..Motion::default() };
             motion.advance(0.);

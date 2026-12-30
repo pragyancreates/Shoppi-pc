@@ -7,11 +7,29 @@ pub(super) struct Gesture {
     slug: &'static str,
     start: f64,
     duration: f64,
+    returning: Option<(f32, f32)>,
 }
 
 impl Gesture {
     pub fn start(slug: &'static str, start: f64) -> Option<Self> {
-        let duration = match slug {
+        let duration = Self::duration(slug)?;
+        Some(Self { slug, start, duration, returning: None })
+    }
+
+    fn duration(slug: &str) -> Option<f64> {
+        Some(match slug {
+            "shelf" | "restore" => 420.,
+            "product" | "label" | "created" => 336.,
+            "restock" => 384.,
+            "reduce" | "adjust" | "settled" => 300.,
+            "empty" | "collection" => 360.,
+            "serial" => 216.,
+            "threshold" => 288.,
+            "supplier" => 228.,
+            "expected" => 276.,
+            "delivery" => 540.,
+            "cancelled" => 240.,
+            "entry" | "balance" => 264.,
             "plot" => 480.,
             "period" => 360.,
             "point" => 144.,
@@ -46,16 +64,31 @@ impl Gesture {
             "catalog" => 440.,
             "suppliers" => 420.,
             _ => return None,
-        };
-        Some(Self {
-            slug,
-            start,
-            duration,
         })
     }
 
     pub fn matches(self, slug: &str) -> bool {
         self.slug == slug
+    }
+
+    fn truck(self, now: f64) -> (f32, f32) {
+        let t = self.progress(now);
+        if let Some((x, angle)) = self.returning {
+            let remaining = (1. - t).powi(3);
+            return (x * remaining, angle * remaining);
+        }
+        let x = if t < 0.5 { 34. * (2. * t).powi(2) }
+            else { -34. * (2. - 2. * t).powi(3) };
+        (x, -6.3 * (t * PI * 2.).sin())
+    }
+
+    pub fn center_truck(&mut self, now: f64) {
+        if self.returning.is_some() { return; }
+        let (x, angle) = self.truck(now);
+        // The rail clips a 20px glyph inside a 42px circle.
+        self.returning = Some((if x >= 33.6 { -x } else { x }, angle));
+        self.start = now;
+        self.duration = 144.;
     }
 
     pub fn reverse(&mut self, now: f64) {
@@ -64,6 +97,111 @@ impl Gesture {
 
     pub fn progress(self, now: f64) -> f32 {
         ((now - self.start) * 1000. / self.duration).clamp(0., 1.) as f32
+    }
+}
+
+#[test]
+fn repeated_truck_returns_from_visible_pose_without_restarting() {
+    for now in [0.090, 0.2099, 0.210, 0.310] {
+        let mut g = Gesture::start("suppliers", 0.).unwrap();
+        let (x, tilt) = g.truck(now);
+        g.center_truck(now);
+        let start = g.truck(now);
+        assert_eq!(start, (if x >= 33.6 { -x } else { x }, tilt));
+        assert!(g.truck(now + 0.072).0.abs() < x.abs());
+        g.center_truck(now + 0.080);
+        assert_eq!(g.truck(now + 0.144), (0., 0.));
+    }
+}
+
+// Local confirmation glyphs use the shared visual clock, in 1x milliseconds.
+pub(super) fn outcome(name: &str, progress: f32, ink: Color) -> El {
+    let duration = Gesture::duration(name).unwrap_or_default() as f32;
+    let ms = progress * duration;
+    let phase = |start: f32, end: f32| ((ms - start) / (end - start)).clamp(0., 1.);
+    let arrive = |a, b| 1. - (1. - phase(a, b)).powi(3);
+    let line = |d| stroke(d, 24., ink);
+    let canvas = col().size(24., 24.);
+    let parcel = |y: f32| format!("M6 {y}h12v7H6zM12 {y}v3");
+    let clipboard = "M8 5H4v17h16V5h-4M8 3h8v4H8z";
+    match name {
+        "shelf" => {
+            let x = 8. * arrive(0., 240.) - 8.;
+            let y = 1. - smooth(phase(240., 324.));
+            canvas.opacity(1. - phase(324., 420.))
+                .child(line("M2 21h20".into()).absolute(0., 0.))
+                .child(line("M6 8l6-3 6 3v9l-6 3-6-3zM6 8l6 3 6-3M12 11v9".into()).absolute(x, -y))
+        }
+        "product" | "empty" | "restore" => {
+            let (left, right) = match name {
+                "product" => (smooth(phase(0.,240.)), smooth(phase(72.,336.))),
+                "empty" => (1. - smooth(phase(216.,360.)), 1. - smooth(phase(216.,360.))),
+                _ => (smooth(phase(252.,420.)), smooth(phase(252.,420.))),
+            };
+            let mut d = format!("M6 11l6 3 6-3v8l-6 3-6-3zM12 14v8M6 11l{} -4 6 3M18 11l{} -4 -6 3",
+                9.*left-3., 3.-9.*right);
+            if name == "empty" && ms < 216. {
+                d += &format!("M9 7h{}", 6.*(1.-phase(0.,216.)));
+            } else if name == "restore" && ms < 252. {
+                d += &format!("M10 {}h4v4h-4z", 2.+7.*arrive(0.,252.));
+            }
+            line(d)
+        }
+        "restock" | "reduce" => {
+            let (dy, alpha) = if name == "restock" {
+                (6.*(arrive(0.,264.)-1.) + smooth(phase(264.,300.))-smooth(phase(300.,384.)), 1.)
+            } else { (-5.*arrive(0.,300.), 1.-phase(120.,300.)) };
+            canvas.child(line(parcel(15.)).absolute(0.,0.))
+                .child(line(parcel(7.)).opacity(alpha).absolute(0.,dy))
+        }
+        "adjust" => line(format!("M{} 8l4 4-4 4", 7.+6.*arrive(0.,300.))),
+        "serial" => {
+            let a = 3.+2.*(smooth(phase(0.,120.))-smooth(phase(120.,216.)));
+            let b = 24.-a;
+            line(format!("M{a} {a}h5M{a} {a}v5M{b} {a}h-5M{b} {a}v5M{a} {b}h5M{a} {b}v-5M{b} {b}h-5M{b} {b}v-5"))
+        }
+        "label" => {
+            let y = 18.-2.*smooth(phase(0.,120.));
+            canvas.child(line("M4 8v13h15".into()).absolute(0.,0.))
+                .child(line(format!("M6 6h15v8l-4 {}H6zM17 {y}v-4h4",y-14.))
+                    .absolute(0.,-4.*arrive(120.,336.)))
+        }
+        "created" => {
+            let y = 3.-smooth(phase(0.,72.))+smooth(phase(264.,336.));
+            let paper = 11.-4.*arrive(72.,264.);
+            line(format!("M8 5H4v17h16V5h-4M8 {y}h8v4H8zM7 {paper}v9h10v-9"))
+        }
+        "supplier" => line(format!("M4 12h.1M20 12h.1M5 12h{}",14.*progress)),
+        "expected" => {
+            let y = 8.+12.*smooth(progress);
+            line(format!("M3 5h18v16H3zM7 3v4M17 3v4M3 9h18M4 {y}h16"))
+        }
+        "delivery" => {
+            let x = 4.*(arrive(0.,120.)-smooth(phase(420.,540.)));
+            let door = 8.*(smooth(phase(120.,204.))-smooth(phase(420.,540.)));
+            let truck = line(format!("M3 15V6h10v9H3M13 9h4l3 4v2h-7M6 18h1M16 18h1M3 6l{} {}",-door/2.,8.-door));
+            let mut el = canvas.child(truck.absolute(x,0.));
+            if ms >= 204. {
+                el = el.child(line("M1 10h5v5H1z".into())
+                    .absolute(6.*(1.-arrive(204.,348.)),smooth(phase(348.,420.))));
+            }
+            el
+        }
+        "cancelled" => line(format!("{clipboard}M4 21l{} {}",16.*progress,-16.*progress)),
+        "settled" => {
+            let a = phase(0.,108.);
+            let b = phase(108.,300.);
+            line(format!("M4 12l{} {} {} {}",5.*a,5.*a,11.*b,-11.*b))
+        }
+        "entry" => {
+            let blend = phase(192.,264.);
+            canvas.child(line("M4 3h16v18H4zM8 8h8M8 12h8".into()).absolute(0.,0.))
+                .child(line(format!("M8 16h{}",8.*phase(0.,192.))).opacity(1.-0.5*blend).absolute(0.,0.))
+        }
+        "collection" => canvas
+            .child(line("M7 2h11v10H7zM10 5h5".into()).absolute(0.,6.*arrive(0.,252.)))
+            .child(line("M4 10h16v11H4zM8 10v11".into()).absolute(0.,smooth(phase(252.,360.))-1.)),
+        _ => canvas,
     }
 }
 
@@ -187,7 +325,7 @@ pub(super) fn draw(
         return icon(glyph, size).color(fg);
     };
     let t = g.progress(now);
-    if t <= 0. || t >= 1. {
+    if (t <= 0. && g.returning.is_none()) || t >= 1. {
         return icon(glyph, size).color(fg);
     }
     let beat = (PI * t).sin().powi(2);
@@ -284,11 +422,7 @@ pub(super) fn draw(
                 .scale_xy(1., 1. - 0.08 * (smooth(t * 8.) - smooth((t - 0.125) * 8.)))
         }
         "suppliers" => {
-            let dx = if t < 0.5 {
-                34. * (2. * t).powi(2)
-            } else {
-                -34. * (2. - 2. * t).powi(3)
-            };
+            let (dx, tilt) = g.truck(now);
             let angle = dx / 3.;
             let mut d = String::from(
                 "M3 17V5h12v12H9m6-9h4l3 5v4h-1M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m12 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -296,7 +430,7 @@ pub(super) fn draw(
             for axle in [6, 18] {
                 d += &format!("M{axle} 18l{} {}", angle.cos() * 2., angle.sin() * 2.);
             }
-            let truck = turned(&d, -6.3 * (t * PI * 2.).sin(), (12., 12.), size, fg);
+            let truck = turned(&d, tilt, (12., 12.), size, fg);
             col().size(size, size).child(
                 col()
                     .size(42., 42.)

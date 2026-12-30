@@ -80,7 +80,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
             }
         }
     } else if let Some(item) = &state.product {
-        body = tools::product(body, state, p, session, id, item, inner - 10.);
+        body = tools::product(body, s, p, session, id, item, inner - 10.);
         &item.name
     } else if let Some((key, name)) = &state.history {
         body = supplier_detail(body, s, p, session, id, key, name);

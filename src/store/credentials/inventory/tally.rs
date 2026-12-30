@@ -444,6 +444,10 @@ fn quantity(raw: &str) -> Result<i64> {
     Ok(n / 100)
 }
 impl Bundle {
+    pub fn has_vouchers(&self) -> bool {
+        !self.vouchers.is_empty()
+    }
+
     pub fn errors(&self) -> &[String] {
         &self.errors
     }

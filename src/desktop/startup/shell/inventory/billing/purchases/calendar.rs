@@ -10,11 +10,13 @@ fn set(s: &mut Startup, tx: &mut Tx, field: usize, text: &str) {
     let po = &mut s.shell.po;
     if field == 2 {
         po.due = TextEdit::new(text);
+        po.date_dirty = false;
     } else {
         po.list.dates[field] = Some(TextEdit::new(text));
         po.list.page[0] = 0;
     }
     po.calendar = None;
+    if field == 2 && !text.is_empty() { s.effect(1, "expected", tx); }
     tx.focus_when_shown(key(field), true);
 }
 

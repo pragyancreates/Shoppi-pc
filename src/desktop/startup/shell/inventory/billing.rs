@@ -987,7 +987,7 @@ pub(in crate::desktop::startup::shell) fn view(
             ));
         items = items.child(line);
     }
-    el = el.child(items.child(sales::line_card(b, p, session, id, width)));
+    el = el.child(items.child(sales::line_card(s, b, p, session, id, width)));
     let mut quoted = b.lines.clone();
     if let Ok(row) = b.pending_line(session, id) {
         quoted.push(row);

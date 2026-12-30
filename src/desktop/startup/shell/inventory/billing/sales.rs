@@ -848,7 +848,7 @@ pub(super) fn items(s: &Startup, b: &Bill, p: &Palette, width: f32, progress: f3
     col().w(width).gap(12.).child(head).child(scanner)
 }
 
-pub(super) fn line_card(b: &Bill, p: &Palette, session: &Session, id: u64, width: f32) -> El {
+pub(super) fn line_card(s: &Startup, b: &Bill, p: &Palette, session: &Session, id: u64, width: f32) -> El {
     let wide = width >= 590.;
     let inner = width - 34.;
     let third = if wide { (inner - 24.) / 3. } else { inner };
@@ -945,7 +945,9 @@ pub(super) fn line_card(b: &Bill, p: &Palette, session: &Session, id: u64, width
         )
         .size(32., 32.)
         .radius(10.)
-        .child(icon(&icons::CAMERA, 16.))
+        .child(if !model && !b.fields[10].text.is_empty() && let Some(icon) = s.outcome("serial", p.primary) {
+            icon
+        } else { icon(&icons::CAMERA, 16.) })
     };
     let model_hint = product
         .as_ref()

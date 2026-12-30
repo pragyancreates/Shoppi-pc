@@ -641,7 +641,7 @@ if "help" in groups:
     replay("tally-cancel", review + ["Enter"], "Master XML")
     replay("tally-stage", review + ["Tab", "Enter"], "Abort staged import")
     replay("tally-resume", tally, "Resume staged review")
-    replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported")
+    replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported", frame_ms=350, video=True)
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
     assert "-0.00" not in (output / "stock-report-tree.json").read_text(encoding="utf-8")
     report = north + [search, enter("/app/analytics"), "Enter"]
@@ -756,7 +756,7 @@ if "commands" in groups:
         replay(stage, goods + ["Tab"] * tabs, target, size="420x680")
         assert "focused" in control_states(stage, target), target
     replay("tracked-save", goods + ["Tab"] * 12 + ["End", "Backspace", enter("12")] + ["Tab"] * 12 + ["Enter"],
-           "Edit North Leaf")
+           "Edit North Leaf", frame_ms=500, video=True)
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
         replay("empty-box-stock", clerk + ["g", "c"], "Archive item North Leaf", size="1440x990")
@@ -766,7 +766,7 @@ if "commands" in groups:
         os.environ[data_home] = str(fresh)
     service = clerk + ["n", "i", enter("Dispatch"), "Tab", "Enter", "Enter"]
     replay("service-editor", service, "SAC", size="420x680", theme="dark")
-    replay("service-save", service + ["Tab"] * 22 + ["Enter"], "Edit Dispatch")
+    replay("service-save", service + ["Tab"] * 22 + ["Enter"], "Edit Dispatch", frame_ms=450, video=True)
     replay("inventory-reopen", clerk + ["g", "c"], "Edit North Leaf")
     # Same keys as the web fixture. Keep reads independent of the order of screenshots.
     comparisons = [
@@ -819,14 +819,34 @@ if "commands" in groups:
     # From the file path through Export, Import, Sort, the three catalog filters and four service actions.
     stock = exchange + ["Tab"] * 11
     movements = stock + ["Enter", "Tab", "Enter", dict(type="tap", key="show-adjust")]
-    replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15")
+    for mode in ("1", "2", "3", "4", "off", "reduced"):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = shutil.copytree(fresh, Path(folder) / "stock")
+            os.environ[data_home] = str(copy)
+            if mode.isdigit():
+                (copy / "Shoppi/motion-speed").write_text(mode)
+            elif mode == "off":
+                (copy / "Shoppi/motion-off").write_bytes(b"off")
+            stage = f"depletion-{mode}"
+            replay(stage, movements + [enter("-12"), "Tab", "Enter"], "On hand 0",
+                   size="900x900", frame_ms=450, video=True, reduced=mode == "reduced")
+            assert "Previous stock 12" in (output / f"{stage}-tree.json").read_text(encoding="utf8")
+            replay(f"restored-{mode}", movements + [enter("4"), "Tab", "Enter"], "On hand 4",
+                   size="900x900", frame_ms=460, video=mode in ("1", "4"), reduced=mode == "reduced")
+            if mode == "1":
+                replay("stock-reduce", movements + [enter("-1"), "Tab", "Enter"], "On hand 3",
+                       size="900x900", frame_ms=360, video=True)
+                replay("stock-marker", movements + [enter("5"), "Tab", "Tab", enter("Count"), "Tab", "Enter"],
+                       "Next stock 8", size="900x900", frame_ms=360, video=True)
+            os.environ[data_home] = str(fresh)
+    replay("stock-quick", movements + [enter("3"), "Tab", "Enter"], "On hand 15", frame_ms=420, video=True)
     selected = stock + ["Tab", "Enter"]
     preview = selected + [enter("11.20"), "Tab", "Enter"]
     replay("bulk-preview", preview, "Apply selected prices")
     replay("bulk-apply", preview + ["Tab", "Enter"], "Saved · North Leaf")
     label_path = root / "labels.html"
     replay("print-labels", selected + ["Tab", "Tab", enter(str(label_path)), "Tab", "Tab", "Tab", "Enter"],
-           "Open the saved HTML")
+           "Open the saved HTML", frame_ms=410, video=True)
     for stage in ("csv-export", "csv-import", "print-labels", "bulk-apply"):
         anchor = control_node(stage, "Show: Active")
         _, y, _, height = anchor["bounds"]
@@ -850,7 +870,7 @@ if "commands" in groups:
         assert "focused" in control_states("order-scan", "Search or scan item")
         date_picker = purchase + [dict(type="tap", key="po-date"), enter("2028-02-01"),
                                   dict(type="tap", key="calendar-2")]
-        replay("order-calendar", date_picker + [dict(type="tap", key="day-29")], "Expected date", size="900x1100")
+        replay("order-calendar", date_picker + [dict(type="tap", key="day-29")], "Expected date", size="900x1100", frame_ms=360, video=True)
         assert control_node("order-calendar", "po-date", "key")["value"] == "29-02-2028"
         replay("order-invalid", purchase + [dict(type="tap", key="qty-0"), "End", "Backspace", enter("0"),
                dict(type="tap", key="submit-order")], "Quantity must be a positive whole number.", size="900x1100")
@@ -869,10 +889,19 @@ if "commands" in groups:
         replay("order-inline-item", new_item + [enter("Green tea")] + ["Tab"] * 24 + ["Enter"],
                "Quantity for Green tea", size="900x1200")
         assert "Quantity for North Leaf" in (output / "order-inline-item-tree.json").read_text(encoding="utf8")
-        replay("order-submit", submit, "North Leaf · 2 ×", size="900x900")
+        replay("order-submit", submit, "North Leaf · 2 ×", size="900x900", frame_ms=420, video=True)
         order_list = clerk + ["n", "p", "Escape"]
         open_order = dict(type="tap", key="open-PO/1")
         detail_po = order_list + [open_order]
+        with tempfile.TemporaryDirectory() as cancel_copy:
+            original = os.environ[home]
+            os.environ[home] = str(shutil.copytree(original, Path(cancel_copy) / "orders"))
+            cancel = detail_po + [dict(type="tap", key="cancel-order")]
+            replay("order-dismiss-cancel", cancel + ["Escape"], "Mill · Submitted", size="900x900")
+            replay("order-confirm-cancel", cancel + [dict(type="tap", key="confirm-cancel")],
+                   "Mill · Cancelled", size="900x900", frame_ms=300, video=True)
+            replay("order-cancel-persisted", detail_po, "Mill · Cancelled", size="900x900")
+            os.environ[home] = original
         filtered = order_list + [dict(type="tap", key="po-search"), enter("PO/1"),
                                  dict(type="tap", key="po-status-0"),
                                  dict(type="tap", key="filter-party"), "Tab", "Tab", "Enter"]
@@ -892,8 +921,8 @@ if "commands" in groups:
         replay("admin-order", north + detail_po[len(clerk):], "Receive delivery", size="900x1100")
         replay("order-receive", receive, "Record delivery", size="900x900")
         replay("order-partial", receive + ["End", "Backspace", enter("2"), "Tab", "Tab", "Enter"],
-               "₹160.00", size="900x900")
-        replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900")
+               "₹160.00", size="900x900", frame_ms=600, video=True)
+        replay("order-complete", receive + ["Tab", "Tab", "Enter"], "Mill · Received", size="900x900", frame_ms=600, video=True)
         compact_order = order_list + [dict(type="wheel", x=220, y=420, dy=-1200, precise=True), open_order]
         replay("order-reopen", compact_order, "Received 5", size="420x680", theme="dark")
         replay("supplier-deliveries", directory + ["Tab"] * 7 + ["Enter"], "Purchases ₹400.00", size="900x1100")
@@ -1086,6 +1115,16 @@ if "commands" in groups:
     assert "focused" in control_states("scan-label", "Product, model or barcode")
     replay("scan-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
     serial = goods_line + ["Tab", "Enter", "End", "Backspace", enter("2")] + [previous] * 3
+    for result, expected in (("accepted", "USB-001"), ("denied", "Camera unavailable"),
+                             ("cancelled", "Selection cancelled")):
+        with tempfile.TemporaryDirectory() as folder:
+            os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "camera"))
+            camera = serial + [dict(type="tap", key="serial-options"), dict(type="tap", key="camera-serial")]
+            stage = f"serial-camera-{result}"
+            replay(stage, camera, expected, size="1080x1500", frame_ms=300,
+                   outcome=f"camera={result}", video=result == "accepted")
+            assert bool(control_node(stage, "bill-10", "key").get("value")) == (result == "accepted")
+            os.environ[data_home] = str(fresh)
     serial += [enter("USB-001"), "Enter"]
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
@@ -1112,11 +1151,13 @@ if "commands" in groups:
             replay("receipt-invalid", lookup + [enter("101")], "outstanding balance", size="1366x768")
             assert "disabled" in control_states("receipt-invalid", "Preview payment")
             valid = lookup + [enter("50")] + ["Tab"]*6 + ["Enter", "Tab", "Enter"]
-            replay("receipt-once", valid, "Saved RCPT/", size="1366x768")
+            replay("receipt-once", valid, "Saved RCPT/", size="1366x768", frame_ms=420, video=True)
             replay("receipt-in-customers", clerk + account, "Due ₹50.00")
             dedicated = clerk + [search, enter("/app/ledgers"), "Enter", enter("Mira"),
                                  "Tab", "Enter", "Tab", "Tab", "Enter"]
             replay("receipt-in-ledgers", dedicated, "TOTAL DEBT     ₹50.00")
+            replay("receipt-settled", valid, "Remaining due ₹0.00", size="1366x768", frame_ms=420, video=True)
+            replay("receipt-settled-reopen", clerk + account, "Due ₹0.00")
             os.environ[data_home] = str(Path(folder) / "data")
         payment = clerk + account + [enter("50"), "Tab", "Tab", enter("Deposit")]
         replay("inventor-payment", payment, "Preview payment", size="900x900")
@@ -1278,6 +1319,9 @@ if "help" in groups:
                         ("suppliers", "Suppliers"), ("tally-import", "Tally XML Import")):
         replay(f"wide-{slug}", north + [{"type": "tap", "key": f"nav-{slug}"}],
                f"Current page: {label}", size="1920x990", theme="light")
+    truck = dict(type="tap", key="nav-suppliers", hold=.01)
+    replay("truck-repeat", north + [truck, truck], "Current page: Suppliers",
+           size="1920x990", rapid=2, frame_ms=220, video=True)
     replay("narrow-menu", expanded, "Help & Shortcuts", size="420x680")
     replay("narrow-help", clerk + [search, enter("help"), "Enter"], "Workspace: Help", size="420x680")
 if "workspace" in groups:

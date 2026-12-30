@@ -413,6 +413,9 @@ if shard:
 
 opened = login("synthetic-pass")
 if "setup" in groups:
+    reveal = dict(type="tap", key="password-visibility", hold=.01)
+    replay("eye-open", opened[:4] + [reveal], "Hide password", frame_ms=240)
+    assert control_node("eye-open", "password", "key")["role"] == "password-input"
     replay("welcome", opened, "Step 1 of 4: Welcome")
 replay("details", opened + ["Enter"], "Step 2 of 4: Store details")
 if "setup" in groups:
@@ -954,6 +957,8 @@ if "commands" in groups:
     saved = (output / "invoice-detail-tree.json").read_text(encoding="utf-8")
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
     assert "focused" in control_states("invoice-detail", "Back to history")
+    copy_number = dict(type="tap", key="copy-invoice", hold=.01)
+    replay("copy-success", detail + [copy_number], "Invoice number copied.", size="1080x900", frame_ms=340)
     preview = detail + ["Tab", "Enter"]
     replay("invoice-preview", preview, "Amount in words", size="900x900")
     assert "focused" in control_states("invoice-preview", "Close preview")

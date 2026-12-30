@@ -417,8 +417,7 @@ if shard:
 opened = login("synthetic-pass")
 if "setup" in groups:
     reveal = dict(type="tap", key="password-visibility", hold=.01)
-    from synthetic.motion import button_ink
-    from PIL import ImageChops
+    from synthetic.motion import button_ink, glyph_changed
     blank = opened[:4]
     marker = fresh / "Shoppi/motion-off"
     for mode in ("normal", "off", "reduced"):
@@ -433,7 +432,7 @@ if "setup" in groups:
             assert field["role"] == "password-input" and "value" not in field
             assert "focused" in field["states"]
             frames.append(button_ink(output, stage, "password-visibility"))
-        assert bool(ImageChops.difference(*frames).getbbox()) == (mode == "normal"), mode
+        assert glyph_changed(*frames) == (mode == "normal"), mode
         replay("eye-close-" + mode, blank + ["Tab", "Enter", "Tab", "Enter"],
                "Show password", frame_ms=310, size="420x680", scale=1.25,
                reduced=mode == "reduced", video=True, theme="dark")
@@ -996,6 +995,8 @@ if "commands" in groups:
         assert "Posted INV/" not in (output / "saved-failed-tree.json").read_text(encoding="utf-8")
         replay("saved-rapid", review_paid + ["Enter", "Enter"], "Signed in to local books",
                rapid=2, frame_ms=550, size="900x900", video=True)
+        assert "focused" in control_states("saved-rapid", "Scan or enter barcode / model / SKU")
+        assert "Posted INV/" not in (output / "saved-rapid-tree.json").read_text(encoding="utf-8")
         replay("saved-count", clerk + ["g", "v"], "of 1 invoices", size="900x900")
         os.environ[data_home] = str(fresh)
     replay("post-paid", review_paid + ["Enter"], "Posted INV/")
@@ -1029,12 +1030,11 @@ if "commands" in groups:
         (copy / "Shoppi/motion-off").write_bytes(b"off")
         copy_replay("copy-off", 130, video=True)
         os.environ[data_home] = str(fresh)
-    from synthetic.motion import button_ink
-    from PIL import ImageChops
+    from synthetic.motion import button_ink, glyph_changed
     settled = button_ink(output, "copy-success", "copy-invoice", 20)
     for stage in ("copy-mid", "copy-denied", "copy-off"):
         frame = button_ink(output, stage, "copy-invoice", 20)
-        assert bool(ImageChops.difference(frame, settled).getbbox()) == (stage == "copy-mid"), stage
+        assert glyph_changed(frame, settled) == (stage == "copy-mid"), stage
     preview = detail + ["Tab", "Enter"]
     replay("invoice-preview", preview, "Amount in words", size="900x900")
     assert "focused" in control_states("invoice-preview", "Close preview")

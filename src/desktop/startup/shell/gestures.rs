@@ -86,7 +86,10 @@ pub(super) fn sheets(t: f32, ink: Color) -> El {
     let d = 2. * (PI * t).sin().max(0.);
     let back = 4. - d;
     let front = 9. + d;
-    stroke(format!("M{back} {} v-11 h11 v3 M{front} {front} h12 v12 h-12 Z", back + 11.), 20., ink)
+    // Keep both visible edges of the rear sheet aligned with the moving front sheet.
+    let edge = front - 2.;
+    let far = back + 12.;
+    stroke(format!("M{edge} {far} H{back} V{back} H{far} V{edge} M{front} {front} h12 v12 h-12 Z"), 20., ink)
 }
 
 fn smooth(t: f32) -> f32 {

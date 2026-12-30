@@ -13,6 +13,13 @@ def button_ink(output, stage, key, offset=None):
         return image.convert("RGB").crop((cx - 12, cy - 12, cx + 12, cy + 12))
 
 
+def glyph_changed(first, last):
+    # A released button still has 0.995 opacity at 130 ms. Ignore this small
+    # fade and count only high-contrast pixels from displaced icon strokes.
+    difference = ImageChops.difference(first, last).convert("L")
+    return sum(difference.histogram()[40:]) >= 4
+
+
 def sidebar(replay, login, root, home, output, search, enter, preview):
     routes = [
         ("dashboard", "Dashboard", 320), ("invoices", "Create Invoice", 360),

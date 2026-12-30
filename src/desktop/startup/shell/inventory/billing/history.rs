@@ -34,6 +34,8 @@ impl Startup {
         }
         if let Some(browser) = b.history.take() {
             b.parked = browser;
+            // The posted receipt belongs to history, never to the next draft.
+            b.message.clear();
         }
         self.shell.motion.gesture = None;
         b.opening_invoice = true;

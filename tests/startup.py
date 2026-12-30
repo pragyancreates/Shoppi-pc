@@ -143,7 +143,7 @@ if "Create a company" not in tree.read_text(encoding="utf-8"):
 
 
 def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
-           frame_ms=None, reduced=False, rapid=0, video=False, cadence=.2):
+           frame_ms=None, reduced=False, rapid=0, video=False, cadence=.2, outcome=None):
     print(f"Native replay {stage}", flush=True)
     script = output / f"{stage}.json"
     target = output / f"{stage}-tree.json"
@@ -169,9 +169,8 @@ def replay(stage, keys, expected, idle=0, scale=1, size=None, theme=None,
         (output / f"{stage}-timing.json").write_text(json.dumps(
             dict(args=timing, last_input=events[-1]["t"], reduced=reduced)))
     env = os.environ.copy()
-    failure = {"saved-failed": "save", "tools-failed": "refresh", "empty-box-failed": "catalog"}
-    if stage in failure:
-        env["SHOPPI_REPLAY_OUTCOME"] = failure[stage] + "=failed"
+    if outcome:
+        env["SHOPPI_REPLAY_OUTCOME"] = outcome
     if reduced:
         env["SHOPPI_REDUCE_MOTION"] = "1"
     command = [*prefix, binary, *dimensions, "--script", script, *timing, "--tree", target,
@@ -355,7 +354,8 @@ def control_states(stage, name):
 
 fresh = root / "fresh"
 fresh.mkdir()
-os.environ["LOCALAPPDATA" if windows else "XDG_DATA_HOME"] = str(fresh)
+data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
+os.environ[data_home] = str(fresh)
 keyfile = root / "owner.txt"
 setup = ["Tab", "Enter", enter("North"), "Tab", enter("owner"), "Tab",
          enter("synthetic-pass"), "Tab", "Enter"]
@@ -456,7 +456,6 @@ assert all(value in review for value in ("North Market", "07", "Electronics"))
 if "setup" in groups:
     replay("back-products", opened + ["Tab", "Enter"], "Product types")
     replay("keep-type", opened + ["Tab"] * 5 + ["Enter"], "Electronics")
-    data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
     for mode in ("normal", "off", "reduced"):
         for ms in (140, 550):
             stage = f"completion-{mode}-{ms}"
@@ -704,7 +703,7 @@ if "workspace" in groups:
 if "commands" in groups:
     replay("journey-catalog", north + ["g", "p", search, enter("catalog"), "Enter"],
            "Workspace: Stock Catalog")
-    replay("empty-box-failed", clerk + ["g", "c"], "Cannot load items.", frame_ms=140)
+    replay("empty-box-failed", clerk + ["g", "c"], "Cannot load items.", frame_ms=140, outcome="catalog=failed")
     assert "No products found." not in (output / "empty-box-failed-tree.json").read_text(encoding="utf-8")
     replay("go-catalog", clerk + ["g", "c"], "Workspace: Stock Catalog")
     for chord, label in [("gd", "Dashboard"), ("gv", "Create Invoice"), ("gb", "Daybook"),
@@ -955,7 +954,6 @@ if "commands" in groups:
         ("invoice", invoice, "Find customer"),
         ("lines", mixed + [enter("Setup"), "Enter"], "2. Dispatch"),
     ]
-    data_home = "LOCALAPPDATA" if windows else "XDG_DATA_HOME"
     for state, keys, expected in cases:
         for width, height in [(420, 680), (1920, 990)]:
             for theme in ("light", "dark"):
@@ -994,7 +992,7 @@ if "commands" in groups:
     with tempfile.TemporaryDirectory() as folder:
         os.environ[data_home] = str(shutil.copytree(fresh, Path(folder) / "data"))
         replay("saved-failed", review_paid + ["Enter"], "Save failed. Retry after checking storage.",
-               size="900x900", frame_ms=180)
+               size="900x900", frame_ms=180, outcome="save=failed")
         assert "Posted INV/" not in (output / "saved-failed-tree.json").read_text(encoding="utf-8")
         replay("saved-rapid", review_paid + ["Enter", "Enter"], "Signed in to local books",
                rapid=2, frame_ms=550, size="900x900", video=True)
@@ -1014,25 +1012,29 @@ if "commands" in groups:
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved
     assert "focused" in control_states("invoice-detail", "Back to history")
     copy_number = dict(type="tap", key="copy-invoice", hold=.01)
-    try:
-        os.environ["SHOPPI_REPLAY_OUTCOME"] = "copy=accepted"
-        replay("copy-success", detail + [copy_number], "Invoice number copied.", size="1080x900",
-               frame_ms=340, video=True)
-        replay("copy-mid", detail + [copy_number], "Invoice number copied.", size="1080x900", frame_ms=130)
-        replay("copy-key", detail + ["Tab", "Tab", "Enter"], "Invoice number copied.",
-               size="900x900", frame_ms=130, reduced=True, theme="dark")
-        with tempfile.TemporaryDirectory() as folder:
-            copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
-            os.environ[data_home] = str(copy)
-            (copy / "Shoppi/motion-off").write_bytes(b"off")
-            replay("copy-off", detail + [copy_number], "Invoice number copied.",
-                   size="1080x900", frame_ms=130, video=True)
-            os.environ[data_home] = str(fresh)
-        os.environ["SHOPPI_REPLAY_OUTCOME"] = "copy=denied"
-        replay("copy-denied", detail + [copy_number], "Could not copy invoice number.",
-               size="1080x900", frame_ms=130)
-    finally:
-        os.environ.pop("SHOPPI_REPLAY_OUTCOME", None)
+    def copy_replay(stage, ms, accepted=True, video=False):
+        replay(stage, detail + [copy_number],
+               "Invoice number copied." if accepted else "Could not copy invoice number.",
+               outcome="copy=accepted" if accepted else "copy=denied",
+               size="1080x900", frame_ms=ms, video=video)
+
+    copy_replay("copy-success", 340, video=True)
+    copy_replay("copy-mid", 130)
+    copy_replay("copy-denied", 130, accepted=False)
+    replay("copy-key", detail + ["Tab", "Tab", "Enter"], "Invoice number copied.",
+           size="900x900", frame_ms=130, reduced=True, theme="dark", outcome="copy=accepted")
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(shutil.copytree(fresh, Path(folder) / "data"))
+        os.environ[data_home] = str(copy)
+        (copy / "Shoppi/motion-off").write_bytes(b"off")
+        copy_replay("copy-off", 130, video=True)
+        os.environ[data_home] = str(fresh)
+    from synthetic.motion import button_ink
+    from PIL import ImageChops
+    settled = button_ink(output, "copy-success", "copy-invoice", 20)
+    for stage in ("copy-mid", "copy-denied", "copy-off"):
+        frame = button_ink(output, stage, "copy-invoice", 20)
+        assert bool(ImageChops.difference(frame, settled).getbbox()) == (stage == "copy-mid"), stage
     preview = detail + ["Tab", "Enter"]
     replay("invoice-preview", preview, "Amount in words", size="900x900")
     assert "focused" in control_states("invoice-preview", "Close preview")

@@ -100,7 +100,7 @@ def sidebar(replay, login, root, home, output, search, enter, preview):
     replay("tools-list", login + ["g", "v", tap("refresh-list")], "Local books refreshed.",
            size="1366x900", frame_ms=130, theme="light", video=True)
     replay("tools-failed", login + [tap("refresh")], "Cannot refresh local books.",
-           size="1366x900", frame_ms=130, theme="light")
+           outcome="refresh=failed", size="1366x900", frame_ms=130, theme="light")
     replay("tools-repeat", login + [tap("refresh"), tap("refresh")], "Local books refreshed.",
            size="1366x900", rapid=2, frame_ms=500, video=True, theme="light")
     replay("tools-compact-reduced", login + [tap("refresh"), search, enter("catalog")],

@@ -3,6 +3,30 @@ use super::*;
 use crate::desktop::startup::output;
 use crate::store::inventory::planning::{Action, Change, Inbox, forecast, stock_csv, supplier_csv};
 
+fn rupees(paise: i128) -> String {
+    let sign = if paise < 0 { "-" } else { "" };
+    let magnitude = paise.unsigned_abs();
+    format!("{sign}{}.{:02}", magnitude / 100, magnitude % 100)
+}
+
+#[test]
+fn report_amounts_preserve_exported_paise() {
+    use crate::store::inventory::planning::Spend;
+    for (amount, expected) in [
+        (0, "0.00"), (-1, "-0.01"), (99, "0.99"), (100, "1.00"),
+        (-101, "-1.01"), (9_007_199_254_740_993, "90071992547409.93"),
+        (i128::MAX, "1701411834604692317316873037158841057.27"),
+        (i128::MIN, "-1701411834604692317316873037158841057.28"),
+    ] {
+        let mut row = Spend::default();
+        row.amount = amount;
+        let csv = String::from_utf8(supplier_csv(&[row]).unwrap()).unwrap();
+        let exported = csv.lines().nth(1).unwrap().split(',').nth(6).unwrap();
+        assert_eq!(exported, amount.to_string());
+        assert_eq!(rupees(amount), expected);
+    }
+}
+
 #[derive(Hash)]
 pub(super) struct State {
     pub open: bool,
@@ -437,8 +461,8 @@ pub(super) fn view(
         let max = rows.iter().map(|r| r.amount).max().unwrap_or_default();
         el = el.child(
             caption(format!(
-                "All deliveries · ₹{:.2} · independent of stock filters",
-                rows.iter().map(|r| r.amount).sum::<i128>() as f64 / 100.
+                "All deliveries · ₹{} · independent of stock filters",
+                rupees(rows.iter().map(|r| r.amount).sum::<i128>())
             ))
             .wrap(),
         );
@@ -447,9 +471,9 @@ pub(super) fn view(
             el = el.child(chart(
                 p,
                 format!(
-                    "{} · ₹{:.2} · {} received · on time {} · fulfilled {} · lead {} days",
+                    "{} · ₹{} · {} received · on time {} · fulfilled {} · lead {} days",
                     r.name,
-                    r.amount as f64 / 100.,
+                    rupees(r.amount),
                     r.complete,
                     percent(r.on_time()),
                     percent(r.accuracy()),
@@ -463,11 +487,11 @@ pub(super) fn view(
                 for l in &d.lines {
                     el = el.child(
                         caption(format!(
-                            "{} · {} · {} × ₹{:.2}",
+                            "{} · {} · {} × ₹{}",
                             d.day,
                             l.name,
                             l.qty,
-                            l.cost as f64 / 100.
+                            rupees(i128::from(l.cost))
                         ))
                         .wrap(),
                     );
@@ -584,10 +608,10 @@ pub(super) fn view(
         if !insights {
             el = el.child(
                 caption(format!(
-                    "SKUs {} · {} below reorder · ₹{:.2} · {} days",
+                    "SKUs {} · {} below reorder · ₹{} · {} days",
                     rows.len(),
                     rows.iter().filter(|r| r.units < r.point).count(),
-                    rows.iter().map(|r| r.value()).sum::<i128>() as f64 / 100.,
+                    rupees(rows.iter().map(|r| r.value()).sum::<i128>()),
                     state.days
                 ))
                 .wrap(),
@@ -678,11 +702,11 @@ pub(super) fn view(
                 el = el.child(chart(
                     p,
                     format!(
-                        "{} · {} · {} units · ₹{:.2} · {:.2}× turnover",
+                        "{} · {} · {} units · ₹{} · {:.2}× turnover",
                         r.name,
                         if r.archived { "Archived" } else { &r.kind },
                         r.units,
-                        r.value() as f64 / 100.,
+                        rupees(r.value()),
                         r.turnover()
                     ),
                     r.value(),

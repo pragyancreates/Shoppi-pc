@@ -324,8 +324,11 @@ impl<'a> OrderLines<'a> {
     }
 
     fn lookup(&mut self, item: &str) -> Option<&'a Line> {
-        if self.lines.len() < INDEX_MIN_LINES || self.probes < INDEX_MIN_LINES / 2 {
-            self.probes = self.probes.saturating_add(1);
+        if self.lines.len() < INDEX_MIN_LINES {
+            return self.lines.iter().find(|line| line.item == item);
+        }
+        if self.probes < INDEX_MIN_LINES / 2 {
+            self.probes += 1;
             return self.lines.iter().find(|line| line.item == item);
         }
         let lines = self.lines;

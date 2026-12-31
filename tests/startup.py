@@ -1466,16 +1466,19 @@ if "workspace" in groups:
                    ("private-query", "private-pass", "owner", "Manage staff", "Staff username"))
     assert "Manage staff" not in (output / "staff-login-tree.json").read_text(encoding="utf-8")
     replay("staff-boundary", other + clerk[2:], "Unable to sign in")
-if "commands" in groups:
+# Account settings use the common North and South accounts. Keep preset
+# chooser checks on the commands runner with its populated catalog.
+if "help" in groups or "commands" in groups:
     def tap(key):
         return dict(type="tap", key=key)
 
     profile = north + [tap("settings")]
     settings = profile + ["Left", "Left"]
+    bottom = dict(type="wheel", x=300, y=400, dy=-16000, precise=True)
+if "help" in groups:
     replay("timeout-default", settings, "Current: 15 minutes")
     replay("cache-cancel", settings + [tap("clear-cache"), tap("cancel-cache")], "Clear cached data")
     replay("clear-cache", settings + [tap("clear-cache"), tap("confirm-cache")], "Local cache cleared.")
-    bottom = dict(type="wheel", x=300, y=400, dy=-16000, precise=True)
     motion = settings + [bottom]
     replay("motion-default", motion, "Interactive animations · On")
     speed = motion + [tap("animation-speed")]
@@ -1518,6 +1521,7 @@ if "commands" in groups:
     assert any(e.get("key") == "idle-5" and e.get("focused") for e in tab_tree)
     replay("speed-tab-restart", motion, "Animation speed · 2 times")
     replay("speed-restore", speed + ["Home", "Enter"], "Animation speed · 1 time")
+if "commands" in groups:
     presets = profile + ["Left"]
     library = presets + [bottom, tap("classifications")]
     commercial = library + ["Tab"] * 3 + ["Enter"]
@@ -1596,6 +1600,7 @@ if "commands" in groups:
     replay("typed-reopen", presets + [bottom, tap(edit_key)], "Edit custom preset", size="1366x1080")
     assert control_node("typed-reopen", "field-key-0", "key")["value"] == "wattage"
     assert control_node("typed-reopen", "field-detail-0", "key")["value"] == "W"
+if "help" in groups:
     replay("timeout-save", settings + [bottom, tap("idle-5")], "Current: 5 minutes")
     replay("timeout-restart", settings, "Current: 5 minutes")
     shop = profile + [tap("setting-0")]

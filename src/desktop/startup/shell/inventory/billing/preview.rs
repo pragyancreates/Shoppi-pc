@@ -683,14 +683,16 @@ impl Preview {
                 .font(Font::new(11., 400.))
                 .wrap(),
         );
-        let sheet = sheet.shrink_by(0.).on_layout(|s: &mut Startup, [_, _, _, h]| {
-            s.shell.statement_height = h;
-        });
-        let mut body = col().w(paper).clip_rounded(0.);
-        if let Some(t) = s.progress("statement") {
-            body = body.max_h(s.shell.statement_height * (1. - (1. - t).powi(3)));
-        }
-        el.child(col().w(width).px((width - paper) / 2.).py(12.).child(body.child(sheet)))
+        // Remove the temporary clip at rest so it cannot crop the paper shadow.
+        let sheet = if let Some(t) = s.progress("statement") {
+            let content = sheet.shrink_by(0.).on_layout(|s: &mut Startup, [_, _, _, h]| {
+                s.shell.statement_height = h;
+            });
+            col().w(paper).clip_rounded(0.)
+                .max_h(s.shell.statement_height * (1. - (1. - t).powi(3)))
+                .child(content)
+        } else { sheet };
+        el.child(col().w(width).px((width - paper) / 2.).py(12.).child(sheet))
     }
 
     pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette, width: f32) -> El {

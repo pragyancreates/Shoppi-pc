@@ -8,8 +8,9 @@ thread_local! {
     static RATE: std::cell::Cell<u8> = const { std::cell::Cell::new(1) };
 }
 
-pub(in crate::desktop) fn field_ring() -> f32 {
-    2. + 0.5 * FOCUS.get()
+pub(in crate::desktop) fn field_ring(p: &theme::Palette) -> rune::Color {
+    let remaining = 1. - FOCUS.get();
+    if remaining == 0. { p.ring } else { p.ring.mix(p.foreground, 0.25 * remaining) }
 }
 
 pub(super) fn configure_buttons(rate: u8, reduced: bool, focus: f32) {

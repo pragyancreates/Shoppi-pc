@@ -153,8 +153,10 @@ pub(super) fn directory(
         }
     }
     if wide && ledgers {
-        let (x, w) = category_pose(s);
-        tabs_bar = tabs_bar.child(col().size(w, 2.).fill(p.primary).absolute(x, 34.).inert());
+        if s.progress("category").is_some() {
+            let (x, w) = category_pose(s);
+            tabs_bar = tabs_bar.child(col().size(w, 2.).fill(p.primary).absolute(x, 34.).inert());
+        }
         tools = tools.child(tabs_bar.absolute(width - 552., 18.));
     }
     let original_len = result.matches;

@@ -518,7 +518,8 @@ pub(super) fn sort_arrow(degrees: f32, ink: Color) -> El {
 }
 
 pub(super) fn chevron(t: f32, size: f32, ink: Color) -> El {
-    turned("M4 8l8 8 8-8", 180. * t, (12., 12.), size, ink)
+    if t == 0. { return icon(&icons::DOWN, size).color(ink); }
+    turned("M6 9l6 6 6-6", 180. * t, (12., 12.), size, ink)
 }
 
 pub(super) fn curious(t: f32, ink: Color) -> El {

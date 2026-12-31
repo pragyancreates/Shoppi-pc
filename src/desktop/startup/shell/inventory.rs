@@ -1101,8 +1101,10 @@ pub(super) fn directory(
                 s.effect(0, "sort", tx);
             },
         )
-        .w(158.)
-        .child(super::gestures::sort_arrow(sort_pose(s), p.foreground).inert().absolute(127., 8.));
+        .w(158.);
+        let sort = if s.progress("sort").is_some() {
+            sort.child(super::gestures::sort_arrow(sort_pose(s), p.foreground).inert().absolute(127., 8.))
+        } else { sort };
         toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() {
             sort.absolute(992., 88.)
         } else {

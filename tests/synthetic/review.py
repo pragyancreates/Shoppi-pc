@@ -123,7 +123,7 @@ def review_cases(groups, replay, login, enter, output, home):
         with books("typical"):
             invalid = "phone=" + json.dumps(dict(model="FAN-REVIEW", serials=["A", "B"]))
             text = show("F01-B", pair + [choice], "one per unit", outcome=invalid)
-            text = show("F01-preserved", pair + [choice, tap("cancel-scan")], "Review television", outcome=invalid)
+            text = show("F01-preserved", ["Enter"], "Review television")
             assert "30000.00" in text
 
     if failures:

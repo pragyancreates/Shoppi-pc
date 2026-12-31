@@ -9,6 +9,7 @@ use std::sync::Arc;
 #[derive(Default)]
 pub(super) struct Browser {
     page: usize,
+    page_query: String,
     by_number: bool,
     key: Option<String>,
     pub(super) pending: bool,
@@ -18,6 +19,20 @@ pub(super) struct Browser {
 }
 
 impl Bill {
+    pub(in crate::desktop::startup::shell) fn sync_history_query(&mut self) -> bool {
+        // Rune also accesses the editor for focus and selection changes.
+        // Only a changed search term invalidates the current page.
+        if let Some(browser) = &mut self.history
+            && browser.page_query != self.history_query.text.as_str()
+        {
+            browser.page_query = self.history_query.text.to_string();
+            let changed = browser.page != 0;
+            browser.page = 0;
+            return changed;
+        }
+        false
+    }
+
     pub(in crate::desktop::startup::shell) fn recent(&mut self) {
         if !self.recovering() {
             self.history = Some(Browser::default());
@@ -72,6 +87,7 @@ impl Startup {
         self.shell.bill.history_query = TextEdit::new("");
         self.shell.bill.history = Some(Browser {
             page: 0,
+            page_query: String::new(),
             by_number: false,
             key,
             pending,
@@ -214,12 +230,7 @@ impl Browser {
                     .border(1., p.input)
                     .radius(10.)
                     .w((width - 40.).min(316.))
-                    .on_edit(|s: &mut Startup| {
-                        if let Some(h) = &mut s.shell.bill.history {
-                            h.page = 0;
-                        }
-                        &mut s.shell.bill.history_query
-                    }),
+                    .on_edit(|s: &mut Startup| &mut s.shell.bill.history_query),
             )
             .child(
                 button(

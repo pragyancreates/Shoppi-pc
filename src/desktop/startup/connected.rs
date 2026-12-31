@@ -690,11 +690,12 @@ impl Startup {
     pub(super) fn cloud_form(&self, p: &theme::Palette) -> El {
         let form = col().w_full().gap(10.);
         if self.connected.pending.is_some() {
-            return form.child(caption(match &self.connected.handoff {
+            let message = match &self.connected.handoff {
                 Some(h) if h.sent()=>"Submission pending. Back leaves this screen. Sign in again to check the result.",
                 Some(_)=>"Preparing submission. Back cancels only before sending. Check the result on return.",
-                None=>"Connecting… Go back to cancel.",
-            }));
+                None => "Connecting… Go back to cancel.",
+            };
+            return form.child(caption(message).wrap().role("status").label(message));
         }
         if let Some(account) = &self.connected.account {
             return self.connected_home(form, p, account);

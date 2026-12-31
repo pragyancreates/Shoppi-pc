@@ -424,7 +424,7 @@ impl Startup {
         let b = &mut self.shell.bill;
         if accepted {
             b.pairing = None;
-            self.effect(1, "serial", tx);
+            self.effect("serial", tx);
         } else if let Some(pair) = &mut b.pairing {
             pair.target = Some((
                 b.created.clone(),

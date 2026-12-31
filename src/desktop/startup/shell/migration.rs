@@ -142,7 +142,7 @@ pub(super) fn view(
                         *state = State::default();
                         s.feedback("History imported. Open Daybook to review.", tx);
                         s.shell.feedback_icon = Some("import");
-                        s.effect(1, "import", tx);
+                        s.effect("import", tx);
                     } else {
                         if session.stage_import(id, b).is_err() {
                             return s.feedback("Use an empty company with no pending import.", tx);

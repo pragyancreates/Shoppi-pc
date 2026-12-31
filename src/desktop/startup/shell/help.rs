@@ -24,7 +24,7 @@ pub(super) fn tour(mut dialog: El, index: usize, session: &Session, company: u64
         .child(rune::text(title).font(theme::TITLE).w(width).wrap())
         .child(caption(description).w(width).wrap())
         .child(button(p, "tour-next", if last { "Finish" } else { "Next" }, move |s, tx| {
-            if last { s.dismiss(tx); s.effect(0, "tour-finished", tx); } else { move_to(s, tx, index + 1); }
+            if last { s.dismiss(tx); s.effect("tour-finished", tx); } else { move_to(s, tx, index + 1); }
         }).w(width));
     if index > 0 {
         dialog = dialog.child(button(p, "tour-back", "Back", move |s, tx| {
@@ -74,7 +74,7 @@ pub(super) fn center(mut card: El, s: &Startup, p: &theme::Palette, width: f32) 
             .on_input_change(|s: &mut Startup, tx| {
                 s.shell.answer = None;
                 s.shell.closing_answer = None;
-                s.shell.motion.effects[0] = None;
+                s.shell.motion.help_changed();
                 tx.scroll_to("workspace", 0., 0.);
             }))
         .child({

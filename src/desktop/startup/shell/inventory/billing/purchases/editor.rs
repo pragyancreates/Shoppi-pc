@@ -35,7 +35,7 @@ fn supplier(
         return body.child(
             group.children(s.outcome("supplier", p.primary).map(|icon| icon.absolute(80., 0.))).child(
                 control(p, "change-party", "Change supplier", |s, tx| {
-                    s.shell.motion.effects[0] = None;
+                    s.shell.motion.cancel("supplier");
                     s.shell.po.previous_supplier = Some(std::mem::take(&mut s.shell.po.supplier));
                     s.shell.po.supplier_query = TextEdit::new("");
                     tx.focus_when_shown("po-supplier", true);
@@ -74,7 +74,7 @@ fn supplier(
                 options = options.child(
                     control(p, &r.id.clone(), &name, move |s, tx| {
                         s.shell.po.choose_supplier(&r.id, &r.name);
-                        s.effect(0, "supplier", tx);
+                        s.effect("supplier", tx);
                         tx.focus_when_shown("po-scan", true);
                     })
                     .w(w)
@@ -432,7 +432,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
                                     && let Page::Open(session, i, ..) = &s.page
                                     && session.order_filter_date(s.companies[*i].id, &s.shell.po.due.text)
                                         .is_ok_and(|date| !date.is_empty()) {
-                                    s.effect(1, "expected", tx);
+                                    s.effect("expected", tx);
                                 }
                             }),
                     )

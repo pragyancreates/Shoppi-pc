@@ -425,7 +425,7 @@ impl Startup {
                     self.preview_document(preview::Source::Invoice(r.invoice), tx);
                     if paid && let Some(preview) = &mut self.shell.bill.preview {
                         preview.paid = true;
-                        self.effect(1, "paid", tx);
+                        self.effect("paid", tx);
                     }
                 } else {
                     self.animate("saved", tx);
@@ -758,8 +758,7 @@ impl Startup {
         let discounted = b.lines.last().is_some_and(|l| l.discount.unwrap_or(0) > 0);
         b.gap = None;
         self.animate("quantity", tx);
-        self.effect(1, "line", tx);
-        if discounted { self.effect(0, "discount", tx); }
+        self.effect(Effect::Line { discounted }, tx);
         self.focus_product(tx);
     }
 }
@@ -967,18 +966,16 @@ pub(in crate::desktop::startup::shell) fn view(
                 &format!("remove-{index}"),
                 &format!("Remove line {}", index + 1),
                 move |s, tx| {
-                    let repeated = s.progress("remove").is_some();
                     let b = &mut s.shell.bill;
                     if index >= b.lines.len() { return; }
                     b.edit_lines().remove(index);
                     b.counted_item = None;
                     b.gap = None;
-                    s.shell.motion.effects = Default::default();
-                    if !repeated && index < b.lines.len() {
+                    if s.shell.motion.remove_line() && index < b.lines.len() {
                         tx.read_layout(format!("invoice-row-{index}"), move |s: &mut Startup, rect, tx| {
                             if let Some([_, _, _, height]) = rect {
                                 s.shell.bill.gap = Some((index, height + 12.));
-                                s.effect(1, "remove", tx);
+                                s.effect("remove", tx);
                             }
                         });
                     }

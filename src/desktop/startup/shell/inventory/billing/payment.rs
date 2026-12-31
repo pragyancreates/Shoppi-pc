@@ -57,10 +57,7 @@ impl Startup {
             Ok(number) => {
                 let due = payment.plan.remaining;
                 e.receipt = Some(number);
-                self.effect(0, "collection", tx);
-                if due >= 0 {
-                    self.effect(1, if due == 0 { "settled" } else { "balance" }, tx);
-                }
+                self.effect(Effect::Collection { remaining: due }, tx);
                 tx.focus_when_shown("close-payment", true);
             }
             Err(_) => self.feedback(
@@ -409,7 +406,7 @@ impl Editor {
                         if let Some(e) = &mut s.shell.bill.account && e.method != method {
                             e.indicator_from = position(e.indicator_from, t);
                             e.method = method;
-                            s.effect(0, "method", tx);
+                            s.effect("method", tx);
                         }
                     }).h(40.).role("radio").checked(self.method == method));
                 }

@@ -287,10 +287,24 @@ enum Panel {
     Tour(usize),
 }
 
+enum Effect {
+    Cue(&'static str),
+    Focus(bool),
+    Line { discounted: bool },
+    Scan { added: bool },
+    Collection { remaining: i64 },
+    Alert { dismissed: bool, last: bool, read: bool },
+}
+
+impl From<&'static str> for Effect {
+    fn from(name: &'static str) -> Self { Self::Cue(name) }
+}
+
 #[derive(Default)]
 struct Motion {
     gesture: Option<gestures::Gesture>,
-    effects: [Option<gestures::Gesture>; 2],
+    accent: Option<gestures::Gesture>,
+    confirmation: Option<gestures::Gesture>,
     wall: Option<f64>,
     rate: u8,
     late_frames: u8,
@@ -301,19 +315,129 @@ struct Motion {
 }
 
 impl Motion {
+    fn clear_effects(&mut self) {
+        self.accent = None;
+        self.confirmation = None;
+    }
+
+    fn cancel(&mut self, name: &str) {
+        for cue in [&mut self.accent, &mut self.confirmation, &mut self.gesture] {
+            *cue = cue.filter(|g| !g.matches(name));
+        }
+    }
+
+    fn stop_gesture(&mut self) {
+        self.gesture = None;
+    }
+
+    fn query_changed(&mut self) {
+        self.stop_gesture();
+        self.accent = None;
+    }
+
+    fn help_changed(&mut self) {
+        self.accent = None;
+    }
+
+    fn remove_line(&mut self) -> bool {
+        let animate_gap = self.progress("remove").is_none();
+        self.clear_effects();
+        animate_gap
+    }
+
+    fn leave_record(&mut self) {
+        self.stop_gesture();
+        self.clear_effects();
+    }
+
+    fn retire_effects(&mut self) {
+        for cue in [&mut self.accent, &mut self.confirmation, &mut self.gesture] {
+            *cue = cue.filter(|g| g.progress(self.now) < 1.);
+        }
+    }
+
+    fn request(&mut self, effect: impl Into<Effect>) -> bool {
+        // Input can arrive between the deadline and the next scheduled tick.
+        self.retire_effects();
+        let now = self.now;
+        let start = |name| gestures::Gesture::start(name, now);
+        match effect.into() {
+            Effect::Focus(focused) => {
+                if self.confirmation.is_some_and(|g| !g.matches("focus")) { return false; }
+                self.confirmation = if focused { start("focus") } else { None };
+            }
+            Effect::Line { discounted } => {
+                self.confirmation = start("line");
+                if discounted { self.accent = start("discount"); }
+                else { self.cancel("discount"); }
+            }
+            Effect::Scan { added } => {
+                self.accent = start("scan");
+                self.confirmation = if added { start("line") } else { None };
+            }
+            Effect::Collection { remaining } => {
+                self.accent = start("collection");
+                if remaining >= 0 {
+                    self.confirmation = start(if remaining == 0 { "settled" } else { "balance" });
+                }
+            }
+            Effect::Alert { dismissed, last, read } => {
+                if dismissed { self.accent = start("dismiss"); }
+                if last { self.confirmation = start("last"); }
+                else if read { self.accent = start("read"); }
+            }
+            Effect::Cue("plot") if self.progress("period").is_some() => return false,
+            Effect::Cue("fold") if self.progress("print").is_some() => return false,
+            Effect::Cue(name @ ("switch" | "demo" | "answer" | "hide-answer" | "chip" | "unchip"
+                | "cards" | "tour-finished" | "supplier" | "dropdown" | "collapse" | "sort"
+                | "method" | "statement" | "paper" | "fold" | "check" | "uncheck" | "category"
+                | "reject" | "buyer" | "point")) => {
+                if name == "paper" { self.page = None; }
+                self.accent = start(name);
+            }
+            Effect::Cue(name) => self.confirmation = start(name),
+        }
+        true
+    }
+
+    fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    fn panel(&mut self, closing: Option<Panel>, wall: f64, rate: u8) {
+        self.reset();
+        self.wall = Some(wall);
+        self.rate = rate;
+        if let Some(panel) = closing { self.closing = Some((panel, 0.)); }
+        else { self.opened = Some(0.); }
+    }
+
+    fn enter_page(&mut self) {
+        self.page = Some(self.now);
+    }
+
+    fn center_truck(&mut self, wall: f64) {
+        self.advance(wall);
+        if let Some(g) = &mut self.gesture { g.center_truck(self.now); }
+    }
+
     // Only the visual timeline is scaled. Wake deadlines stay on Rune's clock.
     fn advance(&mut self, wall: f64) {
         let previous = self.wall.replace(wall).unwrap_or(wall);
         self.now += (wall - previous).max(0.) * f64::from(self.rate.max(1));
     }
 
-    fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
-        self.advance(tx.clock());
+    fn start_gesture(&mut self, slug: &'static str) {
         if matches!(slug, "theme" | "eye") && let Some(g) = self.gesture.as_mut().filter(|g| g.matches(slug)) {
             g.reverse(self.now);
         } else {
             self.gesture = gestures::Gesture::start(slug, self.now);
         }
+    }
+
+    fn activate(&mut self, slug: &'static str, tx: &mut Tx) {
+        self.advance(tx.clock());
+        self.start_gesture(slug);
         if self.gesture.is_some() {
             tx.instant();
             tx.wake_at(tx.clock() + 1. / 60.);
@@ -321,11 +445,11 @@ impl Motion {
     }
 
     fn progress(&self, slug: &str) -> Option<f32> {
-        self.effects.iter().copied().flatten().chain(self.gesture).find(|g| g.matches(slug)).map(|g| g.progress(self.now))
+        self.accent.into_iter().chain(self.confirmation).chain(self.gesture).find(|g| g.matches(slug)).map(|g| g.progress(self.now))
     }
 
     fn active(&self) -> bool {
-        self.gesture.is_some() || self.effects.iter().any(Option::is_some)
+        self.gesture.is_some() || self.accent.is_some() || self.confirmation.is_some()
             || self.opened.is_some()
             || self.closing.is_some()
             || self.page.is_some()
@@ -342,15 +466,12 @@ impl Motion {
         } else { 0 };
         self.advance(wall);
         if self.late_frames >= 2 {
-            for effect in &mut self.effects {
+            for effect in [&mut self.accent, &mut self.confirmation] {
                 *effect = effect.filter(|g| !g.matches("cards")
                     && (self.late_frames == 2 || !(g.matches("plot") || g.matches("period") || g.matches("remove"))));
             }
         }
-        for effect in &mut self.effects {
-            *effect = effect.filter(|g| g.progress(self.now) < 1.);
-        }
-        self.gesture = self.gesture.filter(|g| g.progress(self.now) < 1.);
+        self.retire_effects();
         self.opened = self.opened.filter(|start| self.now - start < 0.2);
         self.page = self.page.filter(|start| self.now - start < 0.18);
         self.closing = self.closing.filter(|(_, start)| self.now - start < 0.15);
@@ -513,7 +634,7 @@ impl Startup {
     pub(super) fn flip(&mut self, key: &str, on: bool, tx: &mut Tx) {
         let (from, _) = self.thumb(key, on);
         self.shell.switch = Some((key.to_owned(), from));
-        self.effect(0, "switch", tx);
+        self.effect("switch", tx);
     }
 
     pub(super) fn thumb(&self, key: &str, on: bool) -> (f32, f32) {
@@ -541,10 +662,10 @@ impl Startup {
         }
         self.animations = !self.animations;
         self.speed.pending = None;
-        self.shell.motion = Motion::default();
+        self.shell.motion.reset();
         self.shell.query_motion.deadline = None;
         tx.settle();
-        if self.animations { self.effect(0, "demo", tx); }
+        if self.animations { self.effect("demo", tx); }
         tx.focus_when_shown("interactive-animations", true);
     }
 
@@ -554,12 +675,12 @@ impl Startup {
         self.speed.rate = rate;
     }
 
-    pub(super) fn effect(&mut self, slot: usize, name: &'static str, tx: &mut Tx) {
+    fn effect(&mut self, effect: impl Into<Effect>, tx: &mut Tx) {
         if !self.animations || self.system_still.get() { return; }
         let motion = &mut self.shell.motion;
         motion.rate = self.speed.rate;
         motion.advance(tx.clock());
-        motion.effects[slot] = gestures::Gesture::start(name, motion.now);
+        if !motion.request(effect) { return; }
         tx.instant();
         tx.wake_at(tx.clock() + 1. / 60.);
     }
@@ -590,7 +711,7 @@ impl Startup {
     fn disclose(&mut self, open: bool, same: bool, tx: &mut Tx) {
         self.shell.disclosure_from = if same { self.disclosure(!open) } else { 0. };
         if !same { self.shell.disclosure_height = 0.; }
-        self.effect(0, if open { "answer" } else { "hide-answer" }, tx);
+        self.effect(if open { "answer" } else { "hide-answer" }, tx);
     }
 
     fn reveal(&self, body: El, open: bool) -> El {
@@ -615,12 +736,7 @@ impl Startup {
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
-        self.shell.motion = Motion {
-            wall: Some(now),
-            rate: self.speed.rate,
-            opened: Some(0.),
-            ..Motion::default()
-        };
+        self.shell.motion.panel(None, now, self.speed.rate);
         tx.wake_at(now + 1. / 60.);
         self.shell.query_motion = SearchMotion::default();
         self.shell.search = TextEdit::new("");
@@ -700,8 +816,7 @@ impl Startup {
     }
 
     fn search_changed(&mut self, tx: &mut Tx) {
-        self.shell.motion.gesture = None;
-        self.shell.motion.effects[0] = None;
+        self.shell.motion.query_changed();
         let state = &mut self.shell.query_motion;
         state.empty.set(false);
         state.deadline = None;
@@ -717,7 +832,7 @@ impl Startup {
         state.previous = std::mem::replace(&mut state.badges, badges);
         if state.previous.len() != state.badges.len() {
             let adding = state.previous.len() < state.badges.len();
-            self.effect(0, if adding { "chip" } else { "unchip" }, tx);
+            self.effect(if adding { "chip" } else { "unchip" }, tx);
         }
     }
 
@@ -727,9 +842,7 @@ impl Startup {
             state.deadline = None;
             return;
         }
-        if !state.empty.get() && self.shell.motion.gesture.is_some_and(|g| g.matches("curious")) {
-            self.shell.motion.gesture = None;
-        }
+        if !state.empty.get() { self.shell.motion.cancel("curious"); }
         let Some(end) = state.deadline else { return };
         if tx.clock() < end { tx.wake_at(end); return; }
         state.deadline = None;
@@ -882,7 +995,7 @@ impl Startup {
     fn exported(&mut self, message: &'static str, tx: &mut Tx) {
         self.feedback(message, tx);
         self.shell.feedback_icon = Some("export");
-        self.effect(1, "export", tx);
+        self.effect("export", tx);
     }
 
     fn feedback_view(&self, message: &'static str, p: &theme::Palette) -> El {
@@ -908,20 +1021,17 @@ impl Startup {
         let focus = tx.focused().filter(|_| tx.text_focused());
         if focus != self.shell.field_focus.as_deref() {
             self.shell.field_focus = focus.map(str::to_owned);
-            if focus.is_some() && (self.shell.motion.effects[1].is_none() || self.progress("focus").is_some()) {
-                self.effect(1, "focus", tx);
-            } else if self.progress("focus").is_some() {
-                self.shell.motion.effects[1] = None;
-            }
+            let focused = focus.is_some();
+            self.effect(Effect::Focus(focused), tx);
         }
         if let Some(event) = self.shell.alert_pending.take() {
-            self.effect(1, event, tx);
+            self.effect(event, tx);
         }
         self.poll_search(tx);
         let closing = self.shell.motion.closing.is_some();
         let stopped = (!self.animations || self.system_still.get()) && self.shell.motion.active();
         if stopped {
-            self.shell.motion = Motion::default();
+            self.shell.motion.reset();
             tx.settle();
         }
         let moving =
@@ -995,7 +1105,7 @@ impl Startup {
         self.shell.alert_row = None;
         self.shell.departing_alert = None;
         self.shell.alert_pending.set(None);
-        self.shell.motion = Motion::default();
+        self.shell.motion.reset();
         self.shell.current = destination;
         if destination.slug == "help" {
             self.shell.faq = TextEdit::new("");
@@ -1041,9 +1151,9 @@ impl Startup {
         }
         if entering && self.animations && !self.system_still.get() {
             if destination.slug == "dashboard" {
-                self.effect(0, "cards", tx);
+                self.effect("cards", tx);
             } else {
-                self.shell.motion.page = Some(0.);
+                self.shell.motion.enter_page();
                 tx.instant();
                 tx.wake_at(tx.clock() + 1. / 60.);
             }
@@ -1091,12 +1201,7 @@ impl Shell {
         tx.instant();
         let now = tx.clock();
         self.query_motion = SearchMotion::default();
-        self.motion = Motion {
-            wall: Some(now),
-            rate: self.motion.rate,
-            closing: Some((panel, 0.)),
-            ..Motion::default()
-        };
+        self.motion.panel(Some(panel), now, self.motion.rate);
         tx.wake_at(now + 1. / 60.);
     }
 }
@@ -2246,11 +2351,7 @@ pub(super) fn view(
                 if route.slug == "suppliers" && s.shell.current.slug == route.slug
                     && s.progress("suppliers").is_some()
                 {
-                    let motion = &mut s.shell.motion;
-                    motion.advance(tx.clock());
-                    if let Some(g) = &mut motion.gesture {
-                        g.center_truck(motion.now);
-                    }
+                    s.shell.motion.center_truck(tx.clock());
                     tx.instant();
                     return;
                 }
@@ -2619,10 +2720,106 @@ fn routes_follow_the_active_company_and_role() -> Result<(), Box<dyn std::error:
 }
 
 #[test]
+fn line_confirmation_survives_focus_and_restarts_without_a_stale_discount() {
+    for rate in 1..=4 {
+        let mut motion = Motion { rate, ..Motion::default() };
+        motion.advance(0.);
+        motion.request(Effect::Line { discounted: true });
+        motion.advance(0.120 / f64::from(rate));
+        motion.request(Effect::Focus(true));
+        assert_eq!(motion.progress("discount"), Some(0.5));
+        assert_eq!(motion.progress("line"), Some(1. / 3.));
+        motion.request(Effect::Line { discounted: false });
+        assert_eq!(motion.progress("discount"), None);
+        assert_eq!(motion.progress("line"), Some(0.));
+        motion.advance(0.481 / f64::from(rate));
+        motion.request(Effect::Focus(true));
+        assert_eq!(motion.progress("line"), None);
+        assert_eq!(motion.progress("focus"), Some(0.));
+        motion.request(Effect::Focus(false));
+        assert!(!motion.active());
+    }
+}
+
+#[test]
+fn scrolling_and_record_changes_have_distinct_lifetimes() {
+    let mut motion = Motion::default();
+    motion.advance(0.);
+    motion.request("statement");
+    motion.request("delivery");
+    motion.advance(0.135);
+    motion.cancel("statement");
+    assert_eq!(motion.progress("statement"), None);
+    assert_eq!(motion.progress("delivery"), Some(0.25));
+    motion.request("paper");
+    motion.cancel("statement");
+    assert_eq!(motion.progress("paper"), Some(0.));
+    motion.start_gesture("saved");
+    motion.leave_record();
+    motion.request("fresh");
+    for old in ["saved", "paper", "delivery"] {
+        assert_eq!(motion.progress(old), None);
+    }
+    assert_eq!(motion.progress("fresh"), Some(0.));
+}
+
+#[test]
+fn query_changes_and_navigation_retire_old_feedback() {
+    let mut motion = Motion::default();
+    motion.start_gesture("curious");
+    motion.request("chip");
+    motion.request("arrival");
+    motion.query_changed();
+    assert_eq!(motion.progress("curious"), None);
+    assert_eq!(motion.progress("chip"), None);
+    assert_eq!(motion.progress("arrival"), Some(0.));
+    motion.request("unchip");
+    motion.panel(None, 1., 2);
+    assert_eq!(motion.progress("arrival"), None);
+    assert_eq!(motion.progress("unchip"), None);
+}
+
+#[test]
+fn last_dismissal_and_period_priority_preserve_unrelated_feedback() {
+    let mut motion = Motion::default();
+    motion.advance(0.);
+    motion.request(Effect::Alert { dismissed: true, last: true, read: false });
+    motion.advance(0.108);
+    assert_eq!(motion.progress("dismiss"), Some(0.5));
+    assert!(motion.progress("last").unwrap() > 0.);
+    motion.request("period");
+    motion.advance(0.198);
+    motion.request("plot");
+    assert_eq!(motion.progress("plot"), None);
+    assert_eq!(motion.progress("period"), Some(0.25));
+    assert!(motion.progress("dismiss").is_some());
+}
+
+#[test]
+fn suppression_discards_in_flight_feedback_at_every_rate() {
+    for rate in 1..=4 {
+        let mut motion = Motion { rate, ..Motion::default() };
+        motion.advance(0.);
+        motion.request(Effect::Line { discounted: true });
+        motion.advance(0.060 / f64::from(rate));
+        motion.rate = 5 - rate;
+        assert_eq!(motion.progress("discount"), Some(0.25));
+        motion.advance(0.060 / f64::from(rate) + 0.060 / f64::from(5 - rate));
+        assert_eq!(motion.progress("discount"), Some(0.5));
+        motion.reset();
+        motion.advance(1.);
+        motion.request(Effect::Focus(true));
+        assert_eq!(motion.progress("discount"), None);
+        assert_eq!(motion.progress("line"), None);
+        assert_eq!(motion.progress("focus"), Some(0.));
+    }
+}
+
+#[test]
 fn delivery_changes_rate_without_jumping() {
     let mut motion = Motion { rate: 1, ..Motion::default() };
     motion.advance(0.);
-    motion.effects[1] = gestures::Gesture::start("delivery", 0.);
+    motion.request("delivery");
     motion.advance(0.270);
     motion.rate = 3;
     assert_eq!(motion.progress("delivery"), Some(0.5));
@@ -2634,7 +2831,7 @@ fn delivery_changes_rate_without_jumping() {
 fn timed_visuals_preserve_pose_when_speed_changes() {
     let mut motion = Motion::default();
     motion.advance(10.);
-    motion.gesture = gestures::Gesture::start("suppliers", motion.now);
+    motion.start_gesture("suppliers");
     motion.advance(10.210);
     motion.rate = 3;
     assert!((motion.progress("suppliers").unwrap() - 0.5).abs() < 0.00001);
@@ -2664,12 +2861,28 @@ fn visual_durations_scale_once_at_all_four_speeds() {
         ] {
             let mut motion = Motion { rate, ..Motion::default() };
             motion.advance(0.);
-            motion.effects[0] = gestures::Gesture::start(name, 0.);
+            match name {
+                "curious" | "suppliers" => motion.start_gesture(name),
+                "line" | "discount" => { motion.request(Effect::Line { discounted: true }); }
+                "scan" => { motion.request(Effect::Scan { added: true }); }
+                "focus" => { motion.request(Effect::Focus(true)); }
+                "collection" | "settled" | "balance" => {
+                    motion.request(Effect::Collection { remaining: if name == "balance" { 1 } else { 0 } });
+                }
+                "dismiss" | "last" | "read" => {
+                    motion.request(Effect::Alert {
+                        dismissed: name != "read", last: name == "last", read: name == "read",
+                    });
+                }
+                _ => { motion.request(name); }
+            }
             let duration = ms / 1000. / f64::from(rate);
             motion.advance(duration / 2.);
             assert!((motion.progress(name).unwrap() - 0.5).abs() < 0.00001, "{name}");
             motion.advance(duration + 0.000001);
             assert_eq!(motion.progress(name), Some(1.), "{name}");
+            motion.retire_effects();
+            assert_eq!(motion.progress(name), None, "{name}");
         }
     }
 }

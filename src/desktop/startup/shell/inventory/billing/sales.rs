@@ -280,7 +280,7 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
             let mut added = false;
             if !b.fields[3].text.is_empty() {
                 let Ok(line) = b.pending_line(session, s.companies[*i].id) else {
-                    s.effect(0, "reject", tx);
+                    s.effect("reject", tx);
                     return s.feedback("Finish the current line first.", tx);
                 };
                 b.edit_lines().push(line);
@@ -293,13 +293,11 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
             b.counted_item = Some(product.id.clone());
             b.gap = None;
             s.animate("quantity", tx);
-            s.effect(0, "scan", tx);
-            if added { s.effect(1, "line", tx); }
-            else { s.shell.motion.effects[1] = None; }
+            s.effect(Effect::Scan { added }, tx);
             tx.focus_when_shown("barcode", true);
         }
         Err(_) => {
-            s.effect(0, "reject", tx);
+            s.effect("reject", tx);
             s.feedback("No unique match. Check barcode, model or SKU.", tx);
         }
     }
@@ -591,7 +589,7 @@ pub(super) fn upper(
                         b.fields[7] = TextEdit::new(&c.contact.state);
                         b.fields[8] = TextEdit::new("");
                         b.counter = false;
-                        s.effect(0, "buyer", tx);
+                        s.effect("buyer", tx);
                         tx.focus_when_shown("buyer-phone", true);
                     })
                     .w(w),

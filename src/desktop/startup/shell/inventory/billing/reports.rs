@@ -132,7 +132,7 @@ pub(super) fn directory(
                 move |s, tx| {
                     if wide && s.shell.bill.directory.activity != n {
                         s.shell.category_from = category_pose(s);
-                        s.effect(0, "category", tx);
+                        s.effect("category", tx);
                     }
                     let dir = &mut s.shell.bill.directory;
                     dir.activity = n;

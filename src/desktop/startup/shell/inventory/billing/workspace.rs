@@ -139,8 +139,8 @@ pub(in crate::desktop::startup::shell) fn dialog(
         .padding(4.)
         .gap(12.)
         .on_scroll_offset_state(|s: &mut Startup, pos, _| {
-            if pos.offset[1] > 0. && s.progress("statement").is_some() {
-                s.shell.motion.effects[0] = None;
+            if pos.offset[1] > 0. {
+                s.shell.motion.cancel("statement");
             }
         })
         .scroll(ScrollSpec::default());

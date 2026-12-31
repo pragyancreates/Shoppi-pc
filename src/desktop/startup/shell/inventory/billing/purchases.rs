@@ -170,7 +170,7 @@ impl Purchases {
 
 impl Startup {
     pub(in crate::desktop::startup::shell) fn new_order(&mut self, tx: &mut Tx) {
-        self.shell.motion.effects = Default::default();
+        self.shell.motion.clear_effects();
         self.shell.po = Purchases {
             mode: Mode::Edit,
             list: self.shell.po.take_filters(),
@@ -180,7 +180,7 @@ impl Startup {
         tx.focus_when_shown("po-supplier", true);
     }
     pub(in crate::desktop::startup::shell) fn show_order(&mut self, n: &str, tx: &mut Tx) {
-        self.shell.motion.effects = Default::default();
+        self.shell.motion.clear_effects();
         self.shell.po = Purchases {
             mode: Mode::Detail,
             list: self.shell.po.take_filters(),
@@ -353,7 +353,7 @@ impl Startup {
                     else if po.number.is_empty() { Some("created") } else { None };
                 self.show_order(&number, tx);
                 self.shell.po.confirmation = cue;
-                if let Some(name) = cue { self.effect(1, name, tx); }
+                if let Some(name) = cue { self.effect(name, tx); }
             }
             Err(_)=>self.feedback("Check supplier, date, outstanding units and costs. Reopen to verify before retrying.",tx),
         }
@@ -455,7 +455,7 @@ pub(in crate::desktop::startup::shell) fn view(
                         };
                         if session.cancel_order(id, &o.number, o.revision).is_ok() {
                             s.show_order(&o.number, tx);
-                            s.effect(1, "cancelled", tx);
+                            s.effect("cancelled", tx);
                         } else {
                             s.feedback("Reopen this order.", tx)
                         }

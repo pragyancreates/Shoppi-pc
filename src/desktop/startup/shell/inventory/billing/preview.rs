@@ -222,14 +222,13 @@ impl Startup {
             return self.feedback("Local preferences unavailable.", tx);
         };
         let paper = source.surface().read(&dir);
-        self.shell.motion.effects = Default::default();
+        self.shell.motion.clear_effects();
         if source.surface() == Surface::Statement {
             self.shell.statement_height = 0.;
-            self.effect(0, "statement", tx);
+            self.effect("statement", tx);
         }
         if source.surface() == Surface::Invoice {
-            self.shell.motion.page = None;
-            self.effect(0, "paper", tx);
+            self.effect("paper", tx);
         }
         self.shell.bill.preview = Some(Preview {
             paid: false,
@@ -262,8 +261,7 @@ impl Startup {
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
         if let Some(preview) = self.shell.bill.preview.take() {
-            self.shell.motion.gesture = None;
-            self.shell.motion.effects = Default::default();
+            self.shell.motion.leave_record();
             self.shell.bill.path = TextEdit::new("");
             tx.focus_when_shown(preview.source.focus(), true);
             tx.scroll_center(preview.source.focus());
@@ -348,7 +346,7 @@ impl Startup {
             }
             Action::Print => {
                 let invoice = matches!(preview.source, Source::Invoice(_));
-                self.shell.motion.gesture = None;
+                self.shell.motion.stop_gesture();
                 let message = match paper::print(&html) {
                     Ok(()) => {
                         if invoice {
@@ -432,7 +430,7 @@ impl Preview {
         if before != (view.hover || view.focus) {
             view.fold_from = from;
             view.activated = false;
-            if s.progress("print").is_none() { s.effect(0, "fold", tx); }
+            s.effect("fold", tx);
         }
     }
 

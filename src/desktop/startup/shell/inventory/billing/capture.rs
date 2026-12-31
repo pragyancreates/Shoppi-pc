@@ -52,7 +52,7 @@ impl Startup {
             match result.as_str() {
                 "accepted" => {
                     if self.accept_scans(vec!["USB-001".into()], tx) {
-                        self.effect(1, "serial", tx);
+                        self.effect("serial", tx);
                     }
                 }
                 "cancelled" => b.message = "Selection cancelled. Serial entry unchanged.".into(),
@@ -117,7 +117,7 @@ impl Startup {
             }
             Ok(serial) => {
                 if self.accept_scans(vec![serial], tx) && pending.1 {
-                    self.effect(1, "serial", tx);
+                    self.effect("serial", tx);
                 }
             }
             Err(message) => {

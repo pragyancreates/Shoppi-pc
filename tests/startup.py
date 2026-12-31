@@ -356,6 +356,7 @@ if "setup" in groups:
 def motion_cases(name, keys, expected, size, *, delay=500, rapid=0, cadence=.2):
     """Isolate every rate, including off and forced system reduction."""
     source = os.environ[data_home]
+    settled = {}
     for mode in ("1", "2", "3", "4", "off", "reduced"):
         with tempfile.TemporaryDirectory() as folder:
             home = shutil.copytree(source, Path(folder) / "motion")
@@ -373,6 +374,15 @@ def motion_cases(name, keys, expected, size, *, delay=500, rapid=0, cadence=.2):
                        reduced=mode == "reduced", video=True)
             finally:
                 os.environ[data_home] = source
+            if name in ("discount", "query-replaced", "sort"):
+                # Compare the content area against the same theme at normal motion.
+                # Exclude the window clock and tolerate a blinking caret.
+                theme = "dark" if mode in ("2", "4", "reduced") else "light"
+                with Image.open(output / f"{stage}.png") as image:
+                    frame = image.convert("RGB").crop((180, 110, image.width - 40, image.height - 60))
+                reference = settled.setdefault(theme, frame)
+                changed = sum(a != b for a, b in zip(reference.getdata(), frame.getdata()))
+                assert changed < 500, (stage, changed)
             yield stage
 
 
@@ -717,6 +727,12 @@ if "help" in groups:
     replay("alert-saved", preferences, "Low Stock Alerts · Off")
     owner_notifications = north + ["Tab"] * 5 + ["Enter"]
     replay("owner-alert", owner_notifications, "Low Stock · Tea")
+    unread_tree = json.loads((output / "owner-alert-tree.json").read_text(encoding="utf8"))
+    unread_key = next(e["key"] for e in unread_tree["elements"]
+                      if (e.get("key") or "").startswith("alert-dismiss-"))
+    for stage in motion_cases("last-alert", owner_notifications + [alert_tap(unread_key)],
+                              "No notifications", "1366x900"):
+        assert "Low Stock ? Tea" not in (output / f"{stage}-tree.json").read_text(encoding="utf8")
     replay("owner-read", owner_notifications + [alert_tap("read-all"), alert_tap("alert-tab-1")],
            "No notifications")
     replay("owner-read-history", owner_notifications, "Low Stock · Tea")
@@ -900,6 +916,9 @@ if "commands" in groups:
                               "Catalog exported.", "1080x900"):
         assert "North Leaf" in proof.read_text(encoding="utf-8"), stage
         proof.unlink()
+    replay("export-invalid", exchange + [enter("relative.csv"), "Tab", "Enter"],
+           "Enter a local absolute path", size="1080x900", frame_ms=120)
+    assert "Catalog exported." not in (output / "export-invalid-tree.json").read_text(encoding="utf8")
     replay("csv-export", exchange + [enter(str(csv_path)), "Tab", "Enter"], "Catalog exported.")
     assert "North Leaf" in csv_path.read_text(encoding="utf-8")
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
@@ -1075,6 +1094,11 @@ if "commands" in groups:
         _, y, _, height = product["bounds"]
         assert "focused" in product["states"] and 72 <= y and y + height <= 600, (stage, product)
     replay("item-discard", clerk + ["Tab", "Enter"], "Workspace: Dashboard")
+    discounted = goods_line + [dict(type="tap", key="bill-5"), enter("10"),
+                               dict(type="tap", key="add-line")]
+    for stage in motion_cases("discount", discounted, "Discount 10.00%", "1440x1100"):
+        assert "focused" in control_states(stage, "Product, model or barcode"), stage
+        assert "1. North Leaf" in (output / f"{stage}-tree.json").read_text(encoding="utf-8")
     mixed = goods_line + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     cases = [
         ("bulk", preview, "Apply selected prices"),
@@ -1322,6 +1346,10 @@ if "commands" in groups:
             assert "focused" in control_node(stage, "bill-0", "key")["states"], stage
         for stage in motion_cases("statement", statement, "Total due", "900x900"):
             assert "focused" in control_node(stage, "close-preview", "key")["states"], stage
+        scroll_statement = dict(type="wheel", x=450, y=420, dy=-1200, precise=True)
+        replay("statement-scroll", statement + [scroll_statement], "Total due", size="900x600",
+               frame_ms=80, video=True)
+        assert "focused" in control_node("statement-scroll", "close-preview", "key")["states"]
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [
             ("ledger", clerk + ledger, "Opening debt · ₹50.00"),
@@ -1365,6 +1393,16 @@ if "commands" in groups:
     replay("palette-invoice", clerk + [search, enter("Create Invoice"), "Enter"], "Workspace: Create Invoice")
     replay("palette-rapid", clerk + [search, "Escape", search, "Down", enter("catalog"), "Enter"],
            "Workspace: Stock Catalog", rapid=6)
+    assert "focused" in control_node("palette-rapid", "new-record", "key")["states"]
+    replace_query = clerk + [search, enter("zzz")] + ["Backspace"] * 3 + [enter("catalog")]
+    for stage in motion_cases("query-replaced", replace_query, "Stock Catalog", "900x900", rapid=5):
+        field = control_node(stage, "page-search", "key")
+        assert field["value"] == "catalog" and "focused" in field["states"], stage
+        assert "No matches" not in (output / f"{stage}-tree.json").read_text(encoding="utf8")
+    badge = clerk + [search, enter("show low stock")]
+    replay("badge-added", badge, "status: low_stock", size="900x900", frame_ms=250)
+    replay("badge-removed", badge + ["Backspace"], "show low stoc", size="900x900", frame_ms=250)
+    assert "status: low_stock" not in (output / "badge-removed-tree.json").read_text(encoding="utf8")
     replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
            "Choose a company", rapid=4, frame_ms=50)
     for value in ("private-query", "Workspace:", "Export Items CSV"):

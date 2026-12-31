@@ -1,5 +1,5 @@
 use super::super::onboarding::button;
-use super::{El, Page, Session, Startup, TextEdit, Tx, caption, theme};
+use super::{Effect, El, Page, Session, Startup, TextEdit, Tx, caption, theme};
 use crate::store::inventory::{Item, SupplierTerms};
 
 pub(super) fn inventory_field(p: &theme::Palette, edit: &TextEdit, label: String) -> El {
@@ -448,13 +448,13 @@ impl Startup {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
             let Some(lead_days) = optional_count(&value(6)) else {
                 self.shell.invalid_record = 6;
-                self.effect(1, "invalid", tx);
+                self.effect("invalid", tx);
                 tx.focus("record-6", true);
                 return;
             };
             let Some(minimum_milliunits) = minimum_order(&value(8)) else {
                 self.shell.invalid_record = 8;
-                self.effect(1, "invalid", tx);
+                self.effect("invalid", tx);
                 tx.focus("record-8", true);
                 return;
             };
@@ -527,10 +527,10 @@ impl Startup {
             self.close_record(tx);
             self.feedback("Saved to local books.", tx);
             if supplier {
-                self.effect(0, "supplier", tx);
+                self.effect("supplier", tx);
             } else if product {
                 self.shell.feedback_icon = (!shelf).then_some("product");
-                self.effect(1, if shelf { "shelf" } else { "product" }, tx);
+                self.effect(if shelf { "shelf" } else { "product" }, tx);
             }
         } else {
             if self.shell.inventory.drawer(self.shell.current.slug) {
@@ -678,7 +678,7 @@ fn toggle_facet(s: &mut Startup, n: usize, tx: &mut Tx) {
     state.closing_facet = (!open).then_some(n);
     if open { tx.focus_when_shown("facet-option-0", true); }
     else { tx.focus_when_shown(format!("facet-{n}"), true); }
-    s.effect(0, if open { "dropdown" } else { "collapse" }, tx);
+    s.effect(if open { "dropdown" } else { "collapse" }, tx);
 }
 
 pub(super) fn directory(
@@ -1098,7 +1098,7 @@ pub(super) fn directory(
                 s.shell.inventory.sort_from = sort_pose(s);
                 s.shell.inventory.reverse ^= true;
                 s.shell.inventory.offset = 0;
-                s.effect(0, "sort", tx);
+                s.effect("sort", tx);
             },
         )
         .w(158.);

@@ -40,7 +40,7 @@ pub(super) fn toggle_menu(s: &mut Startup, tx: &mut Tx) {
     let open = !s.shell.po.list.choosing;
     s.shell.po.list.choosing = open;
     if !open { tx.focus_when_shown("filter-party", true); }
-    s.effect(0, if open { "dropdown" } else { "collapse" }, tx);
+    s.effect(if open { "dropdown" } else { "collapse" }, tx);
 }
 
 // Distance in arms, with the bend at one. Reverse from the visible stroke.
@@ -112,7 +112,7 @@ fn filters(
                     s.shell.po.list.check_from = mark(s, i);
                     s.shell.po.list.operated = i;
                     s.shell.po.list.statuses[i] ^= true;
-                    s.effect(0, if checked { "uncheck" } else { "check" }, tx);
+                    s.effect(if checked { "uncheck" } else { "check" }, tx);
                     s.shell.po.list.page[0] = 0;
                 },
             ).role("checkbox").checked(checked)

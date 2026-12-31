@@ -213,13 +213,12 @@ pub(super) fn inbox(
                     s.shell.alert_row = Some(index);
                     if matches!(a, Action::Dismiss(_)) {
                         s.shell.departing_alert = departing.clone();
-                        s.effect(0, "dismiss", tx);
                     }
-                    if unread > 0 && after == Some(0) {
-                        s.effect(1, "last", tx);
-                    } else if matches!(a, Action::Read(_)) && after.is_some_and(|n| n < unread) {
-                        s.effect(0, "read", tx);
-                    }
+                    s.effect(Effect::Alert {
+                        dismissed: matches!(a, Action::Dismiss(_)),
+                        last: unread > 0 && after == Some(0),
+                        read: matches!(a, Action::Read(_)) && after.is_some_and(|n| n < unread),
+                    }, tx);
                 }
                 tx.focus_when_shown(format!("alert-tab-{}", s.shell.planning.tab), true);
             }
@@ -472,7 +471,7 @@ pub(super) fn controls(mut el: El, s: &Startup, p: &theme::Palette, insights: bo
                                 s.shell.plot.hover = None;
                                 s.shell.plot.focus = None;
                                 s.shell.planning.days = n;
-                                s.effect(1, "period", tx);
+                                s.effect("period", tx);
                             }
                         },
                     )
@@ -711,7 +710,7 @@ pub(super) fn view(
                             let start = previous.as_ref().filter(|m| m.matches(&key, before, width))
                                 .map_or(before as f32, |m| m.position(s.progress("threshold").unwrap_or(1.)));
                             s.shell.plot.marker = Some(Marker::new(key.clone(), before, after, start, width));
-                            s.effect(1, "threshold", tx);
+                            s.effect("threshold", tx);
                         }
                     })
                 };
@@ -881,7 +880,7 @@ impl Plot {
         if old != next {
             plot.from = radius;
             plot.target = next.or(old);
-            s.effect(0, "point", tx);
+            s.effect("point", tx);
         }
     }
 
@@ -910,7 +909,7 @@ impl Plot {
             .on_mount(|s: &mut Startup, tx| {
                 if !s.shell.plot.entered {
                     s.shell.plot.entered = true;
-                    if s.progress("period").is_none() { s.effect(1, "plot", tx); }
+                    s.effect("plot", tx);
                 }
             });
         if fade { graph = graph.child(path(&self.previous).opacity(1. - t)); }

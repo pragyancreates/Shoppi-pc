@@ -222,7 +222,7 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                 };
                 t.file_icon = icon;
                 t.report = result.unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
-                if let Some(name) = icon { s.effect(1, name, tx); }
+                if let Some(name) = icon { s.effect(name, tx); }
                 tx.focus_when_shown("inventory-filter", true);
                 tx.scroll_to("workspace", 0., 0.);
             })
@@ -569,7 +569,7 @@ impl Startup {
         t.movement = Some((before, after, cue));
         t.delta = TextEdit::new("");
         t.reason = TextEdit::new("");
-        self.effect(1, cue, tx);
+        self.effect(cue, tx);
         tx.focus("units", true);
     }
 }

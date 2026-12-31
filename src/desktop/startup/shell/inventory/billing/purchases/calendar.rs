@@ -17,8 +17,8 @@ fn set(s: &mut Startup, tx: &mut Tx, field: usize, text: &str) {
     }
     po.calendar = None;
     if field == 2 {
-        if text.is_empty() { s.shell.motion.effects[1] = None; }
-        else { s.effect(1, "expected", tx); }
+        if text.is_empty() { s.shell.motion.cancel("expected"); }
+        else { s.effect("expected", tx); }
     }
     tx.focus_when_shown(key(field), true);
 }

@@ -68,7 +68,7 @@ def review_cases(groups, replay, login, enter, output, home):
             show("F08-detail", later + ["Tab"] * 3 + ["Enter"], "100. Later billed item")
             page = history + [enter("Page boundary item"), scroll(), tap("Next page")]
             show("F08-B", page, "Showing 51–51 of 51 invoices")
-            show("F08-clamp", page + [tap("delete-" + str(uuid.UUID(int=2))), tap("confirm-delete")],
+            show("F08-clamp", page + [tap("delete-" + str(uuid.UUID(int=2))), scroll(), tap("confirm-delete")],
                  "Showing 1–50 of 50 invoices")
             show("F08-clear", history + [enter("Never billed item")], "No invoices found.")
         with books("recent"):

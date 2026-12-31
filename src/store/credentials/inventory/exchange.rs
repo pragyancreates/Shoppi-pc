@@ -128,7 +128,7 @@ fn quoted_rows_retry_without_copying_successes() -> Result<()> {
     )?;
     let csv = session.export_items(id)?;
     let revised = csv.replace(",10001,", ",20002,");
-    let extra = format!("{id},'[],,'Milk,,,,,'0009,,,,invalid,0,0,,'Tracked,0,false,,,,,,,,false,0\n");
+    let extra = format!("{id},'[],,'Milk,,,,,'0009,,,,invalid,0,0,,'Tracked,0,false,,,,,,,,false,0,\n");
     let data = format!("{revised}{extra}");
     assert_eq!(session.import_items(id, &data)?.len(), 2);
     assert_eq!(session.catalog(id, "", "Active", false, 0)?.len(), 1);

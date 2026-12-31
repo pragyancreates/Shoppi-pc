@@ -65,6 +65,7 @@ pub enum Retry {
     Debt(Vec<String>),
 }
 
+#[cfg_attr(test, derive(Default))]
 pub struct Account {
     pub query: Lookup,
     pub retry: Option<Retry>,
@@ -356,16 +357,30 @@ fn disposable_supabase() {
         }
         return;
     }
+    let rotated = ("owner", "synthetic replacement");
     if std::env::var("SHOPPI_PHASE").as_deref() == Ok("resume") {
         let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
         let review = reviewed.review.as_ref().unwrap();
         assert!(!review.verified && !review.rejected && review.attempt != review.transfer);
-        reviewed.stage(owner.1, &false.into()).unwrap();
+        let prior = std::fs::read(&review.backup).unwrap();
+        local.change_password(owner, rotated.1).unwrap();
+        let fresh = login("admin@example.org").unwrap().review(50, rotated.0.into(), rotated.1).unwrap();
+        let replacement = fresh.review.as_ref().unwrap();
+        assert!(replacement.fresh && replacement.backup != review.backup);
+        assert_eq!(replacement.attempt, review.attempt);
+        assert_eq!(replacement.transfer, review.transfer);
+        let path = replacement.backup.clone();
+        fresh.stage(rotated.1, &false.into()).unwrap();
+        assert_eq!(prior, std::fs::read(&review.backup).unwrap());
+        assert_eq!(Store::read_backup(&review.backup, 50, owner).unwrap().len(), 1);
+        assert_eq!(Store::read_backup(&path, 50, rotated).unwrap().len(), 1);
         return;
     }
     if std::env::var("SHOPPI_PHASE").as_deref() == Ok("activate") {
+        let owner = rotated;
         let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
         assert!(reviewed.review.as_ref().unwrap().verified);
+        assert!(!reviewed.review.as_ref().unwrap().fresh);
         let session = local.unlock(owner).unwrap();
         let mut snapshot = session.portable(50, &reviewed.id, owner).unwrap();
         snapshot.transfer = reviewed.review.as_ref().unwrap().attempt.clone();
@@ -640,6 +655,7 @@ fn authorize_google(
     Err("Google sign-in cancelled or timed out.")
 }
 
+#[cfg_attr(test, derive(Default))]
 pub struct Review {
     pub verified: bool,
     pub rejected: bool,
@@ -652,6 +668,13 @@ pub struct Review {
     pub transfer: String,
     pub summary: Vec<String>,
     mapping: Value,
+}
+
+#[cfg(all(test, feature = "rune"))]
+impl Review {
+    pub(crate) fn confirmation(rejected: bool, verified: bool, fresh: bool) -> Self {
+        Self { rejected, verified, fresh, ..Default::default() }
+    }
 }
 
 impl Account {
@@ -919,7 +942,8 @@ impl Account {
             _ => return Err(FAILED),
         };
         let store = crate::store::Store::local(id).map_err(|_| DENIED)?;
-        store.finish_transfer(transfer, accepted).map_err(|_| DENIED)?;
+        let content = reply["content"].as_str().unwrap_or(transfer);
+        store.finish_transfer(transfer, content, accepted).map_err(|_| DENIED)?;
         if accepted {
             self.page = vec!["Cloud books active. Local archive · read only".into()];
             for (invoice, amount) in store.archive_invoices(login).map_err(|_| DENIED)? {
@@ -962,7 +986,10 @@ impl Account {
         snapshot.transfer = review.attempt;
         if review.verified {
             let status = self.rpc(snapshot.call("status"))?;
-            if status["state"] != "verified" || status["counts"] != snapshot.manifest["counts"]
+            if status["state"] != "verified"
+                || status["transfer"] != snapshot.transfer
+                || status["content"].as_str().unwrap_or(&snapshot.transfer) != review.transfer
+                || status["counts"] != snapshot.manifest["counts"]
                 || cancel.load(std::sync::atomic::Ordering::Acquire) {
                 return Err("Check the transfer again before activation.");
             }

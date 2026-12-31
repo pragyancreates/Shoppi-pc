@@ -386,16 +386,22 @@ impl Store {
         Ok(Some(transfer))
     }
 
-    pub fn finish_transfer(&self, transfer: &str, accepted: bool) -> Result<()> {
+    pub fn finish_transfer(&self, transfer: &str, content: &str, accepted: bool) -> Result<()> {
         let slots = self.open_slots(false, true)?;
+        let tx = slots.db.unchecked_transaction()?;
+        // Before attempts had separate identities the content ID was the transfer ID.
+        if !tx.prepare("SELECT 1 FROM pragma_table_info('cutover') WHERE name='content'")?.exists([])? {
+            tx.execute_batch("ALTER TABLE cutover ADD COLUMN content TEXT")?;
+        }
         let sql = if accepted {
-            "UPDATE cutover SET archived=1 WHERE transfer=?"
+            "UPDATE cutover SET archived=1 WHERE transfer=? AND coalesce(content,transfer)=?"
         } else {
-            "DELETE FROM cutover WHERE transfer=? AND archived=0"
+            "DELETE FROM cutover WHERE transfer=? AND coalesce(content,transfer)=? AND archived=0"
         };
-        if slots.db.execute(sql, [transfer])? != 1 {
+        if tx.execute(sql, [transfer, content])? != 1 {
             return Err(DENIED.into());
         }
+        tx.commit()?;
         Ok(())
     }
 
@@ -445,14 +451,15 @@ fn interrupted_cutover_blocks_only_its_company_until_resolved() -> Result<()> {
     let local = Store::new(&root, 10)?;
     assert!(local.unlock(sales::OWNER).is_err());
     assert!(local.pending_transfer(sales::OWNER, "south").is_err());
-    assert!(local.finish_transfer("other", false).is_err());
+    assert!(local.finish_transfer(&snapshot.transfer, "other", false).is_err());
+    assert!(local.finish_transfer("other", &snapshot.transfer, false).is_err());
     other.unlock(sales::OWNER)?.post(11, &sales::example())?;
-    local.finish_transfer(&snapshot.transfer, false)?;
+    local.finish_transfer(&snapshot.transfer, &snapshot.transfer, false)?;
     let session = local.unlock(sales::OWNER)?;
     session.fence(10, &snapshot)?;
     drop(session);
-    local.finish_transfer(&snapshot.transfer, true)?;
-    assert!(local.finish_transfer(&snapshot.transfer, false).is_err());
+    local.finish_transfer(&snapshot.transfer, &snapshot.transfer, true)?;
+    assert!(local.finish_transfer(&snapshot.transfer, &snapshot.transfer, false).is_err());
     assert!(local.unlock(sales::OWNER).is_err());
     assert_eq!(local.archive_invoices(sales::OWNER)?[0].1, 23600);
     std::fs::remove_dir_all(root)?;

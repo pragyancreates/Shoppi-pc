@@ -386,7 +386,7 @@ impl Account {
         let result = publish();
         let _ = fs::remove_file(temp);
         result.map_err(|_| "Sign in again to resolve the previous submission.")?;
-        if !handoff.claim(2) {
+        if !handoff.dispatch() {
             clear_matching(&marker, key)?;
             return Err("Cancelled before sending.");
         }
@@ -692,6 +692,9 @@ impl Handoff {
         use std::sync::atomic::Ordering::SeqCst;
         self.0.compare_exchange(0, state, SeqCst, SeqCst).is_ok()
     }
+    pub(crate) fn dispatch(&self) -> bool {
+        self.claim(2)
+    }
     pub fn cancel(&self) {
         self.claim(1);
     }
@@ -704,9 +707,9 @@ impl Handoff {
 fn leaving_and_handing_off_exclude_each_other() {
     let early = Handoff::default();
     early.cancel();
-    assert!(!early.claim(2));
+    assert!(!early.dispatch());
     let late = Handoff::default();
-    assert!(late.claim(2));
+    assert!(late.dispatch());
     late.cancel();
     assert!(late.sent());
 }

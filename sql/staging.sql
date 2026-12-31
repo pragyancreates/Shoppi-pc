@@ -54,25 +54,30 @@ declare
     part_bytes bytea;
     chunks integer;
     remaining integer;
+    content_id uuid;
 begin
     select * into strict target from pc_stage.destinations d
         where d.company=destination and d.owner_id=auth.uid() and d.enabled for update;
     if action in ('resolve','activate','status') and exists(
         select from pc_stage.rejections where company=destination and transfer=transfer_id) then
-        return jsonb_build_object('transfer',transfer_id,'state','rejected');
+        select content into strict content_id from pc_stage.rejections
+            where company=destination and transfer=transfer_id;
+        return jsonb_build_object('transfer',transfer_id,'content',content_id,'state','rejected');
     end if;
     if action in ('resolve','activate','status') then
+        select coalesce(t.content,t.transfer) into strict content_id from pc_stage.transfers t
+            where t.company=destination and t.transfer=transfer_id;
         select r.* into strict checked from pc_stage.reviews r
           join pc_stage.transfers t using(transfer)
           where t.company=destination and t.transfer=transfer_id and t.manifest=r.manifest for update of r;
         if checked.outcome is not null then
-            return jsonb_build_object('transfer',transfer_id,'state',checked.outcome);
+            return jsonb_build_object('transfer',transfer_id,'content',content_id,'state',checked.outcome);
         end if;
         -- Serialize recovery with activation. A delayed request can never commit
         -- after the PC has been told it is safe to resume local writes.
         if action='resolve' then
             update pc_stage.reviews set outcome='rejected' where transfer=transfer_id;
-            return jsonb_build_object('transfer',transfer_id,'state','rejected');
+            return jsonb_build_object('transfer',transfer_id,'content',content_id,'state','rejected');
         end if;
     end if;
     if target.version<>1 or (manifest->>'version')::int is distinct from 1
@@ -143,15 +148,15 @@ begin
                from pc_stage.parts where transfer=transfer_id) is distinct from manifest->'parts'
            then raise exception 'Transfer differs from reviewed stream'; end if;
         if action='status' then
-            return jsonb_build_object('transfer',transfer_id,'state','verified','counts',checked.report->'counts');
+            return jsonb_build_object('transfer',transfer_id,'content',content_id,'state','verified','counts',checked.report->'counts');
         end if;
         begin
             perform pc_stage.publish(destination,checked.report);
             update pc_stage.reviews set outcome='active' where transfer=transfer_id;
-            return jsonb_build_object('transfer',transfer_id,'state','active');
+            return jsonb_build_object('transfer',transfer_id,'content',content_id,'state','active');
         exception when others then
             update pc_stage.reviews set outcome='rejected' where transfer=transfer_id;
-            return jsonb_build_object('transfer',transfer_id,'state','rejected','code',sqlstate);
+            return jsonb_build_object('transfer',transfer_id,'content',content_id,'state','rejected','code',sqlstate);
         end;
     end if;
     if action='review' then

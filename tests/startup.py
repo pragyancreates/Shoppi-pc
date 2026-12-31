@@ -456,13 +456,13 @@ def check_login_branding():
 
 
 shard = requested[0] if requested[0] in SHARDS else None
+if not shard:
+    from synthetic.review import review_cases
+    review_cases(groups, replay, login("synthetic-pass"), enter, output, data_home)
 if shard or "workspace" in groups:
     from synthetic.replay import capture
     capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True},
             enter, output, shard or ("all" if "all" in requested else "workspace"))
-if not shard:
-    from synthetic.review import review_cases
-    review_cases(groups, replay, login("synthetic-pass"), enter, output, data_home)
 if shard:
     check_login_branding()
     fixture.cleanup()

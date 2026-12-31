@@ -763,6 +763,16 @@ pub(super) fn view(
                     max,
                 ));
 
+                if !r.archived && r.kind == "Tracked" {
+                    let preview = match r.suggestion {
+                        Some((point, qty)) => format!(
+                            "Suggested point {point} · quantity {qty} · {} days ({}) · safety ×{}",
+                            r.lead.unwrap_or_default(), r.lead_source, r.safety
+                        ),
+                        None => "Lead time unknown · no reorder suggestion".to_owned(),
+                    };
+                    el = el.child(caption(preview).wrap());
+                }
                 let unresolved = r.moves.iter().filter(|m| m.unresolved).count();
                 if unresolved > 0 {
                     el = el.child(

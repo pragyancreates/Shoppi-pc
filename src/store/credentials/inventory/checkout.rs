@@ -835,9 +835,18 @@ pub(super) fn upgrade_movements(db: &Connection) -> Result<()> {
     {
         return Ok(());
     }
+    db.execute_batch("SAVEPOINT movement_v2")?;
+    let result = migrate_movements(db);
+    if result.is_err() {
+        db.execute_batch("ROLLBACK TO movement_v2")?;
+    }
+    db.execute_batch("RELEASE movement_v2")?;
+    result
+}
+
+fn migrate_movements(db: &Connection) -> Result<()> {
     db.execute_batch(
-        "SAVEPOINT movement_v2;
-        ALTER TABLE adjustments ADD COLUMN sale_invoice TEXT;
+        "ALTER TABLE adjustments ADD COLUMN sale_invoice TEXT;
         ALTER TABLE adjustments ADD COLUMN sale_line TEXT;",
     )?;
     if db.table_exists(None, "posted_invoices")? && db.table_exists(None, "stock_issues")? {
@@ -856,7 +865,6 @@ pub(super) fn upgrade_movements(db: &Connection) -> Result<()> {
             FROM candidates c WHERE adjustments.rowid=c.movement AND c.lines=1 AND c.movements=1;",
         )?;
     }
-    db.execute_batch("RELEASE movement_v2")?;
     Ok(())
 }
 

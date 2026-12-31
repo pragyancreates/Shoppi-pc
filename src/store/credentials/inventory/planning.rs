@@ -301,6 +301,7 @@ fn report_includes_inactive_and_untracked_and_uses_strict_threshold() -> Result<
     let quarter = s.stock_report(78, 90)?;
     assert_eq!(month.iter().map(|r| r.moves.len()).sum::<usize>(), 1);
     assert_eq!(quarter.iter().map(|r| r.moves.len()).sum::<usize>(), 2);
+    assert!(month.iter().zip(&quarter).all(|(m, q)| m.suggestion == q.suggestion));
     let bytes = stock_csv(&quarter)?;
     assert_eq!(
         csv::Reader::from_reader(bytes.as_slice())
@@ -335,7 +336,7 @@ const MOVEMENT_WINDOW: &str = "SELECT item,created,reason,delta,
           AND r.sale_invoice=adjustments.sale_invoice AND r.item=adjustments.item AND r.delta=-adjustments.delta),
     sale_line IS NULL AND (reason GLOB 'Sale *' OR reason GLOB 'Reverse sale *')
     FROM adjustments
-    WHERE company=?1 AND julianday('now')-julianday(created) BETWEEN 0 AND ?2";
+    WHERE company=?1 AND julianday('now')-julianday(created) >= 0 AND julianday('now')-julianday(created) < ?2";
 
 impl Movement {
     fn from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
@@ -371,6 +372,7 @@ pub struct Row {
     pub applied: bool,
     pub hidden: bool,
     pub moves: Vec<Movement>,
+    pub suggestion: Option<(i64, i64)>,
 }
 fn planning_schema(db: &rusqlite::Connection) -> Result<()> {
     db.execute_batch(PLANS)?;
@@ -438,7 +440,7 @@ impl Session {
             WHERE i.company_id=?1 ORDER BY i.name,i.id")?.query_map(params![a.slots.company,defaults.point,defaults.quantity],|r|
             Ok(Row{key:r.get(0)?,name:r.get(1)?,sku:r.get(2)?,category:r.get(3)?,supplier:r.get(4)?,vendor:r.get(5)?,
             units:r.get(6)?,cost:r.get(7)?,point:r.get(8)?,qty:r.get(9)?,lead:r.get(10)?,archived:r.get(11)?,
-            kind:r.get(12)?,applied:r.get(13)?,hidden:r.get(14)?,lead_source:r.get(15)?,supplier_lead:r.get(16)?,safety:r.get(17)?,moves:vec![]}))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            kind:r.get(12)?,applied:r.get(13)?,hidden:r.get(14)?,lead_source:r.get(15)?,supplier_lead:r.get(16)?,safety:r.get(17)?,moves:vec![],suggestion:None}))?.collect::<rusqlite::Result<Vec<_>>>()?;
         for row in &mut rows {
             row.category = super::super::registry::PRESETS
                 .iter()
@@ -452,10 +454,18 @@ impl Session {
             .iter_mut()
             .map(|r| (r.key.as_str(), &mut r.moves))
             .collect();
-        let mut cursor = q.query((&a.slots.company, days))?;
+        // Analytics may show a shorter movement list, but reorder suggestions
+        // always use the same 90 days as Insights and transactional Apply.
+        let mut cursor = q.query((&a.slots.company, days.max(90)))?;
         while let Some(r) = cursor.next()? {
             if let Some(list) = index.get_mut(r.get::<_, String>(0)?.as_str()) {
                 list.push(Movement::from_row(r)?);
+            }
+        }
+        for row in &mut rows {
+            row.suggestion = forecast(&row.moves, row.lead, row.units, row.safety).suggested;
+            if days < 90 {
+                row.moves.retain(|m| m.age < days as usize);
             }
         }
         Ok(rows)
@@ -545,6 +555,24 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
             .sum::<i64>(),
         375
     );
+    s.cancel_order(79, &next, 1)?;
+    let open = s.submit_order(79, None, &vendor, "", &[orders::Line::new(&key, 10, 100)])?;
+    s.receive(79, &open, 1, "unclosed", &[orders::Line::new(&key, 1, 100)])?;
+    let rows = s.spend(79)?;
+    assert_eq!((rows[0].accuracy(), rows[0].amount), (Some(75), 475));
+
+    let second = s.save_item(79, &Item {
+        name: "Coffee".into(), kind: "Tracked".into(), supplier: vendor.clone(),
+        ..Default::default()
+    }, &[])?;
+    let mixed = s.submit_order(79, None, &vendor, "", &[
+        orders::Line::new(&key, 1, 100),
+        orders::Line::new(&second, 3, 100),
+    ])?;
+    s.receive(79, &mixed, 1, "mixed", &[orders::Line::new(&key, 1, 100)])?;
+    s.cancel_order(79, &mixed, 2)?;
+    let rows = s.spend(79)?;
+    assert_eq!((rows[0].accuracy(), rows[0].complete), (Some(50), 1));
     Ok(())
 }
 
@@ -668,6 +696,21 @@ fn single_plan_uses_only_its_own_movements_and_shares_vendor_lead() -> Result<()
     assert!(s.stock_report(81, 90)?.iter().all(|r| r.lead == Some(0)));
     s.archive_item(81, &tea)?;
     assert!(s.change_plan(81, &tea, Change::Hide(true)).is_err());
+    Ok(())
+}
+
+#[test]
+fn fulfilment_rounds_once_and_exports_missing_as_blank() -> Result<()> {
+    let mut row = Spend::default();
+    assert_eq!(row.accuracy(), None);
+    let bytes = supplier_csv(std::slice::from_ref(&row))?;
+    let mut reader = csv::Reader::from_reader(bytes.as_slice());
+    assert_eq!(&reader.records().next().unwrap()?[11], "");
+    row.received_units = 1;
+    row.ordered_units = 8;
+    assert_eq!(row.accuracy(), Some(13));
+    row.received_units = 8;
+    assert_eq!(row.accuracy(), Some(100));
     Ok(())
 }
 

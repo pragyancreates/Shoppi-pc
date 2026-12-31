@@ -31,6 +31,73 @@ impl Drop for State {
 }
 
 #[test]
+fn back_cancels_only_before_dispatch_and_never_clears_a_pending_result() {
+    for sent in [false, true] {
+        let mut state = Startup::launch(Ok(vec![]));
+        state.page = Page::Cloud;
+        let (worker, pending) = mpsc::channel();
+        let handoff = Arc::new(cloud::actions::Handoff::default());
+        if sent {
+            assert!(handoff.dispatch());
+        }
+        state.connected.handoff = Some(handoff.clone());
+        state.connected.pending = Some(pending);
+        let mut rt = rune::Runtime::new(state, super::view, (900., 900.), rune::Env::new(false, 1.));
+        rt.frame(0.1);
+        let label = if sent { "Submission pending" } else { "Preparing submission" };
+        assert!(rt.accessibility_tree().nodes.iter().any(|(_, n)| {
+            n.label().is_some_and(|text| text.contains(label))
+        }));
+        rt.click("back");
+        rt.frame(0.1);
+        assert!(worker.send(Err("Delayed response")).is_err());
+        assert!(!handoff.dispatch());
+        assert_eq!(handoff.sent(), sent);
+    }
+}
+
+#[test]
+fn outstanding_results_and_upgrade_confirmations_have_distinct_actions() {
+    for (outcome, rejected, verified, fresh, label) in [
+        (true, false, false, false, "Acknowledge result"),
+        (false, true, false, false, "Retry rejected transfer"),
+        (false, false, true, false, "Activate cloud books"),
+        (false, false, true, true, "Create fresh copy and activate"),
+        (false, false, false, true, "Create fresh copy and stage"),
+        (false, true, false, true, "Create fresh copy and retry"),
+    ] {
+        let mut state = Startup::launch(Ok(vec![super::Company {
+            id: 11, label: "Local fixture".into(),
+        }]));
+        state.page = Page::Cloud;
+        let mut account = Account::default();
+        account.company = "Synthetic".into();
+        account.role = "admin".into();
+        if outcome {
+            account.outcome = Some("previous".into());
+            account.page = vec!["Saved. Do not repeat.".into()];
+        } else {
+            state.connected.selected = Some(0);
+            account.review = Some(cloud::Review::confirmation(rejected, verified, fresh));
+        }
+        state.connected.account = Some(account);
+        let mut rt = rune::Runtime::new(state, super::view, (900., 1800.), rune::Env::new(false, 1.));
+        rt.frame(0.1);
+        let tree = rt.accessibility_tree();
+        let named = |label: &str| tree.nodes.iter().any(|(_, n)| n.label() == Some(label));
+        assert!(named(label), "{label}");
+        assert!(!named("Collect cash receipt"));
+        if outcome {
+            rt.click("sign-out");
+        } else {
+            rt.click("cancel-upgrade");
+        }
+        rt.frame(0.1);
+        assert!(!rt.accessibility_tree().nodes.iter().any(|(_, n)| n.label() == Some(label)));
+    }
+}
+
+#[test]
 fn cloud_controls_follow_the_current_role_and_sign_out_clears_the_form() {
     use serde_json::json;
     for role in ["admin", "inventor"] {

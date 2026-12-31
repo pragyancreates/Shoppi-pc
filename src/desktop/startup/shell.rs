@@ -2496,6 +2496,10 @@ fn timed_visuals_preserve_pose_when_speed_changes() {
 fn visual_durations_scale_once_at_all_four_speeds() {
     for rate in 1..=4 {
         for (name, ms) in [
+            ("category", 204.), ("statement", 360.), ("check", 156.), ("uncheck", 132.),
+            ("dropdown", 216.), ("collapse", 156.), ("focus", 120.), ("invalid", 288.),
+            ("curious", 432.), ("export", 336.), ("import", 456.), ("answer", 240.),
+            ("hide-answer", 180.), ("tour-finished", 420.),
             ("demo", 336.), ("cards", 408.), ("plot", 480.), ("period", 360.),
             ("point", 144.), ("switch", 180.), ("arrival", 480.), ("last", 312.),
             ("dismiss", 216.), ("read", 168.), ("scan", 228.), ("reject", 144.),

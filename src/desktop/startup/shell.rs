@@ -356,6 +356,8 @@ impl Motion {
         }
     }
 
+    // Accents can play alongside a transaction confirmation. Text focus
+    // borrows the confirmation only while the transaction has no cue.
     fn request(&mut self, effect: impl Into<Effect>) -> bool {
         // Input can arrive between the deadline and the next scheduled tick.
         self.retire_effects();
@@ -363,7 +365,11 @@ impl Motion {
         let start = |name| gestures::Gesture::start(name, now);
         match effect.into() {
             Effect::Focus(focused) => {
-                if self.confirmation.is_some_and(|g| !g.matches("focus")) { return false; }
+                if self.confirmation.is_some_and(|g| !g.matches("focus"))
+                    || (!focused && self.confirmation.is_none())
+                {
+                    return false;
+                }
                 self.confirmation = if focused { start("focus") } else { None };
             }
             Effect::Line { discounted } => {
@@ -445,7 +451,11 @@ impl Motion {
     }
 
     fn progress(&self, slug: &str) -> Option<f32> {
-        self.accent.into_iter().chain(self.confirmation).chain(self.gesture).find(|g| g.matches(slug)).map(|g| g.progress(self.now))
+        self.accent.into_iter()
+            .chain(self.confirmation)
+            .chain(self.gesture)
+            .find(|g| g.matches(slug))
+            .map(|g| g.progress(self.now))
     }
 
     fn active(&self) -> bool {

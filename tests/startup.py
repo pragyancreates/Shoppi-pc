@@ -367,17 +367,17 @@ def motion_cases(name, keys, expected, size, *, delay=500, rapid=0, cadence=.2):
             else:
                 marker.unlink(missing_ok=True)
             stage = f"everyday-{name}-{mode}"
+            theme = "dark" if mode in ("2", "4", "reduced") else "light"
             try:
                 os.environ[data_home] = str(home)
                 replay(stage, keys, expected, size=size, frame_ms=delay, rapid=rapid,
-                       cadence=cadence, theme="dark" if mode in ("2", "4", "reduced") else "light",
+                       cadence=cadence, theme=theme,
                        reduced=mode == "reduced", video=True)
             finally:
                 os.environ[data_home] = source
             if name in ("discount", "query-replaced", "sort"):
                 # Compare the content area against the same theme at normal motion.
                 # Exclude the window clock and tolerate a blinking caret.
-                theme = "dark" if mode in ("2", "4", "reduced") else "light"
                 with Image.open(output / f"{stage}.png") as image:
                     frame = image.convert("RGB").crop((180, 110, image.width - 40, image.height - 60))
                 reference = settled.setdefault(theme, frame)
@@ -732,7 +732,8 @@ if "help" in groups:
                       if (e.get("key") or "").startswith("alert-dismiss-"))
     for stage in motion_cases("last-alert", owner_notifications + [alert_tap(unread_key)],
                               "No notifications", "1366x900"):
-        assert "Low Stock ? Tea" not in (output / f"{stage}-tree.json").read_text(encoding="utf8")
+        dismissed = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf8"))
+        assert all(e.get("key") != unread_key for e in dismissed["elements"]), stage
     replay("owner-read", owner_notifications + [alert_tap("read-all"), alert_tap("alert-tab-1")],
            "No notifications")
     replay("owner-read-history", owner_notifications, "Low Stock · Tea")
@@ -1098,7 +1099,16 @@ if "commands" in groups:
                                dict(type="tap", key="add-line")]
     for stage in motion_cases("discount", discounted, "Discount 10.00%", "1440x1100"):
         assert "focused" in control_states(stage, "Product, model or barcode"), stage
-        assert "1. North Leaf" in (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+        data = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
+        assert "1. North Leaf" in data and "Taxable ₹10.08" in data, stage
+    with tempfile.TemporaryDirectory() as folder:
+        source = os.environ[data_home]
+        try:
+            os.environ[data_home] = str(shutil.copytree(source, Path(folder) / "bill"))
+            replay("discount-mid", discounted, "Taxable ₹10.08", size="1440x1100", frame_ms=90)
+            assert "focused" in control_states("discount-mid", "Product, model or barcode")
+        finally:
+            os.environ[data_home] = source
     mixed = goods_line + ["Enter", enter("Dispatch")] + ["Tab"] * 4
     cases = [
         ("bulk", preview, "Apply selected prices"),
@@ -1350,6 +1360,10 @@ if "commands" in groups:
         replay("statement-scroll", statement + [scroll_statement], "Total due", size="900x600",
                frame_ms=80, video=True)
         assert "focused" in control_node("statement-scroll", "close-preview", "key")["states"]
+        replay("statement-to-receipt", statement + ["Escape", previous, "Enter"],
+               "Received ₹50.00", size="900x900", rapid=4, frame_ms=160)
+        assert "focused" in control_node("statement-to-receipt", "close-preview", "key")["states"]
+        assert "statement-size" not in (output / "statement-to-receipt-tree.json").read_text(encoding="utf8")
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [
             ("ledger", clerk + ledger, "Opening debt · ₹50.00"),

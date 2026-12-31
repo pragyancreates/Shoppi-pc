@@ -215,15 +215,21 @@ impl Command {
 }
 
 fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
+    search_rows(session, company, input).0
+}
+
+fn search_rows(session: &Session, company: u64, input: &str) -> (Vec<Command>, bool) {
     let q = input.trim().to_ascii_lowercase();
     if q.starts_with('/') {
-        return resolve(session, company, &q)
+        return (resolve(session, company, &q)
             .into_iter()
             .map(Command::Page)
-            .collect();
+            .collect(), false);
     }
     let mut rows = Vec::new();
-    if let Ok(items) = session.palette_items(company, &q) {
+    let result = session.palette_items(company, &q);
+    let completed = result.is_ok() && !q.is_empty();
+    if let Ok(items) = result {
         rows.extend(
             items
                 .into_iter()
@@ -262,7 +268,16 @@ fn commands(session: &Session, company: u64, input: &str) -> Vec<Command> {
             rows.push(Command::Launch(*action));
         }
     }
-    rows
+    (rows, completed)
+}
+
+#[derive(Default)]
+struct SearchMotion {
+    deadline: Option<f64>,
+    empty: std::cell::Cell<bool>,
+    seen: std::collections::HashSet<String>,
+    badges: Vec<String>,
+    previous: Vec<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -405,6 +420,14 @@ pub(super) struct Shell {
     expanded: bool,
     search: TextEdit,
     faq: TextEdit,
+    query_motion: SearchMotion,
+    field_focus: Option<String>,
+    invalid_record: usize,
+    disclosure_height: f32,
+    disclosure_from: f32,
+    category_from: (f32, f32),
+    statement_height: f32,
+    closing_answer: Option<usize>,
     answer: Option<usize>,
     selection: usize,
     updated: String,
@@ -468,6 +491,14 @@ impl Default for Shell {
             expanded: false,
             search: TextEdit::new(""),
             faq: TextEdit::new(""),
+            query_motion: SearchMotion::default(),
+            field_focus: None,
+            invalid_record: 0,
+            disclosure_height: 0.,
+            disclosure_from: 0.,
+            category_from: (0., 0.),
+            statement_height: 0.,
+            closing_answer: None,
             answer: None,
             selection: 0,
             updated: timestamp(),
@@ -511,6 +542,7 @@ impl Startup {
         self.animations = !self.animations;
         self.speed.pending = None;
         self.shell.motion = Motion::default();
+        self.shell.query_motion.deadline = None;
         tx.settle();
         if self.animations { self.effect(0, "demo", tx); }
         tx.focus_when_shown("interactive-animations", true);
@@ -542,6 +574,36 @@ impl Startup {
         }
     }
 
+    fn dropdown_pose(&self, open: bool, from: f32) -> f32 {
+        let t = self.progress(if open { "dropdown" } else { "collapse" }).unwrap_or(1.);
+        let target = if open { 1. } else { 0. };
+        from + (target - from) * t * t * (3. - 2. * t)
+    }
+
+    fn disclosure(&self, open: bool) -> f32 {
+        let name = if open { "answer" } else { "hide-answer" };
+        let t = self.progress(name).unwrap_or(1.);
+        let target = if open { 1. } else { 0. };
+        self.shell.disclosure_from + (target - self.shell.disclosure_from) * t * t * (3. - 2. * t)
+    }
+
+    fn disclose(&mut self, open: bool, same: bool, tx: &mut Tx) {
+        self.shell.disclosure_from = if same { self.disclosure(!open) } else { 0. };
+        if !same { self.shell.disclosure_height = 0.; }
+        self.effect(0, if open { "answer" } else { "hide-answer" }, tx);
+    }
+
+    fn reveal(&self, body: El, open: bool) -> El {
+        let content = body.shrink_by(0.).on_layout(|s: &mut Startup, [_, _, _, h]| {
+            s.shell.disclosure_height = h;
+        });
+        let mut clip = col().w_full().clip_rounded(0.);
+        let k = self.disclosure(open);
+        if k < 1. { clip = clip.max_h(k * self.shell.disclosure_height); }
+        if !open { clip = clip.inert(); }
+        clip.child(content)
+    }
+
     fn outcome(&self, name: &str, ink: Color) -> Option<El> {
         self.progress(name).map(|t| gestures::outcome(name, t, ink).inert())
     }
@@ -560,6 +622,7 @@ impl Startup {
             ..Motion::default()
         };
         tx.wake_at(now + 1. / 60.);
+        self.shell.query_motion = SearchMotion::default();
         self.shell.search = TextEdit::new("");
         let key = match panel {
             Panel::Search => {
@@ -633,6 +696,48 @@ impl Startup {
             {
                 self.new_record(tx);
             }
+        }
+    }
+
+    fn search_changed(&mut self, tx: &mut Tx) {
+        self.shell.motion.gesture = None;
+        self.shell.motion.effects[0] = None;
+        let state = &mut self.shell.query_motion;
+        state.empty.set(false);
+        state.deadline = None;
+        if !self.animations || self.system_still.get() { return; }
+        let text = self.shell.search.text.as_str();
+        if !text.trim().is_empty() {
+            let end = tx.clock() + 0.300;
+            state.deadline = Some(end);
+            tx.wake_at(end);
+        }
+        let badges = crate::store::inventory::PaletteQuery::parse(text)
+            .map(|q| q.badges(false)).unwrap_or_default();
+        state.previous = std::mem::replace(&mut state.badges, badges);
+        if state.previous.len() != state.badges.len() {
+            let adding = state.previous.len() < state.badges.len();
+            self.effect(0, if adding { "chip" } else { "unchip" }, tx);
+        }
+    }
+
+    fn poll_search(&mut self, tx: &mut Tx) {
+        let state = &mut self.shell.query_motion;
+        if !self.animations || self.system_still.get() {
+            state.deadline = None;
+            return;
+        }
+        if !state.empty.get() && self.shell.motion.gesture.is_some_and(|g| g.matches("curious")) {
+            self.shell.motion.gesture = None;
+        }
+        let Some(end) = state.deadline else { return };
+        if tx.clock() < end { tx.wake_at(end); return; }
+        state.deadline = None;
+        if state.empty.get() && self.shell.feedback.is_none()
+            && matches!(self.shell.panel, Some((Panel::Search, _)))
+            && state.seen.insert(self.shell.search.text.trim().to_ascii_lowercase())
+        {
+            self.animate("curious", tx);
         }
     }
 
@@ -774,8 +879,14 @@ impl Startup {
         gestures::outcome(name, self.progress(name).unwrap_or(1.), ink).inert()
     }
 
+    fn exported(&mut self, message: &'static str, tx: &mut Tx) {
+        self.feedback(message, tx);
+        self.shell.feedback_icon = Some("export");
+        self.effect(1, "export", tx);
+    }
+
     fn feedback_view(&self, message: &'static str, p: &theme::Palette) -> El {
-        let status = caption(message).role("status").label(message);
+        let status = caption(message).role("status").label(message).wrap();
         if let Some(name) = self.shell.feedback_icon {
             row().center_y().gap(6.).child(self.confirmation(name, p.primary)).child(status.wrap())
         } else { status }
@@ -794,9 +905,19 @@ impl Startup {
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
         self.shell.motion.rate = self.speed.rate;
+        let focus = tx.focused().filter(|_| tx.text_focused());
+        if focus != self.shell.field_focus.as_deref() {
+            self.shell.field_focus = focus.map(str::to_owned);
+            if focus.is_some() && (self.shell.motion.effects[1].is_none() || self.progress("focus").is_some()) {
+                self.effect(1, "focus", tx);
+            } else if self.progress("focus").is_some() {
+                self.shell.motion.effects[1] = None;
+            }
+        }
         if let Some(event) = self.shell.alert_pending.take() {
             self.effect(1, event, tx);
         }
+        self.poll_search(tx);
         let closing = self.shell.motion.closing.is_some();
         let stopped = (!self.animations || self.system_still.get()) && self.shell.motion.active();
         if stopped {
@@ -969,6 +1090,7 @@ impl Shell {
     fn close_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
+        self.query_motion = SearchMotion::default();
         self.motion = Motion {
             wall: Some(now),
             rate: self.motion.rate,
@@ -1054,6 +1176,9 @@ pub(super) fn view(
             Panel::Search => {
                 let label = "Search items, pages, actions";
                 let inner = panel_width - 2.;
+                let (rows, completed) = search_rows(session, company.id, &shell.search.text);
+                let empty = completed && rows.is_empty() && shell.feedback.is_none();
+                shell.query_motion.empty.set(empty);
                 let input = rune::text_input(&shell.search, rune::TextStyle::new(14., 400.))
                     .single_line()
                     .label(label)
@@ -1065,6 +1190,7 @@ pub(super) fn view(
                     .color(p.foreground)
                     .on_edit(|s: &mut Startup| &mut s.shell.search)
                     .on_input_change(|s: &mut Startup, tx| {
+                        s.search_changed(tx);
                         s.shell.selection = 0;
                         s.shell.feedback = None;
                         tx.scroll_to("command-list", 0., 0.);
@@ -1085,8 +1211,12 @@ pub(super) fn view(
                             .h(48.)
                             .px(12.)
                             .gap(8.)
-                            .child(gestures::draw(gesture, shell.motion.now, "search",
-                                &icons::LENS, false, 20., p.muted_foreground))
+                            .child(if let Some(t) = s.progress("curious").filter(|_| empty) {
+                                gestures::curious(t, p.muted_foreground)
+                            } else {
+                                gestures::draw(gesture, shell.motion.now, "search",
+                                    &icons::LENS, false, 20., p.muted_foreground)
+                            })
                             .child(input)
                             .child(
                                 control(p, "close-panel", "Close · Esc", Startup::dismiss)
@@ -1096,37 +1226,54 @@ pub(super) fn view(
                             ),
                     )
                     .child(col().size(inner, 1.).fill(p.border));
-                let rows = commands(session, company.id, &shell.search.text);
                 let parsed = crate::store::inventory::PaletteQuery::parse(&shell.search.text);
                 let filters = |empty| {
                     let mut badges = col().gap(4.).px(8.);
-                    if let Some(query) = &parsed {
+                    let state = &shell.query_motion;
+                    let removing = s.progress("unchip");
+                    let values = parsed.as_ref().map(|q| q.badges(empty)).unwrap_or_default();
+                    let clear = values.is_empty();
+                    let mut display = values.clone();
+                    if removing.is_some() {
+                        for (i, old) in state.previous.iter().take(if empty { 2 } else { 4 }).enumerate() {
+                            if !values.contains(old) {
+                                display.insert(i.min(display.len()), old.clone());
+                            }
+                        }
+                    }
+                    if !display.is_empty() {
                         let mut line = row().gap(4.);
                         let mut used = 0.;
-                        for value in query.badges(empty) {
+                        for value in display {
                             let w = (value.chars().count() as f32 * 6. + 16.).min(inner - 55.);
                             if used > 0. && used + w > inner - 55. {
                                 badges = badges.child(line);
                                 line = row().gap(4.);
                                 used = 0.;
                             }
-                            line = line.child(
-                                caption(value)
+                            let gone = !values.contains(&value);
+                            let added = !state.previous.contains(&value);
+                            let t = removing.unwrap_or(1.);
+                            let slot = if gone && !clear { w * (1. - t).powi(2) } else { w };
+                            let clip = if gone && !clear { w * (1. - t / 0.6).max(0.) }
+                                else if added { w * s.progress("chip").unwrap_or(1.) } else { w };
+                            let face = caption(value)
                                     .font(rune::TextStyle::new(10., 500.).lh(14.))
                                     .w(w)
                                     .wrap()
                                     .px(6.)
                                     .py(2.)
                                     .border(1., p.border)
-                                    .radius(6.),
-                            );
-                            used += w + 4.;
+                                    .radius(6.).shrink_by(0.);
+                            let chip = col().w(clip).clip_rounded(0.).child(face);
+                            line = line.child(col().w(slot).child(if gone { chip.inert() } else { chip }));
+                            used += slot + 4.;
                         }
                         if used > 0. {
                             badges = badges.child(line);
                         }
                     }
-                    badges
+                    if clear { badges.opacity(1. - removing.unwrap_or(0.)) } else { badges }
                 };
                 let mut list = col()
                     .key("command-list")
@@ -1152,6 +1299,9 @@ pub(super) fn view(
                             .role("status")
                             .py(20.),
                     );
+                }
+                if parsed.is_none() && s.progress("unchip").is_some() {
+                    list = list.child(filters(rows.is_empty()));
                 }
                 if rows.is_empty() && parsed.is_some() {
                     list = list.child(filters(true));
@@ -1971,7 +2121,7 @@ pub(super) fn view(
                 }
             }
         }
-        "help" => content = help::center(content, shell, p, page_width - 34.),
+        "help" => content = help::center(content, s, p, page_width - 34.),
         "dashboard" => {
             content =
                 inventory::dashboard::view(content, s, p, session, company.id, page_width - 34.);
@@ -2498,7 +2648,8 @@ fn visual_durations_scale_once_at_all_four_speeds() {
         for (name, ms) in [
             ("category", 204.), ("statement", 360.), ("check", 156.), ("uncheck", 132.),
             ("dropdown", 216.), ("collapse", 156.), ("focus", 120.), ("invalid", 288.),
-            ("curious", 432.), ("export", 336.), ("import", 456.), ("answer", 240.),
+            ("sort", 180.), ("chip", 204.), ("unchip", 180.), ("curious", 432.),
+            ("export", 336.), ("import", 456.), ("answer", 240.),
             ("hide-answer", 180.), ("tour-finished", 420.),
             ("demo", 336.), ("cards", 408.), ("plot", 480.), ("period", 360.),
             ("point", 144.), ("switch", 180.), ("arrival", 480.), ("last", 312.),

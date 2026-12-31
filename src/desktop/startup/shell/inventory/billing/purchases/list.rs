@@ -1,4 +1,4 @@
-use super::super::super::super::{control, glass, icons};
+use super::super::super::super::{control, gestures, glass, icons};
 use super::*;
 use rune::{Align, ScrollSpec, TextStyle, col, row};
 
@@ -30,14 +30,46 @@ fn clear(s: &mut Startup, tx: &mut Tx) {
     tx.focus("new-order", true);
 }
 
+fn menu_pose(s: &Startup) -> f32 {
+    let list = &s.shell.po.list;
+    s.dropdown_pose(list.choosing, list.menu_from)
+}
+
+pub(super) fn toggle_menu(s: &mut Startup, tx: &mut Tx) {
+    s.shell.po.list.menu_from = menu_pose(s);
+    let open = !s.shell.po.list.choosing;
+    s.shell.po.list.choosing = open;
+    if !open { tx.focus_when_shown("filter-party", true); }
+    s.effect(0, if open { "dropdown" } else { "collapse" }, tx);
+}
+
+// Distance in arms, with the bend at one. Reverse from the visible stroke.
+fn mark(s: &Startup, i: usize) -> f32 {
+    let list = &s.shell.po.list;
+    let checked = list.statuses[i];
+    let target = if checked { 2. } else { 0. };
+    if i != list.operated { return target; }
+    let from = list.check_from;
+    if checked {
+        let elapsed = s.progress("check").unwrap_or(1.) * 156.
+            + from.min(1.) * 60. + (from - 1.).max(0.) * 96.;
+        (elapsed / 60.).min(1.) + ((elapsed - 60.) / 96.).clamp(0., 1.)
+    } else {
+        let elapsed = s.progress("uncheck").unwrap_or(1.) * 132.
+            + (2. - from).min(1.) * 84. + (1. - from).max(0.) * 48.;
+        2. - (elapsed / 84.).min(1.) - ((elapsed - 84.) / 48.).clamp(0., 1.)
+    }
+}
+
 fn filters(
-    po: &Purchases,
+    s: &Startup,
     p: &theme::Palette,
     width: f32,
     suppliers: Vec<(String, String)>,
     active: bool,
     searchable: bool,
 ) -> El {
+    let po = &s.shell.po;
     let wide = width >= 1024.;
     let w = if wide {
         (width - 82.) / 4.
@@ -62,10 +94,11 @@ fn filters(
             .radius(8.)
             .border(1., p.border)
             .center();
-        if checked {
-            circle = circle
-                .fill(p.primary)
-                .child(rune::icon(&icons::TICK, 12.).color(p.primary_foreground));
+        let arms = mark(s, i);
+        if checked { circle = circle.fill(p.primary); }
+        if arms > 0. {
+            let ink = if checked { p.primary_foreground } else { p.primary };
+            circle = circle.child(gestures::tick_mark(arms, ink));
         }
         checks = checks.child(
             control(
@@ -75,11 +108,14 @@ fn filters(
                     "{name} · {}",
                     if checked { "selected" } else { "unselected" }
                 ),
-                move |s, _| {
+                move |s, tx| {
+                    s.shell.po.list.check_from = mark(s, i);
+                    s.shell.po.list.operated = i;
                     s.shell.po.list.statuses[i] ^= true;
+                    s.effect(0, if checked { "uncheck" } else { "check" }, tx);
                     s.shell.po.list.page[0] = 0;
                 },
-            )
+            ).role("checkbox").checked(checked)
             .child(
                 row()
                     .center_y()
@@ -100,7 +136,7 @@ fn filters(
             p,
             "filter-party",
             &format!("Supplier · {current}"),
-            |s, _| s.shell.po.list.choosing ^= true,
+            toggle_menu,
         )
         .w(w)
         .min_h(32.)
@@ -117,10 +153,10 @@ fn filters(
                         .w(w - 42.)
                         .wrap(),
                 )
-                .child(rune::icon(&icons::DOWN, 16.).color(p.muted_foreground)),
+                .child(gestures::chevron(menu_pose(s), 16., p.muted_foreground)),
         ),
     );
-    if po.list.choosing {
+    if po.list.choosing || s.progress("collapse").is_some() {
         let mut menu = col()
             .w(w)
             .h(180.)
@@ -133,9 +169,8 @@ fn filters(
             menu = menu.child(
                 control(p, &format!("po-party-{key}"), &name, move |s, tx| {
                     s.shell.po.list.supplier.clone_from(&choice);
-                    s.shell.po.list.choosing = false;
+                    toggle_menu(s, tx);
                     s.shell.po.list.page[0] = 0;
-                    tx.focus("filter-party", true);
                 })
                 .w(w)
                 .min_h(32.)
@@ -143,7 +178,10 @@ fn filters(
                 .child(caption(name).wrap()),
             );
         }
-        selector = selector.child(menu);
+        let k = menu_pose(s);
+        if !po.list.choosing { menu = menu.inert(); }
+        selector = selector.child(col().size(w, 180.).clip_rounded(0.)
+            .child(menu.opacity(k).absolute(0., -4. * (1. - k))));
     }
     let mut dates = row().gap(4.);
     for (i, name) in ["From", "To"].into_iter().enumerate() {
@@ -291,12 +329,13 @@ fn pages(mut el: El, p: &theme::Palette, tab: usize, page: usize, count: usize) 
 
 pub(super) fn workspace(
     mut el: El,
-    po: &Purchases,
+    s: &Startup,
     p: &theme::Palette,
     session: &Session,
     id: u64,
     width: f32,
 ) -> El {
+    let po = &s.shell.po;
     let Ok(suppliers) = session.order_suppliers(id) else {
         return el.child(caption("Failed to load purchase orders").role("alert"));
     };
@@ -497,7 +536,7 @@ pub(super) fn workspace(
     }
     el = el
         .child(section.child(stats))
-        .child(filters(po, p, width, suppliers, active, has_orders));
+        .child(filters(s, p, width, suppliers, active, has_orders));
     if let Some((i @ 0..=1, index)) = po.calendar {
         el = el.child(
             row()

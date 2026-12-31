@@ -126,6 +126,9 @@ pub(super) struct State {
     offset: usize,
     filter: usize,
     reverse: bool,
+    sort_from: f32,
+    closing_facet: Option<usize>,
+    facet_from: f32,
     history: Option<(String, String)>,
     selected: Option<usize>,
     pub(super) form: Option<Form>,
@@ -149,6 +152,9 @@ impl Default for State {
             offset: 0,
             filter: 0,
             reverse: false,
+            sort_from: 0.,
+            closing_facet: None,
+            facet_from: 0.,
             history: None,
             selected: None,
             form: None,
@@ -441,10 +447,14 @@ impl Startup {
         let result = if self.shell.current.slug == "suppliers" || form.inline_supplier {
             let value = |i: usize| form.fields[i].text.trim().to_owned();
             let Some(lead_days) = optional_count(&value(6)) else {
+                self.shell.invalid_record = 6;
+                self.effect(1, "invalid", tx);
                 tx.focus("record-6", true);
                 return;
             };
             let Some(minimum_milliunits) = minimum_order(&value(8)) else {
+                self.shell.invalid_record = 8;
+                self.effect(1, "invalid", tx);
                 tx.focus("record-8", true);
                 return;
             };
@@ -646,6 +656,31 @@ fn export_suppliers(
     Ok(())
 }
 
+fn sort_pose(s: &Startup) -> f32 {
+    let state = &s.shell.inventory;
+    let t = s.progress("sort").unwrap_or(1.);
+    let target = if state.reverse { 180. } else { 0. };
+    state.sort_from + (target - state.sort_from) * t * t * (3. - 2. * t)
+}
+
+fn facet_pose(s: &Startup, n: usize) -> f32 {
+    let state = &s.shell.inventory;
+    if state.facet_menu != Some(n) && state.closing_facet != Some(n) { return 0.; }
+    s.dropdown_pose(state.facet_menu == Some(n), state.facet_from)
+}
+
+fn toggle_facet(s: &mut Startup, n: usize, tx: &mut Tx) {
+    let from = facet_pose(s, n);
+    let state = &mut s.shell.inventory;
+    let open = state.facet_menu != Some(n);
+    state.facet_from = from;
+    state.facet_menu = open.then_some(n);
+    state.closing_facet = (!open).then_some(n);
+    if open { tx.focus_when_shown("facet-option-0", true); }
+    else { tx.focus_when_shown(format!("facet-{n}"), true); }
+    s.effect(0, if open { "dropdown" } else { "collapse" }, tx);
+}
+
 pub(super) fn directory(
     mut el: El,
     s: &Startup,
@@ -661,7 +696,7 @@ pub(super) fn directory(
         && let Some(f) = &state.form
     {
         return editor(
-            el,
+            s, el,
             f,
             p,
             session,
@@ -843,7 +878,7 @@ pub(super) fn directory(
                     if path.extension().and_then(|v| v.to_str()) == Some("csv")
                         && export_suppliers(session, id, &state.search.text, inactive, path).is_ok()
                     {
-                        s.feedback("Supplier CSV saved.", tx);
+                        s.exported("Supplier CSV saved.", tx);
                     } else {
                         s.feedback("Enter a new absolute .csv path outside local books.", tx);
                     }
@@ -1059,12 +1094,15 @@ pub(super) fn directory(
             } else {
                 "Name A–Z"
             },
-            |s, _| {
+            |s, tx| {
+                s.shell.inventory.sort_from = sort_pose(s);
                 s.shell.inventory.reverse ^= true;
                 s.shell.inventory.offset = 0;
+                s.effect(0, "sort", tx);
             },
         )
-        .w(158.);
+        .w(158.)
+        .child(super::gestures::sort_arrow(sort_pose(s), p.foreground).inert().absolute(127., 8.));
         toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() {
             sort.absolute(992., 88.)
         } else {
@@ -1085,15 +1123,7 @@ pub(super) fn directory(
                 choice.as_str()
             };
             let trigger = super::control(p, &format!("facet-{n}"), heading, move |s, tx| {
-                let state = &mut s.shell.inventory;
-                state.facet_menu = if state.facet_menu == Some(n) {
-                    None
-                } else {
-                    Some(n)
-                };
-                if state.facet_menu.is_some() {
-                    tx.focus_when_shown("facet-option-0", true);
-                }
+                toggle_facet(s, n, tx);
             })
             .w(w)
             .min_h(36.)
@@ -1111,7 +1141,7 @@ pub(super) fn directory(
                             .w(w - 34.)
                             .wrap(),
                     )
-                    .child(rune::icon(&super::icons::DOWN, 14.).color(p.muted_foreground)),
+                    .child(super::gestures::chevron(facet_pose(s, n), 14., p.muted_foreground)),
             );
             toolbar = toolbar.child(if width >= 1170. && !state.tools.selected() {
                 trigger.absolute(x, 88.)
@@ -1121,14 +1151,15 @@ pub(super) fn directory(
         }
         state.empty_shelf.set(false);
         el = tools::feedback(el.child(toolbar), state, s, p);
-        if let Some(n) = state.facet_menu {
+        if let Some(n) = state.facet_menu.or(state.closing_facet.filter(|_| s.progress("collapse").is_some())) {
             let mut choices = session.catalog_choices(id, n).unwrap_or_default();
             choices.insert(0, (String::new(), String::new()));
+            let h = (choices.len() as f32 * 42. + 12.).min(224.);
             let mut list = rune::col()
                 .w_full()
                 .padding(6.)
                 .gap(4.)
-                .h((choices.len() as f32 * 42. + 12.).min(224.))
+                .h(h)
                 .scroll(rune::ScrollSpec::default())
                 .radius(12.)
                 .fill(p.card);
@@ -1146,12 +1177,14 @@ pub(super) fn directory(
                         let state = &mut s.shell.inventory;
                         state.facets[n] = (key.clone(), name.clone());
                         state.offset = 0;
-                        state.facet_menu = None;
-                        tx.focus_when_shown(format!("facet-{n}"), true);
+                        toggle_facet(s, n, tx);
                     },
                 ));
             }
-            el = el.child(list);
+            let k = facet_pose(s, n);
+            if state.facet_menu.is_none() { list = list.inert(); }
+            el = el.child(rune::col().w_full().h(h).clip_rounded(0.)
+                .child(list.opacity(k).absolute(0., -4. * (1. - k))));
         }
         if super::replay_outcome("catalog").as_deref() == Some("failed") {
             return el.child(caption("Cannot load items."));
@@ -1324,6 +1357,7 @@ pub(super) fn directory(
 }
 
 fn editor(
+    s: &Startup,
     mut el: El,
     f: &Form,
     p: &theme::Palette,
@@ -1479,7 +1513,7 @@ fn editor(
         return el;
     }
     if catalog && f.preset == "television" && f.id.is_empty() {
-        return drawer::television(el, f, p, session, id, paired);
+        return drawer::television(s, el, f, p, session, id, paired);
     }
     let paired = (suppliers || catalog) && !f.inline_supplier && paired;
     let mut pair = rune::row().gap(12.);
@@ -1517,6 +1551,7 @@ fn editor(
         let mut field = rune::col()
             .gap(6.)
             .child(caption(label).font(rune::TextStyle::new(12., 500.)).wrap());
+        let mut border = p.input;
         if suppliers {
             let invalid = match n {
                 6 if optional_count(&f.fields[n].text).is_none() => {
@@ -1528,6 +1563,11 @@ fn editor(
                 _ => None,
             };
             if let Some(message) = invalid {
+                border = p.destructive;
+                if s.shell.invalid_record == n && let Some(t) = s.progress("invalid") {
+                    let pulse = (t / 0.375).min((1. - t) / 0.625);
+                    border = border.mix(p.foreground, 0.35 * pulse);
+                }
                 field = field.child(caption(message).wrap().role("status").label(message));
             }
         }
@@ -1535,7 +1575,7 @@ fn editor(
         field = field.child(
             inventory_field(p, &f.fields[n], label.into())
                 .disabled(unavailable)
-                .border(1., p.input)
+                .border(1., border)
                 .radius(12.)
                 .w_full()
                 .key(format!("record-{n}"))

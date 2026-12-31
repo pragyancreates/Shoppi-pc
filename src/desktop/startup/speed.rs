@@ -4,10 +4,16 @@ use rune::{Curve, Easing, Key};
 // Rune builds controls synchronously on the window's render thread. Refresh the
 // style context on every view, including sign-in and setup.
 thread_local! {
+    static FOCUS: std::cell::Cell<f32> = const { std::cell::Cell::new(1.) };
     static RATE: std::cell::Cell<u8> = const { std::cell::Cell::new(1) };
 }
 
-pub(super) fn configure_buttons(rate: u8, reduced: bool) {
+pub(in crate::desktop) fn field_ring() -> f32 {
+    2. + 0.5 * FOCUS.get()
+}
+
+pub(super) fn configure_buttons(rate: u8, reduced: bool, focus: f32) {
+    FOCUS.set(focus);
     RATE.set(if reduced { 0 } else { rate });
 }
 

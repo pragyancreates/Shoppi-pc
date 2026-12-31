@@ -67,7 +67,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
         body = custom_preset(body, p, fields, id);
         "Create custom preset"
     } else if let Some(f) = &state.form {
-        body = editor(body, f, p, session, id, supplier, w >= 560., catalog);
+        body = editor(s, body, f, p, session, id, supplier, w >= 560., catalog);
         if chooser {
             "What are you adding?"
         } else {
@@ -299,6 +299,7 @@ pub(in crate::desktop::startup::shell) fn drawer(
 }
 
 pub(super) fn television(
+    s: &Startup,
     mut body: El,
     f: &Form,
     p: &theme::Palette,
@@ -568,13 +569,19 @@ pub(super) fn television(
             } else {
                 "Additional fields"
             },
-            |s, _| s.inventory_form().advanced ^= true,
+            |s, tx| {
+                let open = !s.inventory_form().advanced;
+                if !open { tx.focus("extra-fields", true); }
+                s.disclose(open, true, tx);
+                s.inventory_form().advanced = open;
+            },
         ));
-    if f.advanced {
+    if f.advanced || s.progress("hide-answer").is_some() {
+        let mut extra = col().w_full().gap(12.);
         for n in [1, 3, 6, 13, 14, 16, 17, 18] {
-            body = body.child(field(n, LABELS[n], "", false));
+            extra = extra.child(field(n, LABELS[n], "", false));
         }
-        body = body.child(button(
+        extra = extra.child(button(
             p,
             "needs",
             if f.needs {
@@ -584,6 +591,7 @@ pub(super) fn television(
             },
             |s, _| s.inventory_form().needs ^= true,
         ));
+        body = body.child(s.reveal(extra, f.advanced));
     }
     body
 }

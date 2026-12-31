@@ -18,6 +18,21 @@ impl Gesture {
 
     fn duration(slug: &str) -> Option<f64> {
         Some(match slug {
+            "category" => 204.,
+            "statement" => 360.,
+            "check" | "collapse" => 156.,
+            "uncheck" => 132.,
+            "dropdown" => 216.,
+            "focus" => 120.,
+            "invalid" => 288.,
+            "chip" => 204.,
+            "sort" | "unchip" => 180.,
+            "curious" => 432.,
+            "export" => 336.,
+            "import" => 456.,
+            "answer" => 240.,
+            "hide-answer" => 180.,
+            "tour-finished" => 420.,
             "shelf" | "restore" => 420.,
             "product" | "label" | "created" => 336.,
             "restock" => 384.,
@@ -125,6 +140,30 @@ pub(super) fn outcome(name: &str, progress: f32, ink: Color) -> El {
     let parcel = |y: f32| format!("M6 {y}h12v7H6zM12 {y}v3");
     let clipboard = "M8 5H4v17h16V5h-4M8 3h8v4H8z";
     match name {
+        "export" => {
+            let y = 7. - 5. * arrive(0., 240.) + 5. * smooth(phase(240., 336.));
+            canvas.child(line(format!("M6 {y}h12v10H6zM9 {}h6", y + 4.)).absolute(0., 0.))
+                .child(line("M3 15v6h18v-6".into()).absolute(0., 0.))
+        }
+        "import" => {
+            let mut stack = canvas;
+            for i in 0..3 {
+                let delay = i as f32 * 48.;
+                let offset = (i as f32 - 1.) * (1. - arrive(delay, delay + 360.));
+                stack = stack.child(line("M6 5h12v14H6z".into())
+                    .absolute(5. * offset + i as f32 * 2. - 2., 2. - 2. * i as f32));
+            }
+            stack
+        }
+        "tour-finished" => {
+            let t = phase(0., 276.) * 2. * PI;
+            let (x, y) = (12. + 10. * t.sin(), 12. - 10. * t.cos());
+            let ring = if ms >= 276. { "M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20".to_owned() }
+                else { format!("M12 2A10 10 0 {} 1 {x} {y}", u8::from(t > PI)) };
+            let a = 3. * phase(276., 324.);
+            let b = 6. * phase(324., 420.);
+            line(format!("{ring}M7 12l{a} {a}l{b} {}", -b))
+        }
         "shelf" => {
             let x = 8. * arrive(0., 240.) - 8.;
             let y = 1. - smooth(phase(240., 324.));
@@ -205,6 +244,18 @@ pub(super) fn outcome(name: &str, progress: f32, ink: Color) -> El {
             .child(line("M4 10h16v11H4zM8 10v11".into()).absolute(0.,smooth(phase(252.,360.))-1.)),
         _ => canvas,
     }
+}
+
+pub(super) fn question(t: f32, ink: Color) -> El {
+    let y = 19. - 3. * t;
+    let arm = 5. * t;
+    stroke(format!("M8 8a4 4 0 1 1 6 3l-2 1v1M12 {y}h0.1M12 {y}h{arm}M12 {y}h{}", -arm), 18., ink)
+}
+
+pub(super) fn tick_mark(arms: f32, ink: Color) -> El {
+    let short = arms.min(1.) * 5.;
+    let long = (arms - 1.).max(0.) * 11.;
+    stroke(format!("M4 12l{short} {short}l{long} {}", -long), 12., ink)
 }
 
 fn stroke(d: String, size: f32, fg: Color) -> El {
@@ -460,6 +511,19 @@ pub(super) fn draw(
                 .absolute(0., 0.),
         ),
     }
+}
+
+pub(super) fn sort_arrow(degrees: f32, ink: Color) -> El {
+    turned("M12 21V3M5 10l7-7 7 7", degrees, (12., 12.), 18., ink)
+}
+
+pub(super) fn chevron(t: f32, size: f32, ink: Color) -> El {
+    turned("M4 8l8 8 8-8", 180. * t, (12., 12.), size, ink)
+}
+
+pub(super) fn curious(t: f32, ink: Color) -> El {
+    let tilt = angle(432. * t, &[(0., 0.), (120., -9.), (276., 7.), (432., 0.)]);
+    turned("M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6", tilt, (12., 12.), 20., ink)
 }
 
 fn angle(ms: f32, keys: &[(f32, f32)]) -> f32 {

@@ -265,6 +265,23 @@ if "setup" in groups:
         tree = json.loads((output / f"welcome-{name}-tree.json").read_text(encoding="utf8"))
         return {e["key"]: e["rect"] for e in tree["elements"] if e.get("key")}
 
+    # The first welcome uses its own clock even when everyday motion is off.
+    for mode in ("2", "3", "4", "off"):
+        setting = root / "Shoppi" / ("motion-off" if mode == "off" else "motion-speed")
+        setting.write_text(mode)
+        try:
+            for name, keys, expected, ms in (
+                ("drift-1200", ["Tab"], "Organize your shop", 1200),
+                ("assembly-350", ["Tab", "Enter"], "Company name", 350),
+                ("assembly-1100", ["Tab", "Enter"], "Company name", 1100),
+            ):
+                stage = f"{name}-{mode}"
+                replay("welcome-" + stage, keys, expected, size="1200x800", frame_ms=ms)
+                if len(keys) > 1:
+                    marker.rmdir()
+                assert artwork(stage) == artwork(name), stage
+        finally:
+            setting.unlink()
     paused_frame = positions("paused-200")
     assert paused_frame == positions("paused-900")
     assert paused_frame["welcome-4"] != positions("resumed")["welcome-4"]
@@ -334,6 +351,29 @@ if "setup" in groups:
             holder.wait(timeout=15)
     replay("available", neighbor, "Signed in to local books: Test Grocer")
     replay("new-company", ["Tab", "Tab", "Enter"], "Create a company")
+
+
+def motion_cases(name, keys, expected, size, *, delay=500, rapid=0, cadence=.2):
+    """Isolate every rate, including off and forced system reduction."""
+    source = os.environ[data_home]
+    for mode in ("1", "2", "3", "4", "off", "reduced"):
+        with tempfile.TemporaryDirectory() as folder:
+            home = shutil.copytree(source, Path(folder) / "motion")
+            (home / "Shoppi/motion-speed").write_text(mode if mode.isdigit() else "1")
+            marker = home / "Shoppi/motion-off"
+            if mode == "off":
+                marker.write_bytes(b"off")
+            else:
+                marker.unlink(missing_ok=True)
+            stage = f"everyday-{name}-{mode}"
+            try:
+                os.environ[data_home] = str(home)
+                replay(stage, keys, expected, size=size, frame_ms=delay, rapid=rapid,
+                       cadence=cadence, theme="dark" if mode in ("2", "4", "reduced") else "light",
+                       reduced=mode == "reduced", video=True)
+            finally:
+                os.environ[data_home] = source
+            yield stage
 
 
 def enter(value):
@@ -644,6 +684,9 @@ if "help" in groups:
     replay("tally-cancel", review + ["Enter"], "Master XML")
     replay("tally-stage", review + ["Tab", "Enter"], "Abort staged import")
     replay("tally-resume", tally, "Resume staged review")
+    for stage in motion_cases("import", tally + ["Enter", "Tab", "Enter"],
+                              "History imported", "1080x900", delay=550):
+        assert "Abort staged import" not in (output / f"{stage}-tree.json").read_text(encoding="utf8")
     replay("tally-commit", tally + ["Enter", "Tab", "Enter"], "History imported", frame_ms=350, video=True)
     replay("stock-report", north + [search, enter("/app/analytics"), "Enter"], "1 below reorder")
     assert "-0.00" not in (output / "stock-report-tree.json").read_text(encoding="utf-8")
@@ -733,6 +776,9 @@ if "commands" in groups:
     supplier = clerk + [search, enter("New Supplier"), "Enter", enter("Mill"), "Tab", enter("123")]
     terms = supplier + ["Tab", enter("00123"), "Tab", enter("m@example.org"), "Tab", enter("North"),
                         "Tab", enter("Gate 2"), "Tab"]
+    invalid = terms + [enter("-1")] + ["Tab"] * 4 + ["Enter"]
+    for stage in motion_cases("invalid", invalid, "Enter zero or more whole days", "1080x900"):
+        assert "focused" in control_node(stage, "record-6", "key")["states"], stage
     replay("supplier-negative", terms + [enter("-1")] + ["Tab"] * 4 + ["Enter"], "Enter zero or more whole days")
     replay("supplier-minimum", terms + ["Tab", "Tab", enter("-0.5"), "Tab", "Tab", "Enter"],
            "Use a nonnegative quantity", theme="dark", size="1024x768", scale=1.25)
@@ -845,6 +891,14 @@ if "commands" in groups:
     assert "focused" in control_states("Export-Items-CSV", "Absolute file path")
     exchange = clerk + [search, enter("Export Items CSV"), "Enter"]
     csv_path = root / "catalog.csv"
+    for stage in motion_cases("sort", exchange + ["Tab"] * 3 + ["Enter"],
+                              "Name Z–A", "1500x900"):
+        assert "focused" in control_node(stage, "sort", "key")["states"], stage
+    proof = root / "motion-catalog.csv"
+    for stage in motion_cases("export", exchange + [enter(str(proof)), "Tab", "Enter"],
+                              "Catalog exported.", "1080x900"):
+        assert "North Leaf" in proof.read_text(encoding="utf-8"), stage
+        proof.unlink()
     replay("csv-export", exchange + [enter(str(csv_path)), "Tab", "Enter"], "Catalog exported.")
     assert "North Leaf" in csv_path.read_text(encoding="utf-8")
     replay("csv-import", exchange + [enter(str(csv_path)), "Tab", "Tab", "Enter"], "Saved North Leaf")
@@ -939,6 +993,11 @@ if "commands" in groups:
         filtered = order_list + [dict(type="tap", key="po-search"), enter("PO/1"),
                                  dict(type="tap", key="po-status-0"),
                                  dict(type="tap", key="filter-party"), "Tab", "Tab", "Enter"]
+        status_tap = dict(type="tap", key="po-status-0", hold=.01)
+        controls = order_list + [status_tap, status_tap, dict(type="tap", key="filter-party"), "Escape"]
+        for stage in motion_cases("order-controls", controls, "PO/1", "900x1100"):
+            assert "focused" in control_node(stage, "filter-party", "key")["states"], stage
+            assert "unselected" in control_node(stage, "po-status-0", "key")["name"], stage
         replay("order-filter-return", filtered + [open_order, "Enter"], "Supplier · Mill", size="900x1100")
         assert control_node("order-filter-return", "po-search", "key")["value"] == "PO/1"
         no_matches = filtered + [dict(type="tap", key="po-status-0"), dict(type="tap", key="po-status-1")]
@@ -1256,6 +1315,12 @@ if "commands" in groups:
             for receipt_field in ("RCPT/", "Deposit", "Cash", "Opening debt", "Received ₹50.00"):
                 assert receipt_field in tree, (stage, receipt_field)
         statement = clerk + ledger + ["Tab", "Tab", "Enter"]
+        categories = clerk + [search, enter("/app/ledgers"), "Enter"]
+        categories += [dict(type="tap", key=f"activity-filter-{n}", hold=.01) for n in (1, 2, 0)]
+        for stage in motion_cases("categories", categories, "Receipt only", "1500x900", rapid=3):
+            assert "focused" in control_node(stage, "bill-0", "key")["states"], stage
+        for stage in motion_cases("statement", statement, "Total due", "900x900"):
+            assert "focused" in control_node(stage, "close-preview", "key")["states"], stage
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [
             ("ledger", clerk + ledger, "Opening debt · ₹50.00"),
@@ -1340,6 +1405,18 @@ if "help" in groups:
     replay("tour-stock", tour + ["Enter"] * 2, "Stock health", size="420x680")
     replay("faq-answer", help_page + [enter("THRESHOLD"), "Tab", "Tab", "Tab", "Enter"],
            "Collapse What is a reorder point?")
+    question = help_page + [enter("THRESHOLD"), "Tab", "Tab", "Tab", "Enter"]
+    for stage in motion_cases("answer", question + ["Enter", "Enter"],
+                              "Collapse What is a reorder point?", "1080x900", rapid=3):
+        assert "focused" in control_states(stage, "Collapse What is a reorder point?"), stage
+    for stage in motion_cases("finish", tour + ["Enter"] * 5, "Search questions", "1080x900"):
+        assert "focused" in control_states(stage, "Start guided tour"), stage
+    for stage in motion_cases("empty", clerk + [search, enter("zzznomatch")],
+                              "No matches", "900x900", delay=850):
+        assert control_node(stage, "page-search", "key")["value"] == "zzznomatch", stage
+    from synthetic.motion import sample_motion
+    sample_motion(replay, Path(os.environ[data_home]), "disclosure", question + ["Enter"] * 4,
+                  "Collapse What is a reorder point?", rapid=5)
     replay("faq-empty", help_page + [enter("xyzzy")], "No matching questions")
     replay("help-reference", help_page + ["Tab", "Tab", "Enter"], "N V")
     replay("return-focus", clerk + ["Tab", "?", "Escape", search, "Escape", "Enter"], "Current password")

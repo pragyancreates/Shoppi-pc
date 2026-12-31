@@ -83,6 +83,9 @@ struct OrderFilters {
     statuses: [bool; 3],
     history: bool,
     choosing: bool,
+    menu_from: f32,
+    check_from: f32,
+    operated: usize,
     dates: [Option<TextEdit>; 2],
     page: [usize; 2],
     supplier: Option<(String, String)>,
@@ -191,6 +194,10 @@ impl Startup {
         let po = &mut self.shell.po;
         if let Some((field, _)) = po.calendar.take() {
             tx.focus_when_shown(calendar::key(field), true);
+            return true;
+        }
+        if po.list.choosing {
+            list::toggle_menu(self, tx);
             return true;
         }
         if std::mem::take(&mut po.scanner) {
@@ -379,10 +386,10 @@ pub(in crate::desktop::startup::shell) fn view(
     }
     let po = &s.shell.po;
     if po.mode == Mode::Edit {
-        return list::workspace(el, po, p, session, id, width);
+        return list::workspace(el, s, p, session, id, width);
     }
     if po.mode == Mode::List {
-        return list::workspace(el, po, p, session, id, width);
+        return list::workspace(el, s, p, session, id, width);
     }
     el = el.child(button(
         p,

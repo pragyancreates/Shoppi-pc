@@ -8,7 +8,7 @@ pub(in crate::desktop::startup::shell) struct Tools {
     preview: Option<i64>,
     path: TextEdit,
     report: Vec<String>,
-    labels_saved: bool,
+    file_icon: Option<&'static str>,
     pub(super) history: Option<(String, String, bool)>,
     adjusting: bool,
     movement: Option<(i64, i64, &'static str)>,
@@ -29,7 +29,7 @@ impl Default for Tools {
             price: TextEdit::new(""),
             preview: None,
             path: TextEdit::new(""),
-            labels_saved: false,
+            file_icon: None,
             report: vec![],
             history: None,
             adjusting: false,
@@ -215,10 +215,14 @@ pub(super) fn toolbar(mut el: El, state: &State, p: &theme::Palette, id: u64, wi
                     }
                 };
                 let result = run();
-                let generated = key == "labels" && result.is_ok();
-                t.labels_saved = generated;
+                let icon = match key {
+                    "labels" if result.is_ok() => Some("label"),
+                    "export" if result.is_ok() => Some("export"),
+                    _ => None,
+                };
+                t.file_icon = icon;
                 t.report = result.unwrap_or_else(|e| vec![format!("File operation failed · {e}")]);
-                if generated { s.effect(1, "label", tx); }
+                if let Some(name) = icon { s.effect(1, name, tx); }
                 tx.focus_when_shown("inventory-filter", true);
                 tx.scroll_to("workspace", 0., 0.);
             })
@@ -232,8 +236,8 @@ pub(super) fn feedback(mut el: El, state: &State, s: &Startup, p: &theme::Palett
     let t = &state.tools;
     for line in &t.report {
         let status = caption(line.clone()).role("status").label(line.clone()).wrap();
-        el = el.child(if t.labels_saved {
-            rune::row().center_y().gap(6.).child(s.confirmation("label", p.primary)).child(status)
+        el = el.child(if let Some(name) = t.file_icon {
+            rune::row().center_y().gap(6.).child(s.confirmation(name, p.primary)).child(status)
         } else { status });
     }
     el
@@ -529,7 +533,7 @@ impl Startup {
             return self.feedback("Access denied.", tx);
         };
         t.preview = (!apply).then_some(price);
-        t.labels_saved = false;
+        t.file_icon = None;
         t.report = rows
             .into_iter()
             .zip(&t.selected)

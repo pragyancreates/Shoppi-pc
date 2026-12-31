@@ -138,9 +138,14 @@ pub(in crate::desktop::startup::shell) fn dialog(
             })
         .padding(4.)
         .gap(12.)
+        .on_scroll_offset_state(|s: &mut Startup, pos, _| {
+            if pos.offset[1] > 0. && s.progress("statement").is_some() {
+                s.shell.motion.effects[0] = None;
+            }
+        })
         .scroll(ScrollSpec::default());
     if let Some((message, _)) = s.shell.feedback {
-        body = body.child(caption(message).wrap().role("status"));
+        body = body.child(s.feedback_view(message, p));
     }
     if let Some(preview) = &b.preview {
         body = preview.view(body.fill(p.muted.alpha(0.25)), s, p, inner - 10.);

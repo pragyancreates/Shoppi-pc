@@ -517,9 +517,9 @@ impl Startup {
         }
         if self.shell.inventory.form.is_none()
             && self.shell.inventory.product.is_none()
-            && let Some(n) = self.shell.inventory.facet_menu.take()
+            && let Some(n) = self.shell.inventory.facet_menu
         {
-            tx.focus_when_shown(format!("facet-{n}"), true);
+            super::toggle_facet(self, n, tx);
             return true;
         }
         if self.shell.inventory.custom.is_some()

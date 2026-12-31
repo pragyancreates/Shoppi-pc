@@ -89,6 +89,17 @@ fn receive(p: &theme::Palette, c: &Customer, compact: bool) -> El {
     payment::customer(p, c, compact, false)
 }
 
+const TAB_WIDTH: [f32; 4] = [52., 104., 122., 68.];
+
+fn category_pose(s: &Startup) -> (f32, f32) {
+    let n = s.shell.bill.directory.activity;
+    let x = TAB_WIDTH[..n].iter().sum::<f32>() + n as f32 * 6.;
+    let (left, width) = s.shell.category_from;
+    let t = s.progress("category").unwrap_or(1.);
+    let k = t * t * (3. - 2. * t);
+    (left + (x - left) * k, width + (TAB_WIDTH[n] - width) * k)
+}
+
 pub(super) fn directory(
     mut el: El,
     s: &Startup,
@@ -119,6 +130,10 @@ pub(super) fn directory(
                 if d.activity == n { "save" } else { "activity" },
                 label,
                 move |s, tx| {
+                    if wide && s.shell.bill.directory.activity != n {
+                        s.shell.category_from = category_pose(s);
+                        s.effect(0, "category", tx);
+                    }
                     let dir = &mut s.shell.bill.directory;
                     dir.activity = n;
                     dir.reset();
@@ -126,7 +141,7 @@ pub(super) fn directory(
                 },
             )
             .key(format!("activity-filter-{n}"))
-            .w([52., 104., 122., 68.][n])
+            .w(TAB_WIDTH[n])
             .px(8.)
             .py(5.)
             .min_h(32.);
@@ -138,6 +153,8 @@ pub(super) fn directory(
         }
     }
     if wide && ledgers {
+        let (x, w) = category_pose(s);
+        tabs_bar = tabs_bar.child(col().size(w, 2.).fill(p.primary).absolute(x, 34.).inert());
         tools = tools.child(tabs_bar.absolute(width - 552., 18.));
     }
     let original_len = result.matches;

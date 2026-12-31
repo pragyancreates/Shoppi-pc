@@ -223,6 +223,10 @@ impl Startup {
         };
         let paper = source.surface().read(&dir);
         self.shell.motion.effects = Default::default();
+        if source.surface() == Surface::Statement {
+            self.shell.statement_height = 0.;
+            self.effect(0, "statement", tx);
+        }
         if source.surface() == Surface::Invoice {
             self.shell.motion.page = None;
             self.effect(0, "paper", tx);
@@ -295,7 +299,8 @@ impl Startup {
             }
             Delivery::Submitted(worker) => worker.join().unwrap_or(UNCONFIRMED),
         };
-        self.feedback(message, tx);
+        if message == "PDF saved." { self.exported(message, tx); }
+        else { self.feedback(message, tx); }
         true
     }
 
@@ -327,14 +332,8 @@ impl Startup {
                             && output::save_bytes(path, &bytes).is_ok()
                     })
                 });
-            return self.feedback(
-                if saved {
-                    "Daybook CSV saved."
-                } else {
-                    "Cannot export. Enter a new absolute .csv path outside Shoppi."
-                },
-                tx,
-            );
+            if saved { return self.exported("Daybook CSV saved.", tx); }
+            return self.feedback("Cannot export. Enter a new absolute .csv path outside Shoppi.", tx);
         }
         let Some(html) = preview.source.html(self, preview.paper, doc).filter(|_| preview.review(self).is_some()) else {
             return self.feedback("Document unavailable. Check access.", tx);
@@ -684,7 +683,14 @@ impl Preview {
                 .font(Font::new(11., 400.))
                 .wrap(),
         );
-        el.child(col().w(width).px((width - paper) / 2.).py(12.).child(sheet))
+        let sheet = sheet.shrink_by(0.).on_layout(|s: &mut Startup, [_, _, _, h]| {
+            s.shell.statement_height = h;
+        });
+        let mut body = col().w(paper).clip_rounded(0.);
+        if let Some(t) = s.progress("statement") {
+            body = body.max_h(s.shell.statement_height * (1. - (1. - t).powi(3)));
+        }
+        el.child(col().w(width).px((width - paper) / 2.).py(12.).child(body.child(sheet)))
     }
 
     pub(super) fn view(&self, mut el: El, s: &Startup, p: &theme::Palette, width: f32) -> El {

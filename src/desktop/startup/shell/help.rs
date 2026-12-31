@@ -1,4 +1,4 @@
-use super::{El, Panel, Session, Shell, Startup, Tx, button, caption, control, resolve, theme};
+use super::{El, Panel, Session, Startup, Tx, button, caption, control, resolve, theme};
 
 const STEPS: &[(&str, &str, &str)] = &[
     ("Welcome to Shoppi!", "Explore your local books. Choose Next to continue or Esc to return to Help.", "/app/dashboard"),
@@ -24,7 +24,7 @@ pub(super) fn tour(mut dialog: El, index: usize, session: &Session, company: u64
         .child(rune::text(title).font(theme::TITLE).w(width).wrap())
         .child(caption(description).w(width).wrap())
         .child(button(p, "tour-next", if last { "Finish" } else { "Next" }, move |s, tx| {
-            if last { s.dismiss(tx); } else { move_to(s, tx, index + 1); }
+            if last { s.dismiss(tx); s.effect(0, "tour-finished", tx); } else { move_to(s, tx, index + 1); }
         }).w(width));
     if index > 0 {
         dialog = dialog.child(button(p, "tour-back", "Back", move |s, tx| {
@@ -64,7 +64,8 @@ const FAQ: &[(&str, &str, &str)] = &[
     ("Account & Settings", "Where are notification preferences?", "Open the bell. Toggle low stock, zero stock, delivery reminders or overdue orders. Preferences save immediately for this account and company."),
 ];
 
-pub(super) fn center(mut card: El, shell: &Shell, p: &theme::Palette, width: f32) -> El {
+pub(super) fn center(mut card: El, s: &Startup, p: &theme::Palette, width: f32) -> El {
+    let shell = &s.shell;
     card = card.child(caption("Tab: move focus · Enter: open · Esc: close").wrap().w(width))
         .child(caption("Search questions and answers").color(p.muted_foreground))
         .child(super::super::super::field(p, &shell.faq, "Search questions".into())
@@ -72,11 +73,18 @@ pub(super) fn center(mut card: El, shell: &Shell, p: &theme::Palette, width: f32
             .on_edit(|s: &mut Startup| &mut s.shell.faq)
             .on_input_change(|s: &mut Startup, tx| {
                 s.shell.answer = None;
+                s.shell.closing_answer = None;
+                s.shell.motion.effects[0] = None;
                 tx.scroll_to("workspace", 0., 0.);
             }))
-        .child(button(p, "start-tour", "Start guided tour", |s, tx| {
-            s.show_panel(Panel::Tour(0), tx);
-        }).w(width))
+        .child({
+            let start = button(p, "start-tour", "Start guided tour", |s, tx| {
+                s.show_panel(Panel::Tour(0), tx);
+            }).w(width);
+            if let Some(icon) = s.outcome("tour-finished", p.primary) {
+                start.child(icon.absolute(width - 32., 6.))
+            } else { start }
+        })
         .child(button(p, "shortcut-reference", "Keyboard shortcuts", |s, tx| {
             s.show_panel(Panel::Help, tx);
         }).w(width));
@@ -91,14 +99,21 @@ pub(super) fn center(mut card: El, shell: &Shell, p: &theme::Palette, width: f32
             card = card.child(caption(group).color(p.muted_foreground).py(4.));
         }
         let open = shell.answer == Some(i);
+        let closing = shell.closing_answer == Some(i) && s.progress("hide-answer").is_some();
+        let pose = if open || closing { s.disclosure(open) } else { 0. };
         let verb = if open { "Collapse" } else { "Expand" };
         card = card.child(control(p, &format!("faq-{i}"), &format!("{verb} {question}"), move |s, tx| {
+            s.disclose(!open, open || closing, tx);
+            s.shell.closing_answer = open.then_some(i);
             s.shell.answer = (!open).then_some(i);
             if !open { tx.scroll_into_view("faq-answer"); }
         }).w(width).padding(10.).radius(8.).fill(p.muted).hover(p.border)
-            .child(caption(format!("{}  {question}", if open { "−" } else { "+" })).wrap().w(width - 20.)));
-        if open {
-            card = card.child(caption(answer).key("faq-answer").label(answer).w(width).wrap());
+            .child(rune::row().gap(6.).center_y()
+                .child(super::gestures::question(pose, p.foreground).inert())
+                .child(caption(question).wrap().w(width - 44.))));
+        if open || closing {
+            let text = caption(answer).key("faq-answer").label(answer).w(width).wrap();
+            card = card.child(s.reveal(text, open));
         }
     }
     if group.is_empty() {

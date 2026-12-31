@@ -1356,14 +1356,23 @@ if "commands" in groups:
             assert "focused" in control_node(stage, "bill-0", "key")["states"], stage
         for stage in motion_cases("statement", statement, "Total due", "900x900"):
             assert "focused" in control_node(stage, "close-preview", "key")["states"], stage
-        scroll_statement = dict(type="wheel", x=450, y=420, dy=-1200, precise=True)
-        replay("statement-scroll", statement + [scroll_statement], "Total due", size="900x600",
+        scroll_statement = dict(type="wheel", x=450, y=340, dy=-1200, precise=True)
+        replay("statement-scroll", statement + [scroll_statement], "Total due", size="900x480",
                frame_ms=80, video=True)
         assert "focused" in control_node("statement-scroll", "close-preview", "key")["states"]
-        replay("statement-to-receipt", statement + ["Escape", previous, "Enter"],
+        assert control_node("statement-scroll", "billing-body", "key")["scroll"][1] > 0
+        switch_preview = statement + ["Escape", previous, "Enter"]
+        replay("statement-to-receipt", switch_preview,
                "Received ₹50.00", size="900x900", rapid=4, frame_ms=160)
         assert "focused" in control_node("statement-to-receipt", "close-preview", "key")["states"]
-        assert "statement-size" not in (output / "statement-to-receipt-tree.json").read_text(encoding="utf8")
+        # Rune can retain inert exit layers until the implicit dialog transition finishes.
+        mid = json.loads((output / "statement-to-receipt-tree.json").read_text(encoding="utf8"))
+        assert "statement-size" not in json.dumps(mid["accessibility"])
+        assert all(e.get("exiting") and e["inert"] for e in mid["elements"]
+                   if e.get("key") == "statement-size")
+        replay("receipt-after-statement", switch_preview, "A5 · selected",
+               size="900x900", rapid=4, frame_ms=550)
+        assert "statement-size" not in (output / "receipt-after-statement-tree.json").read_text(encoding="utf8")
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
         for stage, keys, expected in [
             ("ledger", clerk + ledger, "Opening debt · ₹50.00"),
@@ -1413,9 +1422,9 @@ if "commands" in groups:
         field = control_node(stage, "page-search", "key")
         assert field["value"] == "catalog" and "focused" in field["states"], stage
         assert "No matches" not in (output / f"{stage}-tree.json").read_text(encoding="utf8")
-    badge = clerk + [search, enter("show low stock")]
+    badge = clerk + [search, enter("low stock show")]
     replay("badge-added", badge, "status: low_stock", size="900x900", frame_ms=250)
-    replay("badge-removed", badge + ["Backspace"], "show low stoc", size="900x900", frame_ms=250)
+    replay("badge-removed", badge + ["Backspace"], "low stock sho", size="900x900", frame_ms=250)
     assert "status: low_stock" not in (output / "badge-removed-tree.json").read_text(encoding="utf8")
     replay("palette-switch", clerk + [search, enter("private-query"), "Escape", "Enter"],
            "Choose a company", rapid=4, frame_ms=50)

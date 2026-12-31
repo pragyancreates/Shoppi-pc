@@ -578,7 +578,8 @@ if "setup" in groups:
         visible_text = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
         assert all(value not in visible_text for value in ("owner", "replacement-pass", "Signed in"))
     replay("wrong-company", other + north[2:], "Unable to sign in")
-if "commands" in groups:
+# Finish South's first sign-in before the cross-company settings replays.
+if "help" in groups:
     replay("south", other + login("south-pass")[2:] + ["Tab", "Enter"], "Signed in to local books: South")
 if os.getenv("SHOPPI_PACKAGE_CYCLE"):
     from package_cycle import install, remove

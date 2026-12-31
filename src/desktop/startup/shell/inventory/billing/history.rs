@@ -629,7 +629,13 @@ impl Startup {
         h.copying = None;
         h.key = None;
         h.confirm = false;
-        h.page = 0;
+        if h.page > 0
+            && session
+                .invoices(id, &self.shell.bill.history_query.text, h.page, h.by_number)
+                .is_ok_and(|rows| rows.is_empty())
+        {
+            h.page -= 1;
+        }
         self.shell.invoices = session.invoice_count(id).ok();
         tx.scroll_to("workspace", 0., 0.);
         tx.focus_when_shown("history-search", true);

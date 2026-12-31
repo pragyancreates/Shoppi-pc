@@ -73,6 +73,8 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts
     let clerk = ("clerk", "synthetic clerk");
     store.enroll(owner, clerk)?;
     let (master, day, sale) = historical_files(&root)?;
+    let masters = std::fs::read_to_string(&master)?;
+    std::fs::write(&master,masters.replace("</ENVELOPE>",r#"<LEDGER NAME="Mill"><GUID>mill-ledger</GUID><PARENT>Sundry Creditors</PARENT></LEDGER></ENVELOPE>"#))?;
     let more = root.join("More.xml");
     std::fs::write(&day, sale)?;
     std::fs::write(
@@ -155,12 +157,16 @@ pub fn imported_fixture() -> Result<(history::Invoice, accounts::Entry, accounts
     assert_eq!(invoice.tax, [10000, 0, 0, 1800]);
     assert_eq!(invoice.payment, "Paid · Tally");
     assert!(s.cancel_order(81, "P/1", 1).is_err());
-    let mill = s.save_supplier(81, "", "Mill", "")?;
+    let mill = s.suppliers(81, "Mill", false, 0)?[0].id.clone();
     let history = s.supplier_history(81, &mill)?;
     assert_eq!(history.total, 2500);
     assert_eq!(history.imports[0].number, "P/1");
-    s.save_supplier(81, "", "MILL", "")?;
-    assert!(s.supplier_history(81, &mill)?.imports.is_empty());
+    s.save_supplier(81, &mill, "Renamed", "")?;
+    let second = s.save_supplier(81, "", "MILL", "")?;
+    s.deactivate_supplier(81, &mill)?;
+    assert!(s.supplier_history(81, &second)?.imports.is_empty());
+    assert_eq!(s.supplier_history(81, &mill)?.total, 2500);
+    assert!(s.daybook(81, ("", ""), "Purchase", "Mill")?.rows.len() == 1);
     assert!(s.has_stage(82).is_err());
     assert_eq!(invoice.lines[0].product.code, "0902");
     assert!(s.delete_invoice(81, key).is_err());
@@ -901,6 +907,7 @@ impl Session {
         }
         empty(&tx)?;
         b.publish(&tx, c)?;
+        link_purchases(&tx, c, b)?;
         #[cfg(test)]
         if std::env::var("SHOPPI_TALLY_COMMIT_POINT").as_deref() == Ok("before") {
             std::process::exit(83)
@@ -1289,4 +1296,64 @@ pub fn cloud_bundle(
     Ok(json!({"company":[{"state_code":state,"gstin":gstin}],
         "categories":[{"slug":"tally-import","name":"Tally import"}],"items":items,"parties":parties,
         "invoices":invoices,"vouchers":vouchers}))
+}
+
+// The voucher names a ledger in the original master file. Resolve it there,
+// then use both GUIDs in the company source map. Never consult live names.
+fn link_purchases(db: &Connection, company: &str, bundle: &Bundle) -> Result<()> {
+    db.execute_batch(super::super::backup::known_table("purchase_suppliers").unwrap())?;
+    let mut ledgers = BTreeMap::new();
+    for (name, party) in &bundle.parties {
+        ledgers
+            .entry(name.trim().to_lowercase())
+            .and_modify(|v| *v = None)
+            .or_insert(Some(party));
+    }
+    let mut link = db.prepare(
+        "INSERT INTO purchase_suppliers
+        SELECT v.company,v.id,l.guid,s.id FROM tally_sources p
+        JOIN reference_vouchers v ON v.company=p.company AND v.id=p.record_id AND v.kind='Purchase'
+        JOIN tally_sources l ON l.company=p.company AND l.kind='Ledger' AND l.guid=?3
+        JOIN suppliers s ON s.company=l.company AND s.id=l.record_id
+        WHERE p.company=?1 AND p.guid=?2 AND p.kind='Purchase' AND v.party=?4 AND v.number=?5",
+    )?;
+    for voucher in bundle.vouchers.iter().filter(|v| v.kind == "Purchase") {
+        if let Some(Some(ledger)) = ledgers.get(&voucher.party.trim().to_lowercase())
+            && ledger.supplier
+        {
+            link.execute((
+                company,
+                &voucher.guid,
+                &ledger.guid,
+                &voucher.party,
+                &voucher.number,
+            ))?;
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn upgrade_purchases(db: &Connection, company: &str) -> Result<()> {
+    if db.table_exists(None, "purchase_suppliers")? || !db.table_exists(None, "tally_batches")? {
+        return Ok(());
+    }
+    use rusqlite::OptionalExtension;
+    use sha2::{Digest, Sha256};
+    let tx = db.unchecked_transaction()?;
+    let source: Option<(Vec<u8>, Vec<u8>)> = tx
+        .query_row(
+            "SELECT payload,digest FROM tally_batches WHERE company=? AND committed",
+            [company],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    if let Some((bytes, digest)) = source {
+        let bundle: Bundle = serde_json::from_slice(&bytes)?;
+        if bundle.company.to_string() != company || Sha256::digest(&bytes).as_slice() != digest {
+            return Err("Invalid source ledger".into());
+        }
+        link_purchases(&tx, company, &bundle)?;
+    }
+    tx.commit()?;
+    Ok(())
 }

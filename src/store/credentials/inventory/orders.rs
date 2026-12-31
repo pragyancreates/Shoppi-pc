@@ -514,6 +514,7 @@ pub struct SupplierHistory {
     pub orders: Vec<Order>,
     pub deliveries: Vec<Delivery>,
     pub imports: Vec<ImportedPurchase>,
+    pub unassigned: usize,
     pub total: i64,
 }
 
@@ -535,7 +536,7 @@ impl Session {
         let a = self.authorize(id, Operation::Inventory)?;
         let db = &a.books;
         let c = &a.slots.company;
-        let name: String = db.query_row(
+        let _: String = db.query_row(
             "SELECT name FROM suppliers WHERE company=? AND id=?",
             (c, supplier),
             |r| r.get(0),
@@ -557,16 +558,27 @@ impl Session {
                 deliveries.extend(self.order_history(id, &order.number)?.deliveries);
             }
         }
-        // Older reference vouchers carry only a name. Include inactive names in the ambiguity check.
         let mut imports = vec![];
+        let mut unassigned = 0;
         if db.table_exists(None, "reference_vouchers")? {
-            imports = db.prepare("SELECT id,number,business_date,particulars,max(debit,credit)
-                FROM reference_vouchers WHERE company=?1 AND kind='Purchase' AND party=?2 COLLATE NOCASE
-                AND (SELECT count(*) FROM suppliers WHERE company=?1 AND name=?2 COLLATE NOCASE)=1
-                ORDER BY business_date DESC,id")?
-                .query_map((c, name), |r| Ok(ImportedPurchase {
+            super::tally::upgrade_purchases(db, c)?;
+            if db.table_exists(None, "purchase_suppliers")? {
+                unassigned=db.query_row("SELECT count(*) FROM reference_vouchers v WHERE company=? AND kind='Purchase' AND NOT EXISTS(
+                    SELECT 1 FROM purchase_suppliers p WHERE p.company=v.company AND p.voucher=v.id)",[c],|r|r.get(0))?;
+                imports = db.prepare("SELECT v.id,v.number,v.business_date,v.particulars,max(v.debit,v.credit)
+                FROM reference_vouchers v JOIN purchase_suppliers p ON p.company=v.company AND p.voucher=v.id
+                WHERE v.company=?1 AND v.kind='Purchase' AND p.supplier=?2
+                ORDER BY v.business_date DESC,v.id")?
+                .query_map((c, supplier), |r| Ok(ImportedPurchase {
                     id: r.get(0)?, number: r.get(1)?, date: r.get(2)?, note: r.get(3)?, amount: r.get(4)?,
                 }))?.collect::<rusqlite::Result<_>>()?;
+            } else {
+                unassigned = db.query_row(
+                    "SELECT count(*) FROM reference_vouchers WHERE company=? AND kind='Purchase'",
+                    [c],
+                    |r| r.get(0),
+                )?;
+            }
         }
         let total = deliveries
             .iter()
@@ -579,6 +591,7 @@ impl Session {
             orders,
             deliveries,
             imports,
+            unassigned,
             total,
         })
     }

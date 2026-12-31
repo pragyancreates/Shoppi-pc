@@ -320,6 +320,8 @@ pub(super) const PLANS:&str="CREATE TABLE IF NOT EXISTS plans(
 pub struct Movement {
     pub day: String,
     pub reason: String,
+    pub reversed: bool,
+    pub unresolved: bool,
     pub units: i64,
     age: usize,
     weekend: bool,
@@ -327,7 +329,12 @@ pub struct Movement {
 
 const MOVEMENT_WINDOW: &str = "SELECT item,created,reason,delta,
     cast(julianday('now')-julianday(created) as integer),
-    strftime('%w',created,'localtime') IN ('0','6') FROM adjustments
+    strftime('%w',created,'localtime') IN ('0','6'),
+    sale_line IS NOT NULL AND EXISTS(SELECT 1 FROM adjustments r
+        WHERE r.company=adjustments.company AND r.sale_line=adjustments.sale_line AND r.sale_line IS NOT NULL
+          AND r.sale_invoice=adjustments.sale_invoice AND r.item=adjustments.item AND r.delta=-adjustments.delta),
+    sale_line IS NULL AND (reason GLOB 'Sale *' OR reason GLOB 'Reverse sale *')
+    FROM adjustments
     WHERE company=?1 AND julianday('now')-julianday(created) BETWEEN 0 AND ?2";
 
 impl Movement {
@@ -338,6 +345,8 @@ impl Movement {
             units: row.get(3)?,
             age: row.get(4)?,
             weekend: row.get(5)?,
+            reversed: row.get(6)?,
+            unresolved: row.get(7)?,
         })
     }
 }
@@ -354,11 +363,32 @@ pub struct Row {
     pub point: i64,
     pub qty: i64,
     pub lead: Option<i64>,
+    pub supplier_lead: Option<i64>,
+    pub lead_source: String,
+    pub safety: f64,
     pub archived: bool,
     pub kind: String,
     pub applied: bool,
     pub hidden: bool,
     pub moves: Vec<Movement>,
+}
+fn planning_schema(db: &rusqlite::Connection) -> Result<()> {
+    db.execute_batch(PLANS)?;
+    db.execute_batch(MOVEMENTS)?;
+    checkout::upgrade_movements(db)?;
+    db.execute_batch("CREATE INDEX IF NOT EXISTS movement_pair ON adjustments(company,sale_line) WHERE sale_line IS NOT NULL")?;
+    for table in ["item_details", "item_lead_overrides"] {
+        db.execute_batch(super::super::backup::known_table(table).unwrap())?;
+    }
+    // One precedence rule for the report and the transactional Apply read.
+    db.execute_batch("CREATE TEMP VIEW IF NOT EXISTS effective_plans AS
+        SELECT i.company_id,i.id,coalesce(o.days,l.days,d.lead) days,l.days supplier_days,
+        coalesce(d.safety,1.5) safety,CASE WHEN o.days IS NOT NULL THEN 'Item override'
+        WHEN l.days IS NOT NULL THEN 'Supplier' WHEN d.lead IS NOT NULL THEN 'Item default' ELSE 'Unknown' END source
+        FROM stock_items i LEFT JOIN item_details d ON d.company=i.company_id AND d.item=i.id
+        LEFT JOIN item_lead_overrides o ON o.company=i.company_id AND o.item=i.id
+        LEFT JOIN lead_times l ON l.company=i.company_id AND l.supplier=i.supplier")?;
+    Ok(())
 }
 impl Row {
     pub fn recent_alerts(&self) -> Vec<&'static str> {
@@ -371,7 +401,7 @@ impl Row {
     pub fn turnover(&self) -> f64 {
         self.moves
             .iter()
-            .filter(|m| m.reason.starts_with("Sale "))
+            .filter(|m| !m.reversed && m.reason.starts_with("Sale "))
             .map(|m| -(m.units as f64))
             .fold(0.0, |sum, units| sum + units)
             / self.units.max(1) as f64
@@ -388,7 +418,7 @@ impl Session {
             return Ok(vec![]);
         }
         let defaults = self.settings(id)?;
-        db.execute_batch(PLANS)?;
+        planning_schema(db)?;
         db.execute_batch(MOVEMENTS)?;
         let categories: std::collections::HashMap<String, String> =
             if db.table_exists(None, "categories")? {
@@ -400,15 +430,15 @@ impl Session {
             };
         let mut rows=db.prepare("SELECT i.id,i.name,i.sku,coalesce(i.preset_key,''),coalesce(v.name,''),coalesce(i.supplier,''),
             coalesce(b.units,i.opening),i.cost,coalesce(p.point,?2),coalesce(p.qty,?3),l.days,i.archived,i.kind,
-            coalesce(p.applied,0),coalesce(p.hidden,0)
+            coalesce(p.applied,0),coalesce(p.hidden,0),l.source,l.supplier_days,l.safety
             FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
             LEFT JOIN suppliers v ON v.company=i.company_id AND v.id=i.supplier
             LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id
-            LEFT JOIN lead_times l ON l.company=i.company_id AND l.supplier=i.supplier
+            JOIN effective_plans l ON l.company_id=i.company_id AND l.id=i.id
             WHERE i.company_id=?1 ORDER BY i.name,i.id")?.query_map(params![a.slots.company,defaults.point,defaults.quantity],|r|
             Ok(Row{key:r.get(0)?,name:r.get(1)?,sku:r.get(2)?,category:r.get(3)?,supplier:r.get(4)?,vendor:r.get(5)?,
             units:r.get(6)?,cost:r.get(7)?,point:r.get(8)?,qty:r.get(9)?,lead:r.get(10)?,archived:r.get(11)?,
-            kind:r.get(12)?,applied:r.get(13)?,hidden:r.get(14)?,moves:vec![]}))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            kind:r.get(12)?,applied:r.get(13)?,hidden:r.get(14)?,lead_source:r.get(15)?,supplier_lead:r.get(16)?,safety:r.get(17)?,moves:vec![]}))?.collect::<rusqlite::Result<Vec<_>>>()?;
         for row in &mut rows {
             row.category = super::super::registry::PRESETS
                 .iter()
@@ -462,6 +492,7 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
     s.receive(79, &po, 1, "partial", &[orders::Line::new(&key, 2, 120)])?;
     s.cancel_order(79, &po, 2)?;
     let metrics = s.spend(79)?;
+    assert_eq!(metrics[0].accuracy(), Some(67));
     assert_eq!(metrics[0].amount, 240);
     assert_eq!(metrics[0].complete, 0);
     let line = orders::Line::new(&key, 1, 135);
@@ -477,7 +508,7 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
             row.accuracy(),
             row.on_time()
         ),
-        (375, 1, Some(1), Some(100), Some(100))
+        (375, 1, Some(1), Some(75), Some(100))
     );
     let next = s.submit_order(
         79,
@@ -505,6 +536,7 @@ fn cancelled_partial_spend_is_retained() -> Result<()> {
         .records()
         .collect::<std::result::Result<Vec<_>, _>>()?;
     assert_eq!(records.len(), 3);
+    assert_eq!(&records[0][11], "75");
     assert_eq!(
         records
             .iter()
@@ -584,14 +616,29 @@ fn single_plan_uses_only_its_own_movements_and_shares_vendor_lead() -> Result<()
     let coffee = add("Coffee")?;
     s.adjust(81, &tea, -9, "Sale A")?;
     s.adjust(81, &coffee, -800, "Sale B")?;
-    assert!(s.change_plan(81, &tea, Change::Apply).is_err());
+    assert!(
+        s.stock_report(81, 90)?
+            .iter()
+            .all(|r| r.lead == Some(7) && r.lead_source == "Item default")
+    );
+    let db = &s.authorize(81, Operation::Settings)?.books;
+    let legacy = db.unchecked_transaction()?;
+    legacy.execute("DELETE FROM item_details WHERE item=?", [&tea])?;
+    assert!(
+        s.stock_report(81, 90)?
+            .iter()
+            .any(|r| r.key == tea && r.lead.is_none())
+    );
+    legacy.rollback()?;
     s.change_plan(81, &tea, Change::Hide(true))?;
     s.change_plan(81, &tea, Change::Lead(5))?;
     let rows = s.stock_report(81, 90)?;
     assert_eq!(rows.len(), 2);
     assert!(rows.iter().all(|r| r.lead == Some(5) && r.hidden == (r.key == tea)));
     let row = rows.iter().find(|r| r.key == tea).unwrap();
-    let expected = forecast(&row.moves, row.lead, row.units).suggested.unwrap();
+    let expected = forecast(&row.moves, row.lead, row.units, row.safety)
+        .suggested
+        .unwrap();
     s.change_plan(81, &tea, Change::Hide(false))?;
     s.change_plan(81, &tea, Change::Apply)?;
     assert!(s.change_plan(81, &tea, Change::Apply).is_err());
@@ -604,6 +651,21 @@ fn single_plan_uses_only_its_own_movements_and_shares_vendor_lead() -> Result<()
     assert!(s.change_plan(81, &tea, Change::Undo).is_err());
     let restored = s.stock_report(81, 90)?.into_iter().find(|r| r.key == tea).unwrap();
     assert_eq!((restored.point, restored.qty), (row.point, row.qty));
+    s.change_plan(81, &tea, Change::Lead(0))?;
+    let mut item = s.catalog_item(81, &tea)?;
+    item.lead = Some(4);
+    item.safety = Some(2.);
+    s.save_item(81, &item, &[])?;
+    let plans = s.stock_report(81, 90)?;
+    assert!(
+        plans
+            .iter()
+            .any(|r| r.key == tea && r.lead == Some(4) && r.safety == 2.)
+    );
+    assert!(plans.iter().any(|r| r.key == coffee && r.lead == Some(0)));
+    item.lead = None;
+    s.save_item(81, &item, &[])?;
+    assert!(s.stock_report(81, 90)?.iter().all(|r| r.lead == Some(0)));
     s.archive_item(81, &tea)?;
     assert!(s.change_plan(81, &tea, Change::Hide(true)).is_err());
     Ok(())
@@ -618,8 +680,8 @@ pub struct Spend {
     pub dated: usize,
     lead_days: u64,
     lead_count: u64,
-    matched: usize,
-    lines: usize,
+    received_units: u128,
+    ordered_units: u128,
     pub deliveries: Vec<orders::Delivery>,
 }
 impl Spend {
@@ -627,7 +689,9 @@ impl Spend {
         (self.lead_count > 0).then(|| (self.lead_days + self.lead_count / 2) / self.lead_count)
     }
     pub fn accuracy(&self) -> Option<usize> {
-        (self.lines > 0).then(|| (100 * self.matched + self.lines / 2) / self.lines)
+        (self.ordered_units > 0).then(|| {
+            ((100 * self.received_units + self.ordered_units / 2) / self.ordered_units) as usize
+        })
     }
     pub fn on_time(&self) -> Option<usize> {
         (self.dated > 0).then(|| (100 * self.punctual + self.dated / 2) / self.dated)
@@ -679,10 +743,14 @@ impl Session {
                 .entry(&order.supplier)
                 .or_insert_with(Spend::default);
             entry.name.clone_from(&order.party);
+            if matches!(order.status.as_str(), "Received" | "Cancelled") {
+                for line in &order.lines {
+                    entry.ordered_units += u128::try_from(line.qty)?;
+                    entry.received_units += u128::try_from(line.received)?;
+                }
+            }
             if order.status == "Received" {
                 entry.complete += 1;
-                entry.lines += order.lines.len();
-                entry.matched += order.lines.iter().filter(|l| l.qty == l.received).count();
                 if let Some(days) = days {
                     entry.lead_days += days;
                     entry.lead_count += 1;
@@ -710,24 +778,28 @@ fn sparse_history_needs_a_known_lead_time() {
             reason: "Count".into(),
             day: String::new(),
             weekend: false,
+            reversed: false,
+            unresolved: false,
         })
         .collect();
-    assert_eq!(forecast(&moves, None, 0).suggested, None);
+    assert_eq!(forecast(&moves, None, 0, 1.5).suggested, None);
     moves.push(Movement {
         age: 0,
         units: -85,
         reason: "Sale A".into(),
         day: String::new(),
         weekend: true,
+        reversed: false,
+        unresolved: false,
     });
-    let f = forecast(&moves, Some(2), 0);
+    let f = forecast(&moves, Some(2), 0, 1.5);
     assert_eq!(f.suggested.map(|x| x.1), Some(33));
     assert_eq!(f.alerts, ["Quantity spike", "Unusual weekend", "Frequent adjustments"]);
     assert_eq!(movement_alerts(&moves, |_, _| {}), f.alerts);
     assert!(movement_alerts(&moves[..4], |_, _| {}).is_empty());
     assert_eq!(movement_alerts(&moves[..5], |_, _| {}), ["Frequent adjustments"]);
     assert_eq!(f.remaining, Some(0));
-    assert_eq!(forecast(&[], Some(2), 0).suggested, Some((0, 1)));
+    assert_eq!(forecast(&[], Some(2), 0, 1.5).suggested, Some((0, 1)));
 }
 pub struct Forecast {
     pub mean: f64,
@@ -747,7 +819,7 @@ fn movement_alerts(
     let mut alerts = vec![];
     for (n, m) in moves.iter().enumerate() {
         let qty = (m.units as f64).abs();
-        if m.age <= 90 && m.units < 0 {
+        if !m.reversed && m.age < 90 && m.units < 0 {
             consumption(m.age.min(89), qty)
         }
         if n >= 5 {
@@ -770,7 +842,7 @@ fn movement_alerts(
     alerts
 }
 
-pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64) -> Forecast {
+pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64, safety: f64) -> Forecast {
     let mut daily = [0.; 90];
     let alerts = movement_alerts(moves, |day, qty| daily[day] += qty);
     let mean = daily.iter().sum::<f64>() / 90.;
@@ -784,7 +856,7 @@ pub fn forecast(moves: &[Movement], lead: Option<i64>, units: i64) -> Forecast {
     let suggested = lead.map(|days| {
         let days = days as f64;
         (
-            (mean * days + 1.5 * deviation * days.max(1.).sqrt()).ceil() as i64,
+            (mean * days + safety * deviation * days.max(1.).sqrt()).ceil() as i64,
             (mean * (days + 30.)).ceil().max(1.) as i64,
         )
     });
@@ -812,7 +884,7 @@ impl Session {
         if !tx.table_exists(None, "opening_movements")? {
             return Err("Inactive item".into());
         }
-        tx.execute_batch(PLANS)?;
+        planning_schema(&tx)?;
         let c = &a.slots.company;
         let (vendor, applied): (String, bool) = tx
             .query_row(
@@ -843,19 +915,19 @@ impl Session {
             }
             Change::Apply if !applied => {
                 tx.execute_batch(MOVEMENTS)?;
-                let (units, lead): (i64, Option<i64>) = tx.query_row(
-                    "SELECT coalesce(b.units,i.opening),l.days
+                let (units, lead,safety): (i64, Option<i64>,f64) = tx.query_row(
+                    "SELECT coalesce(b.units,i.opening),l.days,l.safety
                      FROM stock_items i LEFT JOIN balances b ON b.company=i.company_id AND b.item=i.id
-                     LEFT JOIN lead_times l ON l.company=i.company_id AND l.supplier=i.supplier
+                     JOIN effective_plans l ON l.company_id=i.company_id AND l.id=i.id
                      WHERE i.company_id=? AND i.id=?",
                     (c, key),
-                    |r| Ok((r.get(0)?, r.get(1)?)),
+                    |r| Ok((r.get(0)?, r.get(1)?,r.get(2)?)),
                 )?;
                 let moves = tx
                     .prepare(&format!("{MOVEMENT_WINDOW} AND item=?3 ORDER BY created,rowid"))?
                     .query_map((c, 90, key), Movement::from_row)?
                     .collect::<rusqlite::Result<Vec<_>>>()?;
-                let (point, qty) = forecast(&moves, lead, units)
+                let (point, qty) = forecast(&moves, lead, units, safety)
                     .suggested
                     .ok_or("Missing lead time")?;
                 tx.execute("UPDATE plans SET previous_point=point,previous_qty=qty,point=?,qty=?,applied=1 WHERE company=? AND item=?",(point,qty,c,key))?;
@@ -1077,4 +1149,21 @@ fn catalog_search_text_and_reporting_categories() -> Result<()> {
     session.set_classification(id, "group:grocery", false)?;
     check("Pantry")?;
     Ok(())
+}
+
+#[test]
+fn forty_five_days_of_two_and_forty_five_zero_days() {
+    let moves: Vec<_> = (0..45)
+        .map(|age| Movement {
+            age,
+            units: -2,
+            day: String::new(),
+            reason: "Sale".into(),
+            weekend: false,
+            reversed: false,
+            unresolved: false,
+        })
+        .collect();
+    assert_eq!(forecast(&moves, Some(4), 10, 1.).suggested, Some((6, 34)));
+    assert_eq!(forecast(&moves, Some(4), 10, 2.).suggested, Some((8, 34)));
 }

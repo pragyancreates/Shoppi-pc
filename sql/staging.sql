@@ -13,7 +13,12 @@ create table pc_stage.destinations(
 create table pc_stage.transfers(
     company uuid primary key references pc_stage.destinations,
     transfer uuid unique not null,
-    manifest jsonb not null
+    manifest jsonb not null,
+    content uuid
+);
+-- Existing transfers use their content ID as the first attempt ID.
+create table pc_stage.rejections(
+    transfer uuid primary key, company uuid not null, content uuid not null
 );
 create table pc_stage.parts(
     transfer uuid references pc_stage.transfers(transfer),
@@ -52,6 +57,10 @@ declare
 begin
     select * into strict target from pc_stage.destinations d
         where d.company=destination and d.owner_id=auth.uid() and d.enabled for update;
+    if action in ('resolve','activate','status') and exists(
+        select from pc_stage.rejections where company=destination and transfer=transfer_id) then
+        return jsonb_build_object('transfer',transfer_id,'state','rejected');
+    end if;
     if action in ('resolve','activate','status') then
         select r.* into strict checked from pc_stage.reviews r
           join pc_stage.transfers t using(transfer)
@@ -103,7 +112,23 @@ begin
         or (select jsonb_object_agg(key,value-'id') from jsonb_each(users)) is distinct from manifest->'staff'
         then raise exception 'Verify staff assignments'; end if;
     select * into saved from pc_stage.transfers where company=destination;
-    if found and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users))) then
+    if action='review' and coalesce(saved.content,saved.transfer)=transfer_id
+       and saved.manifest=(manifest || jsonb_build_object('users',users)) then
+        transfer_id := saved.transfer;
+    end if;
+    if action='retry' then
+        if saved.transfer is distinct from transfer_id or saved.manifest is distinct from manifest
+           or manifest->'users' is distinct from users
+           or not exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome='rejected' and r.manifest=saved.manifest)
+           then raise exception 'Review the current rejection before retrying'; end if;
+        insert into pc_stage.rejections values(transfer_id,destination,coalesce(saved.content,transfer_id));
+        delete from pc_stage.reviews where transfer=transfer_id;
+        delete from pc_stage.parts where transfer=transfer_id;
+        update pc_stage.transfers set content=coalesce(content,transfer), transfer=gen_random_uuid()
+            where company=destination returning transfer into transfer_id;
+        return jsonb_build_object('attempt',transfer_id,'next',0,'complete',false);
+    end if;
+    if saved.transfer is not null and (saved.transfer<>transfer_id or saved.manifest<>(manifest || jsonb_build_object('users',users))) then
         if saved.transfer=transfer_id or action not in ('review','begin')
            or saved.manifest->>'source' is distinct from manifest->>'source'
            or exists(select from pc_stage.reviews where transfer=saved.transfer and outcome='active')
@@ -112,6 +137,7 @@ begin
     end if;
     if action in ('activate','status') then
         if checked.report->>'transfer' is distinct from transfer_id::text
+           or coalesce(checked.report->>'content',checked.report->>'transfer') is distinct from coalesce(saved.content,saved.transfer)::text
            or checked.report->'counts' is distinct from manifest->'counts'
            or (select jsonb_agg(encode(sha256(payload),'hex') order by part)
                from pc_stage.parts where transfer=transfer_id) is distinct from manifest->'parts'
@@ -130,8 +156,12 @@ begin
     end if;
     if action='review' then
         return jsonb_build_object('users',users,'capacity',target.capacity,'destination',destination,
+            'attempt',transfer_id,'rejected',exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome='rejected'),
             'replace',replacing,'verified',exists(select from pc_stage.reviews r where r.transfer=transfer_id and r.outcome is null));
     end if;
+    if exists(select from pc_stage.rejections where transfer=transfer_id)
+       or exists(select from pc_stage.reviews where transfer=transfer_id and outcome is not null)
+       then raise exception 'Attempt closed'; end if;
     if action='begin' and manifest->'users' is distinct from users then
         raise exception 'Reviewed mapping changed';
     end if;
@@ -139,11 +169,13 @@ begin
         -- Supersede only the exact unactivated snapshot reviewed by the owner.
         if replacing is not null then
             if replaces is distinct from replacing then raise exception 'Review changed source'; end if;
+            insert into pc_stage.rejections select replacing,destination,coalesce(saved.content,replacing)
+                where exists(select from pc_stage.reviews where transfer=replacing and outcome='rejected');
             delete from pc_stage.reviews where transfer=replacing;
             delete from pc_stage.parts where transfer=replacing;
             delete from pc_stage.transfers where transfer=replacing;
         end if;
-        insert into pc_stage.transfers values(destination,transfer_id,manifest || jsonb_build_object('users',users))
+        insert into pc_stage.transfers values(destination,transfer_id,manifest || jsonb_build_object('users',users),transfer_id)
             on conflict(company) do nothing;
     elsif action='part' and saved.transfer=transfer_id and part_no between 0 and chunks-1 then
         part_bytes := decode(data64,'base64');

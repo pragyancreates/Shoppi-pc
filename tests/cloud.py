@@ -126,6 +126,29 @@ with tempfile.TemporaryDirectory() as data:
             assert db.execute(rpc, ("activate",transfer)).fetchone()[0]["state"] == "rejected"
             assert not db.execute("select id from invoices where company_id=%s",
                                   ("00000000-0000-4000-8000-000000000001",)).fetchall()
+        assert db.execute(rpc, ("resolve",transfer)).fetchone()[0]["state"] == "rejected"
+    # Reconnect after committing the refusal. Only one retry can succeed.
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users["admin"],))
+        destination, manifest = db.execute("select company,manifest from pc_stage.transfers where transfer=%s",(transfer,)).fetchone()
+        from psycopg.types.json import Jsonb
+        retry = "select public.pc_transfer(%s,%s,%s,'retry')"
+        args = (destination, transfer, Jsonb(manifest))
+        successor = db.execute(retry,args).fetchone()[0]["attempt"]
+        assert successor != str(transfer)
+        try:
+            with db.transaction():
+                db.execute(retry,args)
+        except psycopg.errors.RaiseException:
+            pass
+        else:
+            raise AssertionError("Duplicate retry was accepted")
+        for action in ("activate","resolve"):
+            assert db.execute("select public.pc_transfer(%s,%s,%s,%s)", (*args,action)).fetchone()[0]["state"]=="rejected"
+    exercise("resume")
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        report = reconcile(db,"target/debug/shoppi",successor)
+        assert report["content"] == str(transfer) and report["transfer"] == successor
     exercise("activate")
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
         assert db.execute("select outcome from pc_stage.reviews").fetchone() == ("active",)
@@ -141,9 +164,17 @@ with tempfile.TemporaryDirectory() as data:
         transfer, = db.execute("select transfer from pc_stage.transfers where company=%s", (year,)).fetchone()
         report = reconcile(db, "target/debug/shoppi", transfer)
         assert len(report["invoices"]) == 1096
+        groups = report["groups"]
+        assert not set(groups).intersection({"backup_info","alert_state","invoice_drafts","pending_receipts"})
+        assert groups["purchase_suppliers"][0]["ledger"] == "ledger-mill"
+        assert len(groups["item_lead_overrides"]) == 2
+        assert sum(bool(m["sale_line"]) for m in groups["adjustments"]) == 1095
         before = db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
     exercise("year-activate")
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        published = db.execute("select report from pc_stage.reviews where transfer=%s",(transfer,)).fetchone()[0]
+        for table in ("item_lead_overrides","purchase_suppliers","adjustments","item_details"):
+            assert published["groups"][table] == groups[table]
         assert before == db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
         assert db.execute("select count(*),sum(grand_total) from invoices where company_id=%s", (year,)).fetchone() == (1098,22037.5)
         assert db.execute("select current_stock from stock_items where company_id=%s and name='Tracked'", (year,)).fetchone() == (105,)

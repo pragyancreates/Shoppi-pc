@@ -582,7 +582,7 @@ pub(super) fn view(
                 ));
             rows.retain(|r| !r.archived && r.kind == "Tracked" && r.hidden == state.hidden);
             rows.sort_by_key(|r| {
-                forecast(&r.moves, r.lead, r.units)
+                forecast(&r.moves, r.lead, r.units, r.safety)
                     .remaining
                     .unwrap_or(i64::MAX)
             });
@@ -665,7 +665,7 @@ pub(super) fn view(
         }
         for r in &rows {
             if insights {
-                let f = forecast(&r.moves, r.lead, r.units);
+                let f = forecast(&r.moves, r.lead, r.units, r.safety);
                 let urgent = f.remaining.zip(r.lead).is_some_and(|(d, l)| d <= l);
                 if state.urgent && !urgent {
                     continue;
@@ -717,10 +717,19 @@ pub(super) fn view(
                 if !r.vendor.is_empty() {
                     el = el.child(change(
                         Change::Lead(0),
-                        &format!("Set {} lead time · {}", r.supplier, show(r.lead)),
+                        &format!("Set {} lead time · {}", r.supplier, show(r.supplier_lead)),
                         "set",
                     ))
                 }
+                el = el.child(
+                    caption(format!(
+                        "Effective lead · {} days ({}) · safety ×{}",
+                        show(r.lead),
+                        r.lead_source,
+                        r.safety
+                    ))
+                    .wrap(),
+                );
                 let label = caption(format!("Reorder at {} · quantity {}", r.point, r.qty));
                 el = el.child(if let Some(m) = plot.marker.as_ref().filter(|m| m.matches(&r.key, r.point, width)) {
                     row().center_y().gap(10.).child(label).child(m.track(p))
@@ -754,6 +763,15 @@ pub(super) fn view(
                     max,
                 ));
 
+                let unresolved = r.moves.iter().filter(|m| m.unresolved).count();
+                if unresolved > 0 {
+                    el = el.child(
+                        caption(format!(
+                            "{unresolved} unlinked movements · check stock history"
+                        ))
+                        .wrap(),
+                    );
+                }
                 for m in &r.moves {
                     el = el
                         .child(caption(format!("{} · {:+} · {}", m.day, m.units, m.reason)).wrap());

@@ -175,7 +175,7 @@ fn catalog(
                 "LED TV" | "Inverter AC" | "Washer" | "FrostFree Fridge" => 10000 + rng.pick(80000),
                 _ => 1000 + rng.pick(9000),
             } as i64;
-        let item = Item {
+        let mut item = Item {
             id: key(3, i),
             description: format!("{name} {model}"),
             name,
@@ -199,6 +199,24 @@ fn catalog(
             unit: "pcs".into(),
             ..Default::default()
         };
+        if p.items == 1200 && i >= 1198 {
+            let television = i == 1198;
+            item.name = if television {
+                "Review television"
+            } else {
+                "Review fan"
+            }
+            .into();
+            item.model = if television {
+                "TV-REVIEW"
+            } else {
+                "FAN-REVIEW"
+            }
+            .into();
+            item.code = if television { "8528" } else { "8414" }.into();
+            item.price = if television { 3000000 } else { 500000 };
+            item.gst = if television { 1800 } else { 500 };
+        }
         db.prepare_cached(
             "INSERT INTO stock_items VALUES(?,?,?,'',?,?,?,?,?,NULL,'',?,?,?,?,?, ?,?,0,?)",
         )?
@@ -307,7 +325,7 @@ fn purchase(
         (c, &item.id),
     )?;
     db.execute(
-        "INSERT INTO adjustments VALUES(?,?,1,?,'owner',?)",
+        "INSERT INTO adjustments(company,item,delta,reason,actor,created) VALUES(?,?,1,?,'owner',?)",
         (c, &item.id, &number, date),
     )?;
     // Supplier payments are read-only reference entries in the desktop Daybook.
@@ -457,6 +475,14 @@ fn populate(db: &Connection, c: &str, p: &Profile, as_of: &str) -> Result<()> {
                 },
             });
         }
+        if p.items == 5000 && n == 0 {
+            for j in [98, 99] {
+                draft.lines[j].product.name = "Later billed item".into();
+            }
+        }
+        if p.items == 5000 && (1..=51).contains(&n) {
+            draft.lines[0].product.name = "Page boundary item".into();
+        }
         let t = quote(&draft.lines, "18", &draft.fields[7], "", walk)?;
         if !walk && (n % 25 == 0 || (first && b <= 100 && b % 25 == 0)) {
             draft.payment = "Partial".into();
@@ -512,7 +538,7 @@ fn populate(db: &Connection, c: &str, p: &Profile, as_of: &str) -> Result<()> {
         }
         db.execute("INSERT INTO invoice_seals VALUES(?,?)", (c, &invoice))?;
     }
-    db.execute("UPDATE adjustments SET created=(SELECT business_date FROM posted_invoices WHERE company=adjustments.company AND invoice=substr(reason,6)) WHERE reason LIKE 'Sale %'",[])?;
+    db.execute("UPDATE adjustments SET created=(SELECT business_date FROM posted_invoices WHERE company=adjustments.company AND invoice=sale_invoice) WHERE sale_line IS NOT NULL",[])?;
     Ok(())
 }
 
@@ -554,6 +580,8 @@ fn verify(db: &Connection, p: &Profile) -> Result<String> {
         "SELECT json_array(id,name) FROM suppliers ORDER BY id",
         "SELECT json_array(id,name,village) FROM buyer_profiles ORDER BY id",
         "SELECT json_array(id,name,model,price,cost,gst,category,supplier,opening,units) FROM stock_items JOIN balances ON id=item ORDER BY id",
+        "SELECT json_array(item,lead,safety) FROM item_details ORDER BY item",
+        "SELECT json_array(h.number,l.position,a.item,a.delta) FROM adjustments a JOIN billed_lines l ON a.sale_line=l.line JOIN posted_invoices h ON a.sale_invoice=h.invoice ORDER BY h.number,l.position",
         "SELECT snapshot FROM purchase_versions ORDER BY number,revision",
         "SELECT json_array(number,day,amount) FROM deliveries ORDER BY number",
         "SELECT json_array(number,business_date,party,particulars,method,debit) FROM reference_vouchers ORDER BY number",
@@ -565,6 +593,19 @@ fn verify(db: &Connection, p: &Profile) -> Result<String> {
         for row in stmt.query_map([], |r| r.get::<_, String>(0))? {
             hash.update(row?.as_bytes());
             hash.update(b"\n");
+        }
+    }
+    if db.table_exists(None, "item_lead_overrides")? {
+        for row in db
+            .prepare("SELECT json_array(item,days) FROM item_lead_overrides ORDER BY item")?
+            .query_map([], |r| r.get::<_, String>(0))?
+        {
+            hash.update(row?.as_bytes());
+        }
+    }
+    if db.table_exists(None, "purchase_suppliers")? {
+        for row in db.prepare("SELECT json_array(voucher,ledger,supplier) FROM purchase_suppliers ORDER BY voucher")?.query_map([],|r|r.get::<_,String>(0))? {
+            hash.update(row?.as_bytes());
         }
     }
     Ok(format!("{:x}", hash.finalize()))
@@ -625,11 +666,34 @@ fn generate_synthetic_books() -> Result<()> {
             let a = s.authorize(id, Operation::Inventory)?;
             let tx = a.books.unchecked_transaction()?;
             populate(&tx, &a.slots.company, &p, &as_of)?;
+            if name == "recent" {
+                // Dedicated SKU, outside the generated sales and delivery ranges.
+                let item = key(3, 1199);
+                tx.execute_batch(
+                    super::super::super::backup::known_table("item_lead_overrides").unwrap(),
+                )?;
+                tx.execute(
+                    "INSERT INTO item_lead_overrides VALUES(?,?,4)",
+                    (&a.slots.company, &item),
+                )?;
+                tx.execute("UPDATE item_details SET safety=2.0 WHERE item=?", [&item])?;
+                tx.execute("UPDATE balances SET units=units-90 WHERE item=?", [&item])?;
+                for age in 0..45 {
+                    tx.execute(
+                        "INSERT INTO adjustments(company,item,delta,reason,actor,created)
+                        VALUES(?,?,-2,'Controlled demand','owner',date(?,?))",
+                        (&a.slots.company, &item, &as_of, format!("-{age} days")),
+                    )?;
+                }
+            }
             if name == "imports" {
                 tx.execute_batch("UPDATE stock_items SET preset_key=CASE category
                     WHEN 'Televisions' THEN 'television' WHEN 'Refrigeration' THEN 'refrigerator'
                     WHEN 'Washing Machines' THEN 'washing_machine' WHEN 'Air Conditioners' THEN 'air_conditioner'
                     WHEN 'Fans & Air' THEN 'fan' WHEN 'Power & Electrical' THEN 'stabilizer' END")?;
+                tx.execute_batch(
+                    super::super::super::backup::known_table("purchase_suppliers").unwrap(),
+                )?;
                 for n in 0..30 {
                     tx.execute(
                         "INSERT INTO reference_vouchers VALUES(?,?,date(?,?), 'Purchase',?,?,?,'',?,0)",
@@ -637,6 +701,17 @@ fn generate_synthetic_books() -> Result<()> {
                             format!("IMP/{}", 300 - n), supplier(n % p.vendors),
                             format!("{} (1 pcs)", TYPES[n % TYPES.len()]), 254099 + n * 18730],
                     )?;
+                    if n != 29 {
+                        tx.execute(
+                            "INSERT INTO purchase_suppliers VALUES(?,?,?,?)",
+                            (
+                                &a.slots.company,
+                                key(6, n),
+                                key(7, n % p.vendors),
+                                key(1, n % p.vendors),
+                            ),
+                        )?;
+                    }
                 }
             }
             tx.commit()?;
@@ -696,7 +771,11 @@ fn generate_synthetic_books() -> Result<()> {
             let start = Instant::now();
             let vendor = reopened.supplier_history(id, &key(1, 0))?;
             if name == "imports" {
-                assert!(vendor.deliveries.is_empty() && vendor.imports.len() == 2);
+                assert!(
+                    vendor.deliveries.is_empty()
+                        && vendor.imports.len() == 2
+                        && vendor.unassigned == 1
+                );
                 assert!(reopened.orders(id)?.is_empty());
             } else {
                 assert!(!vendor.deliveries.is_empty() && vendor.total > 0);
@@ -739,7 +818,62 @@ fn generate_synthetic_books() -> Result<()> {
             timings["six_invoice_reads_ms"] = (start.elapsed().as_millis() as u64).into();
             verify(db, &p)?
         };
-        let manifest = serde_json::json!({"profile":name,"version":if name == "directory" { 2 } else { 1 },"seed":42001,"as_of":as_of,
+        if name == "typical" {
+            let saved = base.join("typical.shoppi");
+            reopened.backup(id, OWNER, &saved)?;
+            let staging = base.join("recovery-source");
+            Store::restore(&staging, id, OWNER, &saved)?;
+            let source = Store::new(&staging, id)?.unlock(OWNER)?;
+            let mut draft = Draft {
+                submission: crate::store::uuid()?,
+                payment: "Paid".into(),
+                ..Default::default()
+            };
+            draft.fields[1] = "2026-03-31".into();
+            draft.fields[4] = "1".into();
+            draft.fields[7] = "18".into();
+            draft.lines.push(DraftLine {
+                product: source.catalog_item(id, &key(3, 1199))?,
+                units: 1,
+                discount: None,
+                note: String::new(),
+                serials: vec![],
+            });
+            source.autosave(id, &draft)?;
+            for (profile, posted) in [("owner-draft", false), ("owner-confirmation", true)] {
+                if posted {
+                    source.checkout(id, &draft)?;
+                }
+                let copy = base.join(format!("{profile}.shoppi"));
+                source.backup(id, OWNER, &copy)?;
+                Store::restore(&base.join(profile), id, OWNER, &copy)?;
+            }
+            let supplier = source.save_supplier(id, "", "Review deliveries", "")?;
+            let item = key(3, 1199);
+            for (token, ordered, received, price) in
+                [("review-part", 3, 2, 120), ("review-all", 1, 1, 135)]
+            {
+                let po = source.submit_order(
+                    id,
+                    None,
+                    &supplier,
+                    "",
+                    &[orders::Line::new(&item, ordered, price)],
+                )?;
+                source.receive(
+                    id,
+                    &po,
+                    1,
+                    token,
+                    &[orders::Line::new(&item, received, price)],
+                )?;
+                if received < ordered {
+                    source.cancel_order(id, &po, 2)?;
+                }
+            }
+            source.acknowledge(id, &text_id(draft.submission))?;
+        }
+        let manifest = serde_json::json!({"profile":name,"version":if name == "directory" { 3 } else if name=="empty" {1} else { 2 },"seed":42001,"as_of":as_of,
             "items":p.items,"invoices":p.invoices,"sha256":digest,"generation_ms":generated,"timings":timings,
             "reopen_and_check_ms":started.elapsed().as_millis()-generated});
         fs::write(

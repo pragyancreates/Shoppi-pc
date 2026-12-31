@@ -465,6 +465,8 @@ pub struct Item {
     pub quantity: Option<i64>,
     #[serde(default)]
     pub lead: Option<u32>,
+    #[serde(skip)]
+    pub default_lead: Option<u32>,
     #[serde(default)]
     pub safety: Option<f64>,
     #[serde(default)]
@@ -527,7 +529,7 @@ fn new_item_defaults_are_snapshots_and_zero_overrides_survive_reopening() -> Res
     )?;
     let a = s.catalog_item(107, &first)?;
     assert_eq!(
-        (a.point, a.quantity, a.lead, a.safety),
+        (a.point, a.quantity, a.default_lead, a.safety),
         (Some(17), Some(31), Some(12), Some(2.))
     );
     let mut z = s.catalog_item(107, &zero)?;
@@ -537,7 +539,7 @@ fn new_item_defaults_are_snapshots_and_zero_overrides_survive_reopening() -> Res
     assert_eq!((z.point, z.quantity), (Some(0), Some(0)));
     let b = s.catalog_item(107, &second)?;
     assert_eq!(
-        (b.point, b.quantity, b.lead, b.safety),
+        (b.point, b.quantity, b.default_lead, b.safety),
         (Some(5), Some(9), Some(2), Some(1.))
     );
     let other = super::Store::new(&root, 108)?;
@@ -604,7 +606,8 @@ impl Session {
         tx.execute_batch(planning::PLANS)?;
         if i.point.is_some_and(|v| v < 0)
             || i.quantity.is_some_and(|v| v < 0)
-            || i.lead == Some(0)
+            || i.lead.is_some_and(|v| v > 365)
+            || i.default_lead == Some(0)
             || i.safety.is_some_and(|v| !v.is_finite() || v < 1.)
         {
             return Err("Invalid reorder values".into());
@@ -702,12 +705,23 @@ impl Session {
                 id,
                 i.unit,
                 i.description,
-                i.lead.unwrap_or(lead),
+                i.default_lead.unwrap_or(lead),
                 i.safety.unwrap_or(safety),
-                i.lead,
+                i.default_lead,
                 i.safety
             ],
         )?;
+        tx.execute_batch(super::backup::known_table("item_lead_overrides").unwrap())?;
+        tx.execute(
+            "DELETE FROM item_lead_overrides WHERE company=? AND item=?",
+            (owner, &id),
+        )?;
+        if let Some(days) = i.lead {
+            tx.execute(
+                "INSERT INTO item_lead_overrides VALUES(?,?,?)",
+                (owner, &id, days),
+            )?;
+        }
         tx.execute("INSERT INTO plans(company,item,point,qty) VALUES(?,?,?,?)
             ON CONFLICT(company,item) DO UPDATE SET point=coalesce(?5,plans.point),qty=coalesce(?6,plans.qty)",
             params![owner,id,i.point.unwrap_or(point),i.quantity.unwrap_or(quantity),i.point,i.quantity])?;
@@ -849,6 +863,11 @@ impl Session {
         } else {
             ("'','',NULL,NULL", "")
         };
+        let override_days = if db.table_exists(None, "item_lead_overrides")? {
+            "(SELECT days FROM item_lead_overrides o WHERE o.company=i.company_id AND o.item=i.id)"
+        } else {
+            "NULL"
+        };
         let (plan, plan_join) = if db.table_exists(None, "plans")? {
             ("p.point,p.qty", "LEFT JOIN plans p ON p.company=i.company_id AND p.item=i.id")
         } else {
@@ -863,7 +882,7 @@ impl Session {
         let sql = format!(
             "SELECT id,name,source,brand,model,sku,barcode,coalesce(supplier,''),
             coalesce(preset_key,''),specs,price,cost,gst,code,kind,opening,needs,
-            category,archived,{details},{plan},{units}
+            category,archived,{details},{plan},{units},{override_days}
             FROM stock_items i {detail_join} {plan_join} {balance_join}
             WHERE company_id=?1 AND (?5 IS NULL OR id=?5) AND archived=(?2='Archived')
             AND (?6='' OR category=?6) AND (?7='' OR brand=?7) AND (?8='' OR supplier=?8)
@@ -886,33 +905,37 @@ impl Session {
                     facets[2],
                 ),
                 |r| {
-                    Ok((Item {
-                        id: r.get(0)?,
-                        name: r.get(1)?,
-                        source: r.get(2)?,
-                        brand: r.get(3)?,
-                        model: r.get(4)?,
-                        sku: r.get(5)?,
-                        barcode: r.get(6)?,
-                        supplier: r.get(7)?,
-                        preset: r.get(8)?,
-                        specs: r.get(9)?,
-                        price: r.get(10)?,
-                        cost: r.get(11)?,
-                        gst: r.get(12)?,
-                        code: r.get(13)?,
-                        kind: r.get(14)?,
-                        opening: r.get(15)?,
-                        needs: r.get(16)?,
-                        category: r.get(17)?,
-                        archived: r.get(18)?,
-                        unit: r.get(19)?,
-                        description: r.get(20)?,
-                        lead: r.get(21)?,
-                        safety: r.get(22)?,
-                        point: r.get(23)?,
-                        quantity: r.get(24)?,
-                    }, r.get(25)?))
+                    Ok((
+                        Item {
+                            id: r.get(0)?,
+                            name: r.get(1)?,
+                            source: r.get(2)?,
+                            brand: r.get(3)?,
+                            model: r.get(4)?,
+                            sku: r.get(5)?,
+                            barcode: r.get(6)?,
+                            supplier: r.get(7)?,
+                            preset: r.get(8)?,
+                            specs: r.get(9)?,
+                            price: r.get(10)?,
+                            cost: r.get(11)?,
+                            gst: r.get(12)?,
+                            code: r.get(13)?,
+                            kind: r.get(14)?,
+                            opening: r.get(15)?,
+                            needs: r.get(16)?,
+                            category: r.get(17)?,
+                            archived: r.get(18)?,
+                            unit: r.get(19)?,
+                            description: r.get(20)?,
+                            default_lead: r.get(21)?,
+                            lead: r.get(26)?,
+                            safety: r.get(22)?,
+                            point: r.get(23)?,
+                            quantity: r.get(24)?,
+                        },
+                        r.get(25)?,
+                    ))
                 },
             )?
             .collect::<rusqlite::Result<_>>()?;
@@ -938,6 +961,7 @@ fn catalog_preserves_lookahead_and_legacy_item_defaults() -> Result<()> {
             unit: "box".into(),
             description: format!("Batch {n}"),
             lead: Some(3),
+            default_lead: Some(7),
             safety: Some(1.5),
             point: Some(n),
             quantity: Some(0),
@@ -963,7 +987,7 @@ fn catalog_preserves_lookahead_and_legacy_item_defaults() -> Result<()> {
                 if !details {
                     item.unit.clear();
                     item.description.clear();
-                    item.lead = None;
+                    item.default_lead = None;
                     item.safety = None;
                 }
                 if !plans {
@@ -1095,6 +1119,7 @@ CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NUL
  PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
 CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,
  actor TEXT NOT NULL,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ sale_invoice TEXT,sale_line TEXT,
  FOREIGN KEY(company,item) REFERENCES balances(company,item)) STRICT;";
 
 impl Session {

@@ -284,6 +284,10 @@ fn concurrent_daily_numbers_follow_the_company_prefix_and_survive_restart() -> R
     assert_eq!(first.len(), 50);
     assert_eq!(first[0].number, "SALE-51");
     assert_eq!(s.invoices(10, "", 1, false)?.len(), 1);
+    let page = s.invoices(10, "Repair", 1, false)?;
+    assert_eq!(page.len(), 1);
+    assert_eq!(page[0].matches, 51);
+    assert!(first.iter().all(|r| r.key != page[0].key));
     assert_eq!(s.invoices(10, "sale-5", 0, true)?[0].number, "SALE-50");
     assert!(s.invoices(11, "", 0, false).is_err());
     let db = &s.authorize(10, Operation::Billing)?.books;
@@ -464,6 +468,10 @@ pub(crate) fn document_fixture(kind: &str) -> Result<(super::history::Invoice, [
     s.checkout(10, &d)?;
     let saved = s.invoice(10, &key)?;
     if kind == "mixed" {
+        let found = s.invoices(10, " tEa ", 0, false)?;
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].matches, 1);
+        assert_eq!(found[0].key, key);
         let book = s.export_daybook(10, ("2026-12-09", "2026-12-09"), "Sales", "tEa")?;
         assert_eq!((book.rows.len(), book.debit), (1, 34100));
         assert_eq!(book.rows[0].detail, "Desk");
@@ -730,6 +738,17 @@ fn partial_sale_reopens_with_full_voucher_stock_and_opening_debt() -> Result<()>
     admin.delete_invoice(10, &deleted)?;
     assert_eq!(s.history(10, &item.id)?.0, -1);
     assert_eq!(s.history(10, &item.id)?.1.len(), 5);
+    let report = admin.stock_report(10, 90)?;
+    let row = report.iter().find(|r| r.key == item.id).unwrap();
+    assert_eq!(row.moves.iter().filter(|m| m.reversed).count(), 2);
+    assert_eq!(row.turnover(), 6.);
+    let db = &admin.authorize(10, Operation::Billing)?.books;
+    db.execute("UPDATE adjustments SET created=datetime('now','-100 days') WHERE sale_invoice=? AND delta>0",[&deleted])?;
+    let report = admin.stock_report(10, 90)?;
+    assert_eq!(
+        report.iter().find(|r| r.key == item.id).unwrap().turnover(),
+        6.
+    );
     assert_eq!(s.customers(10, "Ren")?[0].due, 0);
     assert_eq!(s.invoice_count(10)?, 2);
     assert!(s.invoice(10, &deleted).is_err());
@@ -781,8 +800,9 @@ pub(super) fn prepare_invoices(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-fn prepare_stock(db: &Connection) -> Result<()> {
+pub(super) fn prepare_stock(db: &Connection) -> Result<()> {
     db.execute_batch(super::MOVEMENTS)?;
+    upgrade_movements(db)?;
     // Previous books allowed only non-negative balances. Preserve movement order
     // and the composite foreign key while lifting that restriction for sales.
     if db
@@ -802,6 +822,41 @@ fn prepare_stock(db: &Connection) -> Result<()> {
             DROP TABLE old_adjustments; DROP TABLE old_balances;",
         )?;
     }
+    db.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS sale_direction ON adjustments(company,sale_line,delta>0) WHERE sale_line IS NOT NULL")?;
+    Ok(())
+}
+
+// V1 adjustments have no line identity. Only backfill a one-to-one match
+// with a surviving normalized stock issue, its invoice and original cashier.
+pub(super) fn upgrade_movements(db: &Connection) -> Result<()> {
+    if db
+        .prepare("SELECT 1 FROM pragma_table_info('adjustments') WHERE name='sale_line'")?
+        .exists([])?
+    {
+        return Ok(());
+    }
+    db.execute_batch(
+        "SAVEPOINT movement_v2;
+        ALTER TABLE adjustments ADD COLUMN sale_invoice TEXT;
+        ALTER TABLE adjustments ADD COLUMN sale_line TEXT;",
+    )?;
+    if db.table_exists(None, "posted_invoices")? && db.table_exists(None, "stock_issues")? {
+        db.execute_batch(
+            "WITH candidates AS MATERIALIZED (
+            SELECT a.rowid movement,h.invoice,s.item_id,
+                   count(*) OVER(PARTITION BY a.rowid) lines,
+                   count(*) OVER(PARTITION BY s.company_id,s.item_id) movements
+            FROM adjustments a JOIN posted_invoices h ON h.company=a.company
+                AND h.invoice=substr(a.reason,6) AND a.actor=h.cashier
+            JOIN billed_lines l ON l.company=h.company AND l.invoice=h.invoice AND l.product=a.item
+            JOIN stock_issues s ON s.company_id=l.company AND s.item_id=l.line
+                AND s.product=a.item AND s.units=-a.delta
+            WHERE a.reason GLOB 'Sale *')
+            UPDATE adjustments SET sale_invoice=c.invoice,sale_line=c.item_id
+            FROM candidates c WHERE adjustments.rowid=c.movement AND c.lines=1 AND c.movements=1;",
+        )?;
+    }
+    db.execute_batch("RELEASE movement_v2")?;
     Ok(())
 }
 
@@ -940,8 +995,8 @@ fn save_line(
         WHERE company_id=?1 AND id=?2 ON CONFLICT(company,item) DO UPDATE SET units=units-?3 RETURNING units",
         (company,&p.id,row.units),|r|r.get(0))?;
     db.execute(
-        "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",
-        (company, &p.id, -row.units, format!("Sale {invoice}"), actor),
+        "INSERT INTO adjustments(company,item,delta,reason,actor,sale_invoice,sale_line) VALUES(?,?,?,?,?,?,?)",
+        (company, &p.id, -row.units, format!("Sale {invoice}"), actor,invoice,&line),
     )?;
     Ok(remaining < 0)
 }
@@ -1154,6 +1209,9 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     s.save_settings(10, &shop)?;
     let (master, day, sale) = super::tally::historical_files(&root)?;
     std::fs::write(&day, sale)?;
+    let masters = std::fs::read_to_string(&master)?;
+    std::fs::write(&master,masters.replace("</ENVELOPE>",r#"<LEDGER NAME="Mill"><GUID>ledger-mill</GUID><PARENT>Sundry Creditors</PARENT></LEDGER></ENVELOPE>"#))?;
+    std::fs::write(&day,sale.replace("</ENVELOPE>",r#"<VOUCHER VCHTYPE="Purchase"><GUID>source-purchase</GUID><DATE>20240101</DATE><VOUCHERNUMBER>P/1</VOUCHERNUMBER><PARTYLEDGERNAME>Mill</PARTYLEDGERNAME><AMOUNT>25</AMOUNT></VOUCHER></ENVELOPE>"#))?;
     let bundle = s.review_xml(10, &[master, day])?;
     s.stage_import(10, &bundle)?;
     assert!(s.portable(10, "north", owner).is_err());
@@ -1170,6 +1228,8 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
             name: kind.into(),
             kind: kind.into(),
             price: 1000,
+            lead: Some(4),
+            safety: Some(2.),
             opening: if kind == "Tracked" { 1200 } else { 0 },
             ..Default::default()
         };
@@ -1196,7 +1256,9 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
             }
         }
     }
-    let mill = s.save_supplier(10, "", "Mill", "")?;
+    let mill = s.suppliers(10, "Mill", false, 0)?[0].id.clone();
+    s.save_supplier(10, &mill, "Renamed mill", "")?;
+    assert_eq!(s.supplier_history(10, &mill)?.total, 2500);
     let lines = [super::orders::Line::new(tracked, 5, 8000)];
     let partial = s.submit_order(10, None, &mill, "", &lines)?;
     let cancelled = s.submit_order(10, None, &mill, "", &lines)?;
@@ -1246,6 +1308,11 @@ fn portable_year_restores_every_invoice_and_stock_entry() -> Result<()> {
     assert_eq!(imported.debit, 11750);
     assert_eq!(restored.invoice(10, &imported.rows[0].key)?.header.due, 0);
     assert_eq!(restored.history(10, tracked)?.0, 107);
+    assert_eq!(
+        restored.supplier_history(10, &mill)?.imports[0].amount,
+        2500
+    );
+    assert_eq!(restored.catalog_item(10, tracked)?.lead, Some(4));
     assert_eq!(restored.order(10, &cancelled)?.status, "Cancelled");
     assert_eq!(
         restored.order(10, &partial)?.status,

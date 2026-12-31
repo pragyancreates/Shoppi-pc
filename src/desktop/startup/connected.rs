@@ -11,6 +11,7 @@ use zeroize::Zeroizing;
 pub(super) struct State {
     pending: Option<mpsc::Receiver<Result<Account, &'static str>>>,
     cancelled: Arc<AtomicBool>,
+    handoff: Option<Arc<cloud::actions::Handoff>>,
     account: Option<Account>,
     expires: f64,
     selected: Option<usize>,
@@ -22,6 +23,9 @@ pub(super) struct State {
 
 impl Drop for State {
     fn drop(&mut self) {
+        if let Some(h) = &self.handoff {
+            h.cancel();
+        }
         self.cancelled.store(true, Ordering::Release);
     }
 }
@@ -191,6 +195,7 @@ impl Startup {
             }
         }
         self.connected.pending = None;
+        self.connected.handoff = None;
         true
     }
 
@@ -244,6 +249,16 @@ impl Startup {
             .child(button(p, "sign-out", "Sign out", |s, tx| {
                 s.go(Page::Cloud, tx)
             }));
+        if account.outcome.is_some() {
+            for line in &account.page {
+                form = form.child(caption(line.clone()).w_full().wrap());
+            }
+            return form.child(button(p, "acknowledge", "Acknowledge result", |s, tx| {
+                if let Some(a) = s.connected.account.take() {
+                    s.connect(tx, move |_| a.acknowledge());
+                }
+            }));
+        }
         if account.retry.is_some() {
             for line in &account.page {
                 form = form.child(caption(line.clone()).wrap());
@@ -312,7 +327,19 @@ impl Startup {
                 form.child(button(
                     p,
                     "confirm",
-                    if review.verified { "Activate cloud books" } else { "Back up and stage or resume transfer" },
+                    if review.fresh && review.verified {
+                        "Create fresh copy and activate"
+                    } else if review.fresh && review.rejected {
+                        "Create fresh copy and retry"
+                    } else if review.fresh {
+                        "Create fresh copy and stage"
+                    } else if review.rejected {
+                        "Retry rejected transfer"
+                    } else if review.verified {
+                        "Activate cloud books"
+                    } else {
+                        "Back up and stage or resume transfer"
+                    },
                     Self::confirm_upgrade,
                 ))
             } else {
@@ -394,7 +421,9 @@ impl Startup {
                 .child(caption(submission.message.clone()).w_full().wrap())
                 .child(button(p, "confirm", "Confirm and save", |s, tx| {
                     if let Some(a) = s.connected.account.take() {
-                        s.connect(tx, move |_| a.submit());
+                        let handoff = Arc::new(cloud::actions::Handoff::default());
+                        s.connected.handoff = Some(handoff.clone());
+                        s.connect(tx, move |_| a.submit(&handoff));
                     }
                 }));
             {
@@ -594,7 +623,11 @@ impl Startup {
     pub(super) fn cloud_form(&self, p: &theme::Palette) -> El {
         let form = col().w_full().gap(10.);
         if self.connected.pending.is_some() {
-            return form.child(caption("Connecting… Go back to cancel."));
+            return form.child(caption(match &self.connected.handoff {
+                Some(h) if h.sent()=>"Submission pending. Back leaves this screen. Sign in again to check the result.",
+                Some(_)=>"Preparing submission. Back cancels only before sending. Check the result on return.",
+                None=>"Connecting… Go back to cancel.",
+            }));
         }
         if let Some(account) = &self.connected.account {
             return self.connected_home(form, p, account);

@@ -320,10 +320,12 @@ impl Account {
 
     pub fn recover(mut self) -> Result<Self> {
         let marker = self.marker()?;
+        let guard = scope_lock(&marker)?;
         let id = match std::fs::read_to_string(&marker) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(self),
             other => other.map_err(|_| FAILED)?,
         };
+        drop(guard);
         if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(FAILED);
         }
@@ -332,21 +334,31 @@ impl Account {
             Some(json!({"destination":self.id,
             "submission_id":id,"operation":"resolve","body":{}})),
             Some(&self.token),
-        )?;
+        ).map_err(|_| "Outcome pending. Sign in again to check before entering another payment.")?;
         let saved = result["saved"].as_bool().ok_or(FAILED)?;
-        std::fs::remove_file(marker).map_err(|_| FAILED)?;
+        self.outcome = Some(id.clone());
+        self.submission = None;
         self.page = vec![format!(
             "Previous submission {id} · {}",
             if saved {
                 "Saved. Do not repeat."
             } else {
-                "Not saved. You can enter it again."
+                "Not saved. Acknowledge before entering it again."
             }
         )];
         Ok(self)
     }
 
-    pub fn submit(mut self) -> Result<Self> {
+    pub fn acknowledge(mut self) -> Result<Self> {
+        let key = self.outcome.take().ok_or(INVALID)?;
+        self.refresh()?;
+        let marker = self.marker()?;
+        let _guard = scope_lock(&marker)?;
+        clear_matching(&marker, &key)?;
+        Ok(self)
+    }
+
+    pub fn submit(mut self, handoff: &Handoff) -> Result<Self> {
         use std::{fs, io::Write};
         let Some(pending) = self.submission.take() else {
             return Err(INVALID);
@@ -354,6 +366,7 @@ impl Account {
         let key = pending.body["submission_id"].as_str().ok_or(INVALID)?;
         self.refresh()?;
         let marker = self.marker()?;
+        let guard = scope_lock(&marker)?;
         let temp = marker.with_extension(key);
         let publish = || -> std::io::Result<()> {
             let mut file = fs::File::create_new(&temp)?;
@@ -373,26 +386,23 @@ impl Account {
         let result = publish();
         let _ = fs::remove_file(temp);
         result.map_err(|_| "Sign in again to resolve the previous submission.")?;
+        if !handoff.claim(2) {
+            clear_matching(&marker, key)?;
+            return Err("Cancelled before sending.");
+        }
+        drop(guard);
         let result = request(
             "/rest/v1/rpc/pc_submit",
             Some(pending.body.clone()),
             Some(&self.token),
         );
-        match result {
-            Ok(_) => {
-                fs::remove_file(marker).map_err(|_| FAILED)?;
-                self.page = vec![format!("Saved · {}", pending.message)]
-            }
-            Err(DENIED) => {
-                fs::remove_file(marker).map_err(|_| FAILED)?;
-                return Err("Cloud request refused. Check access and the submitted values.");
-            }
-            Err(_) => {
-                return Err(
-                    "Connection lost. Sign in to check the previous submission before entering it again.",
-                );
-            }
+        if result.is_err() {
+            return Err(
+                "Outcome pending. Sign in to check the previous submission before entering it again.",
+            );
         }
+        self.outcome = Some(key.to_owned());
+        self.page = vec![format!("Saved · {}", pending.message)];
         Ok(self)
     }
 }
@@ -423,7 +433,11 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
             .unwrap()
     }
     fn save(account: Account) -> Account {
-        let account = account.submit().unwrap();
+        let account = account
+            .submit(&Handoff::default())
+            .unwrap()
+            .acknowledge()
+            .unwrap();
         assert!(account.submission.is_none());
         account
     }
@@ -473,6 +487,20 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     staff = save(prepare(staff, Stock, &[item, "5", "Opening"]));
     let buyers = rows(&staff, "parties");
     let buyer = buyers[0]["id"].as_str().unwrap();
+    let cancelled = Handoff::default();
+    cancelled.cancel();
+    let abandoned =
+        super::password("staff@example.org", "synthetic-only-987", super::request).unwrap();
+    let abandoned = prepare(abandoned, Stock, &[item, "1", "Never sent"]);
+    assert!(matches!(
+        abandoned.submit(&cancelled),
+        Err("Cancelled before sending.")
+    ));
+    assert!(!staff.marker().unwrap().exists());
+    assert_eq!(
+        rows(&staff, "stock_items")[0]["current_stock"].as_f64(),
+        Some(5.)
+    );
     staff = prepare(staff, Sale, &["S/1", "2025-01-01", item, "2", buyer, "36"]);
     let pending = &staff.submission.as_ref().unwrap().body;
     // Discard the first response after commit, then recover through the same submission.
@@ -486,7 +514,9 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     std::fs::write(staff.marker().unwrap(), id).unwrap();
     staff = staff.recover().unwrap();
     assert!(staff.page[0].contains("Saved"));
-    staff = save(staff);
+    assert!(staff.marker().unwrap().exists());
+    staff = staff.recover().unwrap().acknowledge().unwrap();
+    assert!(!staff.marker().unwrap().exists());
     let invoices = rows(&staff, "invoices");
     assert_eq!(invoices.as_array().unwrap().len(), 1);
     assert_eq!(invoices[0]["grand_total"].as_f64(), Some(236.));
@@ -521,6 +551,7 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
     staff = late.recover().unwrap();
     assert!(staff.page[0].contains("Not saved"));
     assert!(request("/rest/v1/rpc/pc_submit", Some(attempt), Some(&staff.token)).is_err());
+    staff = staff.acknowledge().unwrap();
     let payment = [buyer, "2025-01-02", "36"];
     super::FAIL_READ.with(|slot| slot.set("parties"));
     staff = prepare(staff, Payment, &payment);
@@ -651,4 +682,63 @@ pub(super) fn rehearse(mut staff: Account, mut south: Account, north: Account) {
         assert_eq!(rows(&north, "tally_import_batches"), json!([]));
         std::fs::remove_dir_all(root).unwrap();
     }
+}
+
+#[derive(Default)]
+pub struct Handoff(std::sync::atomic::AtomicU8);
+
+impl Handoff {
+    fn claim(&self, state: u8) -> bool {
+        use std::sync::atomic::Ordering::SeqCst;
+        self.0.compare_exchange(0, state, SeqCst, SeqCst).is_ok()
+    }
+    pub fn cancel(&self) {
+        self.claim(1);
+    }
+    pub fn sent(&self) -> bool {
+        self.0.load(std::sync::atomic::Ordering::SeqCst) == 2
+    }
+}
+
+#[test]
+fn leaving_and_handing_off_exclude_each_other() {
+    let early = Handoff::default();
+    early.cancel();
+    assert!(!early.claim(2));
+    let late = Handoff::default();
+    assert!(late.claim(2));
+    late.cancel();
+    assert!(late.sent());
+}
+
+fn scope_lock(marker: &std::path::Path) -> Result<std::fs::File> {
+    let file = std::fs::File::options()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(marker.with_extension("lock"))
+        .map_err(|_| FAILED)?;
+    file.lock().map_err(|_| FAILED)?;
+    Ok(file)
+}
+fn clear_matching(marker: &std::path::Path, key: &str) -> Result<()> {
+    // Caller holds the scope lock through the comparison and removal.
+    if std::fs::read_to_string(marker).map_err(|_| FAILED)? != key {
+        return Err("Submission changed. Sign in to check it.");
+    }
+    std::fs::remove_file(marker).map_err(|_| FAILED)
+}
+
+#[test]
+fn stale_acknowledgement_keeps_the_next_windows_submission() {
+    let marker =
+        std::env::temp_dir().join(format!("submission-{:x?}", crate::store::uuid().unwrap()));
+    let guard = scope_lock(&marker).unwrap();
+    std::fs::write(&marker, "new").unwrap();
+    assert!(clear_matching(&marker, "old").is_err());
+    assert_eq!(std::fs::read_to_string(&marker).unwrap(), "new");
+    clear_matching(&marker, "new").unwrap();
+    drop(guard);
+    std::fs::remove_file(marker.with_extension("lock")).unwrap();
 }

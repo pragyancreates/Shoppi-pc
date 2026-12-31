@@ -71,6 +71,8 @@ pub struct Account {
     pub row_ids: Vec<String>,
     pub report: Option<Report>,
     #[cfg(feature = "rune")]
+    pub outcome: Option<String>,
+    #[cfg(feature = "rune")]
     pub submission: Option<actions::Submission>,
     state: String,
     pub review: Option<Review>,
@@ -154,6 +156,8 @@ fn access(session: Value, google: bool, request: &Request) -> Result<Account> {
         row_ids: vec![],
         #[cfg(feature = "rune")]
         submission: None,
+        #[cfg(feature = "rune")]
+        outcome: None,
         state: company["state_code"].as_str().unwrap_or_default().into(),
         review: None,
         page: vec![],
@@ -333,9 +337,14 @@ fn disposable_supabase() {
                                None, Some(&account.token)).unwrap();
             assert_eq!(rows[0]["current_stock"].as_f64(), Some(107.));
             let product = rows[0]["id"].as_str().unwrap();
-            let fields = ["INV/20251231/004","2025-12-31",product,"1","","10"];
-            let account = account.prepare(actions::Action::Sale, fields.map(String::from).to_vec())
-                .unwrap().submit().unwrap();
+            let fields = ["INV/20251231/004", "2025-12-31", product, "1", "", "10"];
+            let account = account
+                .prepare(actions::Action::Sale, fields.map(String::from).to_vec())
+                .unwrap()
+                .submit(&actions::Handoff::default())
+                .unwrap()
+                .acknowledge()
+                .unwrap();
             assert!(account.submission.is_none());
             // Use the site's posting RPC directly for the next bill.
             request("/rest/v1/rpc/create_sales_invoice_v2", Some(json!({
@@ -347,11 +356,19 @@ fn disposable_supabase() {
         }
         return;
     }
+    if std::env::var("SHOPPI_PHASE").as_deref() == Ok("resume") {
+        let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
+        let review = reviewed.review.as_ref().unwrap();
+        assert!(!review.verified && !review.rejected && review.attempt != review.transfer);
+        reviewed.stage(owner.1, &false.into()).unwrap();
+        return;
+    }
     if std::env::var("SHOPPI_PHASE").as_deref() == Ok("activate") {
         let reviewed = admin.review(50, owner.0.into(), owner.1).unwrap();
         assert!(reviewed.review.as_ref().unwrap().verified);
         let session = local.unlock(owner).unwrap();
-        let snapshot = session.portable(50, &reviewed.id, owner).unwrap();
+        let mut snapshot = session.portable(50, &reviewed.id, owner).unwrap();
+        snapshot.transfer = reviewed.review.as_ref().unwrap().attempt.clone();
         session.fence(50, &snapshot).unwrap();
         // Lose the acknowledgement after commit and restart before resolution.
         reviewed.rpc(snapshot.call("activate")).unwrap();
@@ -625,6 +642,10 @@ fn authorize_google(
 
 pub struct Review {
     pub verified: bool,
+    pub rejected: bool,
+    pub fresh: bool,
+    backup: std::path::PathBuf,
+    attempt: String,
     replacing: Option<String>,
     pub local: u64,
     pub owner: String,
@@ -816,6 +837,12 @@ impl Account {
         let snapshot = session
             .portable(local, &self.id, login)
             .map_err(|_| "Check owner credentials, staff and unfinished imports.")?;
+        let root = crate::store::Store::local_root()
+            .map_err(|_| FAILED)?
+            .join("Shoppi");
+        let (backup, fresh) = session
+            .safety_destination(local, login, &root, &snapshot)
+            .map_err(|_| "Safety copy differs or cannot be verified. Check backup storage.")?;
         drop(session);
         let response = self.rpc(snapshot.call("review"))?;
         if response["destination"] != self.id {
@@ -844,7 +871,26 @@ impl Account {
         if let Some(old) = &replacing {
             summary.push(format!("Local records changed. Staging will replace unactivated transfer {old}."));
         }
+        let attempt = response["attempt"]
+            .as_str()
+            .unwrap_or(&snapshot.transfer)
+            .to_owned();
+        let rejected = response["rejected"] == true;
+        summary.push(format!("Attempt {attempt}"));
+        if fresh {
+            summary.push(format!(
+                "Earlier copy unreadable. Preserve it and create a fresh encrypted copy at {}",
+                backup.display()
+            ));
+        }
+        if rejected {
+            summary.push("Rejected. Retry stages the same books under a new attempt.".into());
+        }
         self.review = Some(Review {
+            rejected,
+            attempt,
+            backup,
+            fresh,
             replacing,
             verified: response["verified"] == true,
             local,
@@ -897,17 +943,23 @@ impl Account {
         let session = crate::store::Store::local(id)
             .and_then(|s| s.unlock(login))
             .map_err(|_| DENIED)?;
-        let snapshot = session.portable(id, &self.id, login).map_err(|_| DENIED)?;
+        let mut snapshot = session.portable(id, &self.id, login).map_err(|_| DENIED)?;
         if snapshot.transfer != review.transfer {
             return Err("Local records changed. Review again.");
         }
-        let path = crate::store::Store::local_root()
+        let root = crate::store::Store::local_root()
             .map_err(|_| FAILED)?
-            .join("Shoppi")
-            .join(format!("before-upgrade-{}.shoppi", snapshot.transfer));
+            .join("Shoppi");
+        let (path, fresh) = session
+            .safety_destination(id, login, &root, &snapshot)
+            .map_err(|_| "Could not verify the encrypted safety backup.")?;
+        if path != review.backup || fresh != review.fresh {
+            return Err("Backup changed. Review again.");
+        }
         session
             .safety_copy(id, login, &path, &snapshot)
             .map_err(|_| "Could not verify the encrypted safety backup.")?;
+        snapshot.transfer = review.attempt;
         if review.verified {
             let status = self.rpc(snapshot.call("status"))?;
             if status["state"] != "verified" || status["counts"] != snapshot.manifest["counts"]
@@ -924,7 +976,7 @@ impl Account {
             }
             return self.resolve_transfer(id, login, &snapshot.transfer);
         }
-        let mut body = snapshot.call("begin");
+        let mut body = snapshot.call(if review.rejected { "retry" } else { "begin" });
         body["manifest"]["users"] = review.mapping;
         if let Some(old) = review.replacing {
             body["replaces"] = json!(old);
@@ -933,6 +985,9 @@ impl Account {
             return Err("Transfer interrupted.");
         }
         let mut reply = self.rpc(body)?;
+        if review.rejected {
+            snapshot.transfer = reply["attempt"].as_str().ok_or(FAILED)?.to_owned();
+        }
         for _ in 0..snapshot.count() {
             if reply["complete"] == true {
                 break;

@@ -104,7 +104,7 @@ pub(super) struct Pairing {
     serials: Vec<String>,
     model: TextEdit,
     choices: Vec<(String, String)>,
-    target: Option<(Option<String>, String, usize)>,
+    target: Option<(Option<String>, String, usize, String)>,
     _cancel: mpsc::Sender<()>,
 }
 
@@ -169,6 +169,20 @@ fn cancelled_and_expired_sessions_release_the_listener() {
 
 impl Pairing {
     fn start(limit: usize) -> Result<Self, Error> {
+        // The offline native replay supplies only the external device response.
+        if let Some(value) = super::super::super::replay_outcome("phone") {
+            let batch: Batch = serde_json::from_str(&value)?;
+            return Ok(Self {
+                qr: rune::Pixels::from_rgba(1, 1, vec![0; 4]),
+                expires: Instant::now() + LIFETIME,
+                incoming: mpsc::channel().1,
+                serials: batch.serials,
+                model: TextEdit::new(&batch.model),
+                choices: vec![],
+                target: None,
+                _cancel: mpsc::channel().0,
+            });
+        }
         let ip: Ipv4Addr = std::env::var("SHOPPI_SCAN_IP")?.parse()?;
         if !ip.is_private() {
             return Err("Use a private LAN address".into());
@@ -315,18 +329,12 @@ impl Pairing {
 impl Startup {
     pub(super) fn pair_phone(&mut self, tx: &mut Tx) {
         let b = &mut self.shell.bill;
-        let used = b.fields[10]
-            .text
-            .split(',')
-            .filter(|v| !v.trim().is_empty())
-            .count();
         let limit = b.fields[4]
             .text
             .trim()
             .parse::<usize>()
             .unwrap_or(0)
-            .min(50)
-            .saturating_sub(used);
+            .min(50);
         let limit = if self.shell.current.slug == "purchase-orders" {
             1
         } else {
@@ -341,6 +349,7 @@ impl Startup {
                     b.created.clone(),
                     b.fields[3].text.to_string(),
                     b.lines.len(),
+                    b.fields[4].text.to_string(),
                 ));
                 b.message.clear();
                 b.pairing = Some(pair);
@@ -367,6 +376,7 @@ impl Startup {
                     b.created.clone(),
                     b.fields[3].text.to_string(),
                     b.lines.len(),
+                    b.fields[4].text.to_string(),
                 ))
         {
             b.message =
@@ -390,14 +400,14 @@ impl Startup {
                 }
             };
             let selected = choice.and_then(|key| matches.iter().find(|item| item.id == key));
-            let candidate = selected.or_else(|| (matches.len() == 1).then(|| &matches[0]));
+            let candidate =
+                selected.or_else(|| (choice.is_none() && matches.len() == 1).then(|| &matches[0]));
             let current = b
                 .created
                 .clone()
                 .or_else(|| session.exact_item(id, &b.fields[3].text).ok().map(|v| v.id));
             let conflict = candidate.is_some_and(|v| {
-                current.as_ref().is_some_and(|key| key != &v.id)
-                    || (current.is_none() && !b.fields[3].text.trim().is_empty())
+                current.as_ref().is_some_and(|key| key != &v.id) || b.created.is_none()
             });
             if candidate.is_none() || (conflict && selected.is_none()) {
                 pair.choices = matches
@@ -405,7 +415,18 @@ impl Startup {
                     .map(|v| {
                         (
                             v.id.clone(),
-                            format!("{} · {} · {}", v.name, v.model, v.sku),
+                            format!(
+                                "{} · {} · {} · {} units{}",
+                                v.name,
+                                v.model,
+                                v.sku,
+                                b.fields[4].text,
+                                if b.created.as_ref() == Some(&v.id) {
+                                    ""
+                                } else {
+                                    " · replace edits and serials"
+                                }
+                            ),
                         )
                     })
                     .collect();
@@ -414,8 +435,20 @@ impl Startup {
                 return;
             }
             if let Some(item) = candidate {
-                b.created = Some(item.id.clone());
-                b.fields[3] = TextEdit::new(&item.name);
+                let serials = pair.serials.clone();
+                let Ok(item) = session.catalog_item(id, &item.id) else {
+                    b.message = "Item unavailable.".into();
+                    return;
+                };
+                let matched = current.as_ref() == Some(&item.id);
+                if let Err(message) = b.select_product(&item, Some(&serials), true, matched) {
+                    b.message = message.into();
+                    return;
+                }
+                b.pairing = None;
+                self.effect("serial", tx);
+                tx.focus_when_shown("bill-10", true);
+                return;
             }
         }
         let serials = pair.serials.clone();
@@ -430,6 +463,7 @@ impl Startup {
                 b.created.clone(),
                 b.fields[3].text.to_string(),
                 b.lines.len(),
+                b.fields[4].text.to_string(),
             ));
         }
     }

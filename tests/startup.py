@@ -460,6 +460,9 @@ if shard or "workspace" in groups:
     from synthetic.replay import capture
     capture(replay, login("synthetic-pass"), {"type": "key", "name": "k", "cmd": True},
             enter, output, shard or ("all" if "all" in requested else "workspace"))
+if not shard:
+    from synthetic.review import review_cases
+    review_cases(groups, replay, login("synthetic-pass"), enter, output, data_home)
 if shard:
     check_login_branding()
     fixture.cleanup()
@@ -1174,6 +1177,7 @@ if "commands" in groups:
     replay("invoice-history", history, "North Leaf", size="900x900")
     assert "focused" in control_states("invoice-history", "Search invoices")
     detail = history + [enter("North Leaf"), "Tab", "Tab", "Tab", "Enter"]
+    replay("later-line", history + [enter("Dispatch")], "of 1 invoices", size="900x900")
     replay("invoice-detail", detail, "2. Dispatch", size="900x900")
     saved = (output / "invoice-detail-tree.json").read_text(encoding="utf-8")
     assert "Setup" in saved and "Post invoice" not in saved and "Delete invoice" not in saved

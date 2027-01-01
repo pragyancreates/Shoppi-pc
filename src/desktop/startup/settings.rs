@@ -65,6 +65,7 @@ impl Section {
 #[derive(Default)]
 pub(super) struct Editor {
     tab: usize,
+    pub(super) speed_error: bool,
     presets: presets::State,
     states: bool,
     query: Option<TextEdit>,

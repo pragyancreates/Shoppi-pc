@@ -51,10 +51,13 @@ fn apply(s: &mut Startup, tx: &mut Tx, action: Action, after: &'static str) -> b
     let focus = match edit(s, action, tx.clock()) {
         Outcome::Ignored => return false,
         Outcome::Editing if !restore_focus => return true,
-        Outcome::Editing => SLIDER,
+        Outcome::Editing => {
+            s.editor.speed_error = false;
+            SLIDER
+        }
         Outcome::Closed | Outcome::Saved => after,
         Outcome::Failed => {
-            s.feedback("Unable to save animation speed.", tx);
+            s.editor.speed_error = true;
             after
         }
     };
@@ -134,6 +137,13 @@ pub(super) fn picker(s: &Startup, p: &theme::Palette, width: f32) -> El {
         }
         content = content.child(slider);
     }
-    content.child(caption("Higher speeds shorten animations. 4× takes a quarter of the time.")
-        .font(rune::TextStyle::new(12., 400.).lh(16.)).color(p.muted_foreground).wrap())
+    // The workspace status can be above the viewport when System is scrolled.
+    let hint = if s.editor.speed_error {
+        let message = "Unable to save animation speed.";
+        caption(message).role("status").label(message).color(p.destructive)
+    } else {
+        caption("Higher speeds shorten animations. 4× takes a quarter of the time.")
+            .color(p.muted_foreground)
+    };
+    content.child(hint.font(rune::TextStyle::new(12., 400.).lh(16.)).wrap())
 }

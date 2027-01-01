@@ -150,6 +150,15 @@ def capture(replay, login, search, enter, output, shard="all"):
                 controls = check("typical", stage, speed + keys, f"Animation speed · {rate}")
                 focus = "animation-speed" if stage == "speed-cancel" else "speed-slider"
                 assert controls[focus]["focused"], stage
+            blocked = root / "typical/Shoppi/motion-speed"
+            blocked.mkdir()
+            try:
+                controls = check("typical", "speed-error", speed + ["End", "Tab"],
+                                 "Unable to save animation speed.")
+                assert controls["idle-5"]["focused"]
+                assert controls["animation-speed"]["label"] == "Animation speed · 1 time"
+            finally:
+                blocked.rmdir()
             for size in ("1366x768", "1920x1080"):
                 for theme in ("light", "dark"):
                     check("established", "dashboard", [], "Workspace: Dashboard", size, theme)

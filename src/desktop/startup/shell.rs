@@ -672,6 +672,7 @@ impl Startup {
         }
         self.animations = !self.animations;
         self.speed.discard();
+        self.editor.speed_error = false;
         self.shell.motion.reset();
         self.shell.query_motion.deadline = None;
         tx.settle();

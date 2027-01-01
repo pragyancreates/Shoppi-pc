@@ -1559,9 +1559,12 @@ if "help" in groups:
         assert controls[focus]["focused"], (stage, focus)
         assert f"Animation speed · {rate}× ▾" in [e.get("text") for e in tree["elements"]], stage
         editing = focus == "speed-slider"
-        assert ("speed-slider" in controls) == editing, stage
         if editing:
             assert controls[focus]["label"] == label, stage
+        else:
+            # Mid-transition snapshots can retain an inert Rune exit layer.
+            assert all(e.get("exiting") and e["inert"] and not e["focusable"]
+                       for e in tree["elements"] if e.get("key") == "speed-slider"), stage
         nodes = [tree["accessibility"]]
         focused = []
         sliders = []
@@ -1582,8 +1585,10 @@ if "help" in groups:
     speed_file.unlink()
     # A directory cannot be replaced by the preference file on either host.
     speed_file.mkdir()
-    speed_check("speed-error", speed + ["End", "Tab"], 1, "idle-5", frame_ms=300)
-    control_node("speed-error", "Unable to save animation speed.")
+    speed_check("speed-error", speed + ["End", "Tab"], 1, "idle-5", size="900x600")
+    error = control_node("speed-error", "Unable to save animation speed.")
+    x, y, w, h = error["bounds"]
+    assert error["role"] == "status" and 0 <= x < x + w <= 900 and 72 <= y < y + h <= 600, error
     speed_file.rmdir()
     speed_check("speed-drag", speed + [dict(type="drag", key="speed-slider", dx=132, dy=0, dur=.15)],
                 4, frame_ms=400, video=True)

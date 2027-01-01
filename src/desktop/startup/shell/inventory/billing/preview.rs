@@ -8,7 +8,7 @@ use crate::{
 };
 use std::path::{Path, PathBuf};
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(super) enum Source {
     Order(String),
     Reference(String),
@@ -91,108 +91,41 @@ fn directory() -> Option<PathBuf> {
     Some(Store::local_root().ok()?.join("Shoppi/paper"))
 }
 
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
-use std::thread::JoinHandle;
+mod delivery;
+use delivery::{Delivery, Destination, Outcome};
 
-enum Destination {
-    File(PathBuf),
-    Roll(PathBuf, String, Paper),
-}
-
+const PROGRESS: &str = "Document output in progress.";
 const UNCONFIRMED: &str = "Print unconfirmed. Check queue and width. Select a printer or retry only if missing.";
-const RENDER_ERROR: &str = "Cannot render PDF. Check Chrome, Chromium or Edge and retry.";
-
-impl Destination {
-    fn deliver(self, bytes: &[u8]) -> &'static str {
-        match self {
-            Self::File(path) => {
-                if output::save_bytes(&path, bytes).is_ok() {
-                    "PDF saved."
-                } else {
-                    "Cannot save. Choose a new writable .pdf path outside Shoppi."
-                }
-            }
-            Self::Roll(root, queue, paper) => {
-                if thermal::send_pdf(&root, &queue, paper, bytes, thermal::spool).is_ok() {
-                    "Submitted. Check the selected queue before any retry."
-                } else {
-                    UNCONFIRMED
-                }
-            }
-        }
-    }
-}
-
-// The preview owns its completion channel. Closing or replacing it cancels
-// rendering and drops stale results. A submitted job is never retried.
-struct CancelRender(Arc<AtomicBool>);
-
-impl Drop for CancelRender {
-    fn drop(&mut self) {
-        self.0.store(true, Ordering::Release);
-    }
-}
-
-struct Render {
-    _cancel: CancelRender,
-    worker: JoinHandle<std::io::Result<Vec<u8>>>,
-}
-
-enum Delivery {
-    Rendering(Render, Destination),
-    Submitted(JoinHandle<&'static str>),
-}
-
-impl Delivery {
-    fn start(html: String, target: Destination) -> std::io::Result<Self> {
-        let cancelled = Arc::new(AtomicBool::new(false));
-        let flag = cancelled.clone();
-        let worker = std::thread::Builder::new().spawn(move || {
-            paper::render_pdf(&html, || flag.load(Ordering::Acquire))
-        })?;
-        Ok(Self::Rendering(Render { _cancel: CancelRender(cancelled), worker }, target))
-    }
-
-    fn ready(&self) -> bool {
-        match self {
-            Self::Rendering(render, _) => render.worker.is_finished(),
-            Self::Submitted(worker) => worker.is_finished(),
-        }
-    }
-}
-
-#[test]
-fn closing_a_pending_preview_cancels_before_submission() {
-    let flag = Arc::new(AtomicBool::new(false));
-    let (resume, wait) = std::sync::mpsc::channel();
-    let (done, finished) = std::sync::mpsc::channel();
-    let worker = std::thread::spawn(move || {
-        wait.recv().unwrap();
-        done.send(()).unwrap();
-        Ok(Vec::new())
-    });
-    let pending = Delivery::Rendering(
-        Render { _cancel: CancelRender(flag.clone()), worker },
-        Destination::File(PathBuf::new()),
-    );
-    assert!(!pending.ready());
-    drop(pending);
-    assert!(flag.load(Ordering::Acquire));
-    resume.send(()).unwrap();
-    finished.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
-    assert!(paper::render_pdf("", || true).is_err());
-}
 
 type Revision = (u64, i64, String);
 
-fn revision(s: &Startup) -> Option<Revision> {
+fn revision(s: &Startup) -> Option<(u64, Revision)> {
     let Page::Open(session, i, ..) = &s.page else { return None };
-    session.display_revision(s.companies[*i].id, Operation::Export).ok()
+    let company = s.companies.get(*i)?.id;
+    Some((company, session.display_revision(company, Operation::Export).ok()?))
 }
 
+// Cloning takes a private copy of the revision. The immutable document
+// stays shared even when a ledger read refreshes the preview's stamp.
+#[derive(Clone)]
 struct Reviewed {
+    company: u64,
+    source: Source,
+    day: Option<reports::DaySelection>,
+    paper: Paper,
     stamp: std::cell::RefCell<Revision>,
-    doc: Document,
+    doc: std::sync::Arc<Document>,
+}
+
+impl Reviewed {
+    fn allows(&self, now: &Self) -> bool {
+        self.company == now.company && self.source == now.source && self.paper == now.paper
+            && self.day == now.day
+            // A paper change discards the review, even if changed back.
+            // Equivalent revision refreshes retain the same immutable document.
+            && std::sync::Arc::ptr_eq(&self.doc, &now.doc)
+            && (self.stamp == now.stamp || !matches!(self.source, Source::Invoice(_)))
+    }
 }
 
 pub(super) struct Preview {
@@ -202,7 +135,7 @@ pub(super) struct Preview {
     fold_from: f32,
     activated: bool,
     reviewed: std::cell::OnceCell<Reviewed>,
-    delivery: Option<Delivery>,
+    delivery: std::cell::RefCell<Delivery>,
     source: Source,
     paper: Paper,
     settings: bool,
@@ -230,6 +163,7 @@ impl Startup {
         if source.surface() == Surface::Invoice {
             self.effect("paper", tx);
         }
+        self.clear_delivery_progress();
         self.shell.bill.preview = Some(Preview {
             paid: false,
             hover: false,
@@ -238,7 +172,7 @@ impl Startup {
             activated: false,
             source,
             reviewed: Default::default(),
-            delivery: None,
+            delivery: Default::default(),
             paper,
             settings: false,
             formats: false,
@@ -261,57 +195,59 @@ impl Startup {
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
         if let Some(preview) = self.shell.bill.preview.take() {
+            self.clear_delivery_progress();
             self.shell.motion.leave_record();
             self.shell.bill.path = TextEdit::new("");
             tx.focus_when_shown(preview.source.focus(), true);
             tx.scroll_center(preview.source.focus());
         }
     }
-    pub(in crate::desktop::startup::shell) fn poll_delivery(&mut self, tx: &mut Tx) -> bool {
-        let Some(preview) = self.shell.bill.preview.as_mut() else { return false };
-        let Some(job) = &preview.delivery else { return false };
-        if !job.ready() {
-            tx.wake_at(tx.clock() + 0.05);
-            return false;
+    fn clear_delivery_progress(&mut self) {
+        if matches!(self.shell.feedback, Some((PROGRESS, _))) {
+            self.shell.feedback = None;
         }
-        let message = match preview.delivery.take().expect("ready job") {
-            Delivery::Rendering(render, target) => {
-                let authorized = matches!(&self.page, Page::Open(session, i, ..)
-                    if preview.reviewed.get().is_some_and(|review|
-                        session.display_revision(self.companies[*i].id, Operation::Export).as_ref().ok()
-                            == Some(&*review.stamp.borrow())));
-                if !authorized {
-                    "Document unavailable. Check access."
-                } else if let Ok(Ok(bytes)) = render.worker.join() {
-                    match std::thread::Builder::new().spawn(move || target.deliver(&bytes)) {
-                        Ok(worker) => {
-                            preview.delivery = Some(Delivery::Submitted(worker));
-                            tx.wake_at(tx.clock() + 0.05);
-                            return false;
-                        }
-                        Err(_) => "Cannot start document output.",
-                    }
-                } else {
-                    RENDER_ERROR
-                }
-            }
-            Delivery::Submitted(worker) => worker.join().unwrap_or(UNCONFIRMED),
+    }
+
+    fn output_result(&mut self, result: Outcome, tx: &mut Tx) {
+        let message = match result {
+            Outcome::Saved => return self.exported("PDF saved.", tx),
+            Outcome::SaveFailed => "Cannot save. Choose a new writable .pdf path outside Shoppi.",
+            Outcome::SaveUnconfirmed => "Save unconfirmed. Check the selected file before retrying.",
+            Outcome::Queued => "Submitted. Check the selected queue before any retry.",
+            Outcome::QueueFailed => "Cannot submit. Check printer and paper width before retrying.",
+            Outcome::QueueUnconfirmed => UNCONFIRMED,
+            Outcome::Unavailable => "Document unavailable. Check access.",
+            Outcome::RenderFailed => "Cannot render PDF. Check Chrome, Chromium or Edge and retry.",
+            Outcome::StartFailed => "Cannot start document output.",
         };
-        if message == "PDF saved." { self.exported(message, tx); }
-        else { self.feedback(message, tx); }
-        true
+        self.feedback(message, tx);
+    }
+
+    pub(in crate::desktop::startup::shell) fn poll_delivery(&mut self, tx: &mut Tx) -> bool {
+        let bill = &self.shell.bill;
+        let Some(preview) = &bill.preview else { return false };
+        let result = preview.delivery.borrow_mut().poll(preview, self);
+        if let Some(result) = result {
+            self.output_result(result, tx);
+            return true;
+        }
+        if preview.delivery.borrow().busy() {
+            tx.wake_at(tx.clock() + 0.05);
+        }
+        false
     }
 
     fn deliver_document(&mut self, tx: &mut Tx, action: Action) {
         let Some(preview) = &self.shell.bill.preview else {
             return;
         };
-        if preview.delivery.is_some() {
-            return self.feedback("Document output in progress.", tx);
+        if preview.delivery.borrow().busy() {
+            return self.feedback(PROGRESS, tx);
         }
-        let Some(doc) = preview.review(self) else {
+        let Some(review) = preview.authorized(self) else {
             return self.feedback("Document changed or unavailable. Reopen to review.", tx);
         };
+        let doc = review.doc.as_ref();
         let path = Path::new(self.shell.bill.path.text.trim());
         if let Action::Csv = action {
             let Page::Open(session, i, ..) = &self.page else {
@@ -342,7 +278,7 @@ impl Startup {
                 if !matches!(preview.source, Source::Invoice(_)) {
                     return self.feedback(UNCONFIRMED, tx);
                 }
-                Destination::Roll(root, self.shell.bill.queue.text.trim().to_owned(), preview.paper)
+                Destination::Roll { root, queue: self.shell.bill.queue.text.trim().to_owned(), paper: preview.paper }
             }
             Action::Print => {
                 let invoice = matches!(preview.source, Source::Invoice(_));
@@ -364,13 +300,13 @@ impl Startup {
             }
             _ => Destination::File(path.to_owned()),
         };
-        match Delivery::start(html, target) {
-            Ok(job) => {
-                self.shell.bill.preview.as_mut().unwrap().delivery = Some(job);
+        let result = preview.delivery.borrow_mut().start(review, html, target);
+        match result {
+            Ok(()) => {
                 tx.wake_at(tx.clock() + 0.05);
-                self.feedback("Document output in progress.", tx);
+                self.feedback(PROGRESS, tx);
             }
-            Err(_) => self.feedback(RENDER_ERROR, tx),
+            Err(result) => self.output_result(result, tx),
         }
     }
 }
@@ -434,11 +370,24 @@ impl Preview {
         }
     }
 
+    // Output must never create its own evidence of review.
+    fn authorized(&self, s: &Startup) -> Option<&Reviewed> {
+        let original = self.reviewed.get()?;
+        self.review(s)?;
+        Some(original)
+    }
+
     // A changed book must be reviewed explicitly. Never substitute a new
     // document during scrolling or between the preview and delivery.
     fn review(&self, s: &Startup) -> Option<&Document> {
-        let current = revision(s)?;
+        let (company, current) = revision(s)?;
+        let day = matches!(self.source, Source::Daybook).then(|| s.shell.day.selection());
         if let Some(review) = self.reviewed.get() {
+            if review.company != company || review.source != self.source
+                || review.paper != self.paper || review.day != day
+            {
+                return None;
+            }
             let stamp = review.stamp.borrow();
             if *stamp == current {
                 return Some(&review.doc);
@@ -454,20 +403,21 @@ impl Preview {
         // Capture the version after that read. If it moved during the read,
         // require the exact same document from a second authorized read.
         let doc = self.source.document(s, self.paper)?;
-        let mut after = revision(s)?;
+        let mut after = revision(s)?.1;
         if after != current {
             if self.source.document(s, self.paper)? != doc { return None; }
-            after = revision(s)?;
+            after = revision(s)?.1;
         }
         if let Some(review) = self.reviewed.get() {
             // Another local read may have initialized the same temporary
             // schema. Keep the original only if every displayed field agrees.
-            if doc != review.doc { return None; }
+            if doc != *review.doc { return None; }
             *review.stamp.borrow_mut() = after;
             return Some(&review.doc);
         }
-        self.reviewed.set(Reviewed { stamp: after.into(), doc }).ok()?;
-        self.reviewed.get().map(|review| &review.doc)
+        self.reviewed.set(Reviewed { company, source: self.source.clone(), paper: self.paper,
+            day, stamp: after.into(), doc: doc.into() }).ok()?;
+        self.reviewed.get().map(|review| review.doc.as_ref())
     }
 
     pub(super) fn statement(&self) -> bool {

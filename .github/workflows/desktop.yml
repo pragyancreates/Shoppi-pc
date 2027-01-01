@@ -232,7 +232,7 @@ jobs:
           SHOPPI_OFFLINE: "1"
         if: steps.build.outputs.binaries == 'true' && inputs.suite != 'books' && !endsWith(inputs.suite, '-preview')
         run: |
-          python -m pip install Pillow zxing-cpp imageio-ffmpeg
+          python -m pip install Pillow zxing-cpp imageio-ffmpeg pymupdf
           mkdir -p startup
           (echo "$GITHUB_SHA $ImageOS $ImageVersion"; rustc -Vv; cargo -V; python -m pip show Pillow zxing-cpp) > startup/environment.txt
           if [[ "$RUNNER_OS" == Linux ]]; then

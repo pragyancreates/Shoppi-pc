@@ -61,6 +61,13 @@ def review_cases(groups, replay, login, enter, output, home):
         with books("owner-confirmation"):
             show("F03-confirm", [], "Saved invoice INV/")
     if "workspace" in groups:
+        with books("typical"):
+            from .delivery import deliver
+            payment = str(uuid.UUID(int=(5 << 96) + 300))
+            reference = list("gb") + [enter("PAY/300")] + ["Tab"] * 4 + ["Enter"]
+            reference += [tap("reference-" + payment)]
+            show("reference", reference, "Payment · PAY/300 · Imported reference only")
+            deliver(replay, "reference-pdf", login + reference, ["PAY/300", "PO/300", "Historical copy"])
         with books("established"):
             later = history + [scroll(), tap("Next page"), enter("Later billed item")]
             text = show("F08-A", later, "of 1 invoices")

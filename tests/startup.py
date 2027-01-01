@@ -1028,6 +1028,8 @@ if "commands" in groups:
         replay("order-empty", no_matches, "No purchase orders match these filters", size="900x1100")
         replay("order-clear", no_matches + [dict(type="tap", key="clear-orders")], "PO/1 · Mill", size="900x1100")
         replay("order-preview", detail_po + ["Tab", "Enter"], "Purchase order · PO/1", size="900x900")
+        from synthetic.delivery import deliver
+        deliver(replay, "order-pdf", detail_po + ["Tab", "Enter"], ["PO/1", "Mill"])
         assert "Dock 3" in (output / "order-submit-tree.json").read_text(encoding="utf8")
         edit = detail_po + ["Tab"] * 3 + ["Enter", dict(type="tap", key="po-date"),
                                           enter("2020-01-01"), dict(type="tap", key="qty-0"), "End",
@@ -1213,6 +1215,12 @@ if "commands" in groups:
     queue = preview + ["Tab"] * 8 + [enter("Virtual Roll"), "Tab", "Enter"]
     replay("thermal-configure", queue, "Printer saved on this PC.", size="900x900")
     replay("thermal-reopen", preview, "Print directly · Virtual Roll · 55 mm", size="900x900")
+    from synthetic.delivery import close_busy, deliver
+    invoice_number = re.search(r"INV/[\w/-]+", saved).group()
+    for kind in ("pdf", "roll"):
+        close_busy(replay, output, control_node, preview, kind)
+        deliver(replay, "invoice-" + kind + "-delivered", preview,
+                [invoice_number, "North Leaf", "Dispatch", "Setup", "Received 11.00"], kind)
     replay("invoice-print-cancel", preview + ["Escape"], "Saved invoice INV/", size="900x900")
     scan = invoice + ["Tab"] * 11 + [enter(barcode.text), "Enter", "Tab", "Tab", "Enter"]
     with tempfile.TemporaryDirectory() as folder:
@@ -1315,9 +1323,15 @@ if "commands" in groups:
         with tempfile.TemporaryDirectory() as copy:
             os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "data"))
             replay("payment-save-print", preview_payment + ["Tab", "Tab", "Enter"], "Received ₹50.00", size="900x900")
+            os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "receipt-pdf"))
+            deliver(replay, "payment-receipt-pdf", preview_payment + ["Tab", "Tab", "Enter"],
+                    ["RCPT/", "Deposit", "Received 50.00"])
             replay("statement-after-payment", clerk + account, "Due ₹50.00", size="900x900")
             os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "statement"))
             replay("payment-save-statement", preview_payment + ["Tab"] * 3 + ["Enter"], "Total due ₹50.00", size="900x900")
+            os.environ[data_home] = str(shutil.copytree(Path(folder) / "data", Path(copy) / "statement-pdf"))
+            deliver(replay, "payment-statement-pdf", preview_payment + ["Tab"] * 3 + ["Enter"],
+                    ["Opening debt", "100.00", "50.00", "Total due 50.00"], "statement")
             os.environ[data_home] = str(Path(folder) / "data")
         sample_motion(replay, Path(folder) / "data", "receipt", preview_payment + ["Tab", "Enter"],
                       "Saved RCPT/")
@@ -1338,6 +1352,7 @@ if "commands" in groups:
         replay("daybook-invalid", custom + [enter("2019-01-01")], "Check both dates", size="900x900")
         export = daybook + ["Tab"] * 12 + ["Enter"]
         replay("daybook-preview", export, "Vouchers · 1", size="900x900")
+        deliver(replay, "daybook-pdf", export, ["Vouchers", "Deposit", "Credit 50.00"], "daybook")
         csv_path = Path(folder) / "filtered.csv"
         replay("daybook-cancel", export + ["Escape"], "Credit ₹50.00", size="900x900")
         assert not csv_path.exists()
@@ -1349,6 +1364,7 @@ if "commands" in groups:
         assert len(report) == 2 and report[1][4:7] == ["Deposit", "0.00", "50.00"]
         receipt = clerk + ledger + ["Tab", "Enter"]
         replay("receipt-output", receipt, "A5 · selected", size="900x900")
+        deliver(replay, "receipt-pdf", receipt, ["RCPT/", "Deposit", "Opening debt", "Received 50.00"])
         for stage in ("payment-save-print", "receipt-output"):
             tree = (output / f"{stage}-tree.json").read_text(encoding="utf-8")
             for receipt_field in ("RCPT/", "Deposit", "Cash", "Opening debt", "Received ₹50.00"):
@@ -1378,6 +1394,9 @@ if "commands" in groups:
                size="900x900", rapid=4, frame_ms=550)
         assert "statement-size" not in (output / "receipt-after-statement-tree.json").read_text(encoding="utf8")
         replay("statement-output", statement, "Total due ₹50.00", size="900x900")
+        deliver(replay, "statement-pdf", statement,
+                ["Mira", "Opening debt 100.00 50.00 50.00", "Total due 50.00", "Fifty Rupees Only"],
+                "statement")
         for stage, keys, expected in [
             ("ledger", clerk + ledger, "Opening debt · ₹50.00"),
             ("daybook", daybook, "Credit ₹50.00"),

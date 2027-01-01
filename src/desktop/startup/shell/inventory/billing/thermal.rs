@@ -57,13 +57,18 @@ pub fn read(root: &Path) -> Option<(String, Paper)> {
     Some((name.into(), paper))
 }
 
+pub(super) enum Status {
+    Accepted,
+    Unconfirmed,
+}
+
 pub(super) fn send_pdf(
     root: &Path,
     expected: &str,
     width: Paper,
     bytes: &[u8],
-    submit: impl FnOnce(&str, &Path, Paper) -> io::Result<()>,
-) -> io::Result<()> {
+    submit: impl FnOnce(&str, &Path, Paper) -> io::Result<Status>,
+) -> io::Result<Status> {
     let (queue, saved) = read(root).ok_or_else(|| io::Error::other("Choose a printer"))?;
     if saved != width || queue != expected {
         return Err(io::Error::other("Check paper width"));
@@ -74,9 +79,9 @@ pub(super) fn send_pdf(
     submit(&queue, &file, width)
 }
 
-pub fn spool(queue: &str, file: &Path, _width: Paper) -> io::Result<()> {
+pub(super) fn spool(queue: &str, file: &Path, _width: Paper) -> io::Result<Status> {
     #[cfg(windows)]
-    let status = {
+    let mut child = {
         let app = [
             r"C:\Program Files\SumatraPDF\SumatraPDF.exe",
             r"C:\Program Files (x86)\SumatraPDF\SumatraPDF.exe",
@@ -87,10 +92,10 @@ pub fn spool(queue: &str, file: &Path, _width: Paper) -> io::Result<()> {
         Command::new(app)
             .args(["-silent", "-print-to", queue, "-print-settings", "noscale"])
             .arg(file)
-            .status()?
+            .spawn()?
     };
     #[cfg(not(windows))]
-    let status = Command::new("/usr/bin/lp")
+    let mut child = Command::new("/usr/bin/lp")
         .args([
             "-d",
             queue,
@@ -104,11 +109,12 @@ pub fn spool(queue: &str, file: &Path, _width: Paper) -> io::Result<()> {
             },
         ])
         .arg(file)
-        .output()?
-        .status;
-    if status.success() {
-        Ok(())
-    } else {
-        Err(io::Error::other("Check print queue"))
-    }
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()?;
+    // Once launched, even a nonzero exit cannot prove the queue rejected the job.
+    Ok(match child.wait() {
+        Ok(status) if status.success() => Status::Accepted,
+        _ => Status::Unconfirmed,
+    })
 }

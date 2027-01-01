@@ -41,12 +41,12 @@ def capture(replay, login, search, enter, output, shard="all"):
     previous = os.environ[home]
     index = []
 
-    def check(profile, screen, keys, expected, size="1366x768", theme="light", scale=1):
+    def check(profile, screen, keys, expected, size="1366x768", theme="light", scale=1, **options):
         os.environ[home] = str(root / profile)
         stage = f"dataset-{profile}-{screen}-{size}-{theme}-{scale}"
         # Exercise the existing fast-input path for directory navigation.
         rapid = len(keys) if screen in ("customer", "ledger") else 0
-        replay(stage, login + keys, expected, size=size, theme=theme, scale=scale, rapid=rapid)
+        replay(stage, login + keys, expected, size=size, theme=theme, scale=scale, rapid=rapid, **options)
         tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
         fixture = json.loads((output / "datasets" / f"{profile}.json").read_text(encoding="utf-8"))
         if screen == "dashboard":
@@ -204,6 +204,21 @@ def capture(replay, login, search, enter, output, shard="all"):
                     keys = list("gs") + ([] if tabs is None else ["Tab"] * tabs + ["Enter"])
                     check("established", ref, keys, label, size)
             search_bills = recent + ["Tab"]
+            from .delivery import activate
+            import tempfile
+            from unittest.mock import patch
+            invoice = search_bills + [enter("AV/000006")] + ["Tab"] * 3 + ["Enter", "Tab", "Enter"]
+            with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, SHOPPI_PROOF=tmp):
+                for kind, preview, label in [
+                        ("invoice", invoice, "AV/000006"),
+                        ("statement", debt + ["Tab"] * 3 + ["Enter"], "Total due ₹1192825.00 Dr")]:
+                    check("typical", kind + "-review", preview, label)
+                    busy = activate(preview, Path(tmp) / "review.pdf", kind)
+                    check("typical", kind + "-busy", busy, "Document output in progress.",
+                          outcome="delivery=hold", frame_ms=350)
+                    check("typical", kind + "-reopened", busy + ["Escape", "Enter"], label,
+                          outcome="delivery=hold")
+                assert not (Path(tmp) / "review.pdf").exists()
             check("typical", "empty-invoice-search", search_bills + [enter("missing-000")], "No invoices found.")
             long_bill = search_bills + [enter("AV/000001")] + ["Tab"]*3 + ["Enter"]
             check("typical", "long-bill", long_bill, "100. ")

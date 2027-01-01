@@ -932,7 +932,22 @@ impl Default for Day {
     }
 }
 
+#[derive(Clone, PartialEq)]
+pub(super) struct DaySelection {
+    period: &'static str,
+    kind: &'static str,
+    fields: [String; 3],
+}
+
 impl Day {
+    pub(super) fn selection(&self) -> DaySelection {
+        DaySelection {
+            period: self.period,
+            kind: self.kind,
+            fields: self.fields.each_ref().map(|field| field.text.to_string()),
+        }
+    }
+
     fn range(&self, session: &Session, id: u64) -> Option<(String, String)> {
         let today = if std::env::args_os().any(|arg| arg == "--snap")
             && std::env::var("SHOPPI_DAYBOOK_AS_OF").as_deref() == Ok("2026-04-01")

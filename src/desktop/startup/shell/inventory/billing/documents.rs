@@ -303,7 +303,7 @@ fn virtual_output_uses_real_print_layout() -> Result<(), Box<dyn std::error::Err
                     assert_eq!(queue, "Virtual Roll");
                     assert_eq!(width, paper);
                     std::fs::copy(file, &path)?;
-                    Ok(())
+                    Ok(super::thermal::Status::Accepted)
                 },
             )?;
         } else if paper == Paper::A4 {

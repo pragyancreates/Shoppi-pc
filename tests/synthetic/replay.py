@@ -140,6 +140,16 @@ def capture(replay, login, search, enter, output, shard="all"):
         if shard in ("all", "capture-wide"):
             check("empty", "onboarding", [], "Step 1 of 4: Welcome")
             check("typical", "dashboard", [], "Workspace: Dashboard")
+            speed = [dict(type="tap", key="settings"), "Left", "Left",
+                     dict(type="wheel", x=650, y=440, dy=-16000, precise=True),
+                     dict(type="tap", key="animation-speed")]
+            for stage, keys, rate in [
+                    ("speed-open", [], "1 time"),
+                    ("speed-preview", ["Right"], "2 times"),
+                    ("speed-cancel", ["Right", "Escape"], "1 time")]:
+                controls = check("typical", stage, speed + keys, f"Animation speed · {rate}")
+                focus = "animation-speed" if stage == "speed-cancel" else "speed-slider"
+                assert controls[focus]["focused"], stage
             for size in ("1366x768", "1920x1080"):
                 for theme in ("light", "dark"):
                     check("established", "dashboard", [], "Workspace: Dashboard", size, theme)

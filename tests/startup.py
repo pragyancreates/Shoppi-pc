@@ -1549,18 +1549,60 @@ if "help" in groups:
     replay("motion-default", motion, "Interactive animations · On")
     speed = motion + [tap("animation-speed")]
     speed_file = fresh / "Shoppi/motion-speed"
+
+    def speed_check(stage, keys, rate, focus="animation-speed", **options):
+        label = f"Animation speed · {rate} " + ("time" if rate == 1 else "times")
+        replay(stage, keys, label, **options)
+        tree = json.loads((output / f"{stage}-tree.json").read_text(encoding="utf-8"))
+        controls = {e["key"]: e for e in tree["elements"] if e.get("key")}
+        assert controls["animation-speed"]["label"] == label, stage
+        assert controls[focus]["focused"], (stage, focus)
+        assert f"Animation speed · {rate}× ▾" in [e.get("text") for e in tree["elements"]], stage
+        editing = focus == "speed-slider"
+        assert ("speed-slider" in controls) == editing, stage
+        if editing:
+            assert controls[focus]["label"] == label, stage
+        nodes = [tree["accessibility"]]
+        focused = []
+        sliders = []
+        while nodes:
+            node = nodes.pop()
+            nodes.extend(node.get("children", []))
+            if "focused" in node.get("states", []):
+                focused.append(node.get("name"))
+            if node.get("role", "").lower() == "slider":
+                sliders.append(node.get("name"))
+        assert focused == [controls[focus]["label"]], (stage, focused)
+        assert sliders == ([label] if editing else []), (stage, sliders)
+
+    speed_check("speed-default", speed + ["Left", "Down"], 1, "speed-slider")
     speed_file.write_bytes(b"3.5")
-    replay("speed-default", speed, "1× Default")
-    replay("speed-invalid", motion, "Animation speed · 1 time")
+    speed_check("speed-invalid", speed + ["Enter"], 1)
+    assert speed_file.read_bytes() == b"3.5"
     speed_file.unlink()
-    replay("speed-drag", speed + [dict(type="drag", key="speed-slider", dx=132, dy=0, dur=.15)],
-           "Animation speed · 4 times", frame_ms=400, video=True)
-    replay("speed-drag-restart", motion, "Animation speed · 4 times")
-    replay("speed-home", speed + ["Home", "Enter"], "Animation speed · 1 time")
-    replay("speed-cancel", speed + ["End", "Escape"], "Animation speed · 1 time")
-    replay("speed-save", speed + ["Home", "Right", "Right", "Enter"],
-           "Animation speed · 3 times", size="1080x920", frame_ms=400, video=True)
-    replay("speed-restart", motion, "Animation speed · 3 times", theme="dark")
+    # A directory cannot be replaced by the preference file on either host.
+    speed_file.mkdir()
+    speed_check("speed-error", speed + ["End", "Tab"], 1, "idle-5", frame_ms=300)
+    control_node("speed-error", "Unable to save animation speed.")
+    speed_file.rmdir()
+    speed_check("speed-drag", speed + [dict(type="drag", key="speed-slider", dx=132, dy=0, dur=.15)],
+                4, frame_ms=400, video=True)
+    speed_check("speed-drag-restart", speed + ["Right", "Up"], 4, "speed-slider")
+    speed_check("speed-home", speed + ["Home", "Enter"], 1)
+    speed_check("speed-cancel", speed + ["End", "Escape"], 1)
+    mixed = speed + ["Right", dict(type="down", key="speed-slider"), dict(type="move", x=1, y=400)]
+    replay("speed-drag-preview", mixed, "Animation speed · 1× ▾", frame_ms=100)
+    assert control_node("speed-drag-preview", "slider", "role")["name"] == "Animation speed · 1 time"
+    rollback = mixed + ["Escape", dict(type="up", x=1, y=400)]
+    speed_check("speed-rollback", rollback, 2, "speed-slider")
+    speed_check("speed-discard", rollback + ["Escape"], 1)
+    speed_check("speed-commit-restored", rollback + ["Enter"], 2)
+    speed_check("speed-trigger", speed + ["End", tap("animation-speed")], 4)
+    speed_check("speed-save", speed + ["Home", "Right", "Right", "Enter"],
+                3, size="1080x920", frame_ms=400, video=True)
+    speed_check("speed-restart", speed, 3, "speed-slider", theme="dark")
+    speed_check("speed-leave", speed + ["End", "g", "c", tap("settings"), "Left", "Left",
+                                      bottom, tap("animation-speed")], 3, "speed-slider")
     replay("motion-off", speed + ["End", tap("interactive-animations")], "Interactive animations · Off")
     replay("motion-restart", motion, "Interactive animations · Off")
     replay("motion-keyboard", motion + [tap("interactive-animations"), "Enter"],
@@ -1577,16 +1619,22 @@ if "help" in groups:
                 frames.append(image.convert("RGB").crop((210, 110, 690, 530)))
         assert sum(x != y for x, y in zip(frames[0].getdata(), frames[1].getdata())) < 500, stage
     replay("motion-on", motion + [tap("interactive-animations")], "Interactive animations · On")
-    replay("speed-retained", motion, "Animation speed · 3 times")
-    replay("speed-system", speed + ["End", "Enter"], "Animation speed · 4 times", reduced=True)
-    replay("speed-company", other + login("south-pass")[2:] + [tap("settings"), "Left", "Left", bottom],
-           "Animation speed · 4 times")
-    replay("speed-tab", speed + ["Home", "Right", "Tab"], "Animation speed · 2 times")
-    tab_tree = json.loads((output / "speed-tab-tree.json").read_text(encoding="utf-8"))["elements"]
-    assert not any(e.get("key") == "speed-slider" for e in tab_tree)
-    assert any(e.get("key") == "idle-5" and e.get("focused") for e in tab_tree)
-    replay("speed-tab-restart", motion, "Animation speed · 2 times")
-    replay("speed-restore", speed + ["Home", "Enter"], "Animation speed · 1 time")
+    speed_check("speed-retained", speed, 3, "speed-slider")
+    frames = []
+    for stage, ms in [("speed-system-early", 100), ("speed-system", 400)]:
+        speed_file.write_bytes(b"3")
+        speed_check(stage, speed + ["End", "Enter"], 4, reduced=True, frame_ms=ms)
+        with Image.open(output / f"{stage}.png") as image:
+            frames.append(image.convert("RGB").crop((180, 150, image.width - 40, image.height - 60)))
+    assert frames[0].tobytes() == frames[1].tobytes(), "Motion during system suppression"
+    control_node("speed-system", "System settings suppress motion. Your preferences are saved.")
+    speed_check("speed-company", other + login("south-pass")[2:] +
+                [tap("settings"), "Left", "Left", bottom, tap("animation-speed")], 4, "speed-slider")
+    speed_check("speed-tab", speed + ["Home", "Right", "Tab"], 2, "idle-5")
+    speed_check("speed-tab-restart", speed, 2, "speed-slider")
+    speed_check("speed-backtab", speed + ["Up", dict(type="key", name="Tab", shift=True)], 3)
+    speed_check("speed-backtab-restart", speed, 3, "speed-slider")
+    speed_check("speed-restore", speed + ["Home", "Enter"], 1)
 if "commands" in groups:
     presets = profile + ["Left"]
     library = presets + [bottom, tap("classifications")]

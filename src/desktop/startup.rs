@@ -158,7 +158,7 @@ impl Startup {
         };
         self.connected = Default::default();
         self.page = page;
-        self.speed.pending = None;
+        self.speed.discard();
         self.shell = shell::Shell::default();
         self.setup = None;
         self.after_setup = None;
@@ -429,7 +429,7 @@ fn view(s: &Startup, cx: &mut Cx<Startup>) -> El {
     s.system_still.set(system_still);
     let reduced = system_still || !s.animations;
     cx.reduced_motion(reduced);
-    speed::configure_buttons(s.speed.rate, reduced, s.progress("focus").unwrap_or(1.));
+    speed::configure_buttons(s.speed.rate(), reduced, s.progress("focus").unwrap_or(1.));
     let wizard = matches!(
         s.page,
         Page::Create | Page::Offline | Page::Recovery(..) | Page::Cloud

@@ -456,7 +456,7 @@ impl Startup {
             return;
         };
         let id = self.companies[*i].id;
-        self.speed.pending = None;
+        self.speed.discard();
         self.notice = "";
         self.editor = Editor {
             tab,

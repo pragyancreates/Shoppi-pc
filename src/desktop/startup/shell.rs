@@ -671,7 +671,7 @@ impl Startup {
             return;
         }
         self.animations = !self.animations;
-        self.speed.pending = None;
+        self.speed.discard();
         self.shell.motion.reset();
         self.shell.query_motion.deadline = None;
         tx.settle();
@@ -679,16 +679,19 @@ impl Startup {
         tx.focus_when_shown("interactive-animations", true);
     }
 
-    pub(super) fn change_rate(&mut self, rate: u8, tx: &mut Tx) {
-        self.shell.motion.advance(tx.clock());
-        self.shell.motion.rate = rate;
-        self.speed.rate = rate;
+    pub(super) fn change_rate(&mut self, wall: f64) {
+        if self.animations && !self.system_still.get() {
+            self.shell.motion.advance(wall);
+        } else {
+            self.shell.motion.reset();
+        }
+        self.shell.motion.rate = self.speed.rate();
     }
 
     fn effect(&mut self, effect: impl Into<Effect>, tx: &mut Tx) {
         if !self.animations || self.system_still.get() { return; }
         let motion = &mut self.shell.motion;
-        motion.rate = self.speed.rate;
+        motion.rate = self.speed.rate();
         motion.advance(tx.clock());
         if !motion.request(effect) { return; }
         tx.instant();
@@ -697,7 +700,7 @@ impl Startup {
 
     pub(super) fn animate(&mut self, slug: &'static str, tx: &mut Tx) {
         if self.animations && !self.system_still.get() {
-            self.shell.motion.rate = self.speed.rate;
+            self.shell.motion.rate = self.speed.rate();
             self.shell.motion.activate(slug, tx);
         } else {
             // Land implicit Rune color and layout tracks on this same input frame.
@@ -746,7 +749,7 @@ impl Startup {
     fn show_panel(&mut self, panel: Panel, tx: &mut Tx) {
         tx.instant();
         let now = tx.clock();
-        self.shell.motion.panel(None, now, self.speed.rate);
+        self.shell.motion.panel(None, now, self.speed.rate());
         tx.wake_at(now + 1. / 60.);
         self.shell.query_motion = SearchMotion::default();
         self.shell.search = TextEdit::new("");
@@ -881,16 +884,7 @@ impl Startup {
     }
 
     pub(super) fn shell_key(&mut self, event: &rune::KeyEvent, tx: &mut Tx) -> bool {
-        // Rune handles Tab before the focused element's key callback.
-        if self.speed.pending.is_some() && event.key == Key::Tab
-            && tx.focused() == Some("speed-slider") {
-            super::speed::commit(self, tx, false);
-            tx.focus_when_shown(if event.mods.shift { "animation-speed" } else { "idle-5" }, true);
-            return true;
-        }
-        if self.speed.pending.is_some() && event.key == Key::Escape {
-            self.speed.pending = None;
-            tx.focus_when_shown("animation-speed", true);
+        if self.shell.panel.is_none() && super::speed::key(self, event, tx) {
             return true;
         }
         let prefix = self.shell.prefix.take();
@@ -1027,7 +1021,7 @@ impl Startup {
     }
 
     pub(super) fn poll_shell(&mut self, tx: &mut Tx) -> bool {
-        self.shell.motion.rate = self.speed.rate;
+        self.shell.motion.rate = self.speed.rate();
         let focus = tx.focused().filter(|_| tx.text_focused());
         if focus != self.shell.field_focus.as_deref() {
             self.shell.field_focus = focus.map(str::to_owned);
@@ -1110,7 +1104,7 @@ impl Startup {
         self.shell.feedback = None;
         self.after_setup = None;
         self.settings = destination.slug == "settings";
-        self.speed.pending = None;
+        self.speed.discard();
         self.shell.switch = None;
         self.shell.plot = Default::default();
         self.shell.alert_row = None;
@@ -2826,16 +2820,62 @@ fn suppression_discards_in_flight_feedback_at_every_rate() {
     }
 }
 
+#[cfg(test)]
+fn delivery_in_progress() -> (Startup, std::path::PathBuf) {
+    let path = std::env::temp_dir().join(format!("rate-{:x?}", crate::store::uuid().unwrap()));
+    let mut s = Startup::launch(Ok(vec![]));
+    s.animations = true;
+    s.speed = super::speed::Preference::from_path(Some(path.clone()));
+    s.shell.motion.advance(0.);
+    s.shell.motion.request("delivery");
+    (s, path)
+}
+
 #[test]
 fn delivery_changes_rate_without_jumping() {
-    let mut motion = Motion { rate: 1, ..Motion::default() };
-    motion.advance(0.);
-    motion.request("delivery");
-    motion.advance(0.270);
-    motion.rate = 3;
-    assert_eq!(motion.progress("delivery"), Some(0.5));
-    motion.advance(0.360);
-    assert_eq!(motion.progress("delivery"), Some(1.));
+    use super::speed::{Action::*, Outcome::*, edit};
+    let (mut s, path) = delivery_in_progress();
+    edit(&mut s, Activate, 0.);
+    edit(&mut s, Last, 0.090);
+    edit(&mut s, Slower, 0.180);
+    assert_eq!(edit(&mut s, Commit, 0.270), Saved);
+    assert_eq!(s.progress("delivery"), Some(0.5));
+    s.shell.motion.advance(0.360);
+    assert_eq!(s.progress("delivery"), Some(1.));
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn failed_and_cancelled_edits_do_not_retime_active_feedback() {
+    use super::speed::{Action::*, Outcome::*, Preference, edit};
+    let (mut s, _) = delivery_in_progress();
+    s.speed = Preference::from_path(None);
+    edit(&mut s, Activate, 0.);
+    edit(&mut s, Last, 0.030);
+    assert_eq!(edit(&mut s, Escape, 0.060), Closed);
+    edit(&mut s, Activate, 0.090);
+    edit(&mut s, StartDrag(3), 0.120);
+    assert_eq!(edit(&mut s, Release(4), 0.135), Failed);
+    s.shell.motion.advance(0.270);
+    assert_eq!(s.progress("delivery"), Some(0.5));
+}
+
+#[test]
+fn saving_while_suppressed_resumes_at_the_new_rate_without_stale_feedback() {
+    use super::speed::{Action::*, Outcome::*, edit};
+    let (mut s, path) = delivery_in_progress();
+    s.system_still.set(true);
+    edit(&mut s, Activate, 0.);
+    edit(&mut s, Last, 0.030);
+    assert_eq!(edit(&mut s, Commit, 0.060), Saved);
+    assert_eq!(s.progress("delivery"), None);
+    s.system_still.set(false);
+    assert_eq!(s.progress("delivery"), None);
+    s.shell.motion.advance(1.);
+    s.shell.motion.request(Effect::Focus(true));
+    s.shell.motion.advance(1.015);
+    assert_eq!(s.progress("focus"), Some(0.5));
+    std::fs::remove_file(path).unwrap();
 }
 
 #[test]

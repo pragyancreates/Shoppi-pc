@@ -66,6 +66,8 @@ def close_busy(replay, output, control, preview, kind):
         stage = "busy-" + kind
         replay(stage, keys, "Document output in progress.", size="900x900",
                rapid=2, frame_ms=250, outcome="delivery=hold")
+        button = "direct-print" if kind == "roll" else "save-pdf"
+        assert "focused" in control(stage, button, "key")["states"], stage
         replay(stage + "-close", keys + ["Escape"], "Saved invoice INV/",
                size="900x900", outcome="delivery=hold")
         assert "focused" in control(stage + "-close", "preview-invoice", "key")["states"]

@@ -1004,8 +1004,12 @@ impl Startup {
     }
 
     fn feedback_view(&self, message: &'static str, p: &theme::Palette) -> El {
+        self.status_view(message, self.shell.feedback_icon, p)
+    }
+
+    fn status_view(&self, message: &'static str, icon: Option<&'static str>, p: &theme::Palette) -> El {
         let status = caption(message).role("status").label(message).wrap();
-        if let Some(name) = self.shell.feedback_icon {
+        if let Some(name) = icon {
             row().center_y().gap(6.).child(self.confirmation(name, p.primary)).child(status.wrap())
         } else { status }
     }

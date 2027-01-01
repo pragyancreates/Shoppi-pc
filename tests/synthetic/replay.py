@@ -214,10 +214,14 @@ def capture(replay, login, search, enter, output, shard="all"):
                         ("statement", debt + ["Tab"] * 3 + ["Enter"], "Total due ₹1192825.00 Dr")]:
                     check("typical", kind + "-review", preview, label)
                     busy = activate(preview, Path(tmp) / "review.pdf", kind)
-                    check("typical", kind + "-busy", busy, "Document output in progress.",
-                          outcome="delivery=hold", frame_ms=350)
-                    check("typical", kind + "-reopened", busy + ["Escape", "Enter"], label,
-                          outcome="delivery=hold")
+                    controls = check("typical", kind + "-busy", busy, "Document output in progress.",
+                                     outcome="delivery=hold", frame_ms=650)
+                    assert controls["save-pdf"]["focused"], kind
+                    _, top, _, height = controls["document-status"]["rect"]
+                    assert 72 <= top and top + height <= 768, (kind, top, height)
+                    reopened = check("typical", kind + "-reopened", busy + ["Escape", "Enter"], label,
+                                     outcome="delivery=hold")
+                    assert reopened["close-preview"]["focused"] and "document-status" not in reopened
                 assert not (Path(tmp) / "review.pdf").exists()
             check("typical", "empty-invoice-search", search_bills + [enter("missing-000")], "No invoices found.")
             long_bill = search_bills + [enter("AV/000001")] + ["Tab"]*3 + ["Enter"]

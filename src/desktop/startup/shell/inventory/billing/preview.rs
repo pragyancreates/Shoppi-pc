@@ -136,6 +136,8 @@ pub(super) struct Preview {
     activated: bool,
     reviewed: std::cell::OnceCell<Reviewed>,
     delivery: std::cell::RefCell<Delivery>,
+    direct: bool,
+    result: std::cell::Cell<Option<(Outcome, f64)>>,
     source: Source,
     paper: Paper,
     settings: bool,
@@ -163,7 +165,7 @@ impl Startup {
         if source.surface() == Surface::Invoice {
             self.effect("paper", tx);
         }
-        self.clear_delivery_progress();
+
         self.shell.bill.preview = Some(Preview {
             paid: false,
             hover: false,
@@ -173,6 +175,8 @@ impl Startup {
             source,
             reviewed: Default::default(),
             delivery: Default::default(),
+            direct: false,
+            result: Default::default(),
             paper,
             settings: false,
             formats: false,
@@ -195,37 +199,33 @@ impl Startup {
     }
     pub(super) fn close_preview(&mut self, tx: &mut Tx) {
         if let Some(preview) = self.shell.bill.preview.take() {
-            self.clear_delivery_progress();
             self.shell.motion.leave_record();
             self.shell.bill.path = TextEdit::new("");
             tx.focus_when_shown(preview.source.focus(), true);
             tx.scroll_center(preview.source.focus());
         }
     }
-    fn clear_delivery_progress(&mut self) {
-        if matches!(self.shell.feedback, Some((PROGRESS, _))) {
-            self.shell.feedback = None;
-        }
-    }
 
     fn output_result(&mut self, result: Outcome, tx: &mut Tx) {
-        let message = match result {
-            Outcome::Saved => return self.exported("PDF saved.", tx),
-            Outcome::SaveFailed => "Cannot save. Choose a new writable .pdf path outside Shoppi.",
-            Outcome::SaveUnconfirmed => "Save unconfirmed. Check the selected file before retrying.",
-            Outcome::Queued => "Submitted. Check the selected queue before any retry.",
-            Outcome::QueueFailed => "Cannot submit. Check printer and paper width before retrying.",
-            Outcome::QueueUnconfirmed => UNCONFIRMED,
-            Outcome::Unavailable => "Document unavailable. Check access.",
-            Outcome::RenderFailed => "Cannot render PDF. Check Chrome, Chromium or Edge and retry.",
-            Outcome::StartFailed => "Cannot start document output.",
-        };
-        self.feedback(message, tx);
+        let Some(preview) = &self.shell.bill.preview else { return };
+        let until = tx.clock() + 5.0;
+        preview.result.set(Some((result, until)));
+        if result == Outcome::Saved {
+            self.effect("export", tx);
+        }
+        tx.wake_at(until);
     }
 
     pub(in crate::desktop::startup::shell) fn poll_delivery(&mut self, tx: &mut Tx) -> bool {
-        let bill = &self.shell.bill;
-        let Some(preview) = &bill.preview else { return false };
+        let Some(preview) = &self.shell.bill.preview else { return false };
+        if let Some((_, until)) = preview.result.get() {
+            if tx.clock() < until {
+                tx.wake_at(until);
+                return false;
+            }
+            preview.result.set(None);
+            return true;
+        }
         let result = preview.delivery.borrow_mut().poll(preview, self);
         if let Some(result) = result {
             self.output_result(result, tx);
@@ -242,8 +242,10 @@ impl Startup {
             return;
         };
         if preview.delivery.borrow().busy() {
-            return self.feedback(PROGRESS, tx);
+            tx.scroll_center("document-status");
+            return;
         }
+        preview.result.set(None);
         let Some(review) = preview.authorized(self) else {
             return self.feedback("Document changed or unavailable. Reopen to review.", tx);
         };
@@ -301,12 +303,31 @@ impl Startup {
             _ => Destination::File(path.to_owned()),
         };
         let result = preview.delivery.borrow_mut().start(review, html, target);
+        let Some(preview) = &mut self.shell.bill.preview else { return };
+        preview.direct = matches!(action, Action::Direct);
+        self.shell.feedback = None;
+        self.shell.feedback_icon = None;
+        tx.focus_when_shown(if preview.direct { "direct-print" } else { "save-pdf" }, true);
+        tx.scroll_center("document-status");
         match result {
-            Ok(()) => {
-                tx.wake_at(tx.clock() + 0.05);
-                self.feedback(PROGRESS, tx);
-            }
+            Ok(()) => tx.wake_at(tx.clock() + 0.05),
             Err(result) => self.output_result(result, tx),
+        }
+    }
+}
+
+impl Outcome {
+    fn message(self) -> &'static str {
+        match self {
+            Outcome::Saved => "PDF saved.",
+            Outcome::SaveFailed => "Cannot save. Choose a new writable .pdf path outside Shoppi.",
+            Outcome::SaveUnconfirmed => "Save unconfirmed. Check the selected file before retrying.",
+            Outcome::Queued => "Submitted. Check the selected queue before any retry.",
+            Outcome::QueueFailed => "Cannot submit. Check printer and paper width before retrying.",
+            Outcome::QueueUnconfirmed => UNCONFIRMED,
+            Outcome::Unavailable => "Document unavailable. Check access.",
+            Outcome::RenderFailed => "Cannot render PDF. Check Chrome, Chromium or Edge and retry.",
+            Outcome::StartFailed => "Cannot start document output.",
         }
     }
 }
@@ -336,6 +357,7 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
             {
                 if preview.paper != paper {
                     preview.reviewed.take();
+                    preview.result.set(None);
                     preview.paper = paper;
                 }
                 if surface == Surface::Statement {
@@ -351,6 +373,19 @@ fn choices(mut el: El, p: &theme::Palette, surface: Surface, current: Paper) -> 
 }
 
 impl Preview {
+    // Keep the status beside the action, even on a long, scrolled invoice.
+    // Closing the preview also removes its pending or completed feedback.
+    fn output_status(&self, el: El, s: &Startup, p: &theme::Palette) -> El {
+        let (message, icon) = if let Some((result, _)) = self.result.get() {
+            (result.message(), (result == Outcome::Saved).then_some("export"))
+        } else if self.delivery.borrow().busy() {
+            (PROGRESS, None)
+        } else {
+            return el;
+        };
+        el.child(s.status_view(message, icon, p).key("document-status"))
+    }
+
     fn corner(&self, t: f32) -> f32 {
         if self.activated { return 0.; }
         let end = if self.hover || self.focus { 1. } else { 0. };
@@ -513,6 +548,7 @@ impl Preview {
                     s.deliver_document(tx, Action::Pdf)
                 }));
         }
+        el = self.output_status(el, s, p);
         let paper = width.min(match self.paper {
             Paper::A4 => 850.,
             Paper::A5 => 605.,
@@ -668,14 +704,14 @@ impl Preview {
                     el = choices(el.child(caption(item.name())), p, item, item.read(&dir));
                 }
             }
-            return el;
+            return self.output_status(el, s, p);
         }
         if surface != Surface::Daybook {
             el = choices(el, p, surface, self.paper);
         }
         let Some(doc) = self.review(s) else {
             let source = self.source.clone();
-            return el.child(caption("Document unavailable.")).child(button(
+            return self.output_status(el, s, p).child(caption("Document unavailable.")).child(button(
                 p,
                 "retry-document",
                 "Retry original document",
@@ -777,6 +813,9 @@ impl Preview {
             .child(button(p, "save-pdf", "Save PDF", |s, tx| {
                 s.deliver_document(tx, Action::Pdf)
             }));
+        if !self.direct {
+            el = self.output_status(el, s, p);
+        }
         if surface == Surface::Daybook {
             el = el.child(button(p, "save-csv", "Save CSV", |s, tx| {
                 s.deliver_document(tx, Action::Csv)
@@ -821,6 +860,9 @@ impl Preview {
                     |s, tx| s.deliver_document(tx, Action::Direct),
                 ));
             }
+        }
+        if self.direct {
+            el = self.output_status(el, s, p);
         }
         el.child(button(
             p,

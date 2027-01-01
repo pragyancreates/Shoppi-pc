@@ -152,7 +152,7 @@ impl Bill {
         session: &Session,
         id: u64,
     ) -> Result<DraftLine, &'static str> {
-        if self.replacement.is_some() || self.search.is_some() {
+        if self.changing_product() {
             return Err("Choose a replacement or keep the current line.");
         }
         let product = self
@@ -352,6 +352,7 @@ impl Bill {
             self.fields[index] = TextEdit::new(value);
         }
         self.counted_item = None;
+        self.search = None;
         self.created = Some(item.id.clone());
         self.fields[3] = TextEdit::new(&item.name);
         self.sale.reset_line();
@@ -996,7 +997,7 @@ pub(super) fn line_card(s: &Startup, b: &Bill, p: &Palette, session: &Session, i
             third,
         ));
     let query = b.search.as_ref().unwrap_or(&b.fields[3]);
-    if b.search.is_some() || b.replacement.is_some() {
+    if b.changing_product() {
         description = description.child(button(p, "keep-line", "Keep current line", |s, tx| {
             s.shell.bill.search = None;
             s.shell.bill.replacement = None;
@@ -1022,7 +1023,7 @@ pub(super) fn line_card(s: &Startup, b: &Bill, p: &Palette, session: &Session, i
                 .w(third),
             );
         }
-    } else if (b.created.is_none() || b.search.is_some())
+    } else if (b.created.is_none() || b.changing_product())
         && !query.text.trim().is_empty()
         && let Ok(items) = session.catalog(id, &query.text, "Active", false, 0)
     {
@@ -1361,6 +1362,11 @@ fn replacement_validates_before_changing_the_quote() {
         ..Default::default()
     };
     bill.pick_product(&old);
+    bill.search = Some(TextEdit::new(&old.name));
+    assert!(!bill.changing_product());
+    bill.search = Some(TextEdit::new("Fan"));
+    assert!(bill.changing_product());
+    bill.search = None;
     bill.sale.rate = TextEdit::new("29000");
     bill.fields[10] = TextEdit::new("old");
     bill.fields[5] = TextEdit::new("5");

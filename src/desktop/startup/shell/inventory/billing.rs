@@ -193,6 +193,13 @@ impl Default for Bill {
     }
 }
 impl Bill {
+    // Rune can request the mutable editor just to focus the selected item.
+    // A replacement starts only once the operator changes its text.
+    fn changing_product(&self) -> bool {
+        self.replacement.is_some()
+            || self.search.as_ref().is_some_and(|query| query.text != self.fields[3].text)
+    }
+
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
         self.sale.menu = None;
         self.search = None;
@@ -379,7 +386,7 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
-        if b.search.is_some() || b.replacement.is_some() {
+        if b.changing_product() {
             return self.feedback("Choose the replacement or keep the current line.", tx);
         }
         if b.pairing.is_some() || b.capture.is_some() {
@@ -701,7 +708,7 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
-        if b.search.is_some() || b.replacement.is_some() {
+        if b.changing_product() {
             return self.feedback("Choose the replacement or keep the current line.", tx);
         }
         if b.pairing.is_some() || b.capture.is_some() {
@@ -758,6 +765,7 @@ impl Startup {
             Err(message) => return self.feedback(message, tx),
         }
         b.created = None;
+        b.search = None;
         b.sale.reset_line();
         for (i, value) in ["", "1", "", ""].into_iter().enumerate() {
             b.fields[i + 3] = TextEdit::new(value)

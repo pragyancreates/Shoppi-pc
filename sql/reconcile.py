@@ -20,17 +20,19 @@ def projections(payload):
 
 def reconcile(db, verifier, transfer):
     with db.transaction():
-        manifest, payload = db.execute("""
-            select t.manifest, string_agg(p.payload, ''::bytea order by p.part)
+        manifest, content, payload = db.execute("""
+            select t.manifest, coalesce(t.content,t.transfer), string_agg(p.payload, ''::bytea order by p.part)
             from pc_stage.transfers t join pc_stage.parts p using(transfer)
-            where transfer=%s group by t.manifest
+            where transfer=%s group by t.manifest,t.content,t.transfer
         """, (transfer,)).fetchone()
         result = subprocess.run([verifier, "--verify-staging"], check=True, timeout=180,
                                 input=json.dumps(manifest).encode() + b"\n" + payload,
                                 stdout=subprocess.PIPE)
         report = json.loads(result.stdout)
-        if report["transfer"] != str(transfer) or report["counts"] != manifest["counts"]:
+        if report["transfer"] != str(content) or report["counts"] != manifest["counts"]:
             raise ValueError("Unexpected transfer identity")
+        report["content"] = str(content)
+        report["transfer"] = str(transfer)
         report["groups"] = projections(payload)
         db.execute("""insert into pc_stage.reviews(transfer,manifest,report)
                       values(%s,%s,%s) on conflict do nothing""",

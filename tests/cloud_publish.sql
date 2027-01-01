@@ -42,6 +42,11 @@ begin
             from buyers full join dues using(id) left join opening using(id) left join paid using(id);
     insert into public.parties(company_id,id,name,party_type)
         select company,id,name,'supplier' from jsonb_to_recordset(g->'suppliers') s(id uuid,name text);
+    insert into public.vouchers(company_id,id,voucher_number,voucher_date,party_id,party_name,total_amount)
+        select company,v.id,v.number,v.business_date,p.supplier,v.party,greatest(v.debit,v.credit)/100
+        from jsonb_to_recordset(g->'reference_vouchers') v(id uuid,number text,business_date date,party text,kind text,debit numeric,credit numeric)
+        left join jsonb_to_recordset(g->'purchase_suppliers') p(voucher uuid,supplier uuid) on p.voucher=v.id
+        where v.kind='Purchase';
     insert into public.purchase_orders(company_id,id,po_number,supplier_name,status,total_cost)
         select company,md5(company::text||o.number)::uuid,o.number,doc->>'party',doc->>'status',
             (select sum((l->>'qty')::numeric*(l->>'cost')::numeric)/100 from jsonb_array_elements(doc->'lines') l)

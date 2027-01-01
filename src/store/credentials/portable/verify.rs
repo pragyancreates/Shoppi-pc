@@ -42,6 +42,9 @@ impl Snapshot {
             }
             let name = row["table"].as_str().ok_or(DENIED)?;
             match name {
+                "adjustments" if row["fields"] == json!(backup::LEGACY_MOVEMENTS) => {
+                    db.execute_batch(backup::LEGACY_DDL)?
+                }
                 "invoices" | "invoice_items" => (),
                 "sales" | "stock_issues" => db.execute_batch(sales::SCHEMA)?,
                 _ => db.execute_batch(backup::known_table(name).ok_or(DENIED)?)?,

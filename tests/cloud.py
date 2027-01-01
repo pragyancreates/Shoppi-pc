@@ -69,6 +69,34 @@ with tempfile.TemporaryDirectory() as data:
     import psycopg
     sys.path.insert(0, str(Path("sql").resolve()))
     from reconcile import reconcile
+    from concurrent.futures import ThreadPoolExecutor
+    from psycopg.types.json import Jsonb
+    from uuid import uuid4
+
+    connection = "host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres"
+
+    def contend(first, actor, statement, args):
+        # Hold the first RPC open until PostgreSQL observes the other session
+        # waiting on its lock. A timing delay alone cannot prove contention.
+        with psycopg.connect(connection) as other, ThreadPoolExecutor(max_workers=1) as workers:
+            other.execute("set local statement_timeout='15s'")
+            other.execute("select set_config('request.jwt.claim.sub',%s,true)", (users[actor],))
+            waiting = workers.submit(other.execute, statement, args)
+            try:
+                deadline = time.monotonic() + 10
+                while not first.execute("select pg_backend_pid()=any(pg_blocking_pids(%s))",
+                                        (other.info.backend_pid,)).fetchone()[0]:
+                    assert not waiting.done() and time.monotonic() < deadline
+                    time.sleep(.02)
+            finally:
+                first.commit()
+            try:
+                waiting.result()
+            except psycopg.errors.RaiseException:
+                other.rollback()
+            else:
+                raise AssertionError("A stale request committed")
+
 
     def exercise(phase):
         case = (["portable_year_restores_every_invoice_and_stock_entry"] if phase == "year-build"
@@ -78,6 +106,18 @@ with tempfile.TemporaryDirectory() as data:
                             "XDG_DATA_HOME":data, "SHOPPI_PHASE":phase})
 
     exercise("stage")
+    with psycopg.connect(connection) as db:
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users["staff"],))
+        company = "00000000-0000-4000-8000-000000000002"
+        buyer, balance = db.execute("select id,current_balance from parties where company_id=%s limit 1",
+                                    (company,)).fetchone()
+        key_id = uuid4()
+        submit = "select public.pc_submit(%s,%s,%s,%s)"
+        assert db.execute(submit, (company, key_id, "resolve", Jsonb({}))).fetchone()[0] == {"saved": False}
+        receipt = Jsonb(dict(party_id=str(buyer), receipt_date="2025-01-02", amount=10, payment_mode="Cash"))
+        contend(db, "staff", submit, (company, key_id, "receipt", receipt))
+        assert db.execute("select current_balance from parties where id=%s", (buyer,)).fetchone() == (balance,)
+        assert not db.execute("select from vouchers where id=%s", (key_id,)).fetchall()
     subprocess.run(["cargo","build","--locked","--features","verifier"], check=True)
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
         with db.transaction(force_rollback=True):
@@ -126,6 +166,23 @@ with tempfile.TemporaryDirectory() as data:
             assert db.execute(rpc, ("activate",transfer)).fetchone()[0]["state"] == "rejected"
             assert not db.execute("select id from invoices where company_id=%s",
                                   ("00000000-0000-4000-8000-000000000001",)).fetchall()
+        assert db.execute(rpc, ("resolve",transfer)).fetchone()[0]["state"] == "rejected"
+    # Reconnect after committing the refusal. Only one retry can succeed.
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users["admin"],))
+        destination, manifest = db.execute("select company,manifest from pc_stage.transfers where transfer=%s",(transfer,)).fetchone()
+        retry = "select public.pc_transfer(%s,%s,%s,'retry')"
+        args = (destination, transfer, Jsonb(manifest))
+        successor = db.execute(retry,args).fetchone()[0]["attempt"]
+        assert successor != str(transfer)
+        contend(db, "admin", retry, args)
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (users["admin"],))
+        for action in ("activate","resolve"):
+            assert db.execute("select public.pc_transfer(%s,%s,%s,%s)", (*args,action)).fetchone()[0]["state"]=="rejected"
+    exercise("resume")
+    with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        report = reconcile(db,"target/debug/shoppi",successor)
+        assert report["content"] == str(transfer) and report["transfer"] == successor
     exercise("activate")
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
         assert db.execute("select outcome from pc_stage.reviews").fetchone() == ("active",)
@@ -141,9 +198,17 @@ with tempfile.TemporaryDirectory() as data:
         transfer, = db.execute("select transfer from pc_stage.transfers where company=%s", (year,)).fetchone()
         report = reconcile(db, "target/debug/shoppi", transfer)
         assert len(report["invoices"]) == 1096
+        groups = report["groups"]
+        assert not set(groups).intersection({"backup_info","alert_state","invoice_drafts","pending_receipts"})
+        assert groups["purchase_suppliers"][0]["ledger"] == "ledger-mill"
+        assert len(groups["item_lead_overrides"]) == 2
+        assert sum(bool(m["sale_line"]) for m in groups["adjustments"]) == 1095
         before = db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
     exercise("year-activate")
     with psycopg.connect("host=127.0.0.1 port=54322 user=postgres password=postgres dbname=postgres") as db:
+        published = db.execute("select report from pc_stage.reviews where transfer=%s",(transfer,)).fetchone()[0]
+        for table in ("item_lead_overrides","purchase_suppliers","adjustments","item_details"):
+            assert published["groups"][table] == groups[table]
         assert before == db.execute("select * from invoices where company_id<>%s order by id", (year,)).fetchall()
         assert db.execute("select count(*),sum(grand_total) from invoices where company_id=%s", (year,)).fetchone() == (1098,22037.5)
         assert db.execute("select current_stock from stock_items where company_id=%s and name='Tracked'", (year,)).fetchone() == (105,)

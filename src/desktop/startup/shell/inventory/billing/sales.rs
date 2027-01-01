@@ -152,6 +152,9 @@ impl Bill {
         session: &Session,
         id: u64,
     ) -> Result<DraftLine, &'static str> {
+        if self.changing_product() {
+            return Err("Choose a replacement or keep the current line.");
+        }
         let product = self
             .selected_product(session, id)
             .ok_or("Choose a stock item or enter its exact name, barcode or SKU.")?;
@@ -257,8 +260,99 @@ impl Bill {
         self.sale.gstin = TextEdit::new("");
     }
 
+    pub(in crate::desktop::startup::shell::inventory) fn choose_catalog(
+        &mut self,
+        session: &Session,
+        id: u64,
+        key: &str,
+        confirmed: bool,
+    ) {
+        match session.catalog_item(id, key) {
+            Ok(item) => {
+                let matched = self.created.is_none()
+                    && session.exact_item(id, &self.fields[3].text).is_ok_and(|row| row.id == item.id);
+                if let Err(reason) = self.select_product(&item, None, confirmed, matched) {
+                    self.message = reason.into();
+                }
+            }
+            Err(_) => self.message = "Item unavailable. Choose an active product.".into(),
+        }
+    }
+
+    pub(super) fn select_product(
+        &mut self,
+        item: &Item,
+        batch: Option<&[String]>,
+        confirmed: bool,
+        matched: bool,
+    ) -> Result<(), &'static str> {
+        let same = matched || self.created.as_ref() == Some(&item.id);
+        let edited = self.fields[4].text.trim() != "1"
+            || [5, 6, 10].iter().any(|&n| !self.fields[n].text.is_empty())
+            || [
+                &self.sale.rate,
+                &self.sale.model,
+                &self.sale.gst,
+                &self.sale.hsn,
+            ]
+            .iter()
+            .any(|e| !e.text.is_empty());
+        if !same && edited && !confirmed {
+            self.replacement = Some(item.id.clone());
+            return Ok(());
+        }
+        let quantity = self.fields[4].text.to_string();
+        let codes = if let Some(batch) = batch {
+            if batch.is_empty()
+                || batch
+                    .iter()
+                    .any(|v| v.contains(',') || v.chars().any(char::is_control))
+            {
+                return Err("Invalid phone serial.");
+            }
+            let mut row = if same {
+                self.sale.make_line(item, &self.fields)?
+            } else {
+                line(item, &quantity, "", "")?
+            };
+            if same && !self.fields[10].text.trim().is_empty() {
+                row.serials = self.fields[10]
+                    .text
+                    .trim_end()
+                    .trim_end_matches(',')
+                    .split(',')
+                    .map(|v| v.trim().to_owned())
+                    .collect();
+            }
+            row.serials
+                .extend(batch.iter().map(|v| v.trim().to_owned()));
+            row.validate_serials()?;
+            Some(row.serials.join(","))
+        } else {
+            None
+        };
+        if !same {
+            self.pick_product(item);
+        } else if matched {
+            self.created = Some(item.id.clone());
+            self.fields[3] = TextEdit::new(&item.name);
+        }
+        if let Some(codes) = codes {
+            self.fields[4] = TextEdit::new(&quantity);
+            self.fields[10] = TextEdit::new(&codes);
+        }
+        self.replacement = None;
+        self.search = None;
+        self.message.clear();
+        Ok(())
+    }
+
     fn pick_product(&mut self, item: &Item) {
+        for (index, value) in [(4, "1"), (5, ""), (6, ""), (10, "")] {
+            self.fields[index] = TextEdit::new(value);
+        }
         self.counted_item = None;
+        self.search = None;
         self.created = Some(item.id.clone());
         self.fields[3] = TextEdit::new(&item.name);
         self.sale.reset_line();
@@ -285,9 +379,6 @@ fn scan(s: &mut Startup, tx: &mut Tx) {
                 };
                 b.edit_lines().push(line);
                 added = !repeat;
-                for (index, value) in [(4, "1"), (5, ""), (6, ""), (10, "")] {
-                    b.fields[index] = TextEdit::new(value);
-                }
             }
             b.pick_product(&product);
             b.counted_item = Some(product.id.clone());
@@ -371,7 +462,11 @@ fn input(p: &Palette, e: &TextEdit, key: &str, name: &str, hint: &str, w: f32, m
 fn field(b: &Bill, p: &Palette, n: usize, name: &str, hint: &str, w: f32) -> El {
     let e = input(
         p,
-        &b.fields[n],
+        if n == 3 {
+            b.search.as_ref().unwrap_or(&b.fields[n])
+        } else {
+            &b.fields[n]
+        },
         &format!("bill-{n}"),
         name,
         hint,
@@ -382,8 +477,10 @@ fn field(b: &Bill, p: &Palette, n: usize, name: &str, hint: &str, w: f32) -> El 
         let b = &mut s.shell.bill;
         if n == 3 {
             b.counted_item = None;
-            if b.created.take().is_some() {
-                b.sale.reset_line();
+            b.replacement = None;
+            if b.created.is_some() {
+                let current = b.fields[3].text.to_string();
+                return b.search.get_or_insert_with(|| TextEdit::new(&current));
             }
         }
         if n == 0 && b.buyer.take().is_some() {
@@ -899,15 +996,46 @@ pub(super) fn line_card(s: &Startup, b: &Bill, p: &Palette, session: &Session, i
             "Type 'fridge', 'tv', 'mobile'...",
             third,
         ));
-    if b.created.is_none()
-        && !b.fields[3].text.trim().is_empty()
-        && let Ok(items) = session.catalog(id, &b.fields[3].text, "Active", false, 0)
+    let query = b.search.as_ref().unwrap_or(&b.fields[3]);
+    if b.changing_product() {
+        description = description.child(button(p, "keep-line", "Keep current line", |s, tx| {
+            s.shell.bill.search = None;
+            s.shell.bill.replacement = None;
+            tx.focus_when_shown("bill-3", true);
+        }));
+    }
+    if let Some(key) = b.replacement.clone() {
+        if let Ok(item) = session.catalog_item(id, &key) {
+            description = description.child(
+                button(
+                    p,
+                    "replace-line",
+                    &format!("Discard edits and use {}", item.name),
+                    move |s, tx| {
+                        if let Page::Open(session, i, ..) = &s.page {
+                            s.shell
+                                .bill
+                                .choose_catalog(session, s.companies[*i].id, &key, true);
+                            tx.focus_when_shown("bill-4", true);
+                        }
+                    },
+                )
+                .w(third),
+            );
+        }
+    } else if (b.created.is_none() || b.changing_product())
+        && !query.text.trim().is_empty()
+        && let Ok(items) = session.catalog(id, &query.text, "Active", false, 0)
     {
         for item in items.into_iter().take(5) {
             let label = format!("{} · {} · ₹{}", item.name, item.model, decimal(item.price));
             description = description.child(
                 button(p, &format!("pick-{}", item.id), &label, move |s, tx| {
-                    s.shell.bill.pick_product(&item);
+                    if let Page::Open(session, i, ..) = &s.page {
+                        s.shell
+                            .bill
+                            .choose_catalog(session, s.companies[*i].id, &item.id, false);
+                    }
                     tx.focus_when_shown("bill-4", true);
                 })
                 .w(third),
@@ -1212,4 +1340,64 @@ fn entry_checks_edits_without_building_a_second_snapshot() {
     entry.model = TextEdit::new("synthetic model");
     assert!(!entry.matches_saved(&snapshot));
     assert!(entry.matches_saved(&entry.snapshot()));
+}
+
+#[test]
+fn replacement_validates_before_changing_the_quote() {
+    let mut bill = Bill::default();
+    let old = Item {
+        id: "tv".into(),
+        name: "TV".into(),
+        price: 3000000,
+        gst: 1800,
+        ..Default::default()
+    };
+    let new = Item {
+        id: "fan".into(),
+        name: "Fan".into(),
+        price: 500000,
+        gst: 500,
+        model: "F".into(),
+        code: "8414".into(),
+        ..Default::default()
+    };
+    bill.pick_product(&old);
+    bill.search = Some(TextEdit::new(&old.name));
+    assert!(!bill.changing_product());
+    bill.search = Some(TextEdit::new("Fan"));
+    assert!(bill.changing_product());
+    bill.search = None;
+    bill.sale.rate = TextEdit::new("29000");
+    bill.fields[10] = TextEdit::new("old");
+    bill.fields[5] = TextEdit::new("5");
+    assert!(
+        bill.select_product(&new, Some(&["A".into(), "B".into()]), true, false)
+            .is_err()
+    );
+    bill.select_product(&old, None, false, false).unwrap();
+    assert_eq!(
+        bill.sale
+            .make_line(&old, &bill.fields)
+            .unwrap()
+            .product
+            .price,
+        2900000
+    );
+    assert_eq!(bill.fields[10].text.as_str(), "old");
+    bill.select_product(&new, None, false, false).unwrap();
+    assert_eq!(bill.created.as_deref(), Some("tv"));
+    bill.select_product(&new, Some(&["B".into()]), true, false)
+        .unwrap();
+    let row = bill.sale.make_line(&new, &bill.fields).unwrap();
+    assert_eq!(
+        (
+            row.product.price,
+            row.product.gst,
+            row.product.model.as_str(),
+            row.product.code.as_str()
+        ),
+        (500000, 500, "F", "8414")
+    );
+    assert!(row.discount.is_none());
+    assert_eq!(bill.fields[10].text.as_str(), "B");
 }

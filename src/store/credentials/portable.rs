@@ -57,10 +57,11 @@ fn write_records(db: &Connection, company: &str, output: &mut impl Write) -> Res
             return Err("Finish or discard the pending import".into());
         }
         let mut q = db.prepare(&format!("SELECT * FROM {name} ORDER BY rowid"))?;
-        if q.column_names()
-            != schema
-                .prepare(&format!("SELECT * FROM {name} LIMIT 0"))?
-                .column_names()
+        if !(name == "adjustments" && q.column_names() == backup::LEGACY_MOVEMENTS)
+            && q.column_names()
+                != schema
+                    .prepare(&format!("SELECT * FROM {name} LIMIT 0"))?
+                    .column_names()
         {
             return Err("unclassified business fields".into());
         }
@@ -157,6 +158,52 @@ impl Session {
             manifest,
             payload,
         })
+    }
+
+    // Only an unreadable encrypted header offers the separate fresh-copy
+    // confirmation. A readable file must pass all metadata and record checks.
+    pub fn safety_destination(
+        &self,
+        id: u64,
+        login: Login,
+        root: &Path,
+        snapshot: &Snapshot,
+    ) -> Result<(std::path::PathBuf, bool)> {
+        let active = self.authorize(id, Operation::Settings)?;
+        if active.name != login.0 || active.slots.key(login, false)?.1 != Access::Owner {
+            return Err(DENIED.into());
+        }
+        for n in 0..=u32::MAX {
+            let suffix = if n == 0 {
+                String::new()
+            } else {
+                format!("-{n}")
+            };
+            let path = root.join(format!(
+                "before-upgrade-{}{suffix}.shoppi",
+                snapshot.transfer
+            ));
+            if !path.try_exists()? {
+                return Ok((path, n != 0));
+            }
+            match Store::verify_backup(&path, id, login) {
+                Ok(db) => {
+                    if !compare_records(&db, &id.to_string(), &snapshot.payload)?.0 {
+                        return Err("Backup differs from review".into());
+                    }
+                    return Ok((path, false));
+                }
+                Err(e)
+                    if e.downcast_ref::<rusqlite::Error>()
+                        .and_then(|e| e.sqlite_error_code())
+                        == Some(rusqlite::ErrorCode::NotADatabase) =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DENIED.into())
     }
 
     pub fn safety_copy(
@@ -299,9 +346,24 @@ impl Session {
         let tx = a.slots.db.unchecked_transaction()?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS cutover(
             singleton INTEGER PRIMARY KEY CHECK(singleton=1), destination TEXT NOT NULL,
-            transfer TEXT NOT NULL, archived INTEGER NOT NULL) STRICT;")?;
-        tx.execute("INSERT INTO cutover VALUES(1,?,?,0)",
-            (snapshot.manifest["destination"].as_str().ok_or(DENIED)?, &snapshot.transfer))?;
+            transfer TEXT NOT NULL, archived INTEGER NOT NULL) STRICT;",
+        )?;
+        if !tx
+            .prepare("SELECT 1 FROM pragma_table_info('cutover') WHERE name='content'")?
+            .exists([])?
+        {
+            tx.execute_batch("ALTER TABLE cutover ADD COLUMN content TEXT")?;
+        }
+        let digest = Sha256::digest(serde_json::to_vec(&snapshot.manifest)?);
+        let content = sales::text_id(digest[..16].try_into()?);
+        tx.execute(
+            "INSERT INTO cutover VALUES(1,?,?,0,?)",
+            (
+                snapshot.manifest["destination"].as_str().ok_or(DENIED)?,
+                &snapshot.transfer,
+                content,
+            ),
+        )?;
         a.books.pragma_update(None, "query_only", true)?;
         tx.commit()?;
         Ok(())
@@ -324,16 +386,22 @@ impl Store {
         Ok(Some(transfer))
     }
 
-    pub fn finish_transfer(&self, transfer: &str, accepted: bool) -> Result<()> {
+    pub fn finish_transfer(&self, transfer: &str, content: &str, accepted: bool) -> Result<()> {
         let slots = self.open_slots(false, true)?;
+        let tx = slots.db.unchecked_transaction()?;
+        // Before attempts had separate identities the content ID was the transfer ID.
+        if !tx.prepare("SELECT 1 FROM pragma_table_info('cutover') WHERE name='content'")?.exists([])? {
+            tx.execute_batch("ALTER TABLE cutover ADD COLUMN content TEXT")?;
+        }
         let sql = if accepted {
-            "UPDATE cutover SET archived=1 WHERE transfer=?"
+            "UPDATE cutover SET archived=1 WHERE transfer=? AND coalesce(content,transfer)=?"
         } else {
-            "DELETE FROM cutover WHERE transfer=? AND archived=0"
+            "DELETE FROM cutover WHERE transfer=? AND coalesce(content,transfer)=? AND archived=0"
         };
-        if slots.db.execute(sql, [transfer])? != 1 {
+        if tx.execute(sql, [transfer, content])? != 1 {
             return Err(DENIED.into());
         }
+        tx.commit()?;
         Ok(())
     }
 
@@ -383,16 +451,46 @@ fn interrupted_cutover_blocks_only_its_company_until_resolved() -> Result<()> {
     let local = Store::new(&root, 10)?;
     assert!(local.unlock(sales::OWNER).is_err());
     assert!(local.pending_transfer(sales::OWNER, "south").is_err());
-    assert!(local.finish_transfer("other", false).is_err());
+    assert!(local.finish_transfer(&snapshot.transfer, "other", false).is_err());
+    assert!(local.finish_transfer("other", &snapshot.transfer, false).is_err());
     other.unlock(sales::OWNER)?.post(11, &sales::example())?;
-    local.finish_transfer(&snapshot.transfer, false)?;
+    local.finish_transfer(&snapshot.transfer, &snapshot.transfer, false)?;
     let session = local.unlock(sales::OWNER)?;
     session.fence(10, &snapshot)?;
     drop(session);
-    local.finish_transfer(&snapshot.transfer, true)?;
-    assert!(local.finish_transfer(&snapshot.transfer, false).is_err());
+    local.finish_transfer(&snapshot.transfer, &snapshot.transfer, true)?;
+    assert!(local.finish_transfer(&snapshot.transfer, &snapshot.transfer, false).is_err());
     assert!(local.unlock(sales::OWNER).is_err());
     assert_eq!(local.archive_invoices(sales::OWNER)?[0].1, 23600);
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[cfg(all(test, feature = "encrypted"))]
+#[test]
+fn rotated_credentials_keep_both_verified_copies() -> Result<()> {
+    let root = std::env::temp_dir().join(sales::text_id(super::uuid()?));
+    let store = Store::new(&root, 42)?;
+    let old = ("owner", "synthetic old password");
+    let new = ("owner", "synthetic new password");
+    store.setup(old)?;
+    let s = store.unlock(old)?;
+    let before = s.portable(42, "empty", old)?;
+    let first = s.safety_destination(42, old, &root, &before)?;
+    s.safety_copy(42, old, &first.0, &before)?;
+    let bytes = std::fs::read(&first.0)?;
+    drop(s);
+    store.change_password(old, new.1)?;
+    let s = store.unlock(new)?;
+    let after = s.portable(42, "empty", new)?;
+    assert_eq!(before.transfer, after.transfer);
+    let (next, fresh) = s.safety_destination(42, new, &root, &after)?;
+    assert!(fresh && next != first.0);
+    s.safety_copy(42, new, &next, &after)?;
+    assert_eq!(s.safety_destination(42, new, &root, &after)?, (next, false));
+    assert_eq!(bytes, std::fs::read(&first.0)?);
+    Store::read_backup(&first.0, 42, old)?;
+    drop(s);
     std::fs::remove_dir_all(root)?;
     Ok(())
 }

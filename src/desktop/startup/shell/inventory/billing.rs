@@ -142,6 +142,8 @@ pub(in crate::desktop::startup::shell) struct Bill {
     lines: Vec<DraftLine>,
     lines_dirty: bool,
     retry_after: Option<std::time::Instant>,
+    replacement: Option<String>,
+    search: Option<TextEdit>,
     counted_item: Option<String>,
 }
 impl Default for Bill {
@@ -184,13 +186,24 @@ impl Default for Bill {
             lines: vec![],
             lines_dirty: false,
             retry_after: None,
+            replacement: None,
+            search: None,
             counted_item: None,
         }
     }
 }
 impl Bill {
+    // Rune can request the mutable editor just to focus the selected item.
+    // A replacement starts only once the operator changes its text.
+    fn changing_product(&self) -> bool {
+        self.replacement.is_some()
+            || self.search.as_ref().is_some_and(|query| query.text != self.fields[3].text)
+    }
+
     pub(in crate::desktop::startup::shell) fn leave_editor(&mut self) {
         self.sale.menu = None;
+        self.search = None;
+        self.replacement = None;
         self.counted_item = None;
         self.confirm_discard = false;
         self.edit_line = None;
@@ -211,11 +224,6 @@ impl Bill {
         self.details = [""; 5].map(TextEdit::new);
     }
 
-    pub(super) fn created_item(&mut self, key: String, name: &str) {
-        self.counted_item = None;
-        self.fields[3] = TextEdit::new(name);
-        self.created = Some(key);
-    }
     pub(in crate::desktop::startup::shell) fn start(&mut self, session: &Session, id: u64) {
         if self.submission.is_none()
             && self.recovery.is_none()
@@ -378,6 +386,9 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
+        if b.changing_product() {
+            return self.feedback("Choose the replacement or keep the current line.", tx);
+        }
         if b.pairing.is_some() || b.capture.is_some() {
             return self.feedback("Review or cancel pending scans before posting.", tx);
         }
@@ -697,6 +708,9 @@ impl Startup {
         };
         let id = self.companies[*i].id;
         let b = &mut self.shell.bill;
+        if b.changing_product() {
+            return self.feedback("Choose the replacement or keep the current line.", tx);
+        }
         if b.pairing.is_some() || b.capture.is_some() {
             return self.feedback("Review or cancel pending scans before adding the line.", tx);
         }
@@ -751,6 +765,7 @@ impl Startup {
             Err(message) => return self.feedback(message, tx),
         }
         b.created = None;
+        b.search = None;
         b.sale.reset_line();
         for (i, value) in ["", "1", "", ""].into_iter().enumerate() {
             b.fields[i + 3] = TextEdit::new(value)

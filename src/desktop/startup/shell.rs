@@ -1037,6 +1037,7 @@ impl Startup {
         if let Some(event) = self.shell.alert_pending.take() {
             self.effect(event, tx);
         }
+        let history_changed = self.shell.bill.sync_history_query();
         self.poll_search(tx);
         let closing = self.shell.motion.closing.is_some();
         let stopped = (!self.animations || self.system_still.get()) && self.shell.motion.active();
@@ -1059,7 +1060,7 @@ impl Startup {
             }
             tx.wake_at(until);
         }
-        moving
+        moving || history_changed
     }
 
     pub(super) fn navigate(&mut self, input: &str, tx: &mut Tx) -> bool {

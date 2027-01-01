@@ -99,7 +99,9 @@ impl Session {
             "count(*) OVER ()"
         };
         let sql=format!("{SUMMARY} SELECT *,{count} FROM summary WHERE ?2='' OR instr(lower(number||' '||business_date||' '||customer||' '||phone||' '||first),lower(?2))
-            ORDER BY {order} LIMIT ?3 OFFSET ?4");
+            OR EXISTS(SELECT 1 FROM billed_lines l WHERE l.company=?1 AND l.invoice=summary.invoice
+                AND instr(lower(l.description),lower(?2)))
+            ORDER BY {order},invoice LIMIT ?3 OFFSET ?4");
         let mut q = a.books.prepare(&sql)?;
         let rows = q.query_map(
             params![
@@ -288,8 +290,9 @@ impl Session {
             return Err("Invoice unavailable".into());
         }
         {
+            super::checkout::prepare_stock(&tx)?;
             // Reverse the original issues even if the catalog has since changed.
-            let mut q=tx.prepare("SELECT m.product,m.units FROM stock_issues m JOIN invoice_items i
+            let mut q=tx.prepare("SELECT m.product,m.units,m.item_id FROM stock_issues m JOIN invoice_items i
                 ON i.company_id=m.company_id AND i.id=m.item_id WHERE i.company_id=? AND i.invoice_id=?")?;
             let mut rows = q.query(args)?;
             while let Some(r) = rows.next()? {
@@ -304,13 +307,13 @@ impl Session {
                     return Err("Missing stock balance".into());
                 }
                 tx.execute(
-                    "INSERT INTO adjustments(company,item,delta,reason,actor) VALUES(?,?,?,?,?)",
+                    "INSERT INTO adjustments(company,item,delta,reason,actor,sale_invoice,sale_line) VALUES(?,?,?,?,?,?,?)",
                     (
                         &a.slots.company,
                         product,
                         units,
                         format!("Reverse sale {key}"),
-                        &a.name,
+                        &a.name,key,r.get::<_,String>(2)?,
                     ),
                 )?;
             }

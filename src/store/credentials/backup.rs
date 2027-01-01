@@ -20,6 +20,21 @@ fn inconsistent_authenticated_backups_leave_the_destination_available() -> Resul
     let mut session = store.unlock(owner)?;
     session.set_timeout(10, 30)?;
     session.post(10, &super::sales::example())?;
+    let draft = super::inventory::draft::Draft {
+        submission: uuid()?,
+        ..Default::default()
+    };
+    session.autosave(10, &draft)?;
+    session.alert(10, super::inventory::planning::Action::Preferences(4))?;
+    let clerk = ("clerk", "synthetic clerk");
+    session.manage(10, super::StaffChange::Create(clerk, super::Role::Inventor))?;
+    store.unlock(clerk)?.autosave(
+        10,
+        &super::inventory::draft::Draft {
+            submission: uuid()?,
+            ..Default::default()
+        },
+    )?;
     session.backup(10, owner, &file)?;
     drop(session);
     let target = root.join("replacement");
@@ -28,7 +43,8 @@ fn inconsistent_authenticated_backups_leave_the_destination_available() -> Resul
         "UPDATE sales SET collected=3599",
         "UPDATE invoices SET grand_total=23601",
         "UPDATE invoice_items SET invoice_id='missing'",
-        "UPDATE backup_info SET format=2",
+        "UPDATE backup_info SET format=3",
+        "UPDATE backup_info SET cashier=randomblob(16)",
         "PRAGMA user_version=3",
         "UPDATE backup_info SET company='11'",
     ] {
@@ -47,7 +63,31 @@ fn inconsistent_authenticated_backups_leave_the_destination_available() -> Resul
     }
     assert!(Store::restore(&target, 10, ("owner", "wrong"), &file).is_err());
     Store::restore(&target, 10, owner, &file)?;
-    assert_eq!(Store::new(&target, 10)?.unlock(owner)?.timeout(10)?, 30);
+    let restored = Store::new(&target, 10)?.unlock(owner)?;
+    assert_eq!(restored.timeout(10)?, 30);
+    assert_eq!(restored.recover(10)?.unwrap().submission, draft.submission);
+    assert_eq!(restored.inbox(10)?.muted, 4);
+    restored.manage(10, super::StaffChange::Create(clerk, super::Role::Inventor))?;
+    drop(restored);
+    assert!(
+        Store::new(&target, 10)?
+            .unlock(clerk)?
+            .recover(10)?
+            .is_none()
+    );
+    assert!(Store::restore(&target, 10, owner, &file).is_err());
+    let db = Connection::open(&file)?;
+    db.pragma_update(None, "key", passphrase(owner).as_str())?;
+    db.execute_batch("ALTER TABLE backup_info DROP COLUMN cashier; ALTER TABLE backup_info DROP COLUMN binding; UPDATE backup_info SET format=1")?;
+    drop(db);
+    let legacy = root.join("legacy");
+    Store::restore(&legacy, 10, owner, &file)?;
+    assert!(
+        Store::new(&legacy, 10)?
+            .unlock(owner)?
+            .recover(10)?
+            .is_none()
+    );
     fs::remove_dir_all(root)?;
     Ok(())
 }
@@ -71,7 +111,7 @@ impl Session {
             Default::default(),
         );
         let (mut db, _key, owner) = active.slots.authenticate(&source, login, false)?;
-        if owner != super::Access::Owner {
+        if owner != super::Access::Owner || active.name != login.0 {
             return Err(DENIED.into());
         }
         let destination = std::path::absolute(destination)?;
@@ -102,11 +142,16 @@ impl Session {
             }
             tx.execute_batch(
                 "PRAGMA snapshot.user_version=2;
-                 CREATE TABLE snapshot.backup_info(format INTEGER, company TEXT, owner TEXT) STRICT;",
+                 CREATE TABLE snapshot.backup_info(format INTEGER, company TEXT, owner TEXT, cashier BLOB, binding BLOB) STRICT;",
             )?;
             tx.execute(
-                "INSERT INTO snapshot.backup_info VALUES (1,?,?)",
-                params![active.slots.company, login.0],
+                "INSERT INTO snapshot.backup_info VALUES (2,?,?,?,?)",
+                params![
+                    active.slots.company,
+                    login.0,
+                    active.account.as_slice(),
+                    owner_binding(company, login.0, &active.account)
+                ],
             )?;
             tx.commit()?;
             drop(db);
@@ -147,9 +192,24 @@ impl Store {
             if source.table_exists(None, "inactivity")? {
                 session.set_timeout(company, super::read_timeout(&source)?)?;
             }
-            let books = &session.authorize(company, Operation::Settings)?.books;
+            let active = session.authorize(company, Operation::Settings)?;
+            let books = &active.books;
             let tx = books.unchecked_transaction()?;
             copy_business(&source, &tx, company)?;
+            if let Some(previous) = backup_owner(&source, company, login.0)? {
+                for table in ["invoice_drafts", "pending_receipts", "alert_state"] {
+                    if tx.table_exists(None, table)? {
+                        tx.execute(
+                            &format!("UPDATE {table} SET account=? WHERE account=?"),
+                            params![active.account.as_slice(), previous.as_slice()],
+                        )?;
+                    }
+                }
+            } else {
+                eprintln!(
+                    "Legacy backup. Posted books can be restored, but personal drafts, confirmations and alerts are unavailable."
+                );
+            }
             tx.commit()?;
             drop(session);
             let reopened = store.unlock(login)?;
@@ -177,13 +237,14 @@ impl Store {
         if version(&db)? != 2
             || !db
                 .prepare(
-                    "SELECT 1 FROM backup_info WHERE format=1 AND company=? AND owner=?
+                    "SELECT 1 FROM backup_info WHERE format IN (1,2) AND company=? AND owner=?
              AND (SELECT count(*) FROM backup_info)=1",
                 )?
                 .exists(params![company.to_string(), login.0])?
         {
             return Err(DENIED.into());
         }
+        backup_owner(&db, company, login.0)?;
         validate(&db)?;
         Ok(db)
     }
@@ -198,6 +259,12 @@ impl Store {
 }
 
 // The v1 allowlist contains application DDL only. Never execute backup-provided SQL.
+pub(super) const LEGACY_MOVEMENTS: [&str; 6] =
+    ["company", "item", "delta", "reason", "actor", "created"];
+pub(super) const LEGACY_DDL: &str =
+    "CREATE TABLE adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,
+ actor TEXT NOT NULL,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(company,item) REFERENCES balances(company,item)) STRICT";
 const TABLES: &str = include_str!("restore.sql");
 
 pub(super) fn known_table(name: &str) -> Option<&'static str> {
@@ -222,7 +289,14 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
             "inactivity" | "recovery_recipient" | "backup_info" => continue,
             "invoices" | "invoice_items" | "sales" | "stock_issues" => (),
             _ => {
-                let ddl = known_table(&name).ok_or("unsupported backup table")?;
+                let ddl = if name == "adjustments"
+                    && source.prepare("SELECT * FROM adjustments")?.column_names()
+                        == LEGACY_MOVEMENTS
+                {
+                    LEGACY_DDL
+                } else {
+                    known_table(&name).ok_or("unsupported backup table")?
+                };
                 db.execute_batch(ddl)?;
             }
         }
@@ -280,6 +354,40 @@ fn copy_business(source: &Connection, db: &Connection, company: u64) -> Result<(
 }
 
 pub(super) fn reconcile(db: &Connection) -> Result<()> {
+    if db.table_exists(None,"purchase_suppliers")? && db.prepare(
+        "SELECT 1 FROM purchase_suppliers p LEFT JOIN suppliers s ON s.company=p.company AND s.id=p.supplier
+        LEFT JOIN reference_vouchers v ON v.company=p.company AND v.id=p.voucher AND v.kind='Purchase'
+        WHERE s.id IS NULL OR v.id IS NULL OR trim(p.ledger)=''")?.exists([])? {
+        return Err("Invalid supplier link".into());
+    }
+    if db.table_exists(None, "item_lead_overrides")?
+        && db
+            .prepare(
+                "SELECT 1 FROM item_lead_overrides o WHERE NOT EXISTS(
+            SELECT 1 FROM stock_items i WHERE i.company_id=o.company AND i.id=o.item)",
+            )?
+            .exists([])?
+    {
+        return Err("Invalid lead override".into());
+    }
+    if db.table_exists(None, "adjustments")?
+        && db
+            .prepare("SELECT 1 FROM pragma_table_info('adjustments') WHERE name='sale_line'")?
+            .exists([])?
+    {
+        if db.prepare("SELECT 1 FROM adjustments WHERE (sale_line IS NULL)<>(sale_invoice IS NULL)
+            OR (sale_line IS NOT NULL AND (delta=0 OR trim(sale_line)='' OR trim(sale_invoice)=''))
+            UNION ALL SELECT 1 FROM adjustments WHERE sale_line IS NOT NULL GROUP BY company,sale_line,delta>0 HAVING count(*)>1")?.exists([])? {
+            return Err("Invalid sale movement identity".into());
+        }
+        if db.table_exists(None,"posted_invoices")? && db.table_exists(None,"deleted_invoices")?
+            && db.prepare("SELECT 1 FROM adjustments a WHERE sale_line IS NOT NULL
+            AND NOT EXISTS(SELECT 1 FROM deleted_invoices d WHERE d.company=a.company AND d.invoice=a.sale_invoice)
+            AND NOT EXISTS(SELECT 1 FROM stock_issues s JOIN invoice_items i ON i.company_id=s.company_id AND i.id=s.item_id
+                WHERE s.company_id=a.company AND s.item_id=a.sale_line AND s.product=a.item AND i.invoice_id=a.sale_invoice AND s.units=-a.delta)")?.exists([])? {
+            return Err("Sale movement differs from invoice".into());
+        }
+    }
     if !db.table_exists(None, "posted_invoices")? {
         super::sales::reconcile_sales(db)?;
     } else if db.prepare("SELECT 1 FROM invoices i LEFT JOIN sales s ON s.invoice_id=i.id
@@ -307,4 +415,33 @@ pub(super) fn reconcile(db: &Connection) -> Result<()> {
         return Err("stock reconciliation failed".into());
     }
     Ok(())
+}
+
+// SQLCipher authenticates the file. Bind the exported slot to its metadata
+// so an inconsistent owner/slot pair is rejected before copying private rows.
+fn owner_binding(company: u64, owner: &str, id: &[u8; 16]) -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+    Sha256::new()
+        .chain_update(company.to_be_bytes())
+        .chain_update(owner.as_bytes())
+        .chain_update(id)
+        .finalize()
+        .to_vec()
+}
+
+fn backup_owner(db: &Connection, company: u64, owner: &str) -> Result<Option<[u8; 16]>> {
+    let format: i64 = db.query_row("SELECT format FROM backup_info", [], |r| r.get(0))?;
+    if format == 1
+        && db.prepare("SELECT * FROM backup_info")?.column_names() == ["format", "company", "owner"]
+    {
+        return Ok(None);
+    }
+    let (id, binding): ([u8; 16], Vec<u8>) =
+        db.query_row("SELECT cashier,binding FROM backup_info", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?;
+    if format != 2 || binding != owner_binding(company, owner, &id) {
+        return Err(DENIED.into());
+    }
+    Ok(Some(id))
 }

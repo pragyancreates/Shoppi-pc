@@ -478,8 +478,12 @@ pub(in crate::desktop::startup::shell) fn view(
             let mut proposed = "—".to_owned();
             let mut point = "—".to_owned();
             if let Some(plan) = plans.get(item.key.as_str()) {
-                let f =
-                    crate::store::inventory::planning::forecast(&plan.moves, plan.lead, item.units);
+                let f = crate::store::inventory::planning::forecast(
+                    &plan.moves,
+                    plan.lead,
+                    item.units,
+                    plan.safety,
+                );
                 confidence = Some(f.confidence);
                 daily = format!("Avg daily: {:.1}/day", f.mean);
                 if let Some((threshold, units)) = f.suggested {
@@ -487,8 +491,9 @@ pub(in crate::desktop::startup::shell) fn view(
                     point = threshold.to_string();
                     proposed = units.to_string();
                     detail = format!(
-                        "Based on turnover and a lead time of {} days.",
-                        plan.lead.unwrap_or_default()
+                        "Based on turnover and a lead time of {} days ({}).",
+                        plan.lead.unwrap_or_default(),
+                        plan.lead_source
                     );
                 } else {
                     detail = format!(

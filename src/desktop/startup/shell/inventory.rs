@@ -507,9 +507,7 @@ impl Startup {
         };
         if let Ok(key) = result {
             if self.shell.current.slug == "invoices" {
-                self.shell
-                    .bill
-                    .created_item(key.clone(), &form.fields[0].text);
+                self.shell.bill.choose_catalog(session, id, &key, false);
             }
             if form.inline_supplier {
                 self.shell
@@ -1887,6 +1885,15 @@ fn supplier_detail(
                 .collect::<Vec<_>>()
                 .join(" · "),
         ));
+    }
+    if h.unassigned > 0 {
+        el = el.child(
+            caption(format!(
+                "{} imported purchases without a verified supplier · see Daybook",
+                h.unassigned
+            ))
+            .wrap(),
+        );
     }
     for v in h.imports {
         records.push((

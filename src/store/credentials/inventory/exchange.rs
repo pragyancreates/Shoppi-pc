@@ -13,15 +13,33 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
     target.setup(owner)?;
     let s = source.unlock(owner)?;
     let supplier = s.save_supplier(106, "", "Mill", "")?;
-    s.save_item(106, &Item {
-        name: "=茶,\"leaf\"\n新".into(), barcode: "00123".into(),
-        sku: "'literal".into(), brand: "+Brand".into(), model: "@Model".into(),
-        source: "-description".into(), supplier, kind: "Tracked".into(),
-        opening: 7, price: 11370, cost: 5000, gst: 0, code: "0902".into(),
-        unit: "001".into(), description: "quoted \"description\"\n新".into(),
-        category: "Tea".into(), point: Some(0), quantity: Some(0),
-        ..Item::default()
-    }, &[])?;
+    s.save_item(
+        106,
+        &Item {
+            name: "=茶,\"leaf\"\n新".into(),
+            barcode: "00123".into(),
+            sku: "'literal".into(),
+            brand: "+Brand".into(),
+            model: "@Model".into(),
+            source: "-description".into(),
+            supplier,
+            kind: "Tracked".into(),
+            opening: 7,
+            price: 11370,
+            cost: 5000,
+            gst: 0,
+            code: "0902".into(),
+            unit: "001".into(),
+            description: "quoted \"description\"\n新".into(),
+            category: "Tea".into(),
+            lead: Some(4),
+            safety: Some(2.),
+            point: Some(0),
+            quantity: Some(0),
+            ..Item::default()
+        },
+        &[],
+    )?;
     let key = s.catalog(106, "00123", "Active", false, 0)?[0].id.clone();
     s.save_item(106, &Item {
         name: "Other".into(), barcode: "00124".into(), kind: "Tracked".into(),
@@ -43,6 +61,10 @@ fn catalog_moves_between_books_without_changing_text_or_supplier_identity() -> R
         (&"=茶,\"leaf\"\n新".to_string(), &"00123".to_string(),
          &"'literal".to_string(), &"+Brand".to_string(), &"@Model".to_string()));
     assert_eq!(item.supplier, supplier);
+    assert_eq!(
+        (item.lead, item.default_lead, item.safety),
+        (Some(4), Some(7), Some(2.))
+    );
     assert_eq!((item.gst, item.price, item.cost), (0, 11370, 5000));
     assert_eq!((item.unit.as_str(), item.description.as_str(), item.category.as_str(),
         item.point, item.quantity), ("001", "quoted \"description\"\n新", "Tea", Some(0), Some(0)));
@@ -106,7 +128,7 @@ fn quoted_rows_retry_without_copying_successes() -> Result<()> {
     )?;
     let csv = session.export_items(id)?;
     let revised = csv.replace(",10001,", ",20002,");
-    let extra = format!("{id},'[],,'Milk,,,,,'0009,,,,invalid,0,0,,'Tracked,0,false,,,,,,,,false,0\n");
+    let extra = format!("{id},'[],,'Milk,,,,,'0009,,,,invalid,0,0,,'Tracked,0,false,,,,,,,,false,0,\n");
     let data = format!("{revised}{extra}");
     assert_eq!(session.import_items(id, &data)?.len(), 2);
     assert_eq!(session.catalog(id, "", "Active", false, 0)?.len(), 1);
@@ -138,6 +160,13 @@ const PORTABLE_HEADER: &str = "company_v2,attributes,id,name,source,brand,model,
 
 // V2 prefixes every nonempty text cell, not only formulas. This is reversible
 // for literal apostrophes and keeps numeric-looking identifiers as text.
+fn portable_header() -> String {
+    format!(
+        "{},default_lead_days",
+        PORTABLE_HEADER.replacen("company_v2", "company_v3", 1)
+    )
+}
+
 fn text_column(n: usize) -> bool {
     matches!(n, 1..=11 | 15 | 16 | 19..=21)
 }
@@ -155,7 +184,8 @@ impl Session {
         let mut out = csv::WriterBuilder::new()
             .has_headers(false)
             .from_writer(vec![]);
-        out.write_record(PORTABLE_HEADER.split(','))?;
+        let header = portable_header();
+        out.write_record(header.split(','))?;
         let mut offset = 0;
         loop {
             let rows = self.catalog_filtered(id,term,filter,false,offset,None,facets)?;
@@ -172,9 +202,22 @@ impl Session {
                 if !item.supplier.is_empty() {
                     item.supplier = self.inventory_supplier_name(id, &item.supplier)?;
                 }
-                let mut row = csv::WriterBuilder::new().has_headers(false).from_writer(vec![]);
-                let stock = if item.kind == "Tracked" { self.history(id, &item.id)?.0 } else { 0 };
-                row.serialize((id, serde_json::to_string(&attributes)?, item, stock))?;
+                let mut row = csv::WriterBuilder::new()
+                    .has_headers(false)
+                    .from_writer(vec![]);
+                let stock = if item.kind == "Tracked" {
+                    self.history(id, &item.id)?.0
+                } else {
+                    0
+                };
+                let default_lead = item.default_lead;
+                row.serialize((
+                    id,
+                    serde_json::to_string(&attributes)?,
+                    item,
+                    stock,
+                    default_lead,
+                ))?;
                 let bytes = row.into_inner()?;
                 let record = csv::ReaderBuilder::new().has_headers(false)
                     .from_reader(bytes.as_slice()).records().next().ok_or("Missing catalog row")??;
@@ -194,7 +237,8 @@ impl Session {
     pub fn import_items(&self, id: u64, data: &str) -> Result<Vec<String>> {
         let a = self.authorize(id, Operation::Inventory)?;
         let mut input = csv::Reader::from_reader(data.as_bytes());
-        let portable = input.headers()?.iter().eq(PORTABLE_HEADER.split(','));
+        let v3 = input.headers()?.iter().eq(portable_header().split(','));
+        let portable = v3 || input.headers()?.iter().eq(PORTABLE_HEADER.split(','));
         if !portable && !input.headers()?.iter().eq(HEADER.split(',')) {
             return Err("Use exported catalog headers".into());
         }
@@ -218,6 +262,13 @@ impl Session {
                     }
                 }
                 let mut item: Item = fields.deserialize(None)?;
+                if v3 {
+                    if !row[28].is_empty() {
+                        item.default_lead = Some(row[28].parse()?);
+                    }
+                } else {
+                    item.default_lead = item.lead.take();
+                }
                 let mut warning = String::new();
                 if portable && !item.supplier.is_empty() {
                     super::ensure_suppliers(&a.books)?;
@@ -266,7 +317,11 @@ impl Session {
                 // V1 had no metadata or archive flag. Omission must not reset either.
                 if !portable && !item.id.is_empty() {
                     for filter in ["Active", "Archived"] {
-                        if let Some(previous) = self.catalog_page(id, "", filter, false, 0, Some(&item.id))?.pop() {
+                        if let Some(previous) = self
+                            .catalog_page(id, "", filter, false, 0, Some(&item.id))?
+                            .pop()
+                        {
+                            item.lead = previous.lead;
                             item.unit = previous.unit;
                             item.description = previous.description;
                             item.category = previous.category;

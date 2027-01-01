@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS balances(company TEXT,item TEXT,units INTEGER NOT NUL
  PRIMARY KEY(company,item),FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
 CREATE TABLE IF NOT EXISTS adjustments(company TEXT,item TEXT,delta INTEGER NOT NULL,reason TEXT NOT NULL,
  actor TEXT NOT NULL,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ sale_invoice TEXT,sale_line TEXT,
  FOREIGN KEY(company,item) REFERENCES balances(company,item)) STRICT;
 CREATE TABLE IF NOT EXISTS categories(slug TEXT PRIMARY KEY, name TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS company_presets(
@@ -159,3 +160,9 @@ CREATE TABLE IF NOT EXISTS tally_sources(company TEXT,guid TEXT,record_id TEXT N
 CREATE TABLE IF NOT EXISTS custom_template_options(
     key TEXT PRIMARY KEY REFERENCES custom_presets(key), definition TEXT NOT NULL
 ) STRICT;
+CREATE TABLE IF NOT EXISTS item_lead_overrides(
+ company TEXT,item TEXT,days INTEGER NOT NULL CHECK(days BETWEEN 0 AND 365), PRIMARY KEY(company,item), FOREIGN KEY(company,item) REFERENCES stock_items(company_id,id)) STRICT;
+CREATE TABLE IF NOT EXISTS purchase_suppliers(
+ company TEXT,voucher TEXT,ledger TEXT NOT NULL,supplier TEXT NOT NULL,
+ PRIMARY KEY(company,voucher),FOREIGN KEY(company,voucher) REFERENCES reference_vouchers(company,id),
+ FOREIGN KEY(company,supplier) REFERENCES suppliers(company,id)) STRICT;

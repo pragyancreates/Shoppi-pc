@@ -22400,16 +22400,7 @@
       "key": "symbol-active"
     }
   ],
-  "warnings": [
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2\" (5 -> 9 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1\" (7 -> 53 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1/#1\" (2 -> 1 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#1/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1/#5\" (2 -> 1 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#5/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#2\" (4 -> 19 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#3\" (4 -> 21 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#3/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#3/#3\" (2 -> 1 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#3/#3/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#4\" (1 -> 7 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#4/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)"
-  ],
+  "warnings": [],
   "title": "Shoppi",
   "pointer": {
     "at": [
@@ -23035,7 +23026,10 @@
                 ],
                 "key": "switch-group:home_appliances",
                 "name": "Home Appliances · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23078,7 +23072,10 @@
                 ],
                 "key": "switch-preset:television",
                 "name": "Television · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23121,7 +23118,10 @@
                 ],
                 "key": "switch-preset:refrigerator",
                 "name": "Refrigerator · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23164,7 +23164,10 @@
                 ],
                 "key": "switch-preset:washing_machine",
                 "name": "Washing Machine · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23207,7 +23210,10 @@
                 ],
                 "key": "switch-preset:air_conditioner",
                 "name": "Air Conditioner · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23250,7 +23256,10 @@
                 ],
                 "key": "switch-preset:microwave_oven",
                 "name": "Microwave / Oven · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23293,7 +23302,10 @@
                 ],
                 "key": "switch-preset:chimney",
                 "name": "Chimney · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23336,7 +23348,10 @@
                 ],
                 "key": "switch-preset:fan",
                 "name": "Fan · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23379,7 +23394,10 @@
                 ],
                 "key": "switch-preset:mixer_grinder",
                 "name": "Mixer Grinder · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23422,7 +23440,10 @@
                 ],
                 "key": "switch-preset:rice_cooker",
                 "name": "Electric Rice Cooker · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23465,7 +23486,10 @@
                 ],
                 "key": "switch-preset:pressure_cooker",
                 "name": "Pressure Cooker · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23508,7 +23532,10 @@
                 ],
                 "key": "switch-preset:induction_cooktop",
                 "name": "Induction Cooktop · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23551,7 +23578,10 @@
                 ],
                 "key": "switch-preset:geyser",
                 "name": "Geyser · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23594,7 +23624,10 @@
                 ],
                 "key": "switch-preset:air_cooler",
                 "name": "Air Cooler · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23637,7 +23670,10 @@
                 ],
                 "key": "switch-preset:water_purifier",
                 "name": "Water Purifier / RO · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23680,7 +23716,10 @@
                 ],
                 "key": "switch-preset:stabilizer",
                 "name": "Stabilizer · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23723,7 +23762,10 @@
                 ],
                 "key": "switch-preset:inverter_ups_battery",
                 "name": "Inverter / UPS + Battery · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23766,7 +23808,10 @@
                 ],
                 "key": "switch-preset:extension_board",
                 "name": "Extension Board / Spike Guard · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23809,7 +23854,10 @@
                 ],
                 "key": "switch-preset:electric_iron",
                 "name": "Electric Iron · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23852,7 +23900,10 @@
                 ],
                 "key": "switch-preset:electric_kettle",
                 "name": "Electric Kettle · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23895,7 +23946,10 @@
                 ],
                 "key": "switch-preset:room_heater",
                 "name": "Room Heater · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23938,7 +23992,10 @@
                 ],
                 "key": "switch-preset:air_fryer",
                 "name": "Air Fryer · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -23981,7 +24038,10 @@
                 ],
                 "key": "switch-preset:vacuum_cleaner",
                 "name": "Vacuum Cleaner · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24024,7 +24084,10 @@
                 ],
                 "key": "switch-preset:gas_stove",
                 "name": "Gas Stove · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24067,7 +24130,10 @@
                 ],
                 "key": "switch-preset:cctv_camera",
                 "name": "CCTV Camera · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24110,7 +24176,10 @@
                 ],
                 "key": "switch-preset:air_purifier",
                 "name": "Air Purifier · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24153,7 +24222,10 @@
                 ],
                 "key": "switch-preset:deep_freezer",
                 "name": "Deep Freezer · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24208,7 +24280,10 @@
                 ],
                 "key": "switch-group:mobile_accessories",
                 "name": "Mobile & Accessories · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24251,7 +24326,10 @@
                 ],
                 "key": "switch-preset:mobile_phone",
                 "name": "Mobile Phone · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24294,7 +24372,10 @@
                 ],
                 "key": "switch-preset:mobile_cover",
                 "name": "Mobile Cover · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24337,7 +24418,10 @@
                 ],
                 "key": "switch-preset:tempered_glass",
                 "name": "Tempered Glass / Screen Guard · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24380,7 +24464,10 @@
                 ],
                 "key": "switch-preset:charger_adapter",
                 "name": "Charger / Adapter · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24423,7 +24510,10 @@
                 ],
                 "key": "switch-preset:data_cable",
                 "name": "Data Cable · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24466,7 +24556,10 @@
                 ],
                 "key": "switch-preset:power_bank",
                 "name": "Power Bank · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24509,7 +24602,10 @@
                 ],
                 "key": "switch-preset:earphones",
                 "name": "Earphones / Earbuds / Neckband · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24552,7 +24648,10 @@
                 ],
                 "key": "switch-preset:bluetooth_speaker",
                 "name": "Bluetooth Speaker · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24595,7 +24694,10 @@
                 ],
                 "key": "switch-preset:smartwatch",
                 "name": "Smartwatch / Fitness Band · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24650,7 +24752,10 @@
                 ],
                 "key": "switch-group:electrical_hardware",
                 "name": "Electrical & Hardware · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24693,7 +24798,10 @@
                 ],
                 "key": "switch-preset:fasteners",
                 "name": "Fasteners · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24736,7 +24844,10 @@
                 ],
                 "key": "switch-preset:hand_tools",
                 "name": "Hand Tools · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24779,7 +24890,10 @@
                 ],
                 "key": "switch-preset:power_tools",
                 "name": "Power Tools · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24822,7 +24936,10 @@
                 ],
                 "key": "switch-preset:switch_socket_mcb",
                 "name": "Switch / Socket / MCB · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24865,7 +24982,10 @@
                 ],
                 "key": "switch-preset:wire_cable",
                 "name": "Wire / Cable · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24908,7 +25028,10 @@
                 ],
                 "key": "switch-preset:led_bulb",
                 "name": "LED Bulb / Tube / Light · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24951,7 +25074,10 @@
                 ],
                 "key": "switch-preset:lock_hinge_handle",
                 "name": "Lock / Hinge / Handle · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -24994,7 +25120,10 @@
                 ],
                 "key": "switch-preset:paint_adhesive_tape",
                 "name": "Paint / Adhesive / Tape · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -25037,7 +25166,10 @@
                 ],
                 "key": "switch-preset:battery",
                 "name": "Battery · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -25080,7 +25212,10 @@
                 ],
                 "key": "switch-preset:water_pump",
                 "name": "Water Pump · On",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
               },
               {
                 "actions": [
@@ -25135,7 +25270,10 @@
                 ],
                 "key": "switch-group:general_commercial",
                 "name": "General & Commercial · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25178,7 +25316,10 @@
                 ],
                 "key": "switch-preset:furniture",
                 "name": "Furniture · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25221,7 +25362,10 @@
                 ],
                 "key": "switch-preset:commercial_equipment",
                 "name": "Commercial Equipment · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25264,7 +25408,10 @@
                 ],
                 "key": "switch-preset:service",
                 "name": "Service · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25319,7 +25466,10 @@
                 ],
                 "key": "switch-group:grocery",
                 "name": "Grocery / Kirana · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25362,7 +25512,10 @@
                 ],
                 "key": "switch-preset:rice_atta_dal",
                 "name": "Rice / Atta / Dal · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25405,7 +25558,10 @@
                 ],
                 "key": "switch-preset:edible_oil_ghee",
                 "name": "Edible Oil / Ghee · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25448,7 +25604,10 @@
                 ],
                 "key": "switch-preset:spices_masala",
                 "name": "Spices / Masala · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25491,7 +25650,10 @@
                 ],
                 "key": "switch-preset:sugar_salt_jaggery",
                 "name": "Sugar / Salt / Jaggery · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25534,7 +25696,10 @@
                 ],
                 "key": "switch-preset:packaged_snacks",
                 "name": "Packaged Snacks · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25577,7 +25742,10 @@
                 ],
                 "key": "switch-preset:tea_coffee",
                 "name": "Tea / Coffee · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25620,7 +25788,10 @@
                 ],
                 "key": "switch-preset:dairy_bread_eggs",
                 "name": "Dairy / Bread / Eggs · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25663,7 +25834,10 @@
                 ],
                 "key": "switch-preset:personal_care",
                 "name": "Personal Care · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25706,7 +25880,10 @@
                 ],
                 "key": "switch-preset:household_cleaning",
                 "name": "Household Cleaning · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25749,7 +25926,10 @@
                 ],
                 "key": "switch-preset:pooja_daily_needs",
                 "name": "Pooja / Daily Needs · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25804,7 +25984,10 @@
                 ],
                 "key": "switch-group:pharmacy",
                 "name": "Pharmacy · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25847,7 +26030,10 @@
                 ],
                 "key": "switch-preset:tablet_capsule",
                 "name": "Tablet / Capsule · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25890,7 +26076,10 @@
                 ],
                 "key": "switch-preset:syrup_liquid",
                 "name": "Syrup / Liquid · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25933,7 +26122,10 @@
                 ],
                 "key": "switch-preset:ointment_cream_drops",
                 "name": "Ointment / Cream / Drops · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -25976,7 +26168,10 @@
                 ],
                 "key": "switch-preset:injection",
                 "name": "Injection · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26019,7 +26214,10 @@
                 ],
                 "key": "switch-preset:health_supplement",
                 "name": "Health Supplement / Vitamins · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26062,7 +26260,10 @@
                 ],
                 "key": "switch-preset:first_aid_surgical",
                 "name": "First Aid / Surgical · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26105,7 +26306,10 @@
                 ],
                 "key": "switch-preset:medical_device",
                 "name": "Device / Consumable · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26160,7 +26364,10 @@
                 ],
                 "key": "switch-group:stationery",
                 "name": "Stationery · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26203,7 +26410,10 @@
                 ],
                 "key": "switch-preset:notebook_register",
                 "name": "Notebook / Register · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26246,7 +26456,10 @@
                 ],
                 "key": "switch-preset:pen",
                 "name": "Pen · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26289,7 +26502,10 @@
                 ],
                 "key": "switch-preset:pencil_eraser_sharpener",
                 "name": "Pencil / Eraser / Sharpener · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26332,7 +26548,10 @@
                 ],
                 "key": "switch-preset:file_folder",
                 "name": "File / Folder · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26375,7 +26594,10 @@
                 ],
                 "key": "switch-preset:paper_ream",
                 "name": "Paper / A4 Ream · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26418,7 +26640,10 @@
                 ],
                 "key": "switch-preset:marker_highlighter",
                 "name": "Marker / Highlighter · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26461,7 +26686,10 @@
                 ],
                 "key": "switch-preset:art_supplies",
                 "name": "Art Supplies · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -26504,7 +26732,10 @@
                 ],
                 "key": "switch-preset:office_tools",
                 "name": "Office Tools · Off",
-                "role": "switch"
+                "role": "switch",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [

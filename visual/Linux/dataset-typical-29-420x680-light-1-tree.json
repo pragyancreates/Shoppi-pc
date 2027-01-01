@@ -2867,7 +2867,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Item Name   Orvanta Soundbar\nAV-01199",
+      "text": "Item Name   Review fan\nAV-01199",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -2878,14 +2878,14 @@
         "family": "Geist"
       },
       "textSize": [
-        197.11,
+        151.13,
         40.0
       ],
       "baseline": 710.5,
       "inkBounds": [
         108.0,
         695.5,
-        197.11,
+        151.12,
         40.0
       ]
     },
@@ -2910,7 +2910,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Model Number   Or-01199-711",
+      "text": "Model Number   FAN-REVIEW",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -2921,14 +2921,14 @@
         "family": "Geist Mono"
       },
       "textSize": [
-        194.41,
+        180.0,
         15.0
       ],
       "baseline": 754.5,
       "inkBounds": [
         108.0,
         743.5,
-        194.4,
+        180.0,
         15.0
       ]
     },
@@ -3039,7 +3039,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Rate / Price (₹)   ₹1,680.00",
+      "text": "Rate / Price (₹)   ₹5,000.00",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -3050,14 +3050,14 @@
         "family": "Geist"
       },
       "textSize": [
-        172.16,
+        177.63,
         20.0
       ],
       "baseline": 852.5,
       "inkBounds": [
         108.0,
         837.5,
-        172.14,
+        177.62,
         20.0
       ]
     },
@@ -3082,7 +3082,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "HSN Code   85",
+      "text": "HSN Code   8414",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -3093,14 +3093,14 @@
         "family": "Geist Mono"
       },
       "textSize": [
-        93.61,
+        108.0,
         15.0
       ],
       "baseline": 876.5,
       "inkBounds": [
         108.0,
         865.5,
-        93.6,
+        108.0,
         15.0
       ]
     },
@@ -3149,7 +3149,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "details-00000003-0000-0000-0000-0000000004b0",
-      "label": "Details for Orvanta Soundbar",
+      "label": "Details for Review fan",
       "help": "Details",
       "baseline": 914.5
     },
@@ -3198,7 +3198,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "select-00000003-0000-0000-0000-0000000004b0",
-      "label": "Select Orvanta Soundbar Or-01199-711",
+      "label": "Select Review fan FAN-REVIEW",
       "help": "Select",
       "baseline": 914.5
     },
@@ -3247,7 +3247,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "edit-00000003-0000-0000-0000-0000000004b0",
-      "label": "Edit Orvanta Soundbar",
+      "label": "Edit Review fan",
       "help": "Edit",
       "baseline": 914.5
     },
@@ -3296,7 +3296,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "archive-00000003-0000-0000-0000-0000000004b0",
-      "label": "Archive item Orvanta Soundbar",
+      "label": "Archive item Review fan",
       "help": "Archive",
       "baseline": 914.5
     },
@@ -3453,7 +3453,7 @@
       "loopPhase": null,
       "fill": "#f6f9f7ff",
       "key": "record-drawer",
-      "label": "Orvanta Soundbar",
+      "label": "Review fan",
       "baseline": 39.0,
       "shadows": [
         {
@@ -3487,7 +3487,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Orvanta Soundbar",
+      "text": "Review fan",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 18.0,
@@ -3498,14 +3498,14 @@
         "family": "Geist"
       },
       "textSize": [
-        157.48,
+        95.14,
         26.0
       ],
       "baseline": 39.0,
       "inkBounds": [
         20.0,
         20.0,
-        157.48,
+        95.13,
         26.0
       ]
     },
@@ -4043,7 +4043,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Or-01199-711",
+      "text": "FAN-REVIEW",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -4054,14 +4054,14 @@
         "family": "Geist"
       },
       "textSize": [
-        79.88,
+        84.95,
         17.5
       ],
       "baseline": 319.75,
       "inkBounds": [
         25.0,
         306.75,
-        79.87,
+        84.95,
         17.5
       ]
     },
@@ -4393,7 +4393,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "85",
+      "text": "8414",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -4404,14 +4404,14 @@
         "family": "Geist"
       },
       "textSize": [
-        17.23,
+        30.5,
         17.5
       ],
       "baseline": 380.25,
       "inkBounds": [
         212.0,
         367.25,
-        17.22,
+        30.49,
         17.5
       ]
     },
@@ -4525,7 +4525,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "₹1,680.00",
+      "text": "₹5,000.00",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -4536,14 +4536,14 @@
         "family": "Geist"
       },
       "textSize": [
-        65.28,
+        70.75,
         17.5
       ],
       "baseline": 440.75,
       "inkBounds": [
         25.0,
         427.75,
-        65.27,
+        70.74,
         17.5
       ]
     },
@@ -5116,7 +5116,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "18.00%",
+      "text": "5.00%",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -5127,14 +5127,14 @@
         "family": "Geist"
       },
       "textSize": [
-        46.31,
+        41.52,
         17.5
       ],
       "baseline": 561.75,
       "inkBounds": [
         212.0,
         548.75,
-        46.3,
+        41.51,
         17.5
       ]
     },
@@ -5862,6 +5862,127 @@
       ]
     },
     {
+      "path": "#0/#1/record-drawer/#4",
+      "role": "group",
+      "rect": [
+        278.0,
+        18.0,
+        76.0,
+        36.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "baseline": 44.0
+    },
+    {
+      "path": "#0/#1/record-drawer/#4/edit-product",
+      "role": "button",
+      "rect": [
+        278.0,
+        18.0,
+        36.0,
+        36.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 18.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "edit-product",
+      "label": "Edit product",
+      "help": "Edit",
+      "baseline": 44.0
+    },
+    {
+      "path": "#0/#1/record-drawer/#4/edit-product/#0",
+      "role": "icon",
+      "rect": [
+        288.0,
+        28.0,
+        16.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "color": "#626c66ff"
+    },
+    {
+      "path": "#0/#1/record-drawer/#4/archive-product",
+      "role": "button",
+      "rect": [
+        318.0,
+        18.0,
+        36.0,
+        36.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 18.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "archive-product",
+      "label": "Archive product",
+      "help": "Archive",
+      "baseline": 44.0
+    },
+    {
+      "path": "#0/#1/record-drawer/#4/archive-product/#0",
+      "role": "icon",
+      "rect": [
+        328.0,
+        28.0,
+        16.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "color": "#626c66ff"
+    },
+    {
       "path": "#0/#1/record-drawer/close-product",
       "role": "button",
       "rect": [
@@ -5892,127 +6013,6 @@
       "rect": [
         387.0,
         17.0,
-        16.0,
-        16.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "color": "#626c66ff"
-    },
-    {
-      "path": "#0/#1/record-drawer/#5",
-      "role": "group",
-      "rect": [
-        278.0,
-        18.0,
-        76.0,
-        36.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "baseline": 44.0
-    },
-    {
-      "path": "#0/#1/record-drawer/#5/edit-product",
-      "role": "button",
-      "rect": [
-        278.0,
-        18.0,
-        36.0,
-        36.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 18.0,
-      "focusable": true,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "edit-product",
-      "label": "Edit product",
-      "help": "Edit",
-      "baseline": 44.0
-    },
-    {
-      "path": "#0/#1/record-drawer/#5/edit-product/#0",
-      "role": "icon",
-      "rect": [
-        288.0,
-        28.0,
-        16.0,
-        16.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "color": "#626c66ff"
-    },
-    {
-      "path": "#0/#1/record-drawer/#5/archive-product",
-      "role": "button",
-      "rect": [
-        318.0,
-        18.0,
-        36.0,
-        36.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 18.0,
-      "focusable": true,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "archive-product",
-      "label": "Archive product",
-      "help": "Archive",
-      "baseline": 44.0
-    },
-    {
-      "path": "#0/#1/record-drawer/#5/archive-product/#0",
-      "role": "icon",
-      "rect": [
-        328.0,
-        28.0,
         16.0,
         16.0
       ],
@@ -6564,7 +6564,7 @@
               264.0,
               40.0
             ],
-            "name": "Item Name   Orvanta Soundbar\nAV-01199",
+            "name": "Item Name   Review fan\nAV-01199",
             "role": "label",
             "states": [
               "disabled"
@@ -6577,7 +6577,7 @@
               264.0,
               15.0
             ],
-            "name": "Model Number   Or-01199-711",
+            "name": "Model Number   FAN-REVIEW",
             "role": "label",
             "states": [
               "disabled"
@@ -6616,7 +6616,7 @@
               264.0,
               20.0
             ],
-            "name": "Rate / Price (₹)   ₹1,680.00",
+            "name": "Rate / Price (₹)   ₹5,000.00",
             "role": "label",
             "states": [
               "disabled"
@@ -6629,7 +6629,7 @@
               264.0,
               15.0
             ],
-            "name": "HSN Code   85",
+            "name": "HSN Code   8414",
             "role": "label",
             "states": [
               "disabled"
@@ -6643,7 +6643,7 @@
               36.0
             ],
             "key": "details-00000003-0000-0000-0000-0000000004b0",
-            "name": "Details for Orvanta Soundbar",
+            "name": "Details for Review fan",
             "role": "button",
             "states": [
               "disabled"
@@ -6657,7 +6657,7 @@
               36.0
             ],
             "key": "select-00000003-0000-0000-0000-0000000004b0",
-            "name": "Select Orvanta Soundbar Or-01199-711",
+            "name": "Select Review fan FAN-REVIEW",
             "role": "button",
             "states": [
               "disabled"
@@ -6671,7 +6671,7 @@
               36.0
             ],
             "key": "edit-00000003-0000-0000-0000-0000000004b0",
-            "name": "Edit Orvanta Soundbar",
+            "name": "Edit Review fan",
             "role": "button",
             "states": [
               "disabled"
@@ -6685,7 +6685,7 @@
               36.0
             ],
             "key": "archive-00000003-0000-0000-0000-0000000004b0",
-            "name": "Archive item Orvanta Soundbar",
+            "name": "Archive item Review fan",
             "role": "button",
             "states": [
               "disabled"
@@ -6745,7 +6745,7 @@
               244.0,
               26.0
             ],
-            "name": "Orvanta Soundbar",
+            "name": "Review fan",
             "role": "label"
           },
           {
@@ -6868,7 +6868,7 @@
                   179.0,
                   17.5
                 ],
-                "name": "Or-01199-711",
+                "name": "FAN-REVIEW",
                 "role": "label"
               },
               {
@@ -6946,7 +6946,7 @@
                   179.0,
                   17.5
                 ],
-                "name": "85",
+                "name": "8414",
                 "role": "label"
               },
               {
@@ -6972,7 +6972,7 @@
                   179.0,
                   17.5
                 ],
-                "name": "₹1,680.00",
+                "name": "₹5,000.00",
                 "role": "label"
               },
               {
@@ -7102,7 +7102,7 @@
                   179.0,
                   17.5
                 ],
-                "name": "18.00%",
+                "name": "5.00%",
                 "role": "label"
               },
               {
@@ -7279,21 +7279,6 @@
               "focus"
             ],
             "bounds": [
-              382.0,
-              12.0,
-              26.0,
-              26.0
-            ],
-            "key": "close-product",
-            "name": "Close",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus"
-            ],
-            "bounds": [
               278.0,
               18.0,
               36.0,
@@ -7317,10 +7302,25 @@
             "key": "archive-product",
             "name": "Archive product",
             "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              382.0,
+              12.0,
+              26.0,
+              26.0
+            ],
+            "key": "close-product",
+            "name": "Close",
+            "role": "button"
           }
         ],
         "key": "record-drawer",
-        "name": "Orvanta Soundbar",
+        "name": "Review fan",
         "role": "dialog"
       },
       {

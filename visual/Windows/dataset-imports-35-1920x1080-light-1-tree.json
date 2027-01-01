@@ -3019,7 +3019,7 @@
     },
     {
       "path": "rune-frame/#0/workspace/#0/#2/#0/#1/po-status-0",
-      "role": "button",
+      "role": "checkbox",
       "rect": [
         321.0,
         356.0,
@@ -3133,7 +3133,7 @@
     },
     {
       "path": "rune-frame/#0/workspace/#0/#2/#0/#1/po-status-1",
-      "role": "button",
+      "role": "checkbox",
       "rect": [
         416.56,
         356.0,
@@ -3247,7 +3247,7 @@
     },
     {
       "path": "rune-frame/#0/workspace/#0/#2/#0/#1/po-status-2",
-      "role": "button",
+      "role": "checkbox",
       "rect": [
         505.2,
         356.0,
@@ -5266,7 +5266,10 @@
                 ],
                 "key": "po-status-0",
                 "name": "Submitted · unselected",
-                "role": "button"
+                "role": "check-box",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -5282,7 +5285,10 @@
                 ],
                 "key": "po-status-1",
                 "name": "Received · unselected",
-                "role": "button"
+                "role": "check-box",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [
@@ -5298,7 +5304,10 @@
                 ],
                 "key": "po-status-2",
                 "name": "Cancelled · unselected",
-                "role": "button"
+                "role": "check-box",
+                "states": [
+                  "unchecked"
+                ]
               },
               {
                 "actions": [

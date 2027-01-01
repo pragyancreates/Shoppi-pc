@@ -1684,6 +1684,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
@@ -9747,7 +9748,6 @@
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"#0/workspace/#0\" (4 -> 2 unkeyed children; reused \"#0/workspace/#0/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
     "overflow: #0/workspace/#0/#1/#3/Next 200.0pt past its parent"
   ],
   "title": "Shoppi",
@@ -11874,6 +11874,7 @@
           }
         ],
         "key": "workspace",
+        "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
         "role": "scroll-view",
         "scroll": [
           0.0,

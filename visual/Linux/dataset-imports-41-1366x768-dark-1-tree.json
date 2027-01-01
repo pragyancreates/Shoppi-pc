@@ -1619,6 +1619,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
@@ -6935,6 +6936,7 @@
           }
         ],
         "key": "workspace",
+        "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
         "role": "scroll-view",
         "scroll": [
           0.0,

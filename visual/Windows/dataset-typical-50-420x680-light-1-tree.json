@@ -1677,7 +1677,7 @@
         72.0,
         80.0,
         324.0,
-        1663.0
+        1833.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -2320,7 +2320,7 @@
         88.0,
         244.0,
         292.0,
-        1483.0
+        1653.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4420,7 +4420,7 @@
         88.0,
         1445.5,
         290.0,
-        281.5
+        451.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -4435,7 +4435,7 @@
       "loopPhase": null,
       "fill": "#fcfefd99",
       "borderColor": "#f4f6f5ff",
-      "baseline": 1482.5,
+      "baseline": 1489.5,
       "shadows": [
         {
           "x": 0.0,
@@ -4472,11 +4472,443 @@
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#0",
-      "role": "text",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations",
+      "role": "switch",
       "rect": [
         112.0,
         1469.5,
+        242.0,
+        36.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "interactive-animations",
+      "label": "Interactive animations · On",
+      "baseline": 1489.5
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0",
+      "role": "group",
+      "rect": [
+        112.0,
+        1469.5,
+        242.0,
+        20.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "baseline": 1489.5
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#0",
+      "role": "group",
+      "rect": [
+        112.0,
+        1469.5,
+        36.0,
+        20.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 10.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#007346ff"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#0/#0",
+      "role": "group",
+      "rect": [
+        130.0,
+        1471.5,
+        16.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 8.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#f6f9f7ff",
+      "shadows": [
+        {
+          "x": 0.0,
+          "y": 1.0,
+          "blur": 3.0,
+          "spread": 0.0,
+          "color": "#00000024",
+          "inset": false
+        }
+      ]
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#1",
+      "role": "text",
+      "rect": [
+        160.0,
+        1470.75,
+        141.08,
+        17.5
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Interactive animations",
+      "color": "#0e1913ff",
+      "textStyle": {
+        "size": 14.0,
+        "weight": 400.0,
+        "lineHeight": 17.5,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        141.08,
+        17.5
+      ],
+      "baseline": 1483.75,
+      "inkBounds": [
+        160.0,
+        1470.75,
+        141.08,
+        17.5
+      ]
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#2",
+      "role": "group",
+      "rect": [
+        313.08,
+        1469.5,
+        20.0,
+        20.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#0",
+      "role": "group",
+      "rect": [
+        314.08,
+        1475.5,
+        18.0,
+        1.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e1913ff"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#1",
+      "role": "group",
+      "rect": [
+        317.08,
+        1473.0,
+        6.0,
+        6.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 3.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#007346ff"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#2",
+      "role": "group",
+      "rect": [
+        314.08,
+        1483.5,
+        18.0,
+        1.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#0e1913ff"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/interactive-animations/#0/#2/#3",
+      "role": "group",
+      "rect": [
+        323.08,
+        1481.0,
+        6.0,
+        6.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 3.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#007346ff"
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#1",
+      "role": "group",
+      "rect": [
+        112.0,
+        1515.5,
+        242.0,
+        70.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "baseline": 1534.5
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/animation-speed",
+      "role": "button",
+      "rect": [
+        112.0,
+        1515.5,
+        242.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 6.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "animation-speed",
+      "label": "Animation speed · 1 time",
+      "baseline": 1534.5
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/animation-speed/#0",
+      "role": "text",
+      "rect": [
+        112.0,
+        1521.5,
+        242.0,
+        17.5
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Animation speed · 1× ▾",
+      "color": "#007346ff",
+      "textStyle": {
+        "size": 14.0,
+        "weight": 400.0,
+        "lineHeight": 17.5,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        144.7,
+        17.5
+      ],
+      "baseline": 1534.5,
+      "inkBounds": [
+        112.0,
+        1521.5,
+        144.69,
+        17.5
+      ]
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/#1",
+      "role": "text",
+      "rect": [
+        112.0,
+        1553.5,
+        242.0,
+        32.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Higher speeds shorten animations. 4× takes a quarter of the time.",
+      "color": "#626c66ff",
+      "textStyle": {
+        "size": 12.0,
+        "weight": 400.0,
+        "lineHeight": 16.0,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        238.7,
+        32.0
+      ],
+      "baseline": 1565.5,
+      "inkBounds": [
+        112.0,
+        1553.5,
+        241.7,
+        32.0
+      ]
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#2",
+      "role": "text",
+      "rect": [
+        112.0,
+        1595.5,
+        242.0,
+        48.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "text": "Animate icons, transitions and actions while you work. First-time company setup is separate.",
+      "color": "#626c66ff",
+      "textStyle": {
+        "size": 12.0,
+        "weight": 400.0,
+        "lineHeight": 16.0,
+        "tracking": 0.0,
+        "italic": false,
+        "family": "Geist"
+      },
+      "textSize": [
+        239.44,
+        48.0
+      ],
+      "baseline": 1607.5,
+      "inkBounds": [
+        112.0,
+        1595.5,
+        242.0,
+        48.0
+      ]
+    },
+    {
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#3",
+      "role": "text",
+      "rect": [
+        112.0,
+        1653.5,
         242.0,
         17.5
       ],
@@ -4506,20 +4938,20 @@
         261.64,
         17.5
       ],
-      "baseline": 1482.5,
+      "baseline": 1666.5,
       "inkBounds": [
         112.0,
-        1469.5,
+        1653.5,
         242.0,
         17.5
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4",
       "role": "group",
       "rect": [
         112.0,
-        1511.0,
+        1681.0,
         242.0,
         192.0
       ],
@@ -4535,14 +4967,14 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1531.25
+      "baseline": 1701.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-5",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-5",
       "role": "button",
       "rect": [
         112.0,
-        1511.0,
+        1681.0,
         64.0,
         32.0
       ],
@@ -4560,14 +4992,14 @@
       "fill": "#fcfefdff",
       "key": "idle-5",
       "label": "5m",
-      "baseline": 1531.25
+      "baseline": 1701.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-5/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-5/#0",
       "role": "text",
       "rect": [
         133.48,
-        1518.25,
+        1688.25,
         21.05,
         17.5
       ],
@@ -4597,20 +5029,20 @@
         21.05,
         17.5
       ],
-      "baseline": 1531.25,
+      "baseline": 1701.25,
       "inkBounds": [
         133.48,
-        1518.25,
+        1688.25,
         21.04,
         17.5
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-15",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-15",
       "role": "button",
       "rect": [
         112.0,
-        1551.0,
+        1721.0,
         64.0,
         32.0
       ],
@@ -4628,14 +5060,14 @@
       "fill": "#007346ff",
       "key": "idle-15",
       "label": "15m",
-      "baseline": 1571.25
+      "baseline": 1741.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-15/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-15/#0",
       "role": "text",
       "rect": [
         130.8,
-        1558.25,
+        1728.25,
         26.42,
         17.5
       ],
@@ -4665,20 +5097,20 @@
         26.42,
         17.5
       ],
-      "baseline": 1571.25,
+      "baseline": 1741.25,
       "inkBounds": [
         130.8,
-        1558.25,
+        1728.25,
         26.42,
         17.5
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-30",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-30",
       "role": "button",
       "rect": [
         112.0,
-        1591.0,
+        1761.0,
         64.0,
         32.0
       ],
@@ -4696,14 +5128,14 @@
       "fill": "#fcfefdff",
       "key": "idle-30",
       "label": "30m",
-      "baseline": 1611.25
+      "baseline": 1781.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-30/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-30/#0",
       "role": "text",
       "rect": [
         128.92,
-        1598.25,
+        1768.25,
         30.16,
         17.5
       ],
@@ -4733,20 +5165,20 @@
         30.16,
         17.5
       ],
-      "baseline": 1611.25,
+      "baseline": 1781.25,
       "inkBounds": [
         128.92,
-        1598.25,
+        1768.25,
         30.14,
         17.5
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-60",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-60",
       "role": "button",
       "rect": [
         112.0,
-        1631.0,
+        1801.0,
         64.0,
         32.0
       ],
@@ -4764,14 +5196,14 @@
       "fill": "#fcfefdff",
       "key": "idle-60",
       "label": "60m",
-      "baseline": 1651.25
+      "baseline": 1821.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-60/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-60/#0",
       "role": "text",
       "rect": [
         129.06,
-        1638.25,
+        1808.25,
         29.88,
         17.5
       ],
@@ -4801,20 +5233,20 @@
         29.88,
         17.5
       ],
-      "baseline": 1651.25,
+      "baseline": 1821.25,
       "inkBounds": [
         129.06,
-        1638.25,
+        1808.25,
         29.86,
         17.5
       ]
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-0",
       "role": "button",
       "rect": [
         112.0,
-        1671.0,
+        1841.0,
         64.0,
         32.0
       ],
@@ -4832,14 +5264,14 @@
       "fill": "#fcfefdff",
       "key": "idle-0",
       "label": "Never",
-      "baseline": 1691.25
+      "baseline": 1861.25
     },
     {
-      "path": "rune-frame/#0/workspace/#0/#2/#2/#1/idle-0/#0",
+      "path": "rune-frame/#0/workspace/#0/#2/#2/#4/idle-0/#0",
       "role": "text",
       "rect": [
         125.03,
-        1678.25,
+        1848.25,
         37.94,
         17.5
       ],
@@ -4869,10 +5301,10 @@
         37.94,
         17.5
       ],
-      "baseline": 1691.25,
+      "baseline": 1861.25,
       "inkBounds": [
         125.03,
-        1678.25,
+        1848.25,
         37.93,
         17.5
       ]
@@ -5228,12 +5660,8 @@
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2\" (9 -> 3 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#0\" (2 -> 3 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#0/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1\" (53 -> 2 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#2\" (19 -> 2 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
     "overflow: rune-frame/#0/notifications/#1 7.8pt past its parent",
-    "overflow: rune-frame/#0/workspace/#0/#2/#2/#0 19.6pt unwrapped text past its box"
+    "overflow: rune-frame/#0/workspace/#0/#2/#2/#3 19.6pt unwrapped text past its box"
   ],
   "title": "Shoppi",
   "pointer": {
@@ -6107,11 +6535,72 @@
               },
               {
                 "actions": [
+                  "click",
+                  "focus",
                   "scroll-into-view"
                 ],
                 "bounds": [
                   112.0,
                   1469.5,
+                  242.0,
+                  36.0
+                ],
+                "key": "interactive-animations",
+                "name": "Interactive animations · On",
+                "role": "switch",
+                "states": [
+                  "checked"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1515.5,
+                  242.0,
+                  32.0
+                ],
+                "key": "animation-speed",
+                "name": "Animation speed · 1 time",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1553.5,
+                  242.0,
+                  32.0
+                ],
+                "name": "Higher speeds shorten animations. 4× takes a quarter of the time.",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1595.5,
+                  242.0,
+                  48.0
+                ],
+                "name": "Animate icons, transitions and actions while you work. First-time company setup is separate.",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1653.5,
                   242.0,
                   17.5
                 ],
@@ -6126,7 +6615,7 @@
                 ],
                 "bounds": [
                   112.0,
-                  1511.0,
+                  1681.0,
                   64.0,
                   32.0
                 ],
@@ -6142,7 +6631,7 @@
                 ],
                 "bounds": [
                   112.0,
-                  1551.0,
+                  1721.0,
                   64.0,
                   32.0
                 ],
@@ -6158,7 +6647,7 @@
                 ],
                 "bounds": [
                   112.0,
-                  1591.0,
+                  1761.0,
                   64.0,
                   32.0
                 ],
@@ -6174,7 +6663,7 @@
                 ],
                 "bounds": [
                   112.0,
-                  1631.0,
+                  1801.0,
                   64.0,
                   32.0
                 ],
@@ -6190,7 +6679,7 @@
                 ],
                 "bounds": [
                   112.0,
-                  1671.0,
+                  1841.0,
                   64.0,
                   32.0
                 ],
@@ -6205,7 +6694,7 @@
             "scroll": [
               0.0,
               0.0,
-              1071.0
+              1241.0
             ],
             "states": [
               "clips"

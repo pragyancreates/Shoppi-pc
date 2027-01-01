@@ -4552,7 +4552,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4",
+      "path": "#0/workspace/#3/stock-movements",
       "role": "group",
       "rect": [
         96.0,
@@ -4572,6 +4572,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#fcfefd99",
+      "key": "stock-movements",
       "borderColor": "#f4f6f5ff",
       "baseline": 1551.0,
       "shadows": [
@@ -4610,7 +4611,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/#0",
+      "path": "#0/workspace/#3/stock-movements/#0",
       "role": "text",
       "rect": [
         112.0,
@@ -4653,7 +4654,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0",
+      "path": "#0/workspace/#3/stock-movements/activity-0",
       "role": "button",
       "rect": [
         112.0,
@@ -4678,7 +4679,7 @@
       "baseline": 1644.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -4701,7 +4702,7 @@
       "baseline": 1644.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -4724,7 +4725,7 @@
       "baseline": 1644.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -4747,7 +4748,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -4770,7 +4771,7 @@
       "baseline": 1583.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -4813,7 +4814,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -4856,7 +4857,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-0/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-0/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -4899,7 +4900,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1",
+      "path": "#0/workspace/#3/stock-movements/activity-1",
       "role": "button",
       "rect": [
         112.0,
@@ -4924,7 +4925,7 @@
       "baseline": 1749.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -4947,7 +4948,7 @@
       "baseline": 1749.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -4970,7 +4971,7 @@
       "baseline": 1749.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -4993,7 +4994,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -5016,7 +5017,7 @@
       "baseline": 1736.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -5059,7 +5060,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -5102,7 +5103,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-1/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-1/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -5145,7 +5146,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2",
+      "path": "#0/workspace/#3/stock-movements/activity-2",
       "role": "button",
       "rect": [
         112.0,
@@ -5170,7 +5171,7 @@
       "baseline": 1814.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5193,7 +5194,7 @@
       "baseline": 1814.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5216,7 +5217,7 @@
       "baseline": 1814.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -5239,7 +5240,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -5262,7 +5263,7 @@
       "baseline": 1793.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -5305,7 +5306,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -5348,7 +5349,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-2/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-2/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -5391,7 +5392,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3",
+      "path": "#0/workspace/#3/stock-movements/activity-3",
       "role": "button",
       "rect": [
         112.0,
@@ -5416,7 +5417,7 @@
       "baseline": 1887.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5439,7 +5440,7 @@
       "baseline": 1887.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5462,7 +5463,7 @@
       "baseline": 1887.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -5485,7 +5486,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -5508,7 +5509,7 @@
       "baseline": 1866.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -5551,7 +5552,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -5594,7 +5595,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-3/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-3/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -5637,7 +5638,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4",
+      "path": "#0/workspace/#3/stock-movements/activity-4",
       "role": "button",
       "rect": [
         112.0,
@@ -5662,7 +5663,7 @@
       "baseline": 1960.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5685,7 +5686,7 @@
       "baseline": 1960.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5708,7 +5709,7 @@
       "baseline": 1960.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -5731,7 +5732,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -5754,7 +5755,7 @@
       "baseline": 1939.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -5797,7 +5798,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -5840,7 +5841,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-4/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-4/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -5883,7 +5884,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5",
+      "path": "#0/workspace/#3/stock-movements/activity-5",
       "role": "button",
       "rect": [
         112.0,
@@ -5908,7 +5909,7 @@
       "baseline": 2033.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5931,7 +5932,7 @@
       "baseline": 2033.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#0",
       "role": "group",
       "rect": [
         122.0,
@@ -5954,7 +5955,7 @@
       "baseline": 2033.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#0/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#0/#0",
       "role": "icon",
       "rect": [
         130.0,
@@ -5977,7 +5978,7 @@
       "color": "#de4d52ff"
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#1",
       "role": "group",
       "rect": [
         166.0,
@@ -6000,7 +6001,7 @@
       "baseline": 2012.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#1/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#1/#0",
       "role": "text",
       "rect": [
         166.0,
@@ -6043,7 +6044,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#1/#1",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#1/#1",
       "role": "text",
       "rect": [
         166.0,
@@ -6086,7 +6087,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-5/#0/#2",
+      "path": "#0/workspace/#3/stock-movements/activity-5/#0/#2",
       "role": "text",
       "rect": [
         270.0,
@@ -6129,7 +6130,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/#7",
+      "path": "#0/workspace/#3/stock-movements/#7",
       "role": "group",
       "rect": [
         112.0,
@@ -6151,7 +6152,7 @@
       "fill": "#e5e9e780"
     },
     {
-      "path": "#0/workspace/#3/#4/#8",
+      "path": "#0/workspace/#3/stock-movements/#8",
       "role": "text",
       "rect": [
         112.0,
@@ -6194,7 +6195,7 @@
       ]
     },
     {
-      "path": "#0/workspace/#3/#4/activity-daybook",
+      "path": "#0/workspace/#3/stock-movements/activity-daybook",
       "role": "button",
       "rect": [
         112.0,
@@ -6219,7 +6220,7 @@
       "baseline": 2104.0
     },
     {
-      "path": "#0/workspace/#3/#4/activity-daybook/#0",
+      "path": "#0/workspace/#3/stock-movements/activity-daybook/#0",
       "role": "text",
       "rect": [
         112.0,
@@ -7217,7 +7218,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -7326,7 +7327,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -7391,7 +7392,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -7402,14 +7403,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 2638.5,
       "inkBounds": [
         116.0,
         2626.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -8163,7 +8164,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "4 → —",
+      "text": "4 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -8272,7 +8273,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -8337,7 +8338,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -8348,14 +8349,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 3069.0,
       "inkBounds": [
         116.0,
         3057.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -9109,7 +9110,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -9218,7 +9219,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -9283,7 +9284,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -9294,14 +9295,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 3499.5,
       "inkBounds": [
         116.0,
         3487.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -10055,7 +10056,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -10164,7 +10165,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -10229,7 +10230,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -10240,14 +10241,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 3930.0,
       "inkBounds": [
         116.0,
         3918.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -11001,7 +11002,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -11110,7 +11111,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -11175,7 +11176,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -11186,14 +11187,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 4360.5,
       "inkBounds": [
         116.0,
         4348.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -11947,7 +11948,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "5 → —",
+      "text": "5 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -12056,7 +12057,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -12121,7 +12122,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -12132,14 +12133,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 4791.0,
       "inkBounds": [
         116.0,
         4779.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -12893,7 +12894,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "4 → —",
+      "text": "4 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -13002,7 +13003,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -13067,7 +13068,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -13078,14 +13079,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 5221.5,
       "inkBounds": [
         116.0,
         5209.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -13839,7 +13840,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "4 → —",
+      "text": "4 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -13948,7 +13949,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14013,7 +14014,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -14024,14 +14025,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 5652.0,
       "inkBounds": [
         116.0,
         5640.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -14785,7 +14786,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "5 → —",
+      "text": "5 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14894,7 +14895,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14959,7 +14960,7 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -14970,14 +14971,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 6082.5,
       "inkBounds": [
         116.0,
         6070.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -16220,138 +16221,153 @@
               "scroll-into-view"
             ],
             "bounds": [
-              112.0,
-              1534.0,
-              258.0,
-              24.0
+              96.0,
+              1518.0,
+              290.0,
+              612.0
             ],
-            "name": "Recent Activity",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1534.0,
+                  258.0,
+                  24.0
+                ],
+                "name": "Recent Activity",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1561.0,
+                  258.0,
+                  150.0
+                ],
+                "key": "activity-0",
+                "name": "Nexora USB Cable Extended Edition • Installation Kit and Accessories • वारंटी · Sale · -1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1714.0,
+                  258.0,
+                  54.0
+                ],
+                "key": "activity-1",
+                "name": "Avenora LED TV · Sale · -6",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1771.0,
+                  258.0,
+                  70.0
+                ],
+                "key": "activity-2",
+                "name": "Avenora Soundbar · Sale · -1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1844.0,
+                  258.0,
+                  70.0
+                ],
+                "key": "activity-3",
+                "name": "Orvanta USB Cable · Sale · -1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1917.0,
+                  258.0,
+                  70.0
+                ],
+                "key": "activity-4",
+                "name": "Veltrix FrostFree Fridge · Sale · -1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  1990.0,
+                  258.0,
+                  70.0
+                ],
+                "key": "activity-5",
+                "name": "Avenora Water Heater · Sale · -1",
+                "role": "button"
+              },
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  2067.0,
+                  258.0,
+                  16.0
+                ],
+                "name": "Latest stock movements",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  112.0,
+                  2086.0,
+                  258.0,
+                  28.0
+                ],
+                "key": "activity-daybook",
+                "name": "View Daybook",
+                "role": "button"
+              }
             ],
-            "bounds": [
-              112.0,
-              1561.0,
-              258.0,
-              150.0
-            ],
-            "key": "activity-0",
-            "name": "Nexora USB Cable Extended Edition • Installation Kit and Accessories • वारंटी · Sale · -1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              1714.0,
-              258.0,
-              54.0
-            ],
-            "key": "activity-1",
-            "name": "Avenora LED TV · Sale · -6",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              1771.0,
-              258.0,
-              70.0
-            ],
-            "key": "activity-2",
-            "name": "Avenora Soundbar · Sale · -1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              1844.0,
-              258.0,
-              70.0
-            ],
-            "key": "activity-3",
-            "name": "Orvanta USB Cable · Sale · -1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              1917.0,
-              258.0,
-              70.0
-            ],
-            "key": "activity-4",
-            "name": "Veltrix FrostFree Fridge · Sale · -1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              1990.0,
-              258.0,
-              70.0
-            ],
-            "key": "activity-5",
-            "name": "Avenora Water Heater · Sale · -1",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              2067.0,
-              258.0,
-              16.0
-            ],
-            "name": "Latest stock movements",
-            "role": "label"
-          },
-          {
-            "actions": [
-              "click",
-              "focus",
-              "scroll-into-view"
-            ],
-            "bounds": [
-              112.0,
-              2086.0,
-              258.0,
-              28.0
-            ],
-            "key": "activity-daybook",
-            "name": "View Daybook",
-            "role": "button"
+            "key": "stock-movements",
+            "role": "group"
           },
           {
             "actions": [
@@ -16557,7 +16573,7 @@
               77.1,
               17.5
             ],
-            "name": "2 → —",
+            "name": "2 → 0",
             "role": "label"
           },
           {
@@ -16583,7 +16599,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -16596,7 +16612,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -16745,7 +16761,7 @@
               77.1,
               17.5
             ],
-            "name": "4 → —",
+            "name": "4 → 0",
             "role": "label"
           },
           {
@@ -16771,7 +16787,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -16784,7 +16800,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -16933,7 +16949,7 @@
               77.1,
               17.5
             ],
-            "name": "2 → —",
+            "name": "2 → 0",
             "role": "label"
           },
           {
@@ -16959,7 +16975,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -16972,7 +16988,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -17121,7 +17137,7 @@
               77.1,
               17.5
             ],
-            "name": "0 → —",
+            "name": "0 → 0",
             "role": "label"
           },
           {
@@ -17147,7 +17163,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -17160,7 +17176,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -17309,7 +17325,7 @@
               77.1,
               17.5
             ],
-            "name": "0 → —",
+            "name": "0 → 0",
             "role": "label"
           },
           {
@@ -17335,7 +17351,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -17348,7 +17364,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -17497,7 +17513,7 @@
               77.1,
               17.5
             ],
-            "name": "5 → —",
+            "name": "5 → 0",
             "role": "label"
           },
           {
@@ -17523,7 +17539,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -17536,7 +17552,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -17685,7 +17701,7 @@
               77.1,
               17.5
             ],
-            "name": "4 → —",
+            "name": "4 → 0",
             "role": "label"
           },
           {
@@ -17711,7 +17727,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -17724,7 +17740,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -17873,7 +17889,7 @@
               77.1,
               17.5
             ],
-            "name": "4 → —",
+            "name": "4 → 0",
             "role": "label"
           },
           {
@@ -17899,7 +17915,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -17912,7 +17928,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {
@@ -18061,7 +18077,7 @@
               77.1,
               17.5
             ],
-            "name": "5 → —",
+            "name": "5 → 0",
             "role": "label"
           },
           {
@@ -18087,7 +18103,7 @@
               87.8,
               17.5
             ],
-            "name": "—",
+            "name": "1",
             "role": "label"
           },
           {
@@ -18100,7 +18116,7 @@
               250.0,
               32.0
             ],
-            "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+            "name": "Based on turnover and a lead time of 7 days (Item default).",
             "role": "label"
           },
           {

@@ -1914,7 +1914,7 @@
         108.0,
         176.0,
         1242.0,
-        2012.0
+        1964.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -6771,7 +6771,7 @@
         124.0,
         1152.0,
         1210.0,
-        286.5
+        270.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -6794,7 +6794,7 @@
         124.0,
         1152.0,
         392.0,
-        286.5
+        270.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -7244,7 +7244,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "3 → —",
+      "text": "3 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -7353,7 +7353,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -7404,7 +7404,7 @@
         144.0,
         1309.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -7418,7 +7418,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -7429,15 +7429,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
       "baseline": 1321.5,
       "inkBounds": [
         144.0,
         1309.5,
-        343.26,
-        32.0
+        317.98,
+        16.0
       ]
     },
     {
@@ -7445,7 +7445,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1351.5,
+        1335.5,
         352.0,
         1.0
       ],
@@ -7467,7 +7467,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1362.5,
+        1346.5,
         352.0,
         36.0
       ],
@@ -7483,14 +7483,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1384.5
+      "baseline": 1368.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#8/#0/#6/#0",
       "role": "text",
       "rect": [
         144.0,
-        1372.5,
+        1356.5,
         134.0,
         16.0
       ],
@@ -7520,10 +7520,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1384.5,
+      "baseline": 1368.5,
       "inkBounds": [
         144.0,
-        1372.5,
+        1356.5,
         98.96,
         16.0
       ]
@@ -7533,7 +7533,7 @@
       "role": "button",
       "rect": [
         286.0,
-        1362.5,
+        1346.5,
         94.0,
         36.0
       ],
@@ -7552,7 +7552,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000070",
       "label": "Restock Avenora FrostFree Fridge",
       "borderColor": "#e9eceaff",
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "shadows": [
         {
           "x": 0.0,
@@ -7577,7 +7577,7 @@
       "role": "text",
       "rect": [
         305.88,
-        1370.5,
+        1354.5,
         54.25,
         20.0
       ],
@@ -7607,10 +7607,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "inkBounds": [
         305.88,
-        1370.5,
+        1354.5,
         54.25,
         20.0
       ]
@@ -7620,7 +7620,7 @@
       "role": "button",
       "rect": [
         388.0,
-        1362.5,
+        1346.5,
         96.0,
         36.0
       ],
@@ -7639,7 +7639,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000070",
       "label": "Dismiss Avenora FrostFree Fridge",
       "borderColor": "#1c221eff",
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "shadows": [
         {
           "x": 0.0,
@@ -7656,7 +7656,7 @@
       "role": "text",
       "rect": [
         403.28,
-        1370.5,
+        1354.5,
         65.44,
         20.0
       ],
@@ -7686,10 +7686,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "inkBounds": [
         403.28,
-        1370.5,
+        1354.5,
         65.44,
         20.0
       ]
@@ -7701,7 +7701,7 @@
         532.0,
         1152.0,
         392.0,
-        286.5
+        270.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -8151,7 +8151,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -8260,7 +8260,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -8311,7 +8311,7 @@
         552.0,
         1329.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -8325,7 +8325,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -8336,15 +8336,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
       "baseline": 1341.5,
       "inkBounds": [
         552.0,
         1329.5,
-        343.26,
-        32.0
+        317.98,
+        16.0
       ]
     },
     {
@@ -8352,7 +8352,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1371.5,
+        1355.5,
         352.0,
         1.0
       ],
@@ -8374,7 +8374,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1382.5,
+        1366.5,
         352.0,
         36.0
       ],
@@ -8390,14 +8390,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1404.5
+      "baseline": 1388.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#8/#1/#6/#0",
       "role": "text",
       "rect": [
         552.0,
-        1392.5,
+        1376.5,
         134.0,
         16.0
       ],
@@ -8427,10 +8427,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1404.5,
+      "baseline": 1388.5,
       "inkBounds": [
         552.0,
-        1392.5,
+        1376.5,
         98.96,
         16.0
       ]
@@ -8440,7 +8440,7 @@
       "role": "button",
       "rect": [
         694.0,
-        1382.5,
+        1366.5,
         94.0,
         36.0
       ],
@@ -8459,7 +8459,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000001",
       "label": "Restock Avenora Inverter AC Pro Plus Extended Edition • Installation Kit and Accessories • वारंटी",
       "borderColor": "#e9eceaff",
-      "baseline": 1405.5,
+      "baseline": 1389.5,
       "shadows": [
         {
           "x": 0.0,
@@ -8484,7 +8484,7 @@
       "role": "text",
       "rect": [
         713.88,
-        1390.5,
+        1374.5,
         54.25,
         20.0
       ],
@@ -8514,10 +8514,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1405.5,
+      "baseline": 1389.5,
       "inkBounds": [
         713.88,
-        1390.5,
+        1374.5,
         54.25,
         20.0
       ]
@@ -8527,7 +8527,7 @@
       "role": "button",
       "rect": [
         796.0,
-        1382.5,
+        1366.5,
         96.0,
         36.0
       ],
@@ -8546,7 +8546,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000001",
       "label": "Dismiss Avenora Inverter AC Pro Plus Extended Edition • Installation Kit and Accessories • वारंटी",
       "borderColor": "#1c221eff",
-      "baseline": 1405.5,
+      "baseline": 1389.5,
       "shadows": [
         {
           "x": 0.0,
@@ -8563,7 +8563,7 @@
       "role": "text",
       "rect": [
         811.28,
-        1390.5,
+        1374.5,
         65.44,
         20.0
       ],
@@ -8593,10 +8593,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1405.5,
+      "baseline": 1389.5,
       "inkBounds": [
         811.28,
-        1390.5,
+        1374.5,
         65.44,
         20.0
       ]
@@ -8608,7 +8608,7 @@
         940.0,
         1152.0,
         392.0,
-        286.5
+        270.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -9058,7 +9058,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -9167,7 +9167,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -9218,7 +9218,7 @@
         960.0,
         1309.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -9232,7 +9232,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -9243,15 +9243,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
       "baseline": 1321.5,
       "inkBounds": [
         960.0,
         1309.5,
-        343.26,
-        32.0
+        317.98,
+        16.0
       ]
     },
     {
@@ -9259,7 +9259,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1351.5,
+        1335.5,
         352.0,
         1.0
       ],
@@ -9281,7 +9281,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1362.5,
+        1346.5,
         352.0,
         36.0
       ],
@@ -9297,14 +9297,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1384.5
+      "baseline": 1368.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#8/#2/#6/#0",
       "role": "text",
       "rect": [
         960.0,
-        1372.5,
+        1356.5,
         134.0,
         16.0
       ],
@@ -9334,10 +9334,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1384.5,
+      "baseline": 1368.5,
       "inkBounds": [
         960.0,
-        1372.5,
+        1356.5,
         98.96,
         16.0
       ]
@@ -9347,7 +9347,7 @@
       "role": "button",
       "rect": [
         1102.0,
-        1362.5,
+        1346.5,
         94.0,
         36.0
       ],
@@ -9366,7 +9366,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000009",
       "label": "Restock Avenora LED TV",
       "borderColor": "#e9eceaff",
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "shadows": [
         {
           "x": 0.0,
@@ -9391,7 +9391,7 @@
       "role": "text",
       "rect": [
         1121.88,
-        1370.5,
+        1354.5,
         54.25,
         20.0
       ],
@@ -9421,10 +9421,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "inkBounds": [
         1121.88,
-        1370.5,
+        1354.5,
         54.25,
         20.0
       ]
@@ -9434,7 +9434,7 @@
       "role": "button",
       "rect": [
         1204.0,
-        1362.5,
+        1346.5,
         96.0,
         36.0
       ],
@@ -9453,7 +9453,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000009",
       "label": "Dismiss Avenora LED TV",
       "borderColor": "#1c221eff",
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "shadows": [
         {
           "x": 0.0,
@@ -9470,7 +9470,7 @@
       "role": "text",
       "rect": [
         1219.28,
-        1370.5,
+        1354.5,
         65.44,
         20.0
       ],
@@ -9500,10 +9500,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1385.5,
+      "baseline": 1369.5,
       "inkBounds": [
         1219.28,
-        1370.5,
+        1354.5,
         65.44,
         20.0
       ]
@@ -9513,9 +9513,9 @@
       "role": "group",
       "rect": [
         124.0,
-        1450.5,
+        1434.5,
         1210.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -9529,16 +9529,16 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1485.5
+      "baseline": 1469.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0",
       "role": "group",
       "rect": [
         124.0,
-        1450.5,
+        1434.5,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -9553,7 +9553,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "shadows": [
         {
           "x": 0.0,
@@ -9578,7 +9578,7 @@
       "role": "text",
       "rect": [
         144.0,
-        1470.5,
+        1454.5,
         352.0,
         20.0
       ],
@@ -9608,10 +9608,10 @@
         90.88,
         20.0
       ],
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "inkBounds": [
         144.0,
-        1470.5,
+        1454.5,
         90.87,
         20.0
       ]
@@ -9621,7 +9621,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1500.5,
+        1484.5,
         352.0,
         20.0
       ],
@@ -9637,14 +9637,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1514.5
+      "baseline": 1498.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#1/#0",
       "role": "text",
       "rect": [
         144.0,
-        1502.5,
+        1486.5,
         100.0,
         16.0
       ],
@@ -9674,10 +9674,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         144.0,
-        1502.5,
+        1486.5,
         57.6,
         16.0
       ]
@@ -9687,7 +9687,7 @@
       "role": "text",
       "rect": [
         252.0,
-        1500.5,
+        1484.5,
         94.39,
         20.0
       ],
@@ -9718,10 +9718,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         258.0,
-        1502.5,
+        1486.5,
         82.38,
         16.0
       ]
@@ -9731,7 +9731,7 @@
       "role": "text",
       "rect": [
         354.39,
-        1500.5,
+        1484.5,
         37.61,
         20.0
       ],
@@ -9761,10 +9761,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         362.39,
-        1502.5,
+        1486.5,
         21.6,
         16.0
       ]
@@ -9774,7 +9774,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1530.5,
+        1514.5,
         352.0,
         56.5
       ],
@@ -9790,14 +9790,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#2/#0",
       "role": "group",
       "rect": [
         154.0,
-        1540.5,
+        1524.5,
         72.69,
         36.5
       ],
@@ -9813,14 +9813,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#2/#0/#0",
       "role": "text",
       "rect": [
         154.0,
-        1540.5,
+        1524.5,
         72.69,
         16.0
       ],
@@ -9850,10 +9850,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         154.0,
-        1540.5,
+        1524.5,
         52.51,
         16.0
       ]
@@ -9863,7 +9863,7 @@
       "role": "text",
       "rect": [
         154.0,
-        1559.5,
+        1543.5,
         72.69,
         17.5
       ],
@@ -9893,10 +9893,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         154.0,
-        1559.5,
+        1543.5,
         16.8,
         17.5
       ]
@@ -9906,7 +9906,7 @@
       "role": "group",
       "rect": [
         232.69,
-        1540.5,
+        1524.5,
         113.77,
         36.5
       ],
@@ -9922,14 +9922,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#2/#1/#0",
       "role": "text",
       "rect": [
         232.69,
-        1540.5,
+        1524.5,
         113.77,
         16.0
       ],
@@ -9959,10 +9959,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         232.69,
-        1540.5,
+        1524.5,
         89.54,
         16.0
       ]
@@ -9972,7 +9972,7 @@
       "role": "text",
       "rect": [
         232.69,
-        1559.5,
+        1543.5,
         113.77,
         17.5
       ],
@@ -9988,7 +9988,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "3 → —",
+      "text": "3 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -10002,10 +10002,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         232.69,
-        1559.5,
+        1543.5,
         42.0,
         17.5
       ]
@@ -10015,7 +10015,7 @@
       "role": "group",
       "rect": [
         352.44,
-        1540.5,
+        1524.5,
         129.56,
         36.5
       ],
@@ -10031,14 +10031,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#2/#2/#0",
       "role": "text",
       "rect": [
         352.44,
-        1540.5,
+        1524.5,
         129.56,
         16.0
       ],
@@ -10068,10 +10068,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         352.44,
-        1540.5,
+        1524.5,
         121.93,
         16.0
       ]
@@ -10081,7 +10081,7 @@
       "role": "text",
       "rect": [
         352.44,
-        1559.5,
+        1543.5,
         129.56,
         17.5
       ],
@@ -10097,7 +10097,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -10111,10 +10111,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         352.44,
-        1559.5,
+        1543.5,
         8.4,
         17.5
       ]
@@ -10124,7 +10124,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1597.0,
+        1581.0,
         352.0,
         1.0
       ],
@@ -10146,9 +10146,9 @@
       "role": "text",
       "rect": [
         144.0,
-        1608.0,
+        1592.0,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -10162,7 +10162,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -10173,15 +10173,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1620.0,
+      "baseline": 1604.0,
       "inkBounds": [
         144.0,
-        1608.0,
-        343.26,
-        32.0
+        1592.0,
+        317.98,
+        16.0
       ]
     },
     {
@@ -10189,7 +10189,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1650.0,
+        1618.0,
         352.0,
         1.0
       ],
@@ -10211,7 +10211,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1661.0,
+        1629.0,
         352.0,
         36.0
       ],
@@ -10227,14 +10227,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1683.0
+      "baseline": 1651.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#0/#6/#0",
       "role": "text",
       "rect": [
         144.0,
-        1671.0,
+        1639.0,
         134.0,
         16.0
       ],
@@ -10264,10 +10264,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1683.0,
+      "baseline": 1651.0,
       "inkBounds": [
         144.0,
-        1671.0,
+        1639.0,
         98.96,
         16.0
       ]
@@ -10277,7 +10277,7 @@
       "role": "button",
       "rect": [
         286.0,
-        1661.0,
+        1629.0,
         94.0,
         36.0
       ],
@@ -10296,7 +10296,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000004",
       "label": "Restock Avenora Mixer",
       "borderColor": "#e9eceaff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -10321,7 +10321,7 @@
       "role": "text",
       "rect": [
         305.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ],
@@ -10351,10 +10351,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         305.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ]
@@ -10364,7 +10364,7 @@
       "role": "button",
       "rect": [
         388.0,
-        1661.0,
+        1629.0,
         96.0,
         36.0
       ],
@@ -10383,7 +10383,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000004",
       "label": "Dismiss Avenora Mixer",
       "borderColor": "#1c221eff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -10400,7 +10400,7 @@
       "role": "text",
       "rect": [
         403.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ],
@@ -10430,10 +10430,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         403.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ]
@@ -10443,9 +10443,9 @@
       "role": "group",
       "rect": [
         532.0,
-        1450.5,
+        1434.5,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -10460,7 +10460,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "shadows": [
         {
           "x": 0.0,
@@ -10485,7 +10485,7 @@
       "role": "text",
       "rect": [
         552.0,
-        1470.5,
+        1454.5,
         352.0,
         20.0
       ],
@@ -10515,10 +10515,10 @@
         90.88,
         20.0
       ],
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "inkBounds": [
         552.0,
-        1470.5,
+        1454.5,
         90.87,
         20.0
       ]
@@ -10528,7 +10528,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1500.5,
+        1484.5,
         352.0,
         20.0
       ],
@@ -10544,14 +10544,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1514.5
+      "baseline": 1498.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#1/#0",
       "role": "text",
       "rect": [
         552.0,
-        1502.5,
+        1486.5,
         100.0,
         16.0
       ],
@@ -10581,10 +10581,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         552.0,
-        1502.5,
+        1486.5,
         57.6,
         16.0
       ]
@@ -10594,7 +10594,7 @@
       "role": "text",
       "rect": [
         660.0,
-        1500.5,
+        1484.5,
         94.39,
         20.0
       ],
@@ -10625,10 +10625,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         666.0,
-        1502.5,
+        1486.5,
         82.38,
         16.0
       ]
@@ -10638,7 +10638,7 @@
       "role": "text",
       "rect": [
         762.39,
-        1500.5,
+        1484.5,
         37.61,
         20.0
       ],
@@ -10668,10 +10668,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         770.39,
-        1502.5,
+        1486.5,
         21.6,
         16.0
       ]
@@ -10681,7 +10681,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1530.5,
+        1514.5,
         352.0,
         56.5
       ],
@@ -10697,14 +10697,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#2/#0",
       "role": "group",
       "rect": [
         562.0,
-        1540.5,
+        1524.5,
         72.69,
         36.5
       ],
@@ -10720,14 +10720,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#2/#0/#0",
       "role": "text",
       "rect": [
         562.0,
-        1540.5,
+        1524.5,
         72.69,
         16.0
       ],
@@ -10757,10 +10757,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         562.0,
-        1540.5,
+        1524.5,
         52.51,
         16.0
       ]
@@ -10770,7 +10770,7 @@
       "role": "text",
       "rect": [
         562.0,
-        1559.5,
+        1543.5,
         72.69,
         17.5
       ],
@@ -10800,10 +10800,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         562.0,
-        1559.5,
+        1543.5,
         16.8,
         17.5
       ]
@@ -10813,7 +10813,7 @@
       "role": "group",
       "rect": [
         640.69,
-        1540.5,
+        1524.5,
         113.77,
         36.5
       ],
@@ -10829,14 +10829,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#2/#1/#0",
       "role": "text",
       "rect": [
         640.69,
-        1540.5,
+        1524.5,
         113.77,
         16.0
       ],
@@ -10866,10 +10866,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         640.69,
-        1540.5,
+        1524.5,
         89.54,
         16.0
       ]
@@ -10879,7 +10879,7 @@
       "role": "text",
       "rect": [
         640.69,
-        1559.5,
+        1543.5,
         113.77,
         17.5
       ],
@@ -10895,7 +10895,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "1 → —",
+      "text": "1 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -10909,10 +10909,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         640.69,
-        1559.5,
+        1543.5,
         42.0,
         17.5
       ]
@@ -10922,7 +10922,7 @@
       "role": "group",
       "rect": [
         760.44,
-        1540.5,
+        1524.5,
         129.56,
         36.5
       ],
@@ -10938,14 +10938,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#2/#2/#0",
       "role": "text",
       "rect": [
         760.44,
-        1540.5,
+        1524.5,
         129.56,
         16.0
       ],
@@ -10975,10 +10975,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         760.44,
-        1540.5,
+        1524.5,
         121.93,
         16.0
       ]
@@ -10988,7 +10988,7 @@
       "role": "text",
       "rect": [
         760.44,
-        1559.5,
+        1543.5,
         129.56,
         17.5
       ],
@@ -11004,7 +11004,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -11018,10 +11018,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         760.44,
-        1559.5,
+        1543.5,
         8.4,
         17.5
       ]
@@ -11031,7 +11031,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1597.0,
+        1581.0,
         352.0,
         1.0
       ],
@@ -11053,9 +11053,9 @@
       "role": "text",
       "rect": [
         552.0,
-        1608.0,
+        1592.0,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -11069,7 +11069,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -11080,15 +11080,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1620.0,
+      "baseline": 1604.0,
       "inkBounds": [
         552.0,
-        1608.0,
-        343.26,
-        32.0
+        1592.0,
+        317.98,
+        16.0
       ]
     },
     {
@@ -11096,7 +11096,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1650.0,
+        1618.0,
         352.0,
         1.0
       ],
@@ -11118,7 +11118,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1661.0,
+        1629.0,
         352.0,
         36.0
       ],
@@ -11134,14 +11134,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1683.0
+      "baseline": 1651.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#1/#6/#0",
       "role": "text",
       "rect": [
         552.0,
-        1671.0,
+        1639.0,
         134.0,
         16.0
       ],
@@ -11171,10 +11171,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1683.0,
+      "baseline": 1651.0,
       "inkBounds": [
         552.0,
-        1671.0,
+        1639.0,
         98.96,
         16.0
       ]
@@ -11184,7 +11184,7 @@
       "role": "button",
       "rect": [
         694.0,
-        1661.0,
+        1629.0,
         94.0,
         36.0
       ],
@@ -11203,7 +11203,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000020",
       "label": "Restock Avenora Mixer",
       "borderColor": "#e9eceaff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -11228,7 +11228,7 @@
       "role": "text",
       "rect": [
         713.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ],
@@ -11258,10 +11258,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         713.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ]
@@ -11271,7 +11271,7 @@
       "role": "button",
       "rect": [
         796.0,
-        1661.0,
+        1629.0,
         96.0,
         36.0
       ],
@@ -11290,7 +11290,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000020",
       "label": "Dismiss Avenora Mixer",
       "borderColor": "#1c221eff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -11307,7 +11307,7 @@
       "role": "text",
       "rect": [
         811.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ],
@@ -11337,10 +11337,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         811.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ]
@@ -11350,9 +11350,9 @@
       "role": "group",
       "rect": [
         940.0,
-        1450.5,
+        1434.5,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -11367,7 +11367,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "shadows": [
         {
           "x": 0.0,
@@ -11392,7 +11392,7 @@
       "role": "text",
       "rect": [
         960.0,
-        1470.5,
+        1454.5,
         352.0,
         20.0
       ],
@@ -11422,10 +11422,10 @@
         117.86,
         20.0
       ],
-      "baseline": 1485.5,
+      "baseline": 1469.5,
       "inkBounds": [
         960.0,
-        1470.5,
+        1454.5,
         117.85,
         20.0
       ]
@@ -11435,7 +11435,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1500.5,
+        1484.5,
         352.0,
         20.0
       ],
@@ -11451,14 +11451,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1514.5
+      "baseline": 1498.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#1/#0",
       "role": "text",
       "rect": [
         960.0,
-        1502.5,
+        1486.5,
         100.0,
         16.0
       ],
@@ -11488,10 +11488,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         960.0,
-        1502.5,
+        1486.5,
         57.6,
         16.0
       ]
@@ -11501,7 +11501,7 @@
       "role": "text",
       "rect": [
         1068.0,
-        1500.5,
+        1484.5,
         94.39,
         20.0
       ],
@@ -11532,10 +11532,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         1074.0,
-        1502.5,
+        1486.5,
         82.38,
         16.0
       ]
@@ -11545,7 +11545,7 @@
       "role": "text",
       "rect": [
         1170.39,
-        1500.5,
+        1484.5,
         37.61,
         20.0
       ],
@@ -11575,10 +11575,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1514.5,
+      "baseline": 1498.5,
       "inkBounds": [
         1178.39,
-        1502.5,
+        1486.5,
         21.6,
         16.0
       ]
@@ -11588,7 +11588,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1530.5,
+        1514.5,
         352.0,
         56.5
       ],
@@ -11604,14 +11604,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#2/#0",
       "role": "group",
       "rect": [
         970.0,
-        1540.5,
+        1524.5,
         72.69,
         36.5
       ],
@@ -11627,14 +11627,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#2/#0/#0",
       "role": "text",
       "rect": [
         970.0,
-        1540.5,
+        1524.5,
         72.69,
         16.0
       ],
@@ -11664,10 +11664,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         970.0,
-        1540.5,
+        1524.5,
         52.51,
         16.0
       ]
@@ -11677,7 +11677,7 @@
       "role": "text",
       "rect": [
         970.0,
-        1559.5,
+        1543.5,
         72.69,
         17.5
       ],
@@ -11707,10 +11707,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         970.0,
-        1559.5,
+        1543.5,
         16.8,
         17.5
       ]
@@ -11720,7 +11720,7 @@
       "role": "group",
       "rect": [
         1048.69,
-        1540.5,
+        1524.5,
         113.77,
         36.5
       ],
@@ -11736,14 +11736,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#2/#1/#0",
       "role": "text",
       "rect": [
         1048.69,
-        1540.5,
+        1524.5,
         113.77,
         16.0
       ],
@@ -11773,10 +11773,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         1048.69,
-        1540.5,
+        1524.5,
         89.54,
         16.0
       ]
@@ -11786,7 +11786,7 @@
       "role": "text",
       "rect": [
         1048.69,
-        1559.5,
+        1543.5,
         113.77,
         17.5
       ],
@@ -11802,7 +11802,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "1 → —",
+      "text": "1 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -11816,10 +11816,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         1048.69,
-        1559.5,
+        1543.5,
         42.0,
         17.5
       ]
@@ -11829,7 +11829,7 @@
       "role": "group",
       "rect": [
         1168.44,
-        1540.5,
+        1524.5,
         129.56,
         36.5
       ],
@@ -11845,14 +11845,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1552.5
+      "baseline": 1536.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#2/#2/#0",
       "role": "text",
       "rect": [
         1168.44,
-        1540.5,
+        1524.5,
         129.56,
         16.0
       ],
@@ -11882,10 +11882,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1552.5,
+      "baseline": 1536.5,
       "inkBounds": [
         1168.44,
-        1540.5,
+        1524.5,
         121.93,
         16.0
       ]
@@ -11895,7 +11895,7 @@
       "role": "text",
       "rect": [
         1168.44,
-        1559.5,
+        1543.5,
         129.56,
         17.5
       ],
@@ -11911,7 +11911,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -11925,10 +11925,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1572.5,
+      "baseline": 1556.5,
       "inkBounds": [
         1168.44,
-        1559.5,
+        1543.5,
         8.4,
         17.5
       ]
@@ -11938,7 +11938,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1597.0,
+        1581.0,
         352.0,
         1.0
       ],
@@ -11960,9 +11960,9 @@
       "role": "text",
       "rect": [
         960.0,
-        1608.0,
+        1592.0,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -11976,7 +11976,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -11987,15 +11987,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1620.0,
+      "baseline": 1604.0,
       "inkBounds": [
         960.0,
-        1608.0,
-        343.26,
-        32.0
+        1592.0,
+        317.98,
+        16.0
       ]
     },
     {
@@ -12003,7 +12003,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1650.0,
+        1618.0,
         352.0,
         1.0
       ],
@@ -12025,7 +12025,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1661.0,
+        1629.0,
         352.0,
         36.0
       ],
@@ -12041,14 +12041,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1683.0
+      "baseline": 1651.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#9/#2/#6/#0",
       "role": "text",
       "rect": [
         960.0,
-        1671.0,
+        1639.0,
         134.0,
         16.0
       ],
@@ -12078,10 +12078,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1683.0,
+      "baseline": 1651.0,
       "inkBounds": [
         960.0,
-        1671.0,
+        1639.0,
         98.96,
         16.0
       ]
@@ -12091,7 +12091,7 @@
       "role": "button",
       "rect": [
         1102.0,
-        1661.0,
+        1629.0,
         94.0,
         36.0
       ],
@@ -12110,7 +12110,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000002",
       "label": "Restock Avenora Soundbar",
       "borderColor": "#e9eceaff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -12135,7 +12135,7 @@
       "role": "text",
       "rect": [
         1121.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ],
@@ -12165,10 +12165,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         1121.88,
-        1669.0,
+        1637.0,
         54.25,
         20.0
       ]
@@ -12178,7 +12178,7 @@
       "role": "button",
       "rect": [
         1204.0,
-        1661.0,
+        1629.0,
         96.0,
         36.0
       ],
@@ -12197,7 +12197,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000002",
       "label": "Dismiss Avenora Soundbar",
       "borderColor": "#1c221eff",
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "shadows": [
         {
           "x": 0.0,
@@ -12214,7 +12214,7 @@
       "role": "text",
       "rect": [
         1219.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ],
@@ -12244,10 +12244,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1684.0,
+      "baseline": 1652.0,
       "inkBounds": [
         1219.28,
-        1669.0,
+        1637.0,
         65.44,
         20.0
       ]
@@ -12257,9 +12257,9 @@
       "role": "group",
       "rect": [
         124.0,
-        1729.0,
+        1697.0,
         1210.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -12273,16 +12273,16 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1764.0
+      "baseline": 1732.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0",
       "role": "group",
       "rect": [
         124.0,
-        1729.0,
+        1697.0,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -12297,7 +12297,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "shadows": [
         {
           "x": 0.0,
@@ -12322,7 +12322,7 @@
       "role": "text",
       "rect": [
         144.0,
-        1749.0,
+        1717.0,
         352.0,
         20.0
       ],
@@ -12352,10 +12352,10 @@
         117.86,
         20.0
       ],
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "inkBounds": [
         144.0,
-        1749.0,
+        1717.0,
         117.85,
         20.0
       ]
@@ -12365,7 +12365,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1779.0,
+        1747.0,
         352.0,
         20.0
       ],
@@ -12381,14 +12381,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1793.0
+      "baseline": 1761.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#1/#0",
       "role": "text",
       "rect": [
         144.0,
-        1781.0,
+        1749.0,
         100.0,
         16.0
       ],
@@ -12418,10 +12418,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         144.0,
-        1781.0,
+        1749.0,
         57.6,
         16.0
       ]
@@ -12431,7 +12431,7 @@
       "role": "text",
       "rect": [
         252.0,
-        1779.0,
+        1747.0,
         94.39,
         20.0
       ],
@@ -12462,10 +12462,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         258.0,
-        1781.0,
+        1749.0,
         82.38,
         16.0
       ]
@@ -12475,7 +12475,7 @@
       "role": "text",
       "rect": [
         354.39,
-        1779.0,
+        1747.0,
         37.61,
         20.0
       ],
@@ -12505,10 +12505,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         362.39,
-        1781.0,
+        1749.0,
         21.6,
         16.0
       ]
@@ -12518,7 +12518,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1809.0,
+        1777.0,
         352.0,
         56.5
       ],
@@ -12534,14 +12534,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#2/#0",
       "role": "group",
       "rect": [
         154.0,
-        1819.0,
+        1787.0,
         72.69,
         36.5
       ],
@@ -12557,14 +12557,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#2/#0/#0",
       "role": "text",
       "rect": [
         154.0,
-        1819.0,
+        1787.0,
         72.69,
         16.0
       ],
@@ -12594,10 +12594,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         154.0,
-        1819.0,
+        1787.0,
         52.51,
         16.0
       ]
@@ -12607,7 +12607,7 @@
       "role": "text",
       "rect": [
         154.0,
-        1838.0,
+        1806.0,
         72.69,
         17.5
       ],
@@ -12637,10 +12637,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         154.0,
-        1838.0,
+        1806.0,
         16.8,
         17.5
       ]
@@ -12650,7 +12650,7 @@
       "role": "group",
       "rect": [
         232.69,
-        1819.0,
+        1787.0,
         113.77,
         36.5
       ],
@@ -12666,14 +12666,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#2/#1/#0",
       "role": "text",
       "rect": [
         232.69,
-        1819.0,
+        1787.0,
         113.77,
         16.0
       ],
@@ -12703,10 +12703,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         232.69,
-        1819.0,
+        1787.0,
         89.54,
         16.0
       ]
@@ -12716,7 +12716,7 @@
       "role": "text",
       "rect": [
         232.69,
-        1838.0,
+        1806.0,
         113.77,
         17.5
       ],
@@ -12732,7 +12732,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -12746,10 +12746,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         232.69,
-        1838.0,
+        1806.0,
         42.0,
         17.5
       ]
@@ -12759,7 +12759,7 @@
       "role": "group",
       "rect": [
         352.44,
-        1819.0,
+        1787.0,
         129.56,
         36.5
       ],
@@ -12775,14 +12775,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#2/#2/#0",
       "role": "text",
       "rect": [
         352.44,
-        1819.0,
+        1787.0,
         129.56,
         16.0
       ],
@@ -12812,10 +12812,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         352.44,
-        1819.0,
+        1787.0,
         121.93,
         16.0
       ]
@@ -12825,7 +12825,7 @@
       "role": "text",
       "rect": [
         352.44,
-        1838.0,
+        1806.0,
         129.56,
         17.5
       ],
@@ -12841,7 +12841,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -12855,10 +12855,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         352.44,
-        1838.0,
+        1806.0,
         8.4,
         17.5
       ]
@@ -12868,7 +12868,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1875.5,
+        1843.5,
         352.0,
         1.0
       ],
@@ -12890,9 +12890,9 @@
       "role": "text",
       "rect": [
         144.0,
-        1886.5,
+        1854.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -12906,7 +12906,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -12917,15 +12917,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1898.5,
+      "baseline": 1866.5,
       "inkBounds": [
         144.0,
-        1886.5,
-        343.26,
-        32.0
+        1854.5,
+        317.98,
+        16.0
       ]
     },
     {
@@ -12933,7 +12933,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1928.5,
+        1880.5,
         352.0,
         1.0
       ],
@@ -12955,7 +12955,7 @@
       "role": "group",
       "rect": [
         144.0,
-        1939.5,
+        1891.5,
         352.0,
         36.0
       ],
@@ -12971,14 +12971,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1961.5
+      "baseline": 1913.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#0/#6/#0",
       "role": "text",
       "rect": [
         144.0,
-        1949.5,
+        1901.5,
         134.0,
         16.0
       ],
@@ -13008,10 +13008,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1961.5,
+      "baseline": 1913.5,
       "inkBounds": [
         144.0,
-        1949.5,
+        1901.5,
         98.96,
         16.0
       ]
@@ -13021,7 +13021,7 @@
       "role": "button",
       "rect": [
         286.0,
-        1939.5,
+        1891.5,
         94.0,
         36.0
       ],
@@ -13040,7 +13040,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000039",
       "label": "Restock Avenora Soundbar",
       "borderColor": "#e9eceaff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -13065,7 +13065,7 @@
       "role": "text",
       "rect": [
         305.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ],
@@ -13095,10 +13095,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         305.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ]
@@ -13108,7 +13108,7 @@
       "role": "button",
       "rect": [
         388.0,
-        1939.5,
+        1891.5,
         96.0,
         36.0
       ],
@@ -13127,7 +13127,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000039",
       "label": "Dismiss Avenora Soundbar",
       "borderColor": "#1c221eff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -13144,7 +13144,7 @@
       "role": "text",
       "rect": [
         403.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ],
@@ -13174,10 +13174,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         403.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ]
@@ -13187,9 +13187,9 @@
       "role": "group",
       "rect": [
         532.0,
-        1729.0,
+        1697.0,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -13204,7 +13204,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "shadows": [
         {
           "x": 0.0,
@@ -13229,7 +13229,7 @@
       "role": "text",
       "rect": [
         552.0,
-        1749.0,
+        1717.0,
         352.0,
         20.0
       ],
@@ -13259,10 +13259,10 @@
         123.47,
         20.0
       ],
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "inkBounds": [
         552.0,
-        1749.0,
+        1717.0,
         123.47,
         20.0
       ]
@@ -13272,7 +13272,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1779.0,
+        1747.0,
         352.0,
         20.0
       ],
@@ -13288,14 +13288,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1793.0
+      "baseline": 1761.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#1/#0",
       "role": "text",
       "rect": [
         552.0,
-        1781.0,
+        1749.0,
         100.0,
         16.0
       ],
@@ -13325,10 +13325,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         552.0,
-        1781.0,
+        1749.0,
         57.6,
         16.0
       ]
@@ -13338,7 +13338,7 @@
       "role": "text",
       "rect": [
         660.0,
-        1779.0,
+        1747.0,
         94.39,
         20.0
       ],
@@ -13369,10 +13369,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         666.0,
-        1781.0,
+        1749.0,
         82.38,
         16.0
       ]
@@ -13382,7 +13382,7 @@
       "role": "text",
       "rect": [
         762.39,
-        1779.0,
+        1747.0,
         37.61,
         20.0
       ],
@@ -13412,10 +13412,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         770.39,
-        1781.0,
+        1749.0,
         21.6,
         16.0
       ]
@@ -13425,7 +13425,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1809.0,
+        1777.0,
         352.0,
         56.5
       ],
@@ -13441,14 +13441,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#2/#0",
       "role": "group",
       "rect": [
         562.0,
-        1819.0,
+        1787.0,
         72.69,
         36.5
       ],
@@ -13464,14 +13464,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#2/#0/#0",
       "role": "text",
       "rect": [
         562.0,
-        1819.0,
+        1787.0,
         72.69,
         16.0
       ],
@@ -13501,10 +13501,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         562.0,
-        1819.0,
+        1787.0,
         52.51,
         16.0
       ]
@@ -13514,7 +13514,7 @@
       "role": "text",
       "rect": [
         562.0,
-        1838.0,
+        1806.0,
         72.69,
         17.5
       ],
@@ -13544,10 +13544,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         562.0,
-        1838.0,
+        1806.0,
         16.8,
         17.5
       ]
@@ -13557,7 +13557,7 @@
       "role": "group",
       "rect": [
         640.69,
-        1819.0,
+        1787.0,
         113.77,
         36.5
       ],
@@ -13573,14 +13573,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#2/#1/#0",
       "role": "text",
       "rect": [
         640.69,
-        1819.0,
+        1787.0,
         113.77,
         16.0
       ],
@@ -13610,10 +13610,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         640.69,
-        1819.0,
+        1787.0,
         89.54,
         16.0
       ]
@@ -13623,7 +13623,7 @@
       "role": "text",
       "rect": [
         640.69,
-        1838.0,
+        1806.0,
         113.77,
         17.5
       ],
@@ -13639,7 +13639,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -13653,10 +13653,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         640.69,
-        1838.0,
+        1806.0,
         42.0,
         17.5
       ]
@@ -13666,7 +13666,7 @@
       "role": "group",
       "rect": [
         760.44,
-        1819.0,
+        1787.0,
         129.56,
         36.5
       ],
@@ -13682,14 +13682,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#2/#2/#0",
       "role": "text",
       "rect": [
         760.44,
-        1819.0,
+        1787.0,
         129.56,
         16.0
       ],
@@ -13719,10 +13719,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         760.44,
-        1819.0,
+        1787.0,
         121.93,
         16.0
       ]
@@ -13732,7 +13732,7 @@
       "role": "text",
       "rect": [
         760.44,
-        1838.0,
+        1806.0,
         129.56,
         17.5
       ],
@@ -13748,7 +13748,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -13762,10 +13762,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         760.44,
-        1838.0,
+        1806.0,
         8.4,
         17.5
       ]
@@ -13775,7 +13775,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1875.5,
+        1843.5,
         352.0,
         1.0
       ],
@@ -13797,9 +13797,9 @@
       "role": "text",
       "rect": [
         552.0,
-        1886.5,
+        1854.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -13813,7 +13813,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -13824,15 +13824,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1898.5,
+      "baseline": 1866.5,
       "inkBounds": [
         552.0,
-        1886.5,
-        343.26,
-        32.0
+        1854.5,
+        317.98,
+        16.0
       ]
     },
     {
@@ -13840,7 +13840,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1928.5,
+        1880.5,
         352.0,
         1.0
       ],
@@ -13862,7 +13862,7 @@
       "role": "group",
       "rect": [
         552.0,
-        1939.5,
+        1891.5,
         352.0,
         36.0
       ],
@@ -13878,14 +13878,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1961.5
+      "baseline": 1913.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#1/#6/#0",
       "role": "text",
       "rect": [
         552.0,
-        1949.5,
+        1901.5,
         134.0,
         16.0
       ],
@@ -13915,10 +13915,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1961.5,
+      "baseline": 1913.5,
       "inkBounds": [
         552.0,
-        1949.5,
+        1901.5,
         98.96,
         16.0
       ]
@@ -13928,7 +13928,7 @@
       "role": "button",
       "rect": [
         694.0,
-        1939.5,
+        1891.5,
         94.0,
         36.0
       ],
@@ -13947,7 +13947,7 @@
       "key": "restock-00000003-0000-0000-0000-00000000001b",
       "label": "Restock Avenora USB Cable",
       "borderColor": "#e9eceaff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -13972,7 +13972,7 @@
       "role": "text",
       "rect": [
         713.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ],
@@ -14002,10 +14002,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         713.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ]
@@ -14015,7 +14015,7 @@
       "role": "button",
       "rect": [
         796.0,
-        1939.5,
+        1891.5,
         96.0,
         36.0
       ],
@@ -14034,7 +14034,7 @@
       "key": "dismiss-00000003-0000-0000-0000-00000000001b",
       "label": "Dismiss Avenora USB Cable",
       "borderColor": "#1c221eff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -14051,7 +14051,7 @@
       "role": "text",
       "rect": [
         811.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ],
@@ -14081,10 +14081,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         811.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ]
@@ -14094,9 +14094,9 @@
       "role": "group",
       "rect": [
         940.0,
-        1729.0,
+        1697.0,
         392.0,
-        266.5
+        250.5
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -14111,7 +14111,7 @@
       "loopPhase": null,
       "fill": "#101713ff",
       "borderColor": "#1c221eff",
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "shadows": [
         {
           "x": 0.0,
@@ -14136,7 +14136,7 @@
       "role": "text",
       "rect": [
         960.0,
-        1749.0,
+        1717.0,
         352.0,
         20.0
       ],
@@ -14166,10 +14166,10 @@
         104.05,
         20.0
       ],
-      "baseline": 1764.0,
+      "baseline": 1732.0,
       "inkBounds": [
         960.0,
-        1749.0,
+        1717.0,
         104.03,
         20.0
       ]
@@ -14179,7 +14179,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1779.0,
+        1747.0,
         352.0,
         20.0
       ],
@@ -14195,14 +14195,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1793.0
+      "baseline": 1761.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#1/#0",
       "role": "text",
       "rect": [
         960.0,
-        1781.0,
+        1749.0,
         100.0,
         16.0
       ],
@@ -14232,10 +14232,10 @@
         57.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         960.0,
-        1781.0,
+        1749.0,
         57.6,
         16.0
       ]
@@ -14245,7 +14245,7 @@
       "role": "text",
       "rect": [
         1068.0,
-        1779.0,
+        1747.0,
         94.39,
         20.0
       ],
@@ -14276,10 +14276,10 @@
         82.39,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         1074.0,
-        1781.0,
+        1749.0,
         82.38,
         16.0
       ]
@@ -14289,7 +14289,7 @@
       "role": "text",
       "rect": [
         1170.39,
-        1779.0,
+        1747.0,
         37.61,
         20.0
       ],
@@ -14319,10 +14319,10 @@
         21.61,
         16.0
       ],
-      "baseline": 1793.0,
+      "baseline": 1761.0,
       "inkBounds": [
         1178.39,
-        1781.0,
+        1749.0,
         21.6,
         16.0
       ]
@@ -14332,7 +14332,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1809.0,
+        1777.0,
         352.0,
         56.5
       ],
@@ -14348,14 +14348,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#171f1b4d",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#2/#0",
       "role": "group",
       "rect": [
         970.0,
-        1819.0,
+        1787.0,
         72.69,
         36.5
       ],
@@ -14371,14 +14371,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#2/#0/#0",
       "role": "text",
       "rect": [
         970.0,
-        1819.0,
+        1787.0,
         72.69,
         16.0
       ],
@@ -14408,10 +14408,10 @@
         52.52,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         970.0,
-        1819.0,
+        1787.0,
         52.51,
         16.0
       ]
@@ -14421,7 +14421,7 @@
       "role": "text",
       "rect": [
         970.0,
-        1838.0,
+        1806.0,
         72.69,
         17.5
       ],
@@ -14451,10 +14451,10 @@
         16.81,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         970.0,
-        1838.0,
+        1806.0,
         16.8,
         17.5
       ]
@@ -14464,7 +14464,7 @@
       "role": "group",
       "rect": [
         1048.69,
-        1819.0,
+        1787.0,
         113.77,
         36.5
       ],
@@ -14480,14 +14480,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#2/#1/#0",
       "role": "text",
       "rect": [
         1048.69,
-        1819.0,
+        1787.0,
         113.77,
         16.0
       ],
@@ -14517,10 +14517,10 @@
         89.55,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         1048.69,
-        1819.0,
+        1787.0,
         89.54,
         16.0
       ]
@@ -14530,7 +14530,7 @@
       "role": "text",
       "rect": [
         1048.69,
-        1838.0,
+        1806.0,
         113.77,
         17.5
       ],
@@ -14546,7 +14546,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "1 → —",
+      "text": "1 → 0",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -14560,10 +14560,10 @@
         42.0,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         1048.69,
-        1838.0,
+        1806.0,
         42.0,
         17.5
       ]
@@ -14573,7 +14573,7 @@
       "role": "group",
       "rect": [
         1168.44,
-        1819.0,
+        1787.0,
         129.56,
         36.5
       ],
@@ -14589,14 +14589,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1831.0
+      "baseline": 1799.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#2/#2/#0",
       "role": "text",
       "rect": [
         1168.44,
-        1819.0,
+        1787.0,
         129.56,
         16.0
       ],
@@ -14626,10 +14626,10 @@
         121.94,
         16.0
       ],
-      "baseline": 1831.0,
+      "baseline": 1799.0,
       "inkBounds": [
         1168.44,
-        1819.0,
+        1787.0,
         121.93,
         16.0
       ]
@@ -14639,7 +14639,7 @@
       "role": "text",
       "rect": [
         1168.44,
-        1838.0,
+        1806.0,
         129.56,
         17.5
       ],
@@ -14655,7 +14655,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#eaf0edff",
       "textStyle": {
         "size": 14.0,
@@ -14669,10 +14669,10 @@
         8.41,
         17.5
       ],
-      "baseline": 1851.0,
+      "baseline": 1819.0,
       "inkBounds": [
         1168.44,
-        1838.0,
+        1806.0,
         8.4,
         17.5
       ]
@@ -14682,7 +14682,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1875.5,
+        1843.5,
         352.0,
         1.0
       ],
@@ -14704,9 +14704,9 @@
       "role": "text",
       "rect": [
         960.0,
-        1886.5,
+        1854.5,
         352.0,
-        32.0
+        16.0
       ],
       "opacity": 1.0,
       "layerOpacity": 1.0,
@@ -14720,7 +14720,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#a1aba5ff",
       "textStyle": {
         "size": 12.0,
@@ -14731,15 +14731,15 @@
         "family": "Geist"
       },
       "textSize": [
-        340.27,
-        32.0
+        317.98,
+        16.0
       ],
-      "baseline": 1898.5,
+      "baseline": 1866.5,
       "inkBounds": [
         960.0,
-        1886.5,
-        343.26,
-        32.0
+        1854.5,
+        317.98,
+        16.0
       ]
     },
     {
@@ -14747,7 +14747,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1928.5,
+        1880.5,
         352.0,
         1.0
       ],
@@ -14769,7 +14769,7 @@
       "role": "group",
       "rect": [
         960.0,
-        1939.5,
+        1891.5,
         352.0,
         36.0
       ],
@@ -14785,14 +14785,14 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "baseline": 1961.5
+      "baseline": 1913.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/#10/#2/#6/#0",
       "role": "text",
       "rect": [
         960.0,
-        1949.5,
+        1901.5,
         134.0,
         16.0
       ],
@@ -14822,10 +14822,10 @@
         98.97,
         16.0
       ],
-      "baseline": 1961.5,
+      "baseline": 1913.5,
       "inkBounds": [
         960.0,
-        1949.5,
+        1901.5,
         98.96,
         16.0
       ]
@@ -14835,7 +14835,7 @@
       "role": "button",
       "rect": [
         1102.0,
-        1939.5,
+        1891.5,
         94.0,
         36.0
       ],
@@ -14854,7 +14854,7 @@
       "key": "restock-00000003-0000-0000-0000-000000000056",
       "label": "Restock Avenora Washer",
       "borderColor": "#e9eceaff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -14879,7 +14879,7 @@
       "role": "text",
       "rect": [
         1121.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ],
@@ -14909,10 +14909,10 @@
         54.25,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         1121.88,
-        1947.5,
+        1899.5,
         54.25,
         20.0
       ]
@@ -14922,7 +14922,7 @@
       "role": "button",
       "rect": [
         1204.0,
-        1939.5,
+        1891.5,
         96.0,
         36.0
       ],
@@ -14941,7 +14941,7 @@
       "key": "dismiss-00000003-0000-0000-0000-000000000056",
       "label": "Dismiss Avenora Washer",
       "borderColor": "#1c221eff",
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "shadows": [
         {
           "x": 0.0,
@@ -14958,7 +14958,7 @@
       "role": "text",
       "rect": [
         1219.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ],
@@ -14988,10 +14988,10 @@
         65.44,
         20.0
       ],
-      "baseline": 1962.5,
+      "baseline": 1914.5,
       "inkBounds": [
         1219.28,
-        1947.5,
+        1899.5,
         65.44,
         20.0
       ]
@@ -15001,7 +15001,7 @@
       "role": "button",
       "rect": [
         124.0,
-        2007.5,
+        1959.5,
         1210.0,
         36.0
       ],
@@ -15020,7 +15020,7 @@
       "key": "dashboard-tour",
       "label": "Guided tour",
       "borderColor": "#1c221eff",
-      "baseline": 2030.5,
+      "baseline": 1982.5,
       "shadows": [
         {
           "x": 0.0,
@@ -15037,7 +15037,7 @@
       "role": "text",
       "rect": [
         690.5,
-        2015.5,
+        1967.5,
         77.0,
         20.0
       ],
@@ -15067,10 +15067,10 @@
         77.0,
         20.0
       ],
-      "baseline": 2030.5,
+      "baseline": 1982.5,
       "inkBounds": [
         690.5,
-        2015.5,
+        1967.5,
         77.0,
         20.0
       ]
@@ -15080,7 +15080,7 @@
       "role": "button",
       "rect": [
         124.0,
-        2055.5,
+        2007.5,
         240.0,
         37.5
       ],
@@ -15099,14 +15099,14 @@
       "key": "card-tally-import",
       "label": "Tally XML Import",
       "borderColor": "#1c221eff",
-      "baseline": 2078.5
+      "baseline": 2030.5
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/card-tally-import/#0",
       "role": "text",
       "rect": [
         140.0,
-        2065.5,
+        2017.5,
         208.0,
         17.5
       ],
@@ -15136,10 +15136,10 @@
         106.61,
         17.5
       ],
-      "baseline": 2078.5,
+      "baseline": 2030.5,
       "inkBounds": [
         140.0,
-        2065.5,
+        2017.5,
         106.61,
         17.5
       ]
@@ -15149,7 +15149,7 @@
       "role": "button",
       "rect": [
         124.0,
-        2105.0,
+        2057.0,
         240.0,
         37.5
       ],
@@ -15168,14 +15168,14 @@
       "key": "card-settings",
       "label": "Settings",
       "borderColor": "#1c221eff",
-      "baseline": 2128.0
+      "baseline": 2080.0
     },
     {
       "path": "rune-frame/#0/#0/workspace/#3/card-settings/#0",
       "role": "text",
       "rect": [
         140.0,
-        2115.0,
+        2067.0,
         208.0,
         17.5
       ],
@@ -15205,10 +15205,10 @@
         53.0,
         17.5
       ],
-      "baseline": 2128.0,
+      "baseline": 2080.0,
       "inkBounds": [
         140.0,
-        2115.0,
+        2067.0,
         52.99,
         17.5
       ]
@@ -15218,7 +15218,7 @@
       "role": "text",
       "rect": [
         124.0,
-        2154.5,
+        2106.5,
         1210.0,
         17.5
       ],
@@ -15248,10 +15248,10 @@
         208.58,
         17.5
       ],
-      "baseline": 2167.5,
+      "baseline": 2119.5,
       "inkBounds": [
         124.0,
-        2154.5,
+        2106.5,
         208.57,
         17.5
       ]
@@ -15835,7 +15835,8 @@
           "color": "#0000001f",
           "inset": false
         }
-      ]
+      ],
+      "cursor": "default"
     },
     {
       "path": "rune-frame/#0/#1/#0/#1/#4/#0/alert-tab-3/#0",
@@ -15925,7 +15926,7 @@
       "fill": "#1c221eff"
     },
     {
-      "path": "rune-frame/#0/#1/#0/#1/alert-list",
+      "path": "rune-frame/#0/#1/#0/#1/notification-rows",
       "role": "group",
       "rect": [
         1006.0,
@@ -15945,12 +15946,12 @@
       "inert": false,
       "loopPhase": null,
       "fill": "#00000000",
-      "key": "alert-list",
+      "key": "notification-rows",
       "baseline": 290.0,
       "clips": true
     },
     {
-      "path": "rune-frame/#0/#1/#0/#1/alert-list/#0",
+      "path": "rune-frame/#0/#1/#0/#1/notification-rows/#0",
       "role": "group",
       "rect": [
         1006.0,
@@ -15973,7 +15974,7 @@
       "baseline": 290.0
     },
     {
-      "path": "rune-frame/#0/#1/#0/#1/alert-list/#0/#0",
+      "path": "rune-frame/#0/#1/#0/#1/notification-rows/#0/#0",
       "role": "icon",
       "rect": [
         1157.5,
@@ -15996,7 +15997,7 @@
       "color": "#a1aba5ff"
     },
     {
-      "path": "rune-frame/#0/#1/#0/#1/alert-list/#0/#1",
+      "path": "rune-frame/#0/#1/#0/#1/notification-rows/#0/#1",
       "role": "text",
       "rect": [
         1123.5,
@@ -16393,7 +16394,7 @@
   "pointer": {
     "at": [
       1284.13,
-      138.5
+      153.0
     ],
     "cursor": "default"
   },
@@ -17393,7 +17394,7 @@
                   113.8,
                   17.5
                 ],
-                "name": "3 → —",
+                "name": "3 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17419,7 +17420,7 @@
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17430,9 +17431,9 @@
                   144.0,
                   1309.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17441,7 +17442,7 @@
               {
                 "bounds": [
                   144.0,
-                  1372.5,
+                  1356.5,
                   134.0,
                   16.0
                 ],
@@ -17454,7 +17455,7 @@
               {
                 "bounds": [
                   286.0,
-                  1362.5,
+                  1346.5,
                   94.0,
                   36.0
                 ],
@@ -17468,7 +17469,7 @@
               {
                 "bounds": [
                   388.0,
-                  1362.5,
+                  1346.5,
                   96.0,
                   36.0
                 ],
@@ -17577,7 +17578,7 @@
                   113.8,
                   17.5
                 ],
-                "name": "0 → —",
+                "name": "0 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17603,7 +17604,7 @@
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17614,9 +17615,9 @@
                   552.0,
                   1329.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17625,7 +17626,7 @@
               {
                 "bounds": [
                   552.0,
-                  1392.5,
+                  1376.5,
                   134.0,
                   16.0
                 ],
@@ -17638,7 +17639,7 @@
               {
                 "bounds": [
                   694.0,
-                  1382.5,
+                  1366.5,
                   94.0,
                   36.0
                 ],
@@ -17652,7 +17653,7 @@
               {
                 "bounds": [
                   796.0,
-                  1382.5,
+                  1366.5,
                   96.0,
                   36.0
                 ],
@@ -17761,7 +17762,7 @@
                   113.8,
                   17.5
                 ],
-                "name": "2 → —",
+                "name": "2 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17787,7 +17788,7 @@
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17798,9 +17799,9 @@
                   960.0,
                   1309.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17809,7 +17810,7 @@
               {
                 "bounds": [
                   960.0,
-                  1372.5,
+                  1356.5,
                   134.0,
                   16.0
                 ],
@@ -17822,7 +17823,7 @@
               {
                 "bounds": [
                   1102.0,
-                  1362.5,
+                  1346.5,
                   94.0,
                   36.0
                 ],
@@ -17836,7 +17837,7 @@
               {
                 "bounds": [
                   1204.0,
-                  1362.5,
+                  1346.5,
                   96.0,
                   36.0
                 ],
@@ -17850,7 +17851,7 @@
               {
                 "bounds": [
                   144.0,
-                  1470.5,
+                  1454.5,
                   352.0,
                   20.0
                 ],
@@ -17863,7 +17864,7 @@
               {
                 "bounds": [
                   144.0,
-                  1502.5,
+                  1486.5,
                   100.0,
                   16.0
                 ],
@@ -17876,7 +17877,7 @@
               {
                 "bounds": [
                   252.0,
-                  1500.5,
+                  1484.5,
                   94.4,
                   20.0
                 ],
@@ -17889,7 +17890,7 @@
               {
                 "bounds": [
                   354.4,
-                  1500.5,
+                  1484.5,
                   37.6,
                   20.0
                 ],
@@ -17902,7 +17903,7 @@
               {
                 "bounds": [
                   154.0,
-                  1540.5,
+                  1524.5,
                   72.7,
                   16.0
                 ],
@@ -17915,7 +17916,7 @@
               {
                 "bounds": [
                   154.0,
-                  1559.5,
+                  1543.5,
                   72.7,
                   17.5
                 ],
@@ -17928,7 +17929,7 @@
               {
                 "bounds": [
                   232.7,
-                  1540.5,
+                  1524.5,
                   113.8,
                   16.0
                 ],
@@ -17941,11 +17942,11 @@
               {
                 "bounds": [
                   232.7,
-                  1559.5,
+                  1543.5,
                   113.8,
                   17.5
                 ],
-                "name": "3 → —",
+                "name": "3 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17954,7 +17955,7 @@
               {
                 "bounds": [
                   352.4,
-                  1540.5,
+                  1524.5,
                   129.6,
                   16.0
                 ],
@@ -17967,11 +17968,11 @@
               {
                 "bounds": [
                   352.4,
-                  1559.5,
+                  1543.5,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17980,11 +17981,11 @@
               {
                 "bounds": [
                   144.0,
-                  1608.0,
+                  1592.0,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -17993,7 +17994,7 @@
               {
                 "bounds": [
                   144.0,
-                  1671.0,
+                  1639.0,
                   134.0,
                   16.0
                 ],
@@ -18006,7 +18007,7 @@
               {
                 "bounds": [
                   286.0,
-                  1661.0,
+                  1629.0,
                   94.0,
                   36.0
                 ],
@@ -18020,7 +18021,7 @@
               {
                 "bounds": [
                   388.0,
-                  1661.0,
+                  1629.0,
                   96.0,
                   36.0
                 ],
@@ -18034,7 +18035,7 @@
               {
                 "bounds": [
                   552.0,
-                  1470.5,
+                  1454.5,
                   352.0,
                   20.0
                 ],
@@ -18047,7 +18048,7 @@
               {
                 "bounds": [
                   552.0,
-                  1502.5,
+                  1486.5,
                   100.0,
                   16.0
                 ],
@@ -18060,7 +18061,7 @@
               {
                 "bounds": [
                   660.0,
-                  1500.5,
+                  1484.5,
                   94.4,
                   20.0
                 ],
@@ -18073,7 +18074,7 @@
               {
                 "bounds": [
                   762.4,
-                  1500.5,
+                  1484.5,
                   37.6,
                   20.0
                 ],
@@ -18086,7 +18087,7 @@
               {
                 "bounds": [
                   562.0,
-                  1540.5,
+                  1524.5,
                   72.7,
                   16.0
                 ],
@@ -18099,7 +18100,7 @@
               {
                 "bounds": [
                   562.0,
-                  1559.5,
+                  1543.5,
                   72.7,
                   17.5
                 ],
@@ -18112,7 +18113,7 @@
               {
                 "bounds": [
                   640.7,
-                  1540.5,
+                  1524.5,
                   113.8,
                   16.0
                 ],
@@ -18125,11 +18126,11 @@
               {
                 "bounds": [
                   640.7,
-                  1559.5,
+                  1543.5,
                   113.8,
                   17.5
                 ],
-                "name": "1 → —",
+                "name": "1 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18138,7 +18139,7 @@
               {
                 "bounds": [
                   760.4,
-                  1540.5,
+                  1524.5,
                   129.6,
                   16.0
                 ],
@@ -18151,11 +18152,11 @@
               {
                 "bounds": [
                   760.4,
-                  1559.5,
+                  1543.5,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18164,11 +18165,11 @@
               {
                 "bounds": [
                   552.0,
-                  1608.0,
+                  1592.0,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18177,7 +18178,7 @@
               {
                 "bounds": [
                   552.0,
-                  1671.0,
+                  1639.0,
                   134.0,
                   16.0
                 ],
@@ -18190,7 +18191,7 @@
               {
                 "bounds": [
                   694.0,
-                  1661.0,
+                  1629.0,
                   94.0,
                   36.0
                 ],
@@ -18204,7 +18205,7 @@
               {
                 "bounds": [
                   796.0,
-                  1661.0,
+                  1629.0,
                   96.0,
                   36.0
                 ],
@@ -18218,7 +18219,7 @@
               {
                 "bounds": [
                   960.0,
-                  1470.5,
+                  1454.5,
                   352.0,
                   20.0
                 ],
@@ -18231,7 +18232,7 @@
               {
                 "bounds": [
                   960.0,
-                  1502.5,
+                  1486.5,
                   100.0,
                   16.0
                 ],
@@ -18244,7 +18245,7 @@
               {
                 "bounds": [
                   1068.0,
-                  1500.5,
+                  1484.5,
                   94.4,
                   20.0
                 ],
@@ -18257,7 +18258,7 @@
               {
                 "bounds": [
                   1170.4,
-                  1500.5,
+                  1484.5,
                   37.6,
                   20.0
                 ],
@@ -18270,7 +18271,7 @@
               {
                 "bounds": [
                   970.0,
-                  1540.5,
+                  1524.5,
                   72.7,
                   16.0
                 ],
@@ -18283,7 +18284,7 @@
               {
                 "bounds": [
                   970.0,
-                  1559.5,
+                  1543.5,
                   72.7,
                   17.5
                 ],
@@ -18296,7 +18297,7 @@
               {
                 "bounds": [
                   1048.7,
-                  1540.5,
+                  1524.5,
                   113.8,
                   16.0
                 ],
@@ -18309,11 +18310,11 @@
               {
                 "bounds": [
                   1048.7,
-                  1559.5,
+                  1543.5,
                   113.8,
                   17.5
                 ],
-                "name": "1 → —",
+                "name": "1 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18322,7 +18323,7 @@
               {
                 "bounds": [
                   1168.4,
-                  1540.5,
+                  1524.5,
                   129.6,
                   16.0
                 ],
@@ -18335,11 +18336,11 @@
               {
                 "bounds": [
                   1168.4,
-                  1559.5,
+                  1543.5,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18348,11 +18349,11 @@
               {
                 "bounds": [
                   960.0,
-                  1608.0,
+                  1592.0,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18361,7 +18362,7 @@
               {
                 "bounds": [
                   960.0,
-                  1671.0,
+                  1639.0,
                   134.0,
                   16.0
                 ],
@@ -18374,7 +18375,7 @@
               {
                 "bounds": [
                   1102.0,
-                  1661.0,
+                  1629.0,
                   94.0,
                   36.0
                 ],
@@ -18388,7 +18389,7 @@
               {
                 "bounds": [
                   1204.0,
-                  1661.0,
+                  1629.0,
                   96.0,
                   36.0
                 ],
@@ -18402,7 +18403,7 @@
               {
                 "bounds": [
                   144.0,
-                  1749.0,
+                  1717.0,
                   352.0,
                   20.0
                 ],
@@ -18415,7 +18416,7 @@
               {
                 "bounds": [
                   144.0,
-                  1781.0,
+                  1749.0,
                   100.0,
                   16.0
                 ],
@@ -18428,7 +18429,7 @@
               {
                 "bounds": [
                   252.0,
-                  1779.0,
+                  1747.0,
                   94.4,
                   20.0
                 ],
@@ -18441,7 +18442,7 @@
               {
                 "bounds": [
                   354.4,
-                  1779.0,
+                  1747.0,
                   37.6,
                   20.0
                 ],
@@ -18454,7 +18455,7 @@
               {
                 "bounds": [
                   154.0,
-                  1819.0,
+                  1787.0,
                   72.7,
                   16.0
                 ],
@@ -18467,7 +18468,7 @@
               {
                 "bounds": [
                   154.0,
-                  1838.0,
+                  1806.0,
                   72.7,
                   17.5
                 ],
@@ -18480,7 +18481,7 @@
               {
                 "bounds": [
                   232.7,
-                  1819.0,
+                  1787.0,
                   113.8,
                   16.0
                 ],
@@ -18493,11 +18494,11 @@
               {
                 "bounds": [
                   232.7,
-                  1838.0,
+                  1806.0,
                   113.8,
                   17.5
                 ],
-                "name": "2 → —",
+                "name": "2 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18506,7 +18507,7 @@
               {
                 "bounds": [
                   352.4,
-                  1819.0,
+                  1787.0,
                   129.6,
                   16.0
                 ],
@@ -18519,11 +18520,11 @@
               {
                 "bounds": [
                   352.4,
-                  1838.0,
+                  1806.0,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18532,11 +18533,11 @@
               {
                 "bounds": [
                   144.0,
-                  1886.5,
+                  1854.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18545,7 +18546,7 @@
               {
                 "bounds": [
                   144.0,
-                  1949.5,
+                  1901.5,
                   134.0,
                   16.0
                 ],
@@ -18558,7 +18559,7 @@
               {
                 "bounds": [
                   286.0,
-                  1939.5,
+                  1891.5,
                   94.0,
                   36.0
                 ],
@@ -18572,7 +18573,7 @@
               {
                 "bounds": [
                   388.0,
-                  1939.5,
+                  1891.5,
                   96.0,
                   36.0
                 ],
@@ -18586,7 +18587,7 @@
               {
                 "bounds": [
                   552.0,
-                  1749.0,
+                  1717.0,
                   352.0,
                   20.0
                 ],
@@ -18599,7 +18600,7 @@
               {
                 "bounds": [
                   552.0,
-                  1781.0,
+                  1749.0,
                   100.0,
                   16.0
                 ],
@@ -18612,7 +18613,7 @@
               {
                 "bounds": [
                   660.0,
-                  1779.0,
+                  1747.0,
                   94.4,
                   20.0
                 ],
@@ -18625,7 +18626,7 @@
               {
                 "bounds": [
                   762.4,
-                  1779.0,
+                  1747.0,
                   37.6,
                   20.0
                 ],
@@ -18638,7 +18639,7 @@
               {
                 "bounds": [
                   562.0,
-                  1819.0,
+                  1787.0,
                   72.7,
                   16.0
                 ],
@@ -18651,7 +18652,7 @@
               {
                 "bounds": [
                   562.0,
-                  1838.0,
+                  1806.0,
                   72.7,
                   17.5
                 ],
@@ -18664,7 +18665,7 @@
               {
                 "bounds": [
                   640.7,
-                  1819.0,
+                  1787.0,
                   113.8,
                   16.0
                 ],
@@ -18677,11 +18678,11 @@
               {
                 "bounds": [
                   640.7,
-                  1838.0,
+                  1806.0,
                   113.8,
                   17.5
                 ],
-                "name": "2 → —",
+                "name": "2 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18690,7 +18691,7 @@
               {
                 "bounds": [
                   760.4,
-                  1819.0,
+                  1787.0,
                   129.6,
                   16.0
                 ],
@@ -18703,11 +18704,11 @@
               {
                 "bounds": [
                   760.4,
-                  1838.0,
+                  1806.0,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18716,11 +18717,11 @@
               {
                 "bounds": [
                   552.0,
-                  1886.5,
+                  1854.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18729,7 +18730,7 @@
               {
                 "bounds": [
                   552.0,
-                  1949.5,
+                  1901.5,
                   134.0,
                   16.0
                 ],
@@ -18742,7 +18743,7 @@
               {
                 "bounds": [
                   694.0,
-                  1939.5,
+                  1891.5,
                   94.0,
                   36.0
                 ],
@@ -18756,7 +18757,7 @@
               {
                 "bounds": [
                   796.0,
-                  1939.5,
+                  1891.5,
                   96.0,
                   36.0
                 ],
@@ -18770,7 +18771,7 @@
               {
                 "bounds": [
                   960.0,
-                  1749.0,
+                  1717.0,
                   352.0,
                   20.0
                 ],
@@ -18783,7 +18784,7 @@
               {
                 "bounds": [
                   960.0,
-                  1781.0,
+                  1749.0,
                   100.0,
                   16.0
                 ],
@@ -18796,7 +18797,7 @@
               {
                 "bounds": [
                   1068.0,
-                  1779.0,
+                  1747.0,
                   94.4,
                   20.0
                 ],
@@ -18809,7 +18810,7 @@
               {
                 "bounds": [
                   1170.4,
-                  1779.0,
+                  1747.0,
                   37.6,
                   20.0
                 ],
@@ -18822,7 +18823,7 @@
               {
                 "bounds": [
                   970.0,
-                  1819.0,
+                  1787.0,
                   72.7,
                   16.0
                 ],
@@ -18835,7 +18836,7 @@
               {
                 "bounds": [
                   970.0,
-                  1838.0,
+                  1806.0,
                   72.7,
                   17.5
                 ],
@@ -18848,7 +18849,7 @@
               {
                 "bounds": [
                   1048.7,
-                  1819.0,
+                  1787.0,
                   113.8,
                   16.0
                 ],
@@ -18861,11 +18862,11 @@
               {
                 "bounds": [
                   1048.7,
-                  1838.0,
+                  1806.0,
                   113.8,
                   17.5
                 ],
-                "name": "1 → —",
+                "name": "1 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18874,7 +18875,7 @@
               {
                 "bounds": [
                   1168.4,
-                  1819.0,
+                  1787.0,
                   129.6,
                   16.0
                 ],
@@ -18887,11 +18888,11 @@
               {
                 "bounds": [
                   1168.4,
-                  1838.0,
+                  1806.0,
                   129.6,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18900,11 +18901,11 @@
               {
                 "bounds": [
                   960.0,
-                  1886.5,
+                  1854.5,
                   352.0,
-                  32.0
+                  16.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -18913,7 +18914,7 @@
               {
                 "bounds": [
                   960.0,
-                  1949.5,
+                  1901.5,
                   134.0,
                   16.0
                 ],
@@ -18926,7 +18927,7 @@
               {
                 "bounds": [
                   1102.0,
-                  1939.5,
+                  1891.5,
                   94.0,
                   36.0
                 ],
@@ -18940,7 +18941,7 @@
               {
                 "bounds": [
                   1204.0,
-                  1939.5,
+                  1891.5,
                   96.0,
                   36.0
                 ],
@@ -18954,7 +18955,7 @@
               {
                 "bounds": [
                   124.0,
-                  2007.5,
+                  1959.5,
                   1210.0,
                   36.0
                 ],
@@ -18968,7 +18969,7 @@
               {
                 "bounds": [
                   124.0,
-                  2055.5,
+                  2007.5,
                   240.0,
                   37.5
                 ],
@@ -18982,7 +18983,7 @@
               {
                 "bounds": [
                   124.0,
-                  2105.0,
+                  2057.0,
                   240.0,
                   37.5
                 ],
@@ -18996,7 +18997,7 @@
               {
                 "bounds": [
                   124.0,
-                  2154.5,
+                  2106.5,
                   1210.0,
                   17.5
                 ],
@@ -19012,7 +19013,7 @@
             "scroll": [
               0.0,
               0.0,
-              1440.0
+              1392.0
             ],
             "states": [
               "disabled",
@@ -19169,7 +19170,7 @@
                     "role": "label"
                   }
                 ],
-                "key": "alert-list",
+                "key": "notification-rows",
                 "role": "scroll-view",
                 "scroll": [
                   0.0,

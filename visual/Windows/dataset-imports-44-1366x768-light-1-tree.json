@@ -4270,10 +4270,7 @@
       "key": "symbol-active"
     }
   ],
-  "warnings": [
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2\" (5 -> 3 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1\" (7 -> 1 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)"
-  ],
+  "warnings": [],
   "title": "Shoppi",
   "pointer": {
     "at": [

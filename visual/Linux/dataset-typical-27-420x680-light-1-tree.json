@@ -11069,54 +11069,6 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/close-product",
-      "role": "button",
-      "rect": [
-        382.0,
-        12.0,
-        26.0,
-        26.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 13.0,
-      "focusable": true,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "key": "close-product",
-      "label": "Close",
-      "baseline": 33.0
-    },
-    {
-      "path": "#0/#1/record-drawer/close-product/#0",
-      "role": "icon",
-      "rect": [
-        387.0,
-        17.0,
-        16.0,
-        16.0
-      ],
-      "opacity": 1.0,
-      "layerOpacity": 1.0,
-      "scale": 1.0,
-      "blur": 0.0,
-      "backdropBlur": 0.0,
-      "radius": 0.0,
-      "focusable": false,
-      "focused": false,
-      "focusVisible": false,
-      "inert": false,
-      "loopPhase": null,
-      "fill": "#00000000",
-      "color": "#626c66ff"
-    },
-    {
       "path": "#0/#1/record-drawer/choose-preset",
       "role": "button",
       "rect": [
@@ -11196,7 +11148,7 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#6",
+      "path": "#0/#1/record-drawer/#5",
       "role": "group",
       "rect": [
         20.0,
@@ -11218,7 +11170,7 @@
       "fill": "#e5e9e7ff"
     },
     {
-      "path": "#0/#1/record-drawer/#7",
+      "path": "#0/#1/record-drawer/#6",
       "role": "group",
       "rect": [
         20.0,
@@ -11241,7 +11193,7 @@
       "baseline": 657.0
     },
     {
-      "path": "#0/#1/record-drawer/#7/#0",
+      "path": "#0/#1/record-drawer/#6/#0",
       "role": "group",
       "rect": [
         20.0,
@@ -11263,7 +11215,7 @@
       "fill": "#00000000"
     },
     {
-      "path": "#0/#1/record-drawer/#7/save",
+      "path": "#0/#1/record-drawer/#6/save",
       "role": "button",
       "rect": [
         200.0,
@@ -11307,7 +11259,7 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#7/save/#0",
+      "path": "#0/#1/record-drawer/#6/save/#0",
       "role": "text",
       "rect": [
         222.67,
@@ -11350,7 +11302,7 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#7/cancel",
+      "path": "#0/#1/record-drawer/#6/cancel",
       "role": "button",
       "rect": [
         318.0,
@@ -11386,7 +11338,7 @@
       ]
     },
     {
-      "path": "#0/#1/record-drawer/#7/cancel/#0",
+      "path": "#0/#1/record-drawer/#6/cancel/#0",
       "role": "text",
       "rect": [
         336.22,
@@ -11427,11 +11379,57 @@
         45.56,
         20.0
       ]
+    },
+    {
+      "path": "#0/#1/record-drawer/close-product",
+      "role": "button",
+      "rect": [
+        382.0,
+        12.0,
+        26.0,
+        26.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 13.0,
+      "focusable": true,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "key": "close-product",
+      "label": "Close",
+      "baseline": 33.0
+    },
+    {
+      "path": "#0/#1/record-drawer/close-product/#0",
+      "role": "icon",
+      "rect": [
+        387.0,
+        17.0,
+        16.0,
+        16.0
+      ],
+      "opacity": 1.0,
+      "layerOpacity": 1.0,
+      "scale": 1.0,
+      "blur": 0.0,
+      "backdropBlur": 0.0,
+      "radius": 0.0,
+      "focusable": false,
+      "focused": false,
+      "focusVisible": false,
+      "inert": false,
+      "loopPhase": null,
+      "fill": "#00000000",
+      "color": "#626c66ff"
     }
   ],
-  "warnings": [
-    "unkeyed sibling shift under \"#0/#1/record-drawer\" (4 -> 5 unkeyed children; reused \"#0/#1/record-drawer/#6\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)"
-  ],
+  "warnings": [],
   "imeArea": [
     37.0,
     176.0,
@@ -14115,21 +14113,6 @@
               "focus"
             ],
             "bounds": [
-              382.0,
-              12.0,
-              26.0,
-              26.0
-            ],
-            "key": "close-product",
-            "name": "Close",
-            "role": "button"
-          },
-          {
-            "actions": [
-              "click",
-              "focus"
-            ],
-            "bounds": [
               292.0,
               22.0,
               78.0,
@@ -14167,6 +14150,21 @@
             ],
             "key": "cancel",
             "name": "Cancel",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              382.0,
+              12.0,
+              26.0,
+              26.0
+            ],
+            "key": "close-product",
+            "name": "Close",
             "role": "button"
           }
         ],

@@ -7286,7 +7286,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -7395,7 +7395,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -7460,7 +7460,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -7471,14 +7471,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 2558.5,
       "inkBounds": [
         116.0,
         2546.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -8232,7 +8232,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "5 → —",
+      "text": "5 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -8341,7 +8341,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -8406,7 +8406,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -8417,14 +8417,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 2989.0,
       "inkBounds": [
         116.0,
         2977.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -9178,7 +9178,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "1 → —",
+      "text": "1 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -9287,7 +9287,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -9352,7 +9352,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -9363,14 +9363,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 3419.5,
       "inkBounds": [
         116.0,
         3407.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -10124,7 +10124,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "1 → —",
+      "text": "1 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -10233,7 +10233,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -10298,7 +10298,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -10309,14 +10309,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 3850.0,
       "inkBounds": [
         116.0,
         3838.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -11070,7 +11070,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "2 → —",
+      "text": "2 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -11179,7 +11179,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -11244,7 +11244,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -11255,14 +11255,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 4280.5,
       "inkBounds": [
         116.0,
         4268.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -12016,7 +12016,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -12125,7 +12125,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -12190,7 +12190,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -12201,14 +12201,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 4711.0,
       "inkBounds": [
         116.0,
         4699.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -12962,7 +12962,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "0 → —",
+      "text": "0 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -13071,7 +13071,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -13136,7 +13136,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -13147,14 +13147,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 5141.5,
       "inkBounds": [
         116.0,
         5129.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -13908,7 +13908,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "3 → —",
+      "text": "3 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14017,7 +14017,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14082,7 +14082,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -14093,14 +14093,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 5572.0,
       "inkBounds": [
         116.0,
         5560.0,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -14854,7 +14854,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "5 → —",
+      "text": "5 → 0",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -14963,7 +14963,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "—",
+      "text": "1",
       "color": "#0e1913ff",
       "textStyle": {
         "size": 14.0,
@@ -15028,7 +15028,7 @@
       "inert": true,
       "loopPhase": null,
       "fill": "#00000000",
-      "text": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+      "text": "Based on turnover and a lead time of 7 days (Item default).",
       "color": "#626c66ff",
       "textStyle": {
         "size": 12.0,
@@ -15039,14 +15039,14 @@
         "family": "Geist"
       },
       "textSize": [
-        246.27,
+        240.11,
         32.0
       ],
       "baseline": 6002.5,
       "inkBounds": [
         116.0,
         5990.5,
-        249.26,
+        243.11,
         32.0
       ]
     },
@@ -19329,7 +19329,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "0 → —",
+                "name": "0 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19355,7 +19355,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19368,7 +19368,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19513,7 +19513,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "5 → —",
+                "name": "5 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19539,7 +19539,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19552,7 +19552,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19697,7 +19697,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "1 → —",
+                "name": "1 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19723,7 +19723,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19736,7 +19736,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19881,7 +19881,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "1 → —",
+                "name": "1 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19907,7 +19907,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -19920,7 +19920,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20065,7 +20065,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "2 → —",
+                "name": "2 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20091,7 +20091,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20104,7 +20104,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20249,7 +20249,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "0 → —",
+                "name": "0 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20275,7 +20275,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20288,7 +20288,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20433,7 +20433,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "0 → —",
+                "name": "0 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20459,7 +20459,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20472,7 +20472,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20617,7 +20617,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "3 → —",
+                "name": "3 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20643,7 +20643,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20656,7 +20656,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20801,7 +20801,7 @@
                   77.1,
                   17.5
                 ],
-                "name": "5 → —",
+                "name": "5 → 0",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20827,7 +20827,7 @@
                   87.8,
                   17.5
                 ],
-                "name": "—",
+                "name": "1",
                 "role": "label",
                 "states": [
                   "disabled"
@@ -20840,7 +20840,7 @@
                   250.0,
                   32.0
                 ],
-                "name": "Lead time unknown. Add a supplier lead time for a suggestion. Saved order quantity: 10.",
+                "name": "Based on turnover and a lead time of 7 days (Item default).",
                 "role": "label",
                 "states": [
                   "disabled"

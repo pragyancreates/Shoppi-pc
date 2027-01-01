@@ -3709,9 +3709,6 @@
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2\" (5 -> 3 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1\" (7 -> 2 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
-    "unkeyed sibling shift under \"rune-frame/#0/workspace/#0/#2/#1/#0\" (1 -> 2 unkeyed children; reused \"rune-frame/#0/workspace/#0/#2/#1/#0/#0\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
     "overflow: rune-frame/#0/notifications/#1 3.8pt past its parent"
   ],
   "title": "Shoppi",

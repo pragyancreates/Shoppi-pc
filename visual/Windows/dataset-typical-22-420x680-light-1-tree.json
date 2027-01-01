@@ -14811,7 +14811,6 @@
     }
   ],
   "warnings": [
-    "unkeyed sibling shift under \"rune-frame/#0\" (3 -> 2 unkeyed children; reused \"rune-frame/#0/#1\"): inserting or removing ahead of unkeyed siblings reassigns their identity; give dynamic siblings .key(...)",
     "overflow: rune-frame/#0/#0/notifications/#1 7.8pt past its parent"
   ],
   "title": "Shoppi",

@@ -1706,6 +1706,7 @@
       "loopPhase": null,
       "fill": "#00000000",
       "key": "workspace",
+      "label": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
       "baseline": 120.0,
       "clips": true
     },
@@ -25723,7 +25724,8 @@
             "name": "Home Appliances · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25764,7 +25766,8 @@
             "name": "Television · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25805,7 +25808,8 @@
             "name": "Refrigerator · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25846,7 +25850,8 @@
             "name": "Washing Machine · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25887,7 +25892,8 @@
             "name": "Air Conditioner · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25928,7 +25934,8 @@
             "name": "Microwave / Oven · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -25969,7 +25976,8 @@
             "name": "Chimney · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26010,7 +26018,8 @@
             "name": "Fan · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26051,7 +26060,8 @@
             "name": "Mixer Grinder · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26092,7 +26102,8 @@
             "name": "Electric Rice Cooker · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26133,7 +26144,8 @@
             "name": "Pressure Cooker · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26174,7 +26186,8 @@
             "name": "Induction Cooktop · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26215,7 +26228,8 @@
             "name": "Geyser · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26256,7 +26270,8 @@
             "name": "Air Cooler · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26297,7 +26312,8 @@
             "name": "Water Purifier / RO · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26338,7 +26354,8 @@
             "name": "Stabilizer · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26379,7 +26396,8 @@
             "name": "Inverter / UPS + Battery · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26420,7 +26438,8 @@
             "name": "Extension Board / Spike Guard · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26461,7 +26480,8 @@
             "name": "Electric Iron · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26502,7 +26522,8 @@
             "name": "Electric Kettle · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26543,7 +26564,8 @@
             "name": "Room Heater · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26584,7 +26606,8 @@
             "name": "Air Fryer · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26625,7 +26648,8 @@
             "name": "Vacuum Cleaner · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26666,7 +26690,8 @@
             "name": "Gas Stove · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26707,7 +26732,8 @@
             "name": "CCTV Camera · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26748,7 +26774,8 @@
             "name": "Air Purifier · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26789,7 +26816,8 @@
             "name": "Deep Freezer · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26842,7 +26870,8 @@
             "name": "Mobile & Accessories · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26883,7 +26912,8 @@
             "name": "Mobile Phone · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26924,7 +26954,8 @@
             "name": "Mobile Cover · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -26965,7 +26996,8 @@
             "name": "Tempered Glass / Screen Guard · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27006,7 +27038,8 @@
             "name": "Charger / Adapter · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27047,7 +27080,8 @@
             "name": "Data Cable · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27088,7 +27122,8 @@
             "name": "Power Bank · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27129,7 +27164,8 @@
             "name": "Earphones / Earbuds / Neckband · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27170,7 +27206,8 @@
             "name": "Bluetooth Speaker · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27211,7 +27248,8 @@
             "name": "Smartwatch / Fitness Band · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27264,7 +27302,8 @@
             "name": "Electrical & Hardware · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27305,7 +27344,8 @@
             "name": "Fasteners · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27346,7 +27386,8 @@
             "name": "Hand Tools · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27387,7 +27428,8 @@
             "name": "Power Tools · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27428,7 +27470,8 @@
             "name": "Switch / Socket / MCB · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27469,7 +27512,8 @@
             "name": "Wire / Cable · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27510,7 +27554,8 @@
             "name": "LED Bulb / Tube / Light · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27551,7 +27596,8 @@
             "name": "Lock / Hinge / Handle · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27592,7 +27638,8 @@
             "name": "Paint / Adhesive / Tape · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27633,7 +27680,8 @@
             "name": "Battery · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27674,7 +27722,8 @@
             "name": "Water Pump · On",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "checked"
             ]
           },
           {
@@ -27727,7 +27776,8 @@
             "name": "General & Commercial · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27768,7 +27818,8 @@
             "name": "Furniture · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27809,7 +27860,8 @@
             "name": "Commercial Equipment · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27850,7 +27902,8 @@
             "name": "Service · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27903,7 +27956,8 @@
             "name": "Grocery / Kirana · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27944,7 +27998,8 @@
             "name": "Rice / Atta / Dal · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -27985,7 +28040,8 @@
             "name": "Edible Oil / Ghee · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28026,7 +28082,8 @@
             "name": "Spices / Masala · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28067,7 +28124,8 @@
             "name": "Sugar / Salt / Jaggery · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28108,7 +28166,8 @@
             "name": "Packaged Snacks · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28149,7 +28208,8 @@
             "name": "Tea / Coffee · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28190,7 +28250,8 @@
             "name": "Dairy / Bread / Eggs · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28231,7 +28292,8 @@
             "name": "Personal Care · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28272,7 +28334,8 @@
             "name": "Household Cleaning · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28313,7 +28376,8 @@
             "name": "Pooja / Daily Needs · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28366,7 +28430,8 @@
             "name": "Pharmacy · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28407,7 +28472,8 @@
             "name": "Tablet / Capsule · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28448,7 +28514,8 @@
             "name": "Syrup / Liquid · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28489,7 +28556,8 @@
             "name": "Ointment / Cream / Drops · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28530,7 +28598,8 @@
             "name": "Injection · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28571,7 +28640,8 @@
             "name": "Health Supplement / Vitamins · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28612,7 +28682,8 @@
             "name": "First Aid / Surgical · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28653,7 +28724,8 @@
             "name": "Device / Consumable · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28706,7 +28778,8 @@
             "name": "Stationery · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28747,7 +28820,8 @@
             "name": "Notebook / Register · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28788,7 +28862,8 @@
             "name": "Pen · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28829,7 +28904,8 @@
             "name": "Pencil / Eraser / Sharpener · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28870,7 +28946,8 @@
             "name": "File / Folder · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28911,7 +28988,8 @@
             "name": "Paper / A4 Ream · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28952,7 +29030,8 @@
             "name": "Marker / Highlighter · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -28993,7 +29072,8 @@
             "name": "Art Supplies · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -29034,7 +29114,8 @@
             "name": "Office Tools · Off",
             "role": "switch",
             "states": [
-              "disabled"
+              "disabled",
+              "unchecked"
             ]
           },
           {
@@ -29066,6 +29147,7 @@
           }
         ],
         "key": "workspace",
+        "name": "Signed in to local books: Avenora Electronics & Appliances · Account: owner",
         "role": "scroll-view",
         "scroll": [
           0.0,
@@ -29480,7 +29562,10 @@
             ],
             "key": "template-toggle-0",
             "name": "Track stock · On",
-            "role": "switch"
+            "role": "switch",
+            "states": [
+              "checked"
+            ]
           },
           {
             "actions": [
@@ -29522,7 +29607,10 @@
             ],
             "key": "template-toggle-1",
             "name": "Show model number · Off",
-            "role": "switch"
+            "role": "switch",
+            "states": [
+              "unchecked"
+            ]
           },
           {
             "actions": [

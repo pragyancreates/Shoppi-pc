@@ -1563,7 +1563,7 @@ if "help" in groups:
             assert controls[focus]["label"] == label, stage
         else:
             # Mid-transition snapshots can retain an inert Rune exit layer.
-            assert all(e.get("exiting") and e["inert"] and not e["focusable"]
+            assert all(not options.get("reduced") and e.get("exiting") and e["inert"] and not e["focusable"]
                        for e in tree["elements"] if e.get("key") == "speed-slider"), stage
         nodes = [tree["accessibility"]]
         focused = []

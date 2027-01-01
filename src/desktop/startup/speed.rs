@@ -48,7 +48,13 @@ pub(super) fn edit(s: &mut Startup, action: Action, wall: f64) -> Outcome {
 
 fn apply(s: &mut Startup, tx: &mut Tx, action: Action, after: &'static str) -> bool {
     let restore_focus = matches!(action, Action::Activate | Action::Escape | Action::CancelDrag);
-    let focus = match edit(s, action, tx.clock()) {
+    let outcome = edit(s, action, tx.clock());
+    // Rune still cross-fades removed children under reduced motion. Settle
+    // the whole edit, including the slider's exit and the hint moving up.
+    if outcome != Outcome::Ignored && (s.system_still.get() || !s.animations) {
+        tx.settle();
+    }
+    let focus = match outcome {
         Outcome::Ignored => return false,
         Outcome::Editing if !restore_focus => return true,
         Outcome::Editing => {
